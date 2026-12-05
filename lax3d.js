@@ -19,6 +19,8 @@ const EXPR = {
   thinking:  { w: .07, curve: 0,   open: .18, round: .7, raise: .02,  tilt: 0,    eyeS: 1,    eyes: "normal", cheek: .6, asym: .06, lookX: .7, lookY: .7 },
   sleepy:    { w: .1,  curve: .3,  open: .05, round: 0,  raise: -.02, tilt: 0,    eyeS: 1,    eyes: "half",   cheek: .6 },
   proud:     { w: .2,  curve: 1,   open: 0,   round: 0,  raise: .03,  tilt: -.12, eyeS: 1,    eyes: "arc",    cheek: 1 },
+  radiant:   { w: .18, curve: 1,   open: .12, round: 0,  raise: .03,  tilt: -.08, eyeS: 1.04, eyes: "normal", cheek: 1 },
+  tense:     { w: .12, curve: -.25, open: .04, round: 0, raise: .02,  tilt: .28,  eyeS: .95,  eyes: "normal", cheek: .55, asym: .03 },
   listening: { w: .09, curve: .3,  open: .12, round: .5, raise: .045, tilt: .05,  eyeS: 1.08, eyes: "normal", cheek: .8 }
 };
 
@@ -232,7 +234,7 @@ function init() {
   const cur = { ...EXPR.neutral, asym: 0, lookX: 0, lookY: 0 }; let target = EXPR.neutral, exprTimer = null, base = "neutral";
   const express = (name, ms) => {
     target = EXPR[name] || EXPR.neutral; clearTimeout(exprTimer);
-    if (ms) exprTimer = setTimeout(() => { target = EXPR[st.listening ? "listening" : base] }, ms);
+    if (ms) exprTimer = setTimeout(() => { exprTimer = null; target = EXPR[st.listening ? "listening" : base] }, ms); else exprTimer = null;
   };
 
   const pokes = [];
@@ -334,6 +336,8 @@ function init() {
     },
     express,
     listen(on) { st.listening = on; target = EXPR[on ? "listening" : base] },
+    /* humor do mês: a expressão de descanso do Lax */
+    setMood(m) { base = EXPR[m] ? m : "neutral"; if (!st.listening && !exprTimer) target = EXPR[base]; },
     setScene, press() {}, release() {}, look() {},
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
       const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
