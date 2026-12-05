@@ -234,6 +234,9 @@ body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .quick button{flex:none;min-height:40px;border-radius:99px;padding:0 14px;font:700 14px Manrope,sans-serif;white-space:nowrap}
 .quick button small{font-weight:600;opacity:.65;margin-left:5px}
 .quick button:active{transform:scale(.96)}
+.recvoice{width:100%;margin-top:12px;min-height:42px;border-radius:12px;font:800 14px Manrope,sans-serif}
+.lhint{display:block;font:600 12.5px Manrope,sans-serif;opacity:.6;margin-top:5px}
+.batchtag{display:inline-block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#1f2a22;color:#fff;border-radius:99px;padding:3px 9px;margin-bottom:6px}
 .bact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;position:relative}
 .bact button{min-height:36px;border-radius:11px;padding:0 13px;font:800 13.5px Manrope,sans-serif;background:#121614;color:#fff}
 .bact button.q{background:transparent;color:#1f2a22;border:1px solid #d5ddd7}
@@ -452,6 +455,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <section class="card" id="recCard">
     <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
     <div id="recList"></div>
+    <button type="button" class="ghost recvoice" id="recVoice">Falar várias contas fixas de uma vez</button>
    </section>
    <section class="card" id="futCard">
     <div class="sec-h"><h2>Já comprometido</h2><span>próximos meses</span></div>
@@ -680,7 +684,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- estado ---------- */
-let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null;
+let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null,batch=null,sayTok=0;
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
 const save=()=>store("lax.items",items),saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
@@ -708,15 +712,16 @@ addEventListener("lax3d-ready",()=>window.lax3d.setColor(prof.color));
 
 let lastSayAt=0;
 /* fala "de fundo" (conquista, retrospectiva) espera a conversa acalmar */
-const later=(fn,n=0)=>{if($("home").hidden)return;if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
+const later=(fn,n=0)=>{if($("home").hidden)return;if((batch||lsn)&&n<240)return setTimeout(()=>later(fn,n+1),2500);if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
 function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();
  if(kind)M().react(kind);
  const cite=q?(q.lax?"Dica do Lax":esc(q.author)+(q.source?" <small>· "+esc(q.source)+"</small>":"")):"";
  bubble.innerHTML="<p>"+esc(msg)+"</p>"+(q?"<blockquote>“"+esc(q.text)+"”<cite>"+cite+"</cite></blockquote>":"");
  const txt=msg+(q&&V.quotes?" "+(q.lax?"Uma dica: ":pick(["Tem uma frase de "+q.author.replace(/^atribuída a /,"")+" que eu gosto: ",q.author.replace(/^atribuída a /,"")+" dizia: "]))+q.text:"");
- const again=listenAfter&&V.keepListening&&SR;
- if(V.mode!="off"&&V.available)V.speak(txt,{onEnd:()=>{if(again)setTimeout(listen,350)}});
- else if(again)setTimeout(listen,1400);requestAnimationFrame(LaxScenes.align)}
+ const again=listenAfter&&(V.keepListening||batch)&&SR,tok=++sayTok,go=()=>{if(tok==sayTok)listen(true)};
+ if(batch)bubble.insertAdjacentHTML("afterbegin","<span class=\"batchtag\">Contas fixas</span>");
+ if(V.mode!="off"&&V.available)V.speak(txt,{onEnd:()=>{if(again)setTimeout(go,350)}});
+ else if(again)setTimeout(go,1400);requestAnimationFrame(LaxScenes.align)}
 
 function reply(it){
  const v=brl(it.val),s=it.sub,sl=s.toLowerCase(),mo=it.data.slice(0,7);
@@ -787,10 +792,16 @@ function goalByVoice(v){
  say(out?"Tirei "+brl(val)+" da meta "+g.g.name+". Ficou "+brl(g.g.saved)+".":falta<=0?"Meta "+g.g.name+" completa! Você juntou "+brl(g.g.saved)+".":"Guardei "+brl(val)+" na meta "+g.g.name+". Faltam "+brl(falta)+".",null,out?"thinking":falta<=0?"celebrate":"proud",{listenAfter:true});
  return true}
 
+const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i;
 function handle(v){
  v=v.trim();if(!v)return;
- if(!waiting){const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;if(parcelas(v))return}
- let recOpt=null;const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i,rm=v.match(RW);
+ if(batch&&Date.now()-batch.at>15*60e3)batch=null;
+ if(batch&&batchStep(v))return;
+ if(!waiting){const b=batchStart(v);if(b)return;
+  const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;
+  const many=splitMany(v);if(many.length>1)return recordMany(many);
+  if(parcelas(v))return}
+ let recOpt=null;const rm=v.match(RW);
  if(rm){recOpt={makeRec:true,noAsk:true,day:+(rm[4]||rm[5])||0};v=v.replace(RW," ").replace(/\s+/g," ").trim()}
  let p=parse(v,prof.biz?prof.conta:false);
  if(waiting&&p.val!=null&&(p.cat=="Outros"||p.sub=="Outras receitas"||!p.kw)){
@@ -802,7 +813,82 @@ function handle(v){
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true});
   return}
  waiting=null;record(p,recOpt||{})}
-$("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";handle(v)});
+/* ---------- vários lançamentos de uma vez ---------- */
+function recordMany(list){
+ const done=[],base=Date.now();
+ list.forEach((x,i)=>{let day=null;const rm=x.match(RW);if(rm){day=+(rm[4]||rm[5])||0;x=x.replace(RW," ").replace(/\s+/g," ").trim()}
+  const p=parse(x,prof.biz?prof.conta:false);if(p.val==null)return;
+  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data,orig:p.orig,conta:p.conta||"pessoal"};
+  items.unshift(it);if(day!=null)makeRec(it,day);done.push(it)});
+ if(!done.length)return;
+ save();paintChip();if(logDay())ST=streakInfo();
+ const G=done.filter(x=>x.tipo=="gasto"),R=done.filter(x=>x.tipo=="receita"),tot=a=>a.reduce((s,x)=>s+x.val,0);
+ const one=x=>x.desc+" "+brl(x.val)+(x.cat=="Outros"?" (sem categoria)":x.desc.toLowerCase()==x.sub.toLowerCase()?"":" ("+x.sub.toLowerCase()+")");
+ const and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+ let msg="";
+ if(G.length)msg+="Anotei "+(G.length>1?G.length+" gastos: ":"um gasto: ")+and(G.map(one))+"."+(G.length>1?" Total: "+brl(tot(G))+".":"");
+ if(R.length)msg+=(msg?" E ":"Anotei ")+(R.length>1?R.length+" entradas: ":"uma entrada: ")+and(R.map(one))+".";
+ if(done.some(x=>x.cat=="Outros"))msg+=" O que ficou sem categoria você me ensina no extrato.";
+ const L=load("lax.limits",{}),seen=new Set();
+ for(const it of G){const k=contaOf(it)+"|"+it.cat;if(seen.has(k)||!L[k])continue;seen.add(k);
+  const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0);
+  if(t>=L[k]){msg+=" Ó, "+it.cat.toLowerCase()+" passou do limite do mês.";break}}
+ say(msg,null,done.some(x=>x.cat=="Outros")?"thinking":R.length&&!G.length?"celebrate":"proud",{listenAfter:true});
+ actions([...chalAfterRecord(),{label:"Ver no extrato",q:1,fn:()=>{location.hash="#extrato"}},
+  {label:"Desfazer tudo",q:1,fn:()=>{const ids=new Set(done.map(x=>x.id)),rr=new Set(done.map(x=>x.rec).filter(Boolean));
+   items=items.filter(x=>!ids.has(x.id));if(rr.size){recs=recs.filter(r=>!rr.has(r.id));saveRecs()}save();paintChip();paintHome();
+   M().react("thinking");bubble.innerHTML="<p>Pronto, desfiz os "+done.length+" lançamentos.</p>";requestAnimationFrame(LaxScenes.align)}}]);
+ paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
+
+/* ---------- modo contas fixas: "quero te passar minhas contas fixas" ---------- */
+const BATCH_ON=/(passar|cadastrar|anotar|registrar|lan[cç]ar|colocar|adicionar|botar|falar|dizer|listar|mandar|configurar|organizar|salvar|incluir)[^.!?]{0,40}?\b(contas?|gastos?|despesas?|boletos?)\s+(fix[oa]s?|mensais|do m[eê]s|de todo m[eê]s|que se repetem|recorrentes?)(?=[\s:,.!]|$)/i;
+const BATCH_OFF=/^(pronto|acabou|acabei|terminei|terminamos|finalizar|concluir|concluido|chega|fim|cabou|so isso|e isso|era isso|isso e tudo|isso|e so|so|ja era|ta bom|ta|beleza|ok|okay|cancelar|cancela|sair|para|parar|nenhuma|mais nada|nao|nada|por hoje e so|foi tudo|tudo|e tudo|so essas|sao essas|e essas|essas)( (mesmo|lax|entao|ai|por enquanto|obrigad[oa]|valeu))*$/;
+function batchStart(v){
+ const m=v.match(BATCH_ON);if(!m)return false;
+ let rest=v.slice(m.index+m[0].length);rest=rest.includes(":")?rest.slice(rest.indexOf(":")+1):rest;
+ rest=rest.replace(/^[\s,.:-]+/,"").replace(/^((pra|para) (voc[eê]|vc|ti)|agora|a[ií]|ent[aã]o|que eu tenho|que tenho|minhas?|meus?)\s+/gi,"").trim();
+ batch={steps:[],at:Date.now()};waiting=null;
+ if(rest&&hasAmount(rest))return batchStep(rest);
+ say("Bora! Vai me falando o nome, o valor e o dia que vence. Pode ser uma por vez ou várias seguidas, tipo: aluguel 1500 dia 5, internet 100 dia 10. Eu vou salvando. Quando acabar, diz “pronto”.",null,"happy",{listenAfter:true});
+ batchActs();return true}
+function batchActs(){const a=[{label:"Concluir",fn:batchEnd}];if(batch.steps.length)a.push({label:"Desfazer a última",q:1,fn:batchUndo});actions(a)}
+function batchStep(v){
+ batch.at=Date.now();const n=norm(v).replace(/[!?.,;:]/g," ").replace(/\s+/g," ").trim().replace(/^(lax|bom|ah|entao|e|ok)\s+/,"");
+ if(!hasAmount(v)){
+  if(BATCH_OFF.test(n)){batchEnd();return true}
+  if(intent(v))return false;
+  say(pick(["Não peguei o valor. Fala o nome e quanto é, tipo: luz 200 dia 10. Ou diz “pronto” pra terminar.","Faltou o valor. Tipo: academia 99 dia 15. Se já acabou, diz “pronto”."]),null,"thinking",{listenAfter:true});batchActs();return true}
+ const step=[],noDay=[],miss=[];
+ splitMany(v,{carry:false}).forEach((x,i)=>{
+  const dm=x.match(DIA_RE);let day=dm?+wordsToDigits(norm(dm[1])).split(" ")[0]||0:0;
+  const clean=x.replace(DIA_RE," ").replace(/\b(que |e )?(vence|vencimento|venc[eê]|todo m[eê]s|por m[eê]s|mensal|mensalmente|de todo m[eê]s)\b/gi," ").replace(/\s+/g," ").trim();
+  if(!hasAmount(clean)){miss.push(clean);return}
+  const p=parse(clean,prof.biz?prof.conta:false);if(p.val==null){miss.push(clean);return}
+  const conta=p.conta||"pessoal",ex=recs.find(r=>norm(r.desc)==norm(p.desc)&&(r.conta||"pessoal")==conta&&r.tipo==p.tipo);
+  if(!day){day=ex?ex.day:+today().slice(8);noDay.push(p.desc)}day=Math.min(31,Math.max(1,day));
+  if(ex){step.push({id:ex.id,prev:{...ex}});Object.assign(ex,{val:p.val,day,cat:p.cat,sub:p.sub})}
+  else{const r={id:"r"+(Date.now()+i),desc:p.desc,val:p.val,cat:p.cat,sub:p.sub,tipo:p.tipo,conta,day};recs.push(r);step.push({id:r.id,prev:null})}});
+ if(!step.length){say("Não consegui pegar essa. Fala o nome e o valor, tipo: aluguel 1500 dia 5.",null,"confused",{listenAfter:true});batchActs();return true}
+ batch.steps.push(step);saveRecs();paintHome();
+ const got=step.map(s=>recs.find(r=>r.id==s.id)),txt=r=>r.desc+", "+brl(r.val)+" dia "+r.day;
+ let msg=got.length==1?(step[0].prev?"Atualizei: ":"Salvei: ")+txt(got[0])+".":"Salvei "+got.length+": "+got.map(txt).join("; ")+".";
+ if(noDay.length)msg+=" "+(noDay.length==1&&got.length==1?"Você não falou o dia, então deixei dia "+got[0].day+".":"Onde faltou o dia, usei a data de hoje.")+" Se quiser mudar, é só falar de novo com o dia.";
+ if(miss.length)msg+=" Faltou o valor de "+miss.join(", ")+".";
+ say(msg+" "+pick(["Próxima?","Manda a próxima.","Mais alguma?","Pode falar a próxima."]),null,"happy",{listenAfter:true});
+ batchActs();return true}
+function batchUndo(){
+ const st=batch&&batch.steps.pop();if(!st)return;
+ for(const s of st){if(s.prev){const r=recs.find(r=>r.id==s.id);if(r)Object.assign(r,s.prev)}else recs=recs.filter(r=>r.id!=s.id)}
+ saveRecs();paintHome();say("Desfiz a última. Pode falar de novo.",null,"thinking",{listenAfter:true});batchActs()}
+function batchEnd(){
+ const b=batch;batch=null;if(!b)return;
+ const ids=new Set(b.steps.flat().map(s=>s.id)),R=recs.filter(r=>ids.has(r.id));
+ if(!R.length){say("Tudo bem, não salvei nenhuma conta fixa. Quando quiser, é só me chamar.",null,"hello");return}
+ const g=R.filter(r=>r.tipo=="gasto").reduce((a,r)=>a+r.val,0);
+ say("Pronto! "+(R.length==1?"Salvei 1 conta fixa":"Salvei "+R.length+" contas fixas")+(g?", que somam "+brl(g)+" por mês":"")+". Eu te aviso quando cada uma estiver perto de vencer.",null,"proud");
+ actions([{label:"Ver contas",fn:()=>{location.hash="#extrato";setTimeout(()=>$("recCard")?.scrollIntoView({behavior:"smooth",block:"start"}),400)}}]);
+ if(checkAch().length)setTimeout(()=>later(announce),4200)}
+$("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";if(lsn)lsn.cancel();handle(v)});
 
 const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
  return pick([n+" Toca em mim e me conta o que você gastou hoje. Eu anoto.",n+" Me fala um gasto do jeito que você falaria com um amigo. O resto é comigo.",n+" Gastou alguma coisa hoje? Toca em mim e me conta. Sem sermão, prometo."])};
@@ -818,24 +904,50 @@ $("acctHome").addEventListener("click",e=>{const b=e.target.closest("[data-conta
 
 /* ---------- ouvir ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,heard="",live=false;
+let rec=null,live=false,lsn=null;
 const hear=on=>{box.classList.toggle("listen",on);M().listen(on)};
 function keyboard(msg){hear(false);say(msg);$("txt").focus()}
-function listen(){
- if(live){rec&&rec.stop();return}
+/* escuta com paciência: espera até 8 s você começar, e só fecha depois de ~2,5 s de silêncio (ou quando você toca no Lax de novo) */
+const SIL_FIRST=8000,SIL_AFTER=2600,SIL_BATCH=3400,LSN_MAX=60000;
+const NOMIC="Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.";
+function listen(auto){
+ if(live||lsn){if(auto!==true&&lsn)lsn.finish();return}
  if($("home").hidden)return;
  V.stop();
  if(!SR){keyboard("Seu navegador ainda não me deixa ouvir direto. Toca no microfone do teclado que eu entendo do mesmo jeito!");return}
- try{rec=new SR()}catch(e){keyboard("Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.");return}
- rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;heard="";
- rec.onstart=()=>{live=true;hear(true);bubble.innerHTML="<p>"+pick(["Pode falar.","Tô ouvindo.","Fala que eu anoto."])+"</p>"};
- rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;heard=t;bubble.innerHTML="<p>“"+esc(t)+"”</p>"};
- rec.onerror=e=>{live=false;hear(false);
-  if(e.error=="not-allowed"||e.error=="service-not-allowed")keyboard("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.");
-  else if(e.error=="no-speech")bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>";
-  else if(e.error!="aborted")keyboard("Deu um probleminha pra ouvir ("+e.error+"). Tenta de novo ou escreve aqui embaixo.")};
- rec.onend=()=>{const was=live;live=false;hear(false);if(was&&heard.trim())handle(heard);else if(was)bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>"};
- try{rec.start()}catch(e){keyboard("Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.")}}
+ const S={prev:[],cur:[],interim:"",done:false,t0:Date.now(),spoke:false,restarts:0,err:""};lsn=S;
+ // o Android às vezes repete o pedaço anterior no resultado seguinte; fica só a versão mais completa
+ const joinF=a=>{const o=[];for(const f of a){if(!f)continue;const x=norm(f).trim(),l=o.length?norm(o[o.length-1]).trim():"";
+  if(l&&x.startsWith(l))o[o.length-1]=f;else if(!(l&&l.startsWith(x)))o.push(f)}return o};
+ const text=()=>joinF(S.prev.concat(S.cur,[S.interim])).join(" ").replace(/\s+/g," ").trim();
+ const stop=()=>{S.done=true;clearTimeout(S.timer);clearTimeout(S.maxT);live=false;if(lsn==S)lsn=null;hear(false);try{rec&&rec.abort()}catch(e){}};
+ const arm=()=>{clearTimeout(S.timer);S.timer=setTimeout(S.finish,S.spoke?(batch?SIL_BATCH:SIL_AFTER):Math.max(500,SIL_FIRST-(Date.now()-S.t0)))};
+ S.finish=()=>{if(S.done)return;stop();const t=text();
+  if(t)handle(t);else bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>"};
+ const fail=msg=>{if(S.done)return;stop();keyboard(msg)};
+ S.cancel=()=>{if(!S.done)stop()};
+ const start=()=>{let r;try{r=new SR()}catch(e){return fail(NOMIC)}
+  rec=r;S.prev=joinF(S.prev.concat(S.cur));S.cur=[];S.interim="";
+  r.lang="pt-BR";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+  r.onstart=()=>{if(S.done||live)return;live=true;hear(true);
+   bubble.innerHTML=(batch?"<span class=\"batchtag\">Contas fixas</span>":"")+"<p>"+pick(batch?["Pode falar as contas.","Manda a próxima."]:["Pode falar.","Tô ouvindo.","Fala com calma, eu espero."])+"<small class=\"lhint\">Toca em mim quando terminar.</small></p>";
+   requestAnimationFrame(LaxScenes.align);arm()};
+  r.onresult=e=>{if(S.done||rec!==r)return;const f=[];let it="";
+   for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f.push(x[0].transcript.trim());else it+=x[0].transcript}
+   S.cur=f;S.interim=it.trim();const t=text();
+   if(t){S.spoke=true;bubble.innerHTML=(batch?"<span class=\"batchtag\">Contas fixas</span>":"")+"<p>“"+esc(t)+"”<small class=\"lhint\">Toca em mim quando terminar.</small></p>";requestAnimationFrame(LaxScenes.align)}
+   arm()};
+  r.onerror=e=>{if(S.done)return;
+   if(e.error=="not-allowed"||e.error=="service-not-allowed")return fail("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.");
+   if(e.error!="no-speech"&&e.error!="aborted")S.err=e.error};
+  // o navegador desliga o microfone sozinho depois de uma pausa: religa e continua juntando o que você fala
+  r.onend=()=>{if(S.done||rec!==r)return;
+   if(S.err&&!S.spoke)return fail("Deu um probleminha pra ouvir ("+S.err+"). Tenta de novo ou escreve aqui embaixo.");
+   if(S.err||Date.now()-S.t0>=LSN_MAX||S.restarts>=40)return S.finish();
+   S.restarts++;setTimeout(()=>{if(!S.done)start()},150)};
+  try{r.start()}catch(e){fail(NOMIC)}};
+ S.maxT=setTimeout(()=>S.finish(),LSN_MAX);
+ start()}
 box.addEventListener("click",()=>{if(window.__laxDragged){window.__laxDragged=false;return}listen()});
 box.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();listen()}});
 box.addEventListener("pointerdown",()=>{if(!window.lax3d)svgLax.press()});
@@ -1247,6 +1359,7 @@ function renderPlan(){
  if(tot){const mx=Math.max(...rows.map(r=>r.v));
   $("futTxt").innerHTML=`Nos próximos 6 meses, <b>${brl(tot)}</b> já têm destino.`+(lastParc?` A última parcela termina em ${monShort(lastParc)}.`:"");
   $("futList").innerHTML=rows.map(r=>`<div class="frow"><span class="m">${MES[+r.kk.slice(5)-1].slice(0,3)}/${r.kk.slice(2,4)}</span><div class="tr"><i style="width:${r.v?Math.max(2,r.v/mx*100).toFixed(1):0}%"></i></div><span class="v">${brl(r.v)}</span><small>${[r.np?r.np+" parcela"+(r.np>1?"s":""):"",r.nf?r.nf+" conta"+(r.nf>1?"s":"")+" fixa"+(r.nf>1?"s":""):""].filter(Boolean).join(" · ")||"nada previsto"}</small></div>`).join("")}}
+let batchAsk=false;$("recVoice").addEventListener("click",()=>{batchAsk=true;location.hash=""});
 let recEd=null;
 $("recList").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(!b)return;recEd=recs.find(r=>r.id==b.dataset.rec);if(!recEd)return;
  $("rTitle").textContent=recEd.tipo=="receita"?"Entrada fixa":"Conta fixa";$("rDesc").value=recEd.desc;$("rVal").value=recEd.val.toFixed(2).replace(".",",");$("rDay").value=recEd.day;
@@ -1570,7 +1683,7 @@ function route(){
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();setTimeout(()=>{showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(!batch&&!lsn)showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
  if(r=="ajustes"){paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}

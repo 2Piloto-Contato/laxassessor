@@ -1,7 +1,7 @@
 /* Laxassessor: o "cérebro" que entende frases de gastos e receitas em português. */
 const CATS = {
  "Alimentação":{c:"#ff8a3d",s:{
-  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue",
+  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue,queijo,presunto,mortadela,verdura,legume,fruta,carne,frango,ovos,arroz,feijao,leite,cafe em po,detergente,sabao",
   "Restaurante":"restaurante,almoco,almocei,jantar,jantei,rodizio,churrascaria,self service,marmita,prato feito",
   "Delivery":"ifood,delivery,pedi comida,rappi",
   "Lanches & Doces":"lanche,hamburguer,burger,pizza,pastel,salgado,coxinha,cachorro quente,acai,sorvete,doce,chocolate,mcdonald,esfiha",
@@ -98,6 +98,56 @@ const BIZ_INC = {"Faturamento":{c:"#0f7a3c",s:{
  "Serviços prestados":"servico,servicos,cliente,clientes,projeto,consultoria,nota fiscal,orcamento",
  "Aportes & Empréstimos":"aporte,emprestimo,investimento do socio,socio",
  "Outras receitas":""}}};
+
+/* ---------- marcas e empresas conhecidas: já caem na categoria certa ----------
+   Nomes que também são palavras comuns (oi, claro, vivo, extra, oba, azul, dia) só valem com contexto ("da oi", "no extra"). */
+const BRANDS={
+ "Alimentação|Mercado":"carrefour,atacadao,assai,pao de acucar,bretas,no extra,do extra,na extra,mercado extra,supermercado extra,extra hiper,hiper extra,extra mercado,no oba,do oba,na oba,oba hortifruti,supermercado dia,mercado dia,no dia supermercado,guanabara,prezunic,supermercado mundial,zona sul,st marche,hirota,sonda,condor,angeloni,giassi,zaffari,bistek,festval,muffato,savegnago,tenda atacado,sams club,makro,fort atacadista,comper,supermercados bh,epa supermercado,mart minas,supernosso,super nosso,verdemar,mateus,nordestao,gbarbosa,hiperideal,atakarejo,nagumo,coop,big bompreco,bompreco,hiper big,sao vicente,shibata,semar,covabra,cooper,boa supermercado,super muffato,spani,roldao,max atacadista,cencosud,perini,daki,oxxo,minuto pao de acucar,carrefour express",
+ "Alimentação|Delivery":"ifood,i food,rappi,ze delivery,james delivery,aiqfome,99food,99 food,uber eats",
+ "Alimentação|Lanches & Doces":"mcdonalds,mc donalds,mcdonald,mequi,burger king,bk,subway,habibs,giraffas,bobs,kfc,popeyes,spoleto,china in box,dominos,pizza hut,jeronimo,ragazzo,cacau show,kopenhagen,brasil cacau,chiquinho sorvetes,bacio di latte,amor aos pedacos",
+ "Alimentação|Restaurante":"outback,madero,coco bambu,fogo de chao,paris 6,applebees,abbraccio,olive garden",
+ "Alimentação|Padaria & Café":"starbucks,cafe cultura,the coffee,havanna,fran s cafe,casa bauducco",
+ "Transporte|Combustível":"shell,ipiranga,petrobras,posto br,ale combustiveis,posto ale,raizen,texaco",
+ "Transporte|App de corrida":"uber,99 pop,99pop,99 taxi,corrida da 99,corrida de 99,na 99,uma 99,cabify,indriver,in driver,indrive",
+ "Transporte|Transporte público":"bilhete unico,sptrans,cptm,metro rio,supervia,brt,riocard,bom pra todos,cartao bom,vlt",
+ "Transporte|Estacionamento & Pedágio":"sem parar,conectcar,veloe,taggy,estapar,indigo estacionamento,multipark",
+ "Moradia|Energia":"enel,cemig,copel,celesc,coelba,celpe,cosern,equatorial,energisa,cpfl,eletropaulo,neoenergia,conta da light,light energia,da light,edp,ceee,amazonas energia,roraima energia,elektro,coelce,celg,energia eletrica",
+ "Moradia|Água":"sabesp,cedae,copasa,sanepar,embasa,compesa,caesb,corsan,aguas do rio,casan,saneago,cagece,cosanpa,deso,caern,cagepa,saae,dmae,conta da agua,conta de agua",
+ "Moradia|Gás":"comgas,naturgy,ultragaz,liquigas,supergasbras,copagaz,nacional gas,gas encanado,botijao de gas",
+ "Moradia|Internet & TV":"net,net claro,claro net,claro tv,claro internet,claro fibra,vivo fibra,vivo internet,vivo tv,oi fibra,oi internet,oi tv,sky,tim live,tim ultrafibra,brisanet,desktop fibra,algar,unifique,giga mais,ligga,starlink,vero internet",
+ "Contas & Assinaturas|Celular":"tim,da vivo,a vivo,na vivo,pra vivo,conta da vivo,vivo controle,vivo pos,plano vivo,vivo celular,da claro,a claro,na claro,pra claro,conta da claro,claro controle,claro pos,plano claro,claro celular,da oi,a oi,na oi,pra oi,conta da oi,oi celular,oi pos,plano oi,nextel,correios celular,surf telecom,algar celular",
+ "Contas & Assinaturas|Streaming":"netflix,spotify,disney,disney plus,hbo,hbo max,max,prime video,amazon prime,youtube premium,globoplay,deezer,apple music,apple tv,paramount,star plus,crunchyroll,telecine,premiere,dazn,mubi",
+ "Contas & Assinaturas|Outras assinaturas":"icloud,google one,chatgpt,microsoft 365,office 365,canva,dropbox,xbox game pass,game pass,psn plus,playstation plus,kindle unlimited,duolingo plus,tinder,bumble,linkedin premium",
+ "Saúde|Farmácia":"drogasil,droga raia,raia,pague menos,drogaria sao paulo,panvel,pacheco,ultrafarma,drogal,nissei,araujo,venancio,extrafarma,drogaria araujo,onofre,farmacia popular,poupafarma,drogao",
+ "Saúde|Consultas & Exames":"convenio medico,convenio,unimed,amil,bradesco saude,sulamerica,sul america,hapvida,notredame,notre dame,porto saude,prevent senior,golden cross,fleury,dasa,lavoisier,a+ medicina,sabin,hermes pardini,delboni,doctoralia,dr consulta",
+ "Saúde|Academia & Esporte":"smart fit,smartfit,bluefit,bodytech,selfit,panobianco,gympass,wellhub,totalpass,bio ritmo,companhia athletica,just fit,skyfit",
+ "Compras|Roupas & Calçados":"renner,riachuelo,cea,c&a,c e a,zara,shein,marisa,hering,centauro,netshoes,decathlon,nike,adidas,puma,arezzo,schutz,havaianas,youcom,pernambucanas,lojas avenida,torra,dafiti,farm,osklen,lupo,track field",
+ "Compras|Eletrônicos":"magazine luiza,magalu,casas bahia,ponto frio,pontofrio,fast shop,fastshop,kabum,samsung,apple store,xiaomi,motorola,dell,lenovo,multilaser,positivo,terabyte",
+ "Compras|Casa & Decoração":"leroy merlin,tok stok,tokstok,etna,camicado,mobly,madeiramadeira,madeira madeira,havan,telhanorte,c&c,cec,westwing,casa ideias,le biscuit,lojas cem,ikea",
+ "Compras|Lojas online":"shopee,amazon,mercado livre,aliexpress,temu,americanas,submarino,shoptime,olx,enjoei,wish",
+ "Cuidados pessoais|Higiene & Cosméticos":"boticario,o boticario,natura,avon,sephora,eudora,quem disse berenice,mac cosmeticos,jequiti,beleza na web,epoca cosmeticos,granado,oceane,sallve,principia",
+ "Pets|Pet":"petz,cobasi,petlove,pet love,dog hero,doghero",
+ "Lazer|Cinema & Passeios":"cinemark,kinoplex,uci,cinepolis,ingresso.com,ingresso com,sympla,eventim,ticketmaster,playland,beto carrero,hopi hari",
+ "Lazer|Viagens":"booking,decolar,123milhas,123 milhas,latam,gol linhas,voo gol,passagem gol,azul linhas,voo azul,passagem azul,smiles,hurb,cvc,trivago,expedia,buser,clickbus,click bus,localiza,movida,unidas",
+ "Lazer|Jogos":"steam,epic games,nuuvem,riot,valorant,free fire,roblox,fortnite,nintendo eshop",
+ "Educação|Cursos":"alura,udemy,coursera,duolingo,kumon,wizard,ccaa,fisk,cna,open english,cultura inglesa,descomplica,estrategia concursos,gran cursos,hotmart,domestika,rocketseat",
+ "Financeiro|Cartão & Taxas":"fatura do nubank,fatura nubank,fatura do inter,fatura do itau,fatura do bradesco,fatura do santander,fatura do c6,fatura do cartao,anuidade",
+ "Financeiro|Investimentos":"xp investimentos,rico investimentos,clear,btg,nuinvest,tesouro direto,binance,bitcoin"};
+const BIZ_BRANDS={
+ "Operação|Fornecedores & Estoque":"atacadao,assai,makro,fort atacadista,tenda atacado,max atacadista,roldao,sams club,mercado livre,alibaba,aliexpress,shopee",
+ "Operação|Frete & Logística":"correios,sedex,jadlog,loggi,total express,lalamove,mandae,melhor envio,kangu,azul cargo,j&t,j e t",
+ "Estrutura|Contas (luz, água, internet)":"enel,cemig,copel,celesc,coelba,celpe,cpfl,energisa,equatorial,neoenergia,light,sabesp,cedae,copasa,sanepar,embasa,compesa,comgas,tim,da vivo,a vivo,vivo empresas,da claro,a claro,claro empresas,da oi,a oi,oi empresas,net,vivo fibra,claro fibra,oi fibra,brisanet,algar,starlink",
+ "Marketing|Anúncios online":"meta ads,google ads,facebook ads,instagram ads,tiktok ads,linkedin ads,rd station,mailchimp,hotmart,kiwify",
+ "Tecnologia|Software & Assinaturas":"google workspace,microsoft 365,office 365,adobe,slack,zoom,trello,asana,hubspot,pipedrive,bling,tiny erp,omie,conta azul,contaazul,nuvemshop,shopify,tray,vtex,chatgpt,figma,clickup,monday,rd station",
+ "Tecnologia|Site & Domínio":"hostinger,godaddy,locaweb,hostgator,registro.br,registro br,kinghost,umbler,wix,wordpress",
+ "Financeiro|Tarifas & Maquininha":"stone,cielo,pagseguro,pag seguro,mercado pago,getnet,sumup,infinitepay,infinite pay,ton,rede,safrapay,pagbank,asaas"};
+for(const [B,T] of [[BRANDS,CATS],[BIZ_BRANDS,BIZ]])for(const k in B){const [c,sub]=k.split("|");T[c].s[sub]=(T[c].s[sub]?T[c].s[sub]+",":"")+B[k].split(",").filter(w=>w&&!w.includes("%")).join(",")}
+/* nome bonito da marca para a descrição */
+const BRAND_KW=new Set(Object.values(BRANDS).concat(Object.values(BIZ_BRANDS)).join(",").split(","));
+const BRAND_FIX={tim:"TIM",ifood:"iFood","i food":"iFood",bk:"BK","c&a":"C&A",cea:"C&A","c e a":"C&A",kfc:"KFC",cpfl:"CPFL",uci:"UCI",net:"NET",edp:"EDP",brt:"BRT",vlt:"VLT",cvc:"CVC",btg:"BTG",mcdonalds:"McDonald's","mc donalds":"McDonald's",mcdonald:"McDonald's",mequi:"McDonald's","pao de acucar":"Pão de Açúcar",assai:"Assaí",atacadao:"Atacadão",boticario:"O Boticário","o boticario":"O Boticário",raia:"Droga Raia","droga raia":"Droga Raia","99 pop":"99Pop","99pop":"99Pop","99 taxi":"99 Táxi","99food":"99Food","99 food":"99Food",comgas:"Comgás",liquigas:"Liquigás",habibs:"Habib's",bobs:"Bob's",dominos:"Domino's",applebees:"Applebee's","sao vicente":"São Vicente",nordestao:"Nordestão","magazine luiza":"Magazine Luiza",uber:"Uber","uber eats":"Uber Eats","ze delivery":"Zé Delivery",hbo:"HBO","hbo max":"HBO Max",smartfit:"Smart Fit",sulamerica:"SulAmérica","sul america":"SulAmérica",ccaa:"CCAA",cna:"CNA",sky:"Sky",gbarbosa:"GBarbosa",supernosso:"Super Nosso",kabum:"KaBuM!",tokstok:"Tok&Stok","tok stok":"Tok&Stok",madeiramadeira:"MadeiraMadeira","madeira madeira":"MadeiraMadeira",icloud:"iCloud",chatgpt:"ChatGPT",youcom:"Youcom",petlove:"Petlove","pet love":"Petlove",doghero:"DogHero","dog hero":"DogHero",cobasi:"Cobasi",gympass:"Gympass",totalpass:"TotalPass","ingresso.com":"Ingresso.com","ingresso com":"Ingresso.com","123milhas":"123milhas","123 milhas":"123milhas",clickbus:"ClickBus","click bus":"ClickBus",indriver:"inDrive","in driver":"inDrive",indrive:"inDrive",pagseguro:"PagSeguro","pag seguro":"PagSeguro",infinitepay:"InfinitePay","infinite pay":"InfinitePay",pagbank:"PagBank",sumup:"SumUp",xp:"XP"};
+function brandName(kw){let k=kw.replace(/^(no|na|do|da|a|o|pra|pro|num|numa|conta da|conta do|plano|corrida da|corrida de|uma|posto|passagem|voo|mercado|supermercado|hiper|minuto)\s+/,"").replace(/\s+(celular|controle|pos|empresas|internet|fibra|tv|linhas|supermercado|hortifruti|hiper|mercado|express)$/,"");
+ if(BRAND_FIX[kw])return BRAND_FIX[kw];if(BRAND_FIX[k])return BRAND_FIX[k];
+ return k.split(" ").map((w,i)=>i&&/^(de|da|do|das|dos|e)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(" ")}
 /* frases que indicam de que lado é o lançamento */
 const BIZ_MARK=/(^|\s)(da empresa|pra empresa|para a empresa|para empresa|na empresa|do negocio|pro negocio|da loja|pra loja|do escritorio|pro escritorio|cnpj|pj|conta pj|do mei|da firma|pra firma|empresarial)(\s|$)/;
 const PES_MARK=/(^|\s)(pessoal|particular|pra mim|pra casa|da casa|meu proprio|minha propria)(\s|$)/;
@@ -111,8 +161,9 @@ const CURSET=new Set(CUR.split("|"));
 const IN_STRONG=/(^|\s)(recebi|receber|recebendo|recebido|recebida|ganhei|ganhar|ganhando|caiu|cairam|entrou|entraram|me pagaram|me pagou|me transferiu|me transferiram|me mandou|me mandaram|me deu|me deram|me devolveram|vendi|rendeu|renderam|lucrei|faturei|embolsei)(\s|$)/;
 const OUT_VERB=/(^|\s)(gastei|gastar|gastando|paguei|pagar|pagando|comprei|comprar|transferi|mandei|doei|investi|apliquei|torrei)(\s|$)/;
 const IN_WEAK=/(^|\s)(salario|extra|bonus|bonificacao|13o|decimo terceiro|plr|comissao|gorjeta|reembolso|restituicao|cashback|estorno|mesada|freela|dividendos?|rendimento)(\s|$)/;
-const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
-const STOP=new Set("me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
+const AT_STORE=/(^|\s)(no|na|do|da|pro|pra|num|numa) (extra|oba|dia)(\s|$)/;
+const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":AT_STORE.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
+const STOP=new Set("oi ola opa lax ei entao tipo ai aí me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
 
 const norm=s=>s.replace(/(\d)\s*[ºo°]/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -158,7 +209,7 @@ function classify(t,tipo,conta){
   const kws=tree[c].s[s];if(!kws)continue;
   for(const kw of kws.split(",")){
    const ek=kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-   if(new RegExp("(^|[^a-z0-9])"+ek+(kw.length<=4?"(s|es)?($|[^a-z0-9])":"")).test(t)&&(!best||kw.length>best.sc))best={c,s,sc:kw.length,kw}}}
+   if(new RegExp("(^|[^a-z0-9])"+ek+(kw.length<=4?"(s|es)?($|[^a-z0-9])":"")).test(t)&&(!best||kw.length>best.sc||(kw.length==best.sc&&BRAND_KW.has(kw))))best={c,s,sc:kw.length,kw}}}
  return best||(tipo=="receita"?(conta=="empresa"?{c:"Faturamento",s:"Outras receitas"}:{c:"Receitas",s:"Outras receitas"}):{c:"Outros",s:"A classificar"})}
 
 function describe(orig,fallback){
@@ -179,9 +230,41 @@ function parse(orig,contaPadrao){
  const t=wordsToDigits(n);
  const tipo=tipoDe(" "+t+" ");
  const conta=contaPadrao===false?"pessoal":contaDe(" "+t+" ",contaPadrao);
- const val=findAmount(t);const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
+ const t9=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length>1?t.replace(/(^|\s)99\s?(pop|taxi|food|moto)\b/g," noventaenove$2").replace(/(^|\s)(da|de|na|uma|um) 99(?=\s|$)/g," $2 noventaenove").replace(/\b123 ?milhas\b/g,"centoevintetresmilhas"):t;
+ const val=findAmount(t9);const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=/\banteontem\b/.test(t)?today(2):/\bontem\b/.test(t)?today(1):today();
- return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig.replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta}}
+ return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig.replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
+
+
+/* ---------- vários lançamentos numa frase só: "30 no almoço, 20 de uber e 15 no café" ---------- */
+const DIA_RE=/\b(?:todo\s+|no\s+)?dia\s+(\d{1,2}|um|dois|tres|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte(?:\s+e\s+\w+)?|trinta(?:\s+e\s+um)?)\b/i;
+const hasAmount=s=>findAmount(wordsToDigits(norm(s.replace(new RegExp(DIA_RE.source,"gi")," ")).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")))!=null;
+function splitMany(orig,{carry=true}={}){
+ const SEP=/(\s*;\s*|,\s+|\s+(?:e também|e tambem|e mais|e depois|e aí|e ai|e|mais|depois|também|tambem|aí)\s+)/i;
+ const raw=orig.trim().split(SEP),NW=w=>w in NUM||w=="mil";
+ // junta de volta o "e" que faz parte do número: "trinta e cinco", "50 reais e 30 centavos"
+ const bits=[raw[0]];
+ for(let i=1;i<raw.length;i+=2){
+  const sep=raw[i],right=raw[i+1]||"",left=bits[bits.length-1];
+  const lw=norm(left).split(/\s+/).pop(),rw=norm(right).split(/\s+/);
+  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||"")))
+  if(glue||!right.trim())bits[bits.length-1]=left+sep+right;else bits.push(sep,right)}
+ // pedaços sem valor grudam no próximo (ou no anterior, se for o último)
+ const g=[];let pend="";
+ for(let i=0;i<bits.length;i+=2){const txt=pend+bits[i];
+  if(hasAmount(bits[i])){g.push(txt);pend=""}else pend=txt+(bits[i+1]||" ")}
+ if(pend.trim()){if(g.length)g[g.length-1]+=" "+bits[bits.length-2]?.trim()+" "+pend.replace(/\s+$/,"").replace(/^\s+/,"");else g.push(pend.trim())}
+ const out=g.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ if(out.length<2||!carry)return out;
+ // o que vale pra frase inteira passa adiante: verbo ("gastei"), data ("ontem") e conta ("da empresa")
+ let verb="",when="",mark="";
+ return out.map(x=>{const n=" "+norm(x)+" ";
+  const vm=IN_STRONG.test(n)||OUT_VERB.test(n);
+  if(vm){const m=n.match(IN_STRONG)||n.match(OUT_VERB);verb=m[2]}
+  else if(verb&&!AT_STORE.test(n))x=verb+" "+x;
+  const wm=n.match(/\s(anteontem|ontem|hoje)\s/);if(wm)when=wm[1];else if(when&&when!="hoje")x+=" "+when;
+  const bm=n.match(BIZ_MARK)||n.match(PES_MARK);if(bm)mark=bm[2];else if(mark)x+=" "+mark;
+  return x})}
 
 
 /* ---------- conversa: perguntas e papo que não são lançamentos ---------- */
