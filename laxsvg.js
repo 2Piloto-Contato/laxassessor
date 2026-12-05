@@ -1,0 +1,109 @@
+/* Laxassessor: o Lax em SVG com reações animadas por GSAP.
+   Usado no Lax pequeno da planilha e como reserva quando o 3D não está disponível.
+   API: const lax = LaxSVG(svgElement); lax.react("happy"|"celebrate"|"worried"|"confused"); lax.press(); lax.release(); lax.look(x,y) */
+(function () {
+  const GOO2 = "M40 250 C16 250 24 212 40 196 C38 118 84 52 156 54 C226 56 266 122 260 196 C276 212 284 250 258 250 C238 250 240 242 224 242 C208 244 204 252 186 250 C168 248 168 246 150 246 C130 246 134 252 114 250 C94 248 92 244 76 244 C60 244 64 250 40 250 Z";
+  const SMILE = "M136 186 Q150 200 164 186", BIG = "M130 182 Q150 214 170 182",
+        FROWN = "M138 196 Q150 184 162 196", FLAT = "M138 191 Q150 191 162 191";
+
+  window.laxSvgMarkup = function (suffix) {
+    const g = "gel" + suffix, s = "shine" + suffix;
+    return `<svg viewBox="0 0 300 280" aria-hidden="true" class="laxsvg">
+ <defs>
+  <radialGradient id="${g}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#8fe0a6"/><stop offset=".55" stop-color="#22a457"/><stop offset="1" stop-color="#0b6b33"/></radialGradient>
+  <radialGradient id="${s}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse class="shadow" cx="150" cy="258" rx="112" ry="14" fill="#271d3a" opacity=".13"/>
+ <g class="body">
+  <path class="goo" fill="url(#${g})" d="M44 250 C20 250 26 214 40 196 C36 120 78 54 150 54 C222 54 264 120 260 196 C274 214 280 250 256 250 C236 250 236 238 222 240 C206 242 206 256 186 254 C168 252 170 242 150 242 C130 242 132 254 112 254 C92 256 92 242 76 240 C62 238 62 250 44 250 Z"/>
+  <ellipse cx="108" cy="104" rx="30" ry="16" opacity=".55" fill="url(#${s})" transform="rotate(-28 108 104)"/>
+  <circle cx="210" cy="96" r="7" fill="#fff" opacity=".6"/>
+  <g class="eyes">
+   <ellipse cx="118" cy="150" rx="13" ry="18" fill="#1d1430"/><ellipse cx="182" cy="150" rx="13" ry="18" fill="#1d1430"/>
+   <circle cx="123" cy="143" r="5" fill="#fff"/><circle cx="187" cy="143" r="5" fill="#fff"/>
+  </g>
+  <ellipse cx="96" cy="182" rx="14" ry="8" fill="#ff8fa3" opacity=".45"/><ellipse cx="204" cy="182" rx="14" ry="8" fill="#ff8fa3" opacity=".45"/>
+  <path class="mouth" d="${SMILE}" stroke="#1d1430" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path class="sweat" d="M236 96 Q246 114 236 122 Q226 114 236 96Z" fill="#9fdcff" stroke="#5bb7e8" stroke-width="2" opacity="0"/>
+ </g>
+ <text class="ques" x="244" y="64" font-size="54" font-family="'Baloo 2',sans-serif" font-weight="800" fill="#8a5cf6" opacity="0">?</text>
+</svg>`;
+  };
+
+  /* confete de estrelinhas em volta de um elemento (DOM, funciona com SVG e com 3D) */
+  window.laxBurst = function (el) {
+    const g = window.gsap; if (!g || !el) return;
+    const cols = ["#ff6461", "#f2b705", "#38c7a3", "#8a5cf6", "#ff8fa3", "#3d7bff"];
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement("i"); d.className = "confetti";
+      d.style.background = cols[i % cols.length]; el.appendChild(d);
+      const a = Math.PI * 2 * i / 16 + Math.random() * .3, r = 110 + Math.random() * 70;
+      g.fromTo(d, { x: 0, y: 0, scale: .4, opacity: 1, rotation: 0 },
+        { x: Math.cos(a) * r, y: Math.sin(a) * r - 40, scale: 1, rotation: 360 * Math.random(), opacity: 0,
+          duration: 1.1 + Math.random() * .4, ease: "power2.out", onComplete: () => d.remove() });
+    }
+  };
+
+  window.LaxSVG = function (svg) {
+    const g = window.gsap, q = s => svg.querySelector(s);
+    const body = q(".body"), eyes = q(".eyes"), mouth = q(".mouth"), sweat = q(".sweat"), ques = q(".ques"), shadow = q(".shadow");
+    const api = { react() {}, press() {}, release() {}, look() {}, listen() {} };
+    if (!g) return api;                      // sem GSAP: fica só a animação em CSS
+    svg.classList.add("gs");
+    g.set(body, { transformOrigin: "150px 250px" });
+    g.set(eyes, { transformOrigin: "150px 150px" });
+    g.set(ques, { transformOrigin: "256px 50px" });
+    const idle = g.to(body, { scaleY: .96, scaleX: 1.04, skewX: 1.5, duration: 1.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    g.to(q(".goo"), { attr: { d: GOO2 }, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });   // escorre devagar
+    (function blink() {
+      g.to(eyes, { scaleY: .1, duration: .07, yoyo: true, repeat: 1, ease: "power1.in",
+        onComplete: () => g.delayedCall(2 + Math.random() * 4, blink) });
+    })();
+    let timer = null;
+    const mouthTo = (d, back) => {
+      g.to(mouth, { attr: { d }, duration: .25, ease: "power2.out" });
+      clearTimeout(timer); if (back) timer = setTimeout(() => g.to(mouth, { attr: { d: SMILE }, duration: .4 }), back);
+    };
+    const land = () => g.timeline()
+      .to(body, { scaleY: .84, scaleX: 1.14, duration: .08, ease: "power2.out" })
+      .to(body, { scaleY: 1, scaleX: 1, duration: .7, ease: "elastic.out(1,.35)" });
+
+    api.react = kind => {
+      idle.pause(); g.killTweensOf(body, "x,y,rotation");
+      const done = () => { g.set(body, { x: 0, y: 0, rotation: 0 }); idle.restart() };
+      if (kind === "happy") {
+        mouthTo(BIG, 1600);
+        g.timeline({ onComplete: done })
+          .to(body, { y: -26, scaleY: 1.08, scaleX: .94, duration: .2, ease: "power2.out" })
+          .to(body, { y: 0, scaleY: 1, scaleX: 1, duration: .2, ease: "power2.in" }).add(land());
+        g.to(shadow, { attr: { rx: 90 }, duration: .2, yoyo: true, repeat: 1 });
+      } else if (kind === "celebrate") {
+        mouthTo(BIG, 2200); window.laxBurst(svg.parentElement);
+        g.timeline({ onComplete: done })
+          .to(body, { y: -64, scaleY: 1.1, scaleX: .92, duration: .3, ease: "power2.out" })
+          .to(body, { rotation: 360, duration: .55, ease: "power2.inOut", transformOrigin: "150px 160px" }, 0)
+          .to(body, { y: 0, scaleY: 1, scaleX: 1, duration: .25, ease: "power2.in" }).add(land())
+          .to(body, { y: -20, duration: .15, ease: "power2.out" }, "-=.45").to(body, { y: 0, duration: .15, ease: "power2.in" });
+        g.to(shadow, { attr: { rx: 70 }, duration: .3, yoyo: true, repeat: 1 });
+      } else if (kind === "worried") {
+        mouthTo(FROWN, 2600);
+        g.fromTo(body, { x: -5 }, { x: 5, duration: .06, repeat: 9, yoyo: true, ease: "sine.inOut", onComplete: done });
+        g.fromTo(sweat, { opacity: 0, y: -6 }, { opacity: 1, y: 6, duration: .5, ease: "power1.in" });
+        g.to(sweat, { opacity: 0, duration: .4, delay: 2.2 });
+        g.to(eyes, { scaleX: .85, duration: .2, yoyo: true, repeat: 1, repeatDelay: 2 });
+      } else if (kind === "confused") {
+        mouthTo(FLAT, 2000);
+        g.timeline({ onComplete: done })
+          .to(body, { rotation: -9, duration: .35, ease: "back.out(2)" })
+          .to(body, { rotation: 0, duration: .6, delay: 1.4, ease: "elastic.out(1,.4)" });
+        g.fromTo(ques, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(3)" });
+        g.to(ques, { opacity: 0, duration: .3, delay: 1.8 });
+      }
+    };
+    api.press = () => { idle.pause(); g.to(body, { scaleY: .82, scaleX: 1.16, duration: .12, ease: "power2.out" }) };
+    api.release = () => g.to(body, { scaleY: 1, scaleX: 1, duration: .8, ease: "elastic.out(1.1,.3)", onComplete: () => idle.restart() });
+    api.look = (x, y) => g.to(eyes, { x: x * 8, y: y * 6, duration: .3, overwrite: "auto" });
+    api.listen = on => idle.timeScale(on ? 3 : 1);
+    return api;
+  };
+})();

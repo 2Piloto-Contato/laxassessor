@@ -1,0 +1,23 @@
+# Laxassessor
+
+Gestor financeiro por voz. Você toca no **Lax** (uma gosminha verde), fala o que gastou, e ele anota e organiza tudo numa planilha por categoria.
+
+> "Gastei 20 reais numa barrinha de whey" → R$ 20,00 · Saúde › Suplementos
+
+## Como usar no celular
+- **Android:** abra o link no Chrome, toque no Lax e permita o microfone. Para instalar: menu ⋮ → *Adicionar à tela inicial*.
+- **iPhone:** abra no Safari (com Siri/Ditado ativado nos Ajustes).
+
+## Arquivos
+| Arquivo | O que faz |
+|---|---|
+| `index.html` | Telas do app: início com o Lax e a planilha editável |
+| `parser.js` | O "cérebro": entende frases em português (valor, tipo, categoria, data) |
+| `lax3d.js` | Lax 3D interativo (Three.js) com física de geleia |
+| `laxsvg.js` | Lax 2D com reações animadas (GSAP); usado na planilha e como reserva |
+| `manifest.json`, `icon-*.png` | Permitem instalar como app |
+| `art/` | Arte renderizada no Blender: Lax transparente, ícone, splash e post |
+| `blender/lax.py` | Modelo e render do Lax no Blender (`pip install bpy`, depois `python3 blender/lax.py art 160`) |
+| `blender/compose.js` | Monta ícone, splash e post a partir do render (Playwright) |
+
+Por enquanto os dados ficam salvos só no navegador do aparelho.
