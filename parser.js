@@ -52,18 +52,28 @@ const CATS = {
  "Doações":{c:"#9bbf2a",s:{"Doações":"doacao,dizimo,oferta,vaquinha"}},
  "Outros":{c:"#a99fbd",s:{"A classificar":""}}
 };
-const INC = {"Receitas":{c:"#14a37f",s:{
- "Salário":"salario,holerite,pagamento","Freelas & Serviços":"freela,freelance,job,servico,cliente",
- "Vendas":"vendi,venda","Pix & Transferências":"pix,transferencia",
- "Rendimentos":"rendimento,rendeu,dividendo","Presentes recebidos":"presente","Outras receitas":""}}};
+const INC = {"Receitas":{c:"#0f7a3c",s:{
+ "Salário":"salario,holerite,contracheque,pagamento do mes,vale,adiantamento",
+ "Extras & Bônus":"extra,extras,bonus,bonificacao,13o,decimo terceiro,plr,participacao nos lucros,comissao,gorjeta,premio,hora extra,ferias",
+ "Freelas & Serviços":"freela,freelance,job,bico,servico,cliente,trampo",
+ "Vendas":"vendi,venda,vendas",
+ "Pix & Transferências":"pix,transferencia,ted",
+ "Reembolsos":"reembolso,restituicao,cashback,estorno,devolveram,devolucao",
+ "Rendimentos":"rendimento,rendeu,renderam,dividendo,dividendos,juros",
+ "Presentes & Mesada":"presente,mesada,me deu,me deram",
+ "Outras receitas":""}}};
 
 const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
 const CUR="reais|real|rs|conto|contos|pila|pilas|pratas|mangos|reau";
 const CURSET=new Set(CUR.split("|"));
-const INCOME=/(^|\s)(recebi|ganhei|caiu|entrou|entraram|me pagaram|me pagou|me transferiu|vendi|rendeu|salario)(\s|$)/;
-const STOP=new Set("eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
+/* dinheiro entrando: verbos fortes ganham de tudo; palavras como "extra" ou "salário" só valem se não houver verbo de gasto */
+const IN_STRONG=/(^|\s)(recebi|receber|recebendo|recebido|recebida|ganhei|ganhar|ganhando|caiu|cairam|entrou|entraram|me pagaram|me pagou|me transferiu|me transferiram|me mandou|me mandaram|me deu|me deram|me devolveram|vendi|rendeu|renderam|lucrei|faturei|embolsei)(\s|$)/;
+const OUT_VERB=/(^|\s)(gastei|gastar|gastando|paguei|pagar|pagando|comprei|comprar|transferi|mandei|doei|investi|apliquei|torrei)(\s|$)/;
+const IN_WEAK=/(^|\s)(salario|extra|bonus|bonificacao|13o|decimo terceiro|plr|comissao|gorjeta|reembolso|restituicao|cashback|estorno|mesada|freela|dividendos?|rendimento)(\s|$)/;
+const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
+const STOP=new Set("me pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
 
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const norm=s=>s.replace(/(\d)\s*[ºo°]/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const today=(d=0)=>{const t=new Date();t.setDate(t.getDate()-d);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
@@ -111,7 +121,7 @@ function classify(t,tipo){
 
 function describe(orig,fallback){
  let s=" "+orig.toLowerCase().replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")+" ";
- s=s.replace(/r\$\s*/g," ").replace(/\d[\d.,]*/g," ").replace(new RegExp("\\s("+CUR+"|centavos?|mil|três|"+Object.keys(NUM).join("|")+")(?=\\s)","g")," ");
+ s=s.replace(/(^|\s)13\s*(º|°|o)(?=\s|$)/g," décimo terceiro ").replace(/r\$\s*/g," ").replace(/\d[\d.,]*\s*[ºª°]?/g," ").replace(new RegExp("\\s("+CUR+"|centavos?|mil|três|"+Object.keys(NUM).join("|")+")(?=\\s)","g")," ");
  s=s.replace(/\s+/g," ");
  const trim=x=>{const w=x.split(" ").filter(Boolean);while(w.length&&STOP.has(norm(w[0])))w.shift();while(w.length&&STOP.has(norm(w[w.length-1])))w.pop();return w.join(" ")};
  const first=s.trim().split(" ")[0]||"";
@@ -125,7 +135,27 @@ function describe(orig,fallback){
 function parse(orig){
  const n=norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ");
  const t=wordsToDigits(n);
- const tipo=INCOME.test(" "+t+" ")?"receita":"gasto";
+ const tipo=tipoDe(" "+t+" ");
  const val=findAmount(t);const cl=classify(t,tipo);
  const data=/\banteontem\b/.test(t)?today(2):/\bontem\b/.test(t)?today(1):today();
  return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig,cl.s),data}}
+
+
+/* ---------- conversa: perguntas e papo que não são lançamentos ---------- */
+function intent(orig){
+ const t=" "+norm(orig).replace(/[!?.,;:]/g," ").replace(/\s+/g," ").trim()+" ";
+ const words=t.trim().split(" ").length;
+ const period=/ hoje /.test(t)?"hoje":/ ontem /.test(t)?"ontem":/ semana /.test(t)?"semana":/ ano /.test(t)?"ano":"mes";
+ const catIn=()=>{const c=classify(wordsToDigits(t.replace(/quanto|gastei|gasto|eu|ja|esse|este|mes|semana|hoje|ontem|ano|com|no|na|em/g," ")),"gasto");return c.c=="Outros"?null:c};
+ if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn()};
+ if(/ quanto (eu )?(ja )?(recebi|ganhei|entrou|caiu) /.test(t))return{kind:"earned",period};
+ if(/ (meu saldo|qual (e |o )?(o )?saldo|quanto (me )?sobrou|como (estao|tao|anda|andam) (as )?(minhas )?(contas|financas)) /.test(t))return{kind:"balance",period};
+ if(/ (maior gasto|onde (eu )?mais gastei|com (o )?que (eu )?mais gastei|no que (eu )?mais gastei) /.test(t))return{kind:"biggest",period};
+ if(/\d/.test(t))return null;
+ if(/ (o que (voce|vc) faz|como (voce |vc )?funciona|me ajuda|ajuda) /.test(t))return{kind:"help"};
+ if(/ (obrigad|valeu|brigad|agradeco)/.test(t))return{kind:"thanks"};
+ if(/ (te amo|voce e (fofo|lindo|demais|incrivel)|gosto de voce|lindinho|fofinho) /.test(t))return{kind:"love"};
+ if(/ (tchau|ate mais|ate logo|ate amanha|fui) /.test(t)&&words<=4)return{kind:"bye"};
+ if(/ (tudo bem|tudo bom|como (voce |vc )?(esta|ta|vai)|beleza) /.test(t)&&words<=6)return{kind:"howareyou"};
+ if(/^ (oi|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|hey|salve|oie|oii)/.test(t)&&words<=4)return{kind:"hello"};
+ return null}

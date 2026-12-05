@@ -1,9 +1,26 @@
-/* Laxassessor: o Lax em 3D (Three.js), com física de geleia.
+/* Laxassessor: o Lax em 3D (Three.js), com física de geleia e rosto expressivo.
    Apertar afunda onde o dedo toca; soltar faz ele balançar; arrastar estica e inclina.
-   Se der certo, define window.lax3d com a mesma API do LaxSVG e esconde o SVG. */
+   Rosto: sobrancelhas, olhos (normal, ^^, coração, sonolento) e uma boca que abre e fala.
+   Se der certo, define window.lax3d (react, express, listen, setScene) e esconde o SVG. */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+
+/* expressões: forma da boca, sobrancelhas e olhos */
+const EXPR = {
+  neutral:   { w: .15, curve: .7,  open: 0,   round: 0,  raise: 0,    tilt: -.05, eyeS: 1,    eyes: "normal", cheek: .8 },
+  happy:     { w: .19, curve: 1,   open: .35, round: 0,  raise: .025, tilt: -.05, eyeS: 1,    eyes: "normal", cheek: 1 },
+  joy:       { w: .21, curve: 1,   open: .75, round: 0,  raise: .045, tilt: -.1,  eyeS: 1,    eyes: "arc",    cheek: 1 },
+  love:      { w: .17, curve: 1,   open: .25, round: 0,  raise: .03,  tilt: .1,   eyeS: 1,    eyes: "heart",  cheek: 1 },
+  surprised: { w: .08, curve: 0,   open: .85, round: 1,  raise: .08,  tilt: 0,    eyeS: 1.22, eyes: "normal", cheek: .6 },
+  worried:   { w: .13, curve: -.7, open: .12, round: 0,  raise: .03,  tilt: .38,  eyeS: .9,   eyes: "normal", cheek: .5 },
+  sad:       { w: .13, curve: -1,  open: 0,   round: 0,  raise: .01,  tilt: .45,  eyeS: .85,  eyes: "normal", cheek: .4, lookY: -.6 },
+  confused:  { w: .11, curve: -.15, open: .06, round: 0, raise: .02,  tilt: -.2,  eyeS: 1,    eyes: "normal", cheek: .6, asym: .07 },
+  thinking:  { w: .07, curve: 0,   open: .18, round: .7, raise: .02,  tilt: 0,    eyeS: 1,    eyes: "normal", cheek: .6, asym: .06, lookX: .7, lookY: .7 },
+  sleepy:    { w: .1,  curve: .3,  open: .05, round: 0,  raise: -.02, tilt: 0,    eyeS: 1,    eyes: "half",   cheek: .6 },
+  proud:     { w: .2,  curve: 1,   open: 0,   round: 0,  raise: .03,  tilt: -.12, eyeS: 1,    eyes: "arc",    cheek: 1 },
+  listening: { w: .09, curve: .3,  open: .12, round: .5, raise: .045, tilt: .05,  eyeS: 1.08, eyes: "normal", cheek: .8 }
+};
 
 function init() {
   const box = document.getElementById("laxBox");
@@ -18,10 +35,10 @@ function init() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  cam.position.set(0, 1.65, 6.9); cam.lookAt(0, 1.05, 0);
+  cam.position.set(0, 1.75, 7.3); cam.lookAt(0, 1.12, 0);
   const key = new THREE.DirectionalLight(0xfff4ea, 1.6); key.position.set(-3, 5, 5); scene.add(key);
   const rim = new THREE.DirectionalLight(0xc9fff0, 1.4); rim.position.set(2, 3, -4); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9ccf7, 0.6));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd9ccf7, 0.6); scene.add(hemi);
 
   /* ---------- corpo: mesmo perfil usado no Blender ---------- */
   const prof = [[0, 0.03]];
@@ -51,13 +68,13 @@ function init() {
   /* sombra suave no chão */
   const sc = document.createElement("canvas"); sc.width = sc.height = 128;
   const sx = sc.getContext("2d"), grd = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grd.addColorStop(0, "rgba(39,29,58,.45)"); grd.addColorStop(1, "rgba(39,29,58,0)");
+  grd.addColorStop(0, "rgba(20,16,30,.5)"); grd.addColorStop(1, "rgba(20,16,30,0)");
   sx.fillStyle = grd; sx.fillRect(0, 0, 128, 128);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; scene.add(shadow);
 
-  /* ---------- rosto, colado na superfície ---------- */
+  /* ---------- rosto: cada peça é um "adesivo" preso a um ponto da superfície ---------- */
   body.updateMatrixWorld();
   const ray = new THREE.Raycaster();
   const surf = (x, y) => {
@@ -65,60 +82,164 @@ function init() {
     const h = ray.intersectObject(body)[0];
     return h ? { p: h.point.clone(), n: h.face.normal.clone().normalize() } : { p: new THREE.Vector3(x, y, 1), n: new THREE.Vector3(0, 0, 1) };
   };
-  const parts = [], Z = new THREE.Vector3(0, 0, 1), sph = new THREE.SphereGeometry(1, 32, 16);
-  const eyeM = new THREE.MeshPhysicalMaterial({ color: 0x120c22, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.25 });
+  const Z = new THREE.Vector3(0, 0, 1), sph = new THREE.SphereGeometry(1, 32, 16);
+  const anchors = [];                                    // {o, a(ponto na superfície), b(posição base)}
+  const anchorAt = (x, y, off) => {
+    const s = surf(x, y), o = new THREE.Object3D();
+    o.position.copy(s.p).addScaledVector(s.n, off); o.quaternion.setFromUnitVectors(Z, s.n); lax.add(o);
+    anchors.push({ o, a: s.p.clone(), b: o.position.clone() }); return o;
+  };
+  const dark = 0x150d24;
+  const eyeM = new THREE.MeshPhysicalMaterial({ color: dark, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.25 });
   const whiteM = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const cheekM = new THREE.MeshBasicMaterial({ color: 0xff7b98, transparent: true, opacity: 0.9 });
-  const decal = (anchor, at, n, s, m, kind) => {
-    const o = new THREE.Mesh(sph, m); o.scale.set(...s); o.position.copy(at);
-    o.quaternion.setFromUnitVectors(Z, n); lax.add(o);
-    parts.push({ o, a: anchor.clone(), b: at.clone(), s: s.slice(), kind }); return o;
-  };
+  const darkM = new THREE.MeshBasicMaterial({ color: dark });
+  const heartM = new THREE.MeshBasicMaterial({ color: 0xff3d6e, side: THREE.DoubleSide });
+  const cheekM = new THREE.MeshBasicMaterial({ color: 0xff7b98, transparent: true, opacity: 0.8 });
+  const mesh = (g, m, parent, s, p) => { const o = new THREE.Mesh(g, m); if (s) o.scale.set(...s); if (p) o.position.set(...p); parent.add(o); return o };
+
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo(0, -0.11);
+  heartShape.bezierCurveTo(-0.02, -0.07, -0.15, -0.02, -0.15, 0.05);
+  heartShape.bezierCurveTo(-0.15, 0.12, -0.06, 0.14, 0, 0.07);
+  heartShape.bezierCurveTo(0.06, 0.14, 0.15, 0.12, 0.15, 0.05);
+  heartShape.bezierCurveTo(0.15, -0.02, 0.02, -0.07, 0, -0.11);
+  const heartGeo = new THREE.ShapeGeometry(heartShape, 12);
+  const arcGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(
+    Array.from({ length: 9 }, (_, i) => { const x = -0.12 + 0.24 * i / 8; return new THREE.Vector3(x, 0.07 * (1 - (x / 0.12) ** 2) - 0.03, 0.02) })), 24, 0.028, 8, false);
+  const halfGeo = new THREE.CapsuleGeometry(0.03, 0.18, 4, 8); halfGeo.rotateZ(Math.PI / 2);
+
+  const eyes = [], brows = [], cheeks = [];
   for (const side of [-1, 1]) {
-    const e = surf(0.40 * side + 0.03, 1.28);
-    decal(e.p, e.p, e.n, [0.15, 0.21, 0.07], eyeM, "eye");
-    decal(e.p, e.p.clone().addScaledVector(e.n, 0.06).add(new THREE.Vector3(0.05, 0.08, 0)), e.n, [0.065, 0.065, 0.02], whiteM, "eye");
-    decal(e.p, e.p.clone().addScaledVector(e.n, 0.06).add(new THREE.Vector3(-0.05, -0.08, 0)), e.n, [0.03, 0.03, 0.01], whiteM, "eye");
-    const c = surf(0.72 * side + 0.02, 0.98);
-    decal(c.p, c.p.clone().addScaledVector(c.n, 0.006), c.n, [0.17, 0.10, 0.02], cheekM, "cheek");
+    const ea = anchorAt(0.40 * side + 0.03, 1.28, 0);
+    const inner = new THREE.Group(); ea.add(inner);
+    const ball = new THREE.Group(); inner.add(ball);
+    mesh(sph, eyeM, ball, [0.15, 0.21, 0.07]);
+    mesh(sph, whiteM, ball, [0.065, 0.065, 0.02], [0.05, 0.08, 0.06]);
+    mesh(sph, whiteM, ball, [0.03, 0.03, 0.01], [-0.05, -0.08, 0.06]);
+    const arc = mesh(arcGeo, darkM, inner); arc.visible = false;
+    const heart = mesh(heartGeo, heartM, inner, [1.25, 1.25, 1], [0, 0, 0.05]); heart.visible = false;
+    const half = mesh(halfGeo, darkM, inner, null, [0, -0.02, 0.03]); half.visible = false;
+    eyes.push({ inner, ball, arc, heart, half, side });
+    const ba = anchorAt(0.40 * side + 0.03, 1.57, 0.01);
+    const brow = mesh(new THREE.CapsuleGeometry(0.024, 0.15, 4, 8).rotateZ(Math.PI / 2), darkM, ba);
+    brows.push({ o: brow, side });
+    const ca = anchorAt(0.72 * side + 0.02, 0.98, 0.006);
+    cheeks.push(mesh(sph, cheekM, ca, [0.17, 0.10, 0.02]));
   }
-  const mouthM = new THREE.MeshBasicMaterial({ color: 0x1a1230 });
-  const mouths = {}, mc = surf(0.02, 0.99);
-  const mkMouth = (name, f, r) => {
-    const pts = [];
-    for (let k = 0; k <= 10; k++) { const x = -0.17 + 0.34 * k / 10, s = surf(x + 0.02, f(x)); pts.push(s.p.addScaledVector(s.n, 0.012)) }
-    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, r, 8, false), mouthM);
-    m.visible = name === "smile"; lax.add(m); mouths[name] = m;
-    parts.push({ o: m, a: mc.p.clone(), b: new THREE.Vector3(), s: null, kind: "mouth" });
+
+  /* boca: forma 2D reconstruída a cada mudança (sorriso, tristeza, aberta, "O") */
+  const ma = anchorAt(0.02, 0.98, 0.018);
+  const mouthM = new THREE.MeshBasicMaterial({ color: 0x2b0b1c, side: THREE.DoubleSide });
+  const tongueM = new THREE.MeshBasicMaterial({ color: 0xff6f8e, side: THREE.DoubleSide });
+  const mouth = mesh(new THREE.BufferGeometry(), mouthM, ma);
+  const tongue = mesh(new THREE.BufferGeometry(), tongueM, ma, null, [0, 0, 0.003]);
+  let lastKey = "";
+  function buildMouth(w, curve, open, round, asym) {
+    const key = [w, curve, open, round, asym].map(v => v.toFixed(3)).join();
+    if (key === lastKey) return; lastKey = key;
+    const N = 20, top = [], bot = [];
+    const rx = 0.055 + open * 0.025, ry = 0.025 + open * 0.07, cy = -0.035 * open;
+    for (let i = 0; i <= N; i++) {
+      const u = -1 + 2 * i / N, b = 1 - u * u, a = Math.PI * (1 - i / N);
+      const tilt = asym * u;
+      let xt = u * w, yt = -curve * 0.055 * b + tilt;
+      let yb = yt - (0.02 + open * 0.15) * Math.pow(b, 0.7);
+      const ex = Math.cos(a) * rx, eyt = Math.sin(a) * ry + cy, eyb = -Math.sin(a) * ry + cy;
+      top.push([xt + (ex - xt) * round, yt + (eyt - yt) * round]);
+      bot.push([xt + (ex - xt) * round, yb + (eyb - yb) * round]);
+    }
+    const sh = new THREE.Shape();
+    sh.moveTo(...top[0]); for (const p of top.slice(1)) sh.lineTo(...p);
+    for (const p of bot.slice().reverse()) sh.lineTo(...p);
+    mouth.geometry.dispose(); mouth.geometry = new THREE.ShapeGeometry(sh);
+    tongue.visible = open > 0.3;
+    if (tongue.visible) {
+      const ts = new THREE.Shape(), i0 = Math.round(N * 0.22), i1 = N - i0, hump = 0.045 * open;
+      ts.moveTo(bot[i0][0], bot[i0][1] + 0.004);
+      for (let i = i0 + 1; i <= i1; i++) ts.lineTo(bot[i][0], bot[i][1] + 0.004);
+      for (let i = i1; i >= i0; i--) { const u = (i - N / 2) / (N / 2 - i0); ts.lineTo(bot[i][0], bot[i][1] + 0.004 + hump * (1 - u * u)) }
+      tongue.geometry.dispose(); tongue.geometry = new THREE.ShapeGeometry(ts);
+    }
+  }
+
+  /* ---------- acessórios dos cenários ---------- */
+  const topS = (() => { ray.set(new THREE.Vector3(0.05, 6, 0), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(body)[0]; return h ? h.point.clone() : new THREE.Vector3(0.05, 2.02, 0) })();
+  const accA = new THREE.Object3D(); accA.position.copy(topS); lax.add(accA);
+  anchors.push({ o: accA, a: topS.clone(), b: topS.clone() });
+  const std = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const ACC = {
+    praia() {
+      const g = new THREE.Group(), straw = std(0xe9c77b, 0.85);
+      mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.035, 48), straw, g, null, [0, 0.0, 0]);
+      const crown = mesh(new THREE.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), straw, g, [1, 0.75, 1]);
+      crown.position.y = 0.0;
+      mesh(new THREE.CylinderGeometry(0.505, 0.505, 0.11, 40, 1, true), std(0xe2553f, 0.5), g, null, [0, 0.07, 0]);
+      g.rotation.z = -0.16; g.rotation.x = 0.08; g.position.set(0.02, -0.12, 0); return g;
+    },
+    cofre() {
+      const g = new THREE.Group(), blk = std(0x1c1b24, 0.45), gold = new THREE.MeshStandardMaterial({ color: 0xe8b636, metalness: 0.8, roughness: 0.3 });
+      mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.035, 40), blk, g);
+      mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.56, 40), blk, g, null, [0, 0.29, 0]);
+      mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.09, 40, 1, true), gold, g, null, [0, 0.08, 0]);
+      g.rotation.z = 0.14; g.position.set(0.05, -0.08, 0); return g;
+    },
+    noite() {
+      const g = new THREE.Group(), blue = std(0x3b5bdb, 0.8);
+      const cone = mesh(new THREE.ConeGeometry(0.56, 1.05, 32, 1, true), blue, g, null, [0, 0.5, 0]);
+      cone.material.side = THREE.DoubleSide;
+      mesh(new THREE.TorusGeometry(0.56, 0.09, 12, 40).rotateX(Math.PI / 2), std(0xf8f5ff, 0.9), g, null, [0, 0.02, 0]);
+      mesh(new THREE.SphereGeometry(0.13, 20, 12), std(0xf8f5ff, 0.9), g, null, [0.0, 1.06, 0]);
+      g.rotation.z = -0.42; g.position.set(0.1, -0.12, 0); return g;
+    },
+    jardim() {
+      const g = new THREE.Group(), leaf = std(0x5fd36b, 0.5);
+      mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.32, 10), std(0x2f9e44, 0.6), g, null, [0, 0.14, 0]);
+      const l1 = mesh(sph, leaf, g, [0.2, 0.05, 0.11], [-0.17, 0.3, 0]); l1.rotation.z = 0.5;
+      const l2 = mesh(sph, leaf, g, [0.2, 0.05, 0.11], [0.17, 0.32, 0]); l2.rotation.z = -0.5;
+      return g;
+    }
   };
-  const bow = x => 1 - (x / 0.17) ** 2;
-  mkMouth("smile", x => 1.03 - 0.08 * bow(x), 0.028);
-  mkMouth("big", x => 1.05 - 0.13 * bow(x), 0.034);
-  mkMouth("frown", x => 0.95 + 0.06 * bow(x), 0.028);
-  mkMouth("flat", () => 0.99, 0.026);
-  let mouthTimer = null;
-  const setMouth = (name, back) => {
-    for (const k in mouths) mouths[k].visible = k === name;
-    clearTimeout(mouthTimer); if (back) mouthTimer = setTimeout(() => setMouth("smile"), back);
+  const LIGHT = {
+    padrao: [0xffffff, 0xd9ccf7, 0.6, 0xfff4ea, 1],
+    cofre: [0xffe7b0, 0x2a4a3a, 0.7, 0xffd98a, 0.9],
+    praia: [0xd8f2ff, 0xf3d9a0, 0.75, 0xfff1d6, 0.9],
+    jardim: [0xeafff0, 0x9bd48a, 0.65, 0xfff8e8, 0.95],
+    noite: [0x9fb4ff, 0x1b2148, 0.55, 0xc4d2ff, 1]
+  };
+  let acc = null;
+  function setScene(name) {
+    if (acc) { accA.remove(acc); acc = null }
+    if (ACC[name]) { acc = ACC[name](); accA.add(acc) }
+    const L = LIGHT[name] || LIGHT.padrao;
+    hemi.color.setHex(L[0]); hemi.groundColor.setHex(L[1]); hemi.intensity = L[2]; key.color.setHex(L[3]);
+    shadow.material.opacity = L[4];
+  }
+
+  /* ---------- estado ---------- */
+  const st = { t: 0, goo: 0, sY: 1, vY: 0, lx: 0, vlx: 0, tlx: 0, tsY: 1, blink: 1, squint: 1,
+    lookX: 0, lookY: 0, tLookX: 0, tLookY: 0, idleLookX: 0, idleLookY: 0, listening: false, pointerT: -99 };
+  const cur = { ...EXPR.neutral, asym: 0, lookX: 0, lookY: 0 }; let target = EXPR.neutral, exprTimer = null, base = "neutral";
+  const express = (name, ms) => {
+    target = EXPR[name] || EXPR.neutral; clearTimeout(exprTimer);
+    if (ms) exprTimer = setTimeout(() => { target = EXPR[st.listening ? "listening" : base] }, ms);
   };
 
-  /* ---------- física de geleia ---------- */
-  const st = { t: 0, goo: 0, sY: 1, vY: 0, lx: 0, vlx: 0, tlx: 0, tsY: 1, blink: 1, squint: 1, eyeX: 1, lookX: 0, lookY: 0, tLookX: 0, tLookY: 0, listening: false };
   const pokes = [];
   const D = (x, y, z, out) => {
     for (const k of pokes) {
       const dx = x - k.c.x, dy = y - k.c.y, dz = z - k.c.z, w = Math.exp(-(dx * dx + dy * dy + dz * dz) / 0.35);
       x -= k.n.x * k.a * w; y -= k.n.y * k.a * w; z -= k.n.z * k.a * w;
     }
-    /* superfície que escorre devagar: ondas que sobem e lóbulos que giram na base */
+    /* superfície que escorre devagar (sutil quando parado) */
     const th = Math.atan2(z, x), rr = Math.hypot(x, z) || 1, T = st.t, base = Math.max(0, 1 - y / 1.0) ** 1.4;
-    const flow = 0.022 * Math.sin(1.7 * T + y * 2.2 + 2 * th) + 0.014 * Math.sin(2.6 * T - y * 4 + 3 * th)
-               + base * 0.05 * Math.sin(5 * th - 0.7 * T) + st.goo * Math.sin(6 * T + y * 5 + th);
+    const flow = 0.009 * Math.sin(1.4 * T + y * 2.2 + 2 * th) + 0.005 * Math.sin(2.1 * T - y * 4 + 3 * th)
+               + base * 0.02 * Math.sin(5 * th - 0.5 * T) + st.goo * Math.sin(6 * T + y * 5 + th);
     x += x / rr * flow; z += z / rr * flow;
     const sXZ = 1 / Math.sqrt(st.sY), lean = (y / 2.1) ** 2;
     out.set(x * sXZ + st.lx * lean, y * st.sY, z * sXZ); return out;
   };
 
+  /* ---------- toque ---------- */
   let pressed = false, start = null;
   const ndc = new THREE.Vector2();
   const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r] };
@@ -126,7 +247,7 @@ function init() {
     const [px, py, r] = local(e); pressed = true; start = [px, py]; window.__laxDragged = false;
     ndc.set(px / r.width * 2 - 1, -(py / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
     const h = ray.intersectObject(body)[0];
-    if (h) { pokes.push({ c: lax.worldToLocal(h.point.clone()), n: h.face.normal.clone().normalize(), a: 0, v: 0, t: 0.32 }); if (pokes.length > 4) pokes.shift() }
+    if (h) { pokes.push({ c: lax.worldToLocal(h.point.clone()), n: h.face.normal.clone().normalize(), a: 0, v: 0, t: 0.3 }); if (pokes.length > 4) pokes.shift() }
     st.tsY = 0.9; st.squint = 0.3;
     renderer.domElement.setPointerCapture(e.pointerId);
   });
@@ -140,49 +261,69 @@ function init() {
   const up = () => {
     if (!pressed) return; pressed = false;
     for (const k of pokes) k.t = 0;
-    st.tsY = 1; st.tlx = 0; st.vY += 2.6; st.goo = 0.05; st.squint = 1;
+    st.tsY = 1; st.tlx = 0; st.vY += 2.4; st.goo = 0.035; st.squint = 1;
+    if (window.__laxDragged) express("joy", 900);
   };
   renderer.domElement.addEventListener("pointerup", up);
   renderer.domElement.addEventListener("pointercancel", up);
   addEventListener("pointermove", e => {
-    const r = box.getBoundingClientRect();
+    const r = box.getBoundingClientRect(); st.pointerT = st.t;
     st.tLookX = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width * 0.8)));
     st.tLookY = Math.max(-1, Math.min(1, -(e.clientY - r.top - r.height * 0.45) / (r.height * 0.8)));
   });
 
-  /* piscar */
+  /* ---------- vida própria, sem exagero: piscar e pequenos gestos ---------- */
   const g = window.gsap;
-  if (g) (function blink() { g.to(st, { blink: 0.08, duration: 0.07, yoyo: true, repeat: 1, onComplete: () => g.delayedCall(2 + Math.random() * 4, blink) }) })();
+  if (g) {
+    (function blink() { g.to(st, { blink: 0.08, duration: 0.07, yoyo: true, repeat: Math.random() < 0.2 ? 3 : 1, onComplete: () => g.delayedCall(2.5 + Math.random() * 4, blink) }) })();
+    (function idle() {
+      g.delayedCall(7 + Math.random() * 7, () => {
+        if (!st.listening && target === EXPR[base] && st.t - st.pointerT > 4) {
+          const r = Math.random();
+          if (r < 0.5) { st.idleLookX = (Math.random() - 0.5) * 1.4; st.idleLookY = (Math.random() - 0.3) * 0.8; g.delayedCall(1.6, () => { st.idleLookX = st.idleLookY = 0 }) }
+          else if (r < 0.7) express("happy", 1400);
+          else if (r < 0.85) express("thinking", 1600);
+          else { st.vY -= 1.2 }
+        }
+        idle();
+      });
+    })();
+  }
 
   /* ---------- reações ---------- */
-  const land = () => { st.vY -= 4.5; st.goo = 0.04 };
+  const land = () => { st.vY -= 4; st.goo = 0.03 };
+  const hop = (h, d = 0.22) => g.timeline().to(lax.position, { y: h, duration: d, ease: "power2.out" }).to(lax.position, { y: 0, duration: d, ease: "power2.in", onComplete: land });
   const api = {
     react(kind) {
       if (!g) { st.vY -= 3; return }
-      g.killTweensOf(lax.position); g.killTweensOf(lax.rotation);
-      if (kind === "happy") {
-        setMouth("big", 1600);
-        g.timeline().to(lax.position, { y: 0.35, duration: 0.22, ease: "power2.out" })
-          .to(lax.position, { y: 0, duration: 0.22, ease: "power2.in", onComplete: land });
-      } else if (kind === "celebrate") {
-        setMouth("big", 2400); window.laxBurst && window.laxBurst(box);
+      g.killTweensOf(lax.position); g.killTweensOf(lax.rotation); lax.rotation.set(0, 0, 0); lax.position.set(0, 0, 0);
+      if (kind === "happy") { express("happy", 1900); hop(0.3) }
+      else if (kind === "celebrate") {
+        express("joy", 1500); setTimeout(() => express("love", 1300), 1500); window.laxBurst && window.laxBurst(box);
         g.timeline({ onComplete: () => { lax.rotation.y = 0 } })
-          .to(lax.position, { y: 0.85, duration: 0.3, ease: "power2.out" })
+          .to(lax.position, { y: 0.8, duration: 0.3, ease: "power2.out" })
           .to(lax.rotation, { y: Math.PI * 2, duration: 0.6, ease: "power2.inOut" }, 0)
           .to(lax.position, { y: 0, duration: 0.28, ease: "power2.in", onComplete: land })
-          .to(lax.position, { y: 0.25, duration: 0.16, ease: "power2.out" })
-          .to(lax.position, { y: 0, duration: 0.16, ease: "power2.in", onComplete: land });
+          .to(lax.position, { y: 0.2, duration: 0.15, ease: "power2.out" })
+          .to(lax.position, { y: 0, duration: 0.15, ease: "power2.in", onComplete: land });
       } else if (kind === "worried") {
-        setMouth("frown", 2600); g.to(st, { eyeX: 0.8, duration: 0.2, yoyo: true, repeat: 1, repeatDelay: 2 });
-        g.fromTo(lax.position, { x: -0.05 }, { x: 0.05, duration: 0.06, repeat: 9, yoyo: true, onComplete: () => { lax.position.x = 0 } });
+        express("worried", 2600);
+        g.fromTo(lax.position, { x: -0.04 }, { x: 0.04, duration: 0.07, repeat: 7, yoyo: true, onComplete: () => { lax.position.x = 0 } });
       } else if (kind === "confused") {
-        setMouth("flat", 2000);
-        g.timeline().to(lax.rotation, { z: 0.15, duration: 0.35, ease: "back.out(2)" })
-          .to(lax.rotation, { z: 0, duration: 0.6, delay: 1.4, ease: "elastic.out(1,.4)" });
-      }
+        express("confused", 2200);
+        g.timeline().to(lax.rotation, { z: 0.13, duration: 0.35, ease: "back.out(2)" }).to(lax.rotation, { z: 0, duration: 0.6, delay: 1.4, ease: "elastic.out(1,.4)" });
+      } else if (kind === "surprised") { express("surprised", 1500); hop(0.18, 0.15) }
+      else if (kind === "love") { express("love", 2400); st.vY -= 2 }
+      else if (kind === "sad") { express("sad", 2800); st.vY -= 1.5 }
+      else if (kind === "thinking") express("thinking", 2500);
+      else if (kind === "hello") {
+        express("happy", 2000);
+        g.timeline().to(lax.rotation, { z: 0.12, duration: 0.18 }).to(lax.rotation, { z: -0.12, duration: 0.25 }).to(lax.rotation, { z: 0.08, duration: 0.2 }).to(lax.rotation, { z: 0, duration: 0.4, ease: "elastic.out(1,.4)" });
+      } else if (kind === "proud") { express("proud", 2000); hop(0.15) }
     },
-    listen(on) { st.listening = on },
-    press() {}, release() {}, look() {}
+    express,
+    listen(on) { st.listening = on; target = EXPR[on ? "listening" : base] },
+    setScene, press() {}, release() {}, look() {}
   };
 
   /* ---------- laço de animação ---------- */
@@ -192,39 +333,56 @@ function init() {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
     if (home.hidden) return;
-    const breath = st.listening ? 0.035 * Math.sin(t * 7) : 0.018 * Math.sin(t * 2);
+    const breath = st.listening ? 0.014 * Math.sin(t * 5) : 0.008 * Math.sin(t * 1.8);
     const T = (pressed ? st.tsY : 1) + breath;
     st.t = t; st.goo *= 0.96;
-    st.vY += (-95 * (st.sY - T) - 4 * st.vY) * dt; st.sY += st.vY * dt;
-    const tl = pressed ? st.tlx : st.tlx + 0.07 * Math.sin(t * 0.8);
-    st.vlx += (-80 * (st.lx - tl) - 4 * st.vlx) * dt; st.lx += st.vlx * dt;
+    st.vY += (-95 * (st.sY - T) - 4.5 * st.vY) * dt; st.sY += st.vY * dt;
+    const tl = pressed ? st.tlx : st.tlx + 0.025 * Math.sin(t * 0.7);
+    st.vlx += (-80 * (st.lx - tl) - 4.5 * st.vlx) * dt; st.lx += st.vlx * dt;
     for (let i = pokes.length - 1; i >= 0; i--) {
       const k = pokes[i]; k.v += (-130 * (k.a - k.t) - 3.5 * k.v) * dt; k.a += k.v * dt;
       if (k.t === 0 && Math.abs(k.a) < 1e-3 && Math.abs(k.v) < 1e-2) pokes.splice(i, 1);
     }
-    st.lookX += (st.tLookX - st.lookX) * 0.1; st.lookY += (st.tLookY - st.lookY) * 0.1;
-    lax.rotation.z = st.listening && !g?.isTweening(lax.rotation) ? 0.05 * Math.sin(t * 3.5) : lax.rotation.z;
 
-    for (let i = 0; i < pos.count; i++) {
-      D(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2], v); pos.setXYZ(i, v.x, v.y, v.z);
-    }
+    /* expressão: aproxima suavemente do alvo; a fala abre a boca */
+    const k = Math.min(1, dt * 9);
+    for (const p of ["w", "curve", "open", "round", "raise", "tilt", "eyeS", "cheek"]) cur[p] += (target[p] - cur[p]) * k;
+    cur.asym += ((target.asym || 0) - cur.asym) * k;
+    cur.lookX += ((target.lookX || 0) - cur.lookX) * k; cur.lookY += ((target.lookY || 0) - cur.lookY) * k;
+    const talk = window.LaxVoice ? window.LaxVoice.mouth(t) : 0;
+    buildMouth(cur.w + talk * 0.02, cur.curve * (1 - talk * 0.5), Math.min(1, cur.open + talk * 0.6), Math.min(1, cur.round + talk * 0.2), cur.asym * 0.3);
+    const pointerActive = t - st.pointerT < 4;
+    const lx = pointerActive ? st.tLookX : st.idleLookX, ly = pointerActive ? st.tLookY : st.idleLookY;
+    st.lookX += (lx + cur.lookX - st.lookX) * 0.1; st.lookY += (ly + cur.lookY - st.lookY) * 0.1;
+    if (st.listening && !g?.isTweening(lax.rotation)) lax.rotation.z = 0.02 * Math.sin(t * 3);
+
+    for (let i = 0; i < pos.count; i++) { D(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2], v); pos.setXYZ(i, v.x, v.y, v.z) }
     pos.needsUpdate = true; geo.computeVertexNormals();
-    for (const p of parts) {
-      D(p.a.x, p.a.y, p.a.z, v); v.sub(p.a); p.o.position.copy(p.b).add(v);
-      if (p.kind === "eye") {
-        p.o.position.x += st.lookX * 0.05; p.o.position.y += st.lookY * 0.04;
-        p.o.scale.set(p.s[0] * st.eyeX, p.s[1] * st.blink * st.squint, p.s[2]);
-      }
+    for (const a of anchors) { D(a.a.x, a.a.y, a.a.z, v); v.sub(a.a); a.o.position.copy(a.b).add(v) }
+
+    const mode = st.squint < 0.5 ? "arc" : target.eyes;
+    for (const e of eyes) {
+      e.inner.position.set(st.lookX * 0.05, st.lookY * 0.04, 0);
+      e.ball.visible = mode === "normal"; e.arc.visible = mode === "arc"; e.heart.visible = mode === "heart"; e.half.visible = mode === "half";
+      e.ball.scale.set(cur.eyeS, cur.eyeS * st.blink, 1);
+      if (mode === "heart") e.heart.scale.setScalar(1.2 + 0.12 * Math.sin(t * 10));
     }
+    for (const b of brows) {
+      b.o.position.y = cur.raise + (cur.asym * (b.side > 0 ? 1 : -0.3)) + st.lookY * 0.015;
+      b.o.position.x = st.lookX * 0.03;
+      b.o.rotation.z = cur.tilt * -b.side;
+    }
+    cheekM.opacity = 0.45 + 0.4 * cur.cheek;
+
     const lift = lax.position.y;
     shadow.scale.setScalar(Math.max(0.55, 1 / (1 + lift * 0.9)) / Math.sqrt(st.sY));
-    shadow.material.opacity = Math.max(0.35, 1 - lift * 0.6);
     renderer.render(scene, cam);
   });
 
   box.appendChild(renderer.domElement);
   box.classList.add("is3d");
   window.lax3d = api;
+  window.dispatchEvent(new Event("lax3d-ready"));
 }
 
 try { init() } catch (e) { console.warn("Lax 3D indisponível, usando o SVG:", e) }
