@@ -94,6 +94,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw input:checked{background:var(--gel3)}.sw input:checked::after{transform:translateX(20px)}
 .pick{display:grid;gap:6px;padding:12px 2px 4px;font-weight:700}.pick small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.aibar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:2px 2px 8px}.aibar i{display:block;height:100%;width:0;background:var(--gel2);transition:width .2s}
 .sw small{display:block;color:var(--mute);font-weight:600;font-size:14px}
 .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .scenes button{background:none;color:var(--ink);padding:0;min-height:0;border-radius:16px;display:grid;gap:6px;font-size:14px;font-weight:800}
@@ -226,9 +227,12 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <label class="opt"><input type="radio" name="voice" value="tranquila"><span><b>Tranquila</b><small>Calma, pausada, sem pressa</small></span><button type="button" class="ghost" data-try="tranquila">Ouvir</button></label>
   <label class="opt"><input type="radio" name="voice" value="off"><span><b>Sem voz</b><small>O Lax só escreve no balão</small></span></label>
  </div>
+ <label class="sw"><span>Voz de IA, mais humana<small id="aiInfo">Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.</small></span><input type="checkbox" id="optAI"></label>
+ <div class="aibar" id="aiBar" hidden><i></i></div>
  <label class="pick" id="pickWrap"><span>Voz do aparelho<small>As marcadas com ★ são as mais humanas</small></span><select id="pickVoice"></select></label>
  <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
  <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
+ <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR "Faber"). Ela é gerada no seu aparelho: o que o Lax fala não vai pra nenhum servidor.</p>
  <p class="note" id="voiceNote">Dica: no iPhone, baixe uma voz “Aprimorada” ou “Premium” em português (Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil)). No Android, instale “Serviços de fala do Google”. Elas soam bem mais humanas.</p>
  <h3>Cenário</h3>
  <div class="scenes" id="scenes"></div>
@@ -293,6 +297,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
 <script src="quotes.js"></script>
+<script src="laxai.js"></script>
 <script src="voice.js"></script>
 <script src="laxsvg.js"></script>
 <script src="scenes.js"></script>
@@ -421,7 +426,7 @@ let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]));M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
 function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;
- fillVoices()}
+ fillVoices();paintAI()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2;
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
 $("pickVoice").addEventListener("change",e=>{const m=V.mode=="off"?lastVoice:V.mode;V.choose(m,e.target.value);if(V.mode=="off"){V.mode=m;paintMute();syncPrefs()}V.speak("Oi. Assim tá bom pra você?")});
@@ -430,6 +435,14 @@ $("voiceOpts").addEventListener("change",e=>{if(e.target.name=="voice"){V.mode=e
 $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]");if(!b)return;e.preventDefault();const m=b.dataset.try;
  V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="natural"?"Oi, eu sou o Lax. Me conta o que você gastou hoje, que eu anoto.":"Oi. Eu sou o Lax. Sem pressa: me conta o que você gastou hoje.");M().react("hello")});
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
+const AIMSG="Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.";
+function paintAI(){const st=window.LaxAI?LaxAI.state:"off";$("optAI").checked=V.ai;
+ $("aiInfo").textContent=!V.ai?AIMSG:st=="ready"?"Ligada. O Lax está usando a voz de IA.":st=="loading"?"Baixando a voz...":st=="error"?"Não consegui baixar a voz agora. Confira a internet e tente de novo.":AIMSG;
+ $("pickWrap").hidden=V.ai&&st=="ready"||V.voices().length<2}
+$("optAI").addEventListener("change",async e=>{V.ai=e.target.checked;paintAI();if(!V.ai||!window.LaxAI)return;
+ $("aiBar").hidden=false;const seen={};
+ const ok=await LaxAI.enable((l,g,t)=>{seen[l]=[g,t||(l=="voz"?63e6:18e6)];let G=0,T=0;for(const k in seen){G+=seen[k][0];T+=seen[k][1]}$("aiBar").firstChild.style.width=(T?G/T*100:0).toFixed(1)+"%";$("aiInfo").textContent="Baixando a voz... "+Math.round(G/1e6)+" de "+Math.round(T/1e6)+" MB"});
+ $("aiBar").hidden=true;paintAI();if(ok){if(V.mode=="off"){V.mode=lastVoice;paintMute();syncPrefs()}V.speak(V.mode=="tranquila"?"Oi. Essa é a minha voz nova. Sem pressa: me conta o que você gastou hoje.":"Oi, essa é a minha voz nova. Me conta o que você gastou hoje.");M().react("hello")}});
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 function paintScenes(){$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb" style="background-image:url(${LaxScenes.thumb(s.id)})"><i></i></div>${esc(s.name)}</button>`).join("")}
 $("scenes").addEventListener("click",e=>{const b=e.target.closest("[data-scene]");if(!b)return;LaxScenes.set(b.dataset.scene);paintScenes();M().react(pick(["happy","hello","surprised"]))});

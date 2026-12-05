@@ -6,7 +6,7 @@
 (function () {
   const synth = window.speechSynthesis;
   const KEY = "lax.voice";
-  const def = { mode: "natural", quotes: false, keepListening: false, pick: {} };
+  const def = { mode: "natural", quotes: false, keepListening: false, pick: {}, ai: false };
   let cfg = def;
   try { cfg = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) {}
   if (cfg.mode === "animado") cfg.mode = "natural";          // modos antigos
@@ -61,7 +61,15 @@
 
   let speaking = false, lastBoundary = 0, token = 0, endTimer = null;
   function speak(text, opts = {}) {
-    if (!synth || cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
+    if (cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
+    const AI = window.LaxAI;
+    if (cfg.ai && AI && AI.state === "ready") {   // voz de IA (Piper), quando baixada
+      stop(); AI.speak(toSpeech(text).replace(/:\s/g, ". "), cfg.mode, opts).then(ok => { if (!ok) systemSpeak(text, opts) }); return true;
+    }
+    return systemSpeak(text, opts);
+  }
+  function systemSpeak(text, opts) {
+    if (!synth) { opts.onEnd && opts.onEnd(); return false }
     stop();
     const my = ++token, p = PROFILES[cfg.mode] || PROFILES.natural, v = voiceFor(cfg.mode), parts = sentences(text);
     if (!parts.length) { opts.onEnd && opts.onEnd(); return false }
@@ -85,22 +93,24 @@
     };
     next(); return true;
   }
-  function stop() { token++; if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
+  function stop() { token++; window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
     get mode() { return cfg.mode },
     set mode(m) { cfg.mode = m; save(); if (m === "off") stop() },
     get quotes() { return cfg.quotes }, set quotes(b) { cfg.quotes = !!b; save() },
+    get ai() { return cfg.ai }, set ai(b) { cfg.ai = !!b; save() },
     get keepListening() { return cfg.keepListening }, set keepListening(b) { cfg.keepListening = !!b; save() },
-    available: !!synth,
+    available: !!synth || !!window.AudioContext,
     profiles: PROFILES,
     /* vozes instaladas, da mais natural para a menos */
     voices: () => (load(), voices.map(v => ({ id: v.voiceURI, name: v.name.replace(/\s*\(.*?\)\s*/g, " ").trim(), lang: v.lang, good: score(v) >= 44 }))),
     chosen: mode => (voiceFor(mode) || {}).voiceURI || "",
     choose(mode, id) { cfg.pick[mode] = id; save() },
     toSpeech, speak, stop,
-    get speaking() { return speaking },
+    get speaking() { return speaking || !!(window.LaxAI && window.LaxAI.speaking) },
     mouth() {
+      if (window.LaxAI && window.LaxAI.speaking) return Math.min(1, window.LaxAI.level() * 1.4);
       if (!speaking) return 0;
       const now = performance.now() / 1000, fresh = now - lastBoundary < 0.4 ? 1 : 0.6;
       return Math.max(0, Math.min(1, (0.2 + 0.8 * Math.abs(Math.sin(now * 10.5)) * (0.6 + 0.4 * Math.sin(now * 2.7))) * fresh));

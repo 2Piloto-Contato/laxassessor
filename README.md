@@ -21,3 +21,8 @@ Gestor financeiro por voz. Você toca no **Lax** (uma gosminha verde), fala o qu
 | `blender/compose.js` | Monta ícone, splash e post a partir do render (Playwright) |
 
 Por enquanto os dados ficam salvos só no navegador do aparelho.
+
+## Voz de IA
+
+A opção "Voz de IA, mais humana" usa o [Piper](https://github.com/rhasspy/piper) (licença MIT) com a voz pt-BR "Faber",
+rodando no próprio aparelho via ONNX Runtime Web. Na primeira vez baixa ~80 MB (modelo do Hugging Face + motor), que ficam em cache.
