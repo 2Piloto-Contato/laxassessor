@@ -1,46 +1,87 @@
 /* Laxassessor: a voz do Lax (síntese de fala do próprio aparelho, em português).
-   Duas vozes: "animado" (mais agudo e rápido) e "tranquilo" (mais grave e calmo).
+   Sem distorcer o tom (é isso que deixa a voz robótica): cada modo escolhe a voz mais
+   natural instalada e muda só o ritmo. "natural" = conversa normal; "tranquila" = calma, pausada.
+   O texto é dito frase por frase, com pausas, e valores em reais viram fala ("30 reais e 50 centavos").
    LaxVoice.mouth(t) devolve quanto a boca deve abrir agora (0 a 1), para o Lax "falar". */
 (function () {
   const synth = window.speechSynthesis;
   const KEY = "lax.voice";
-  const def = { mode: "animado", quotes: false, keepListening: false };
+  const def = { mode: "natural", quotes: false, keepListening: false, pick: {} };
   let cfg = def;
   try { cfg = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) {}
+  if (cfg.mode === "animado") cfg.mode = "natural";          // modos antigos
+  if (cfg.mode === "tranquilo") cfg.mode = "tranquila";
+  cfg.pick = cfg.pick || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} };
 
   const PROFILES = {
-    animado: { label: "Lax Animado", pitch: 1.45, rate: 1.1, pick: 0 },
-    tranquilo: { label: "Lax Tranquilo", pitch: 0.8, rate: 0.93, pick: 1 }
+    natural: { label: "Natural", rate: 1.0, pitch: 1.0, gap: 120 },
+    tranquila: { label: "Tranquila", rate: 0.86, pitch: 1.0, gap: 320 }
+  };
+
+  /* vozes "de brinquedo" do iPhone/Mac e vozes antigas: soam robóticas */
+  const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|eddy|flo|grandma|grandpa|jester|organ|reed|rocko|sandy|shelley|superstar|trinoids|whisper|zarvox|good news|junior|ralph|fred|kathy|espeak|compact)\b/i;
+  const score = v => {
+    const n = v.name || ""; let s = 0;
+    if (/pt[-_]BR/i.test(v.lang)) s += 30; else if (/^pt/i.test(v.lang)) s += 10;
+    if (/natural|neural|online/i.test(n)) s += 25;
+    if (/premium|enhanced|aprimorad|melhorad|siri/i.test(n)) s += 20;
+    if (/google/i.test(n)) s += 14;
+    if (/luciana|felipe|fernanda|francisca|antonio|thalita|camila|vitoria|ricardo|daniel/i.test(n)) s += 6;
+    if (v.localService === false) s += 3;
+    if (NOVELTY.test(n)) s -= 100;
+    return s;
   };
   let voices = [];
   const load = () => {
     if (!synth) return;
-    const all = synth.getVoices();
-    const pt = all.filter(v => /^pt/i.test(v.lang));
-    voices = pt.filter(v => /pt[-_]BR/i.test(v.lang)).concat(pt.filter(v => !/pt[-_]BR/i.test(v.lang)));
+    voices = synth.getVoices().filter(v => /^pt/i.test(v.lang) && !NOVELTY.test(v.name)).sort((a, b) => score(b) - score(a));
   };
   if (synth) { load(); synth.addEventListener?.("voiceschanged", load) }
+  /* a voz de cada modo: a escolhida pela pessoa, ou a melhor; a tranquila prefere uma voz diferente da natural */
+  const voiceFor = mode => {
+    const chosen = voices.find(v => v.voiceURI === cfg.pick[mode]); if (chosen) return chosen;
+    if (mode === "tranquila" && voices.length > 1) {
+      const nat = voiceFor("natural"), best = voices[0], alt = voices.find(v => v !== nat && score(v) >= score(best) - 8);
+      return alt || nat;
+    }
+    return voices[0];
+  };
 
-  let speaking = false, lastBoundary = 0, endTimer = null;
-  const clean = s => String(s).replace(/›/g, ",").replace(/[“”"]/g, "").replace(/\s+/g, " ").trim();
+  /* texto -> fala */
+  const num = s => s.replace(/\./g, "");
+  const toSpeech = s => String(s)
+    .replace(/R\$\s*([\d.]+),(\d{2})/g, (m, i, c) => num(i) + (num(i) === "1" ? " real" : " reais") + (c !== "00" ? " e " + (+c) + " centavos" : ""))
+    .replace(/R\$\s*([\d.]+)/g, (m, i) => num(i) + " reais")
+    .replace(/(\d+)%/g, "$1 por cento")
+    .replace(/›/g, ",").replace(/[“”"«»]/g, "").replace(/·/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ").trim();
+  const sentences = s => (toSpeech(s).match(/[^.!?…]+[.!?…]*/g) || []).map(x => x.trim()).filter(Boolean);
 
+  let speaking = false, lastBoundary = 0, token = 0, endTimer = null;
   function speak(text, opts = {}) {
     if (!synth || cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
-    synth.cancel();
-    const p = PROFILES[cfg.mode] || PROFILES.animado;
-    const u = new SpeechSynthesisUtterance(clean(text));
-    u.lang = "pt-BR"; u.pitch = p.pitch; u.rate = p.rate;
-    const v = voices[Math.min(p.pick, voices.length - 1)];
-    if (v) u.voice = v;
-    u.onstart = () => { speaking = true; lastBoundary = performance.now() / 1000; opts.onStart && opts.onStart() };
-    u.onboundary = () => { lastBoundary = performance.now() / 1000 };
-    const done = () => { if (!speaking && !endTimer) return; speaking = false; clearTimeout(endTimer); endTimer = null; opts.onEnd && opts.onEnd() };
-    u.onend = done; u.onerror = done;
-    // alguns aparelhos não avisam o fim: segurança pelo tamanho do texto
-    endTimer = setTimeout(done, 1500 + clean(text).length * 95 / p.rate);
-    synth.speak(u); return true;
+    stop();
+    const my = ++token, p = PROFILES[cfg.mode] || PROFILES.natural, v = voiceFor(cfg.mode), parts = sentences(text);
+    if (!parts.length) { opts.onEnd && opts.onEnd(); return false }
+    let i = 0, started = false;
+    const finish = () => { if (my !== token) return; speaking = false; clearTimeout(endTimer); opts.onEnd && opts.onEnd() };
+    const next = () => {
+      if (my !== token) return;
+      if (i >= parts.length) return finish();
+      const u = new SpeechSynthesisUtterance(parts[i++]);
+      u.lang = v ? v.lang : "pt-BR"; if (v) u.voice = v; u.rate = p.rate; u.pitch = p.pitch;
+      u.onstart = () => { speaking = true; lastBoundary = performance.now() / 1000; if (!started) { started = true; opts.onStart && opts.onStart() } };
+      u.onboundary = () => { lastBoundary = performance.now() / 1000 };
+      u.onend = u.onerror = () => { clearTimeout(endTimer); if (my !== token) return; speaking = false; setTimeout(next, p.gap) };
+      // alguns aparelhos não avisam o fim: segurança pelo tamanho da frase
+      clearTimeout(endTimer); endTimer = setTimeout(() => { if (my === token) { speaking = false; next() } }, 2500 + u.text.length * 110 / p.rate);
+      synth.speak(u);
+    };
+    next(); return true;
   }
+  function stop() { token++; if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
     get mode() { return cfg.mode },
@@ -49,13 +90,16 @@
     get keepListening() { return cfg.keepListening }, set keepListening(b) { cfg.keepListening = !!b; save() },
     available: !!synth,
     profiles: PROFILES,
-    speak, stop,
+    /* vozes instaladas, da mais natural para a menos */
+    voices: () => (load(), voices.map(v => ({ id: v.voiceURI, name: v.name.replace(/\s*\(.*?\)\s*/g, " ").trim(), lang: v.lang, good: score(v) >= 44 }))),
+    chosen: mode => (voiceFor(mode) || {}).voiceURI || "",
+    choose(mode, id) { cfg.pick[mode] = id; save() },
+    toSpeech, speak, stop,
     get speaking() { return speaking },
-    mouth(t) {
+    mouth() {
       if (!speaking) return 0;
-      const now = performance.now() / 1000, fresh = now - lastBoundary < 0.4 ? 1 : 0.55;
-      return Math.max(0, Math.min(1, (0.25 + 0.75 * Math.abs(Math.sin(now * 11.5)) * (0.6 + 0.4 * Math.sin(now * 3.1))) * fresh));
+      const now = performance.now() / 1000, fresh = now - lastBoundary < 0.4 ? 1 : 0.6;
+      return Math.max(0, Math.min(1, (0.2 + 0.8 * Math.abs(Math.sin(now * 10.5)) * (0.6 + 0.4 * Math.sin(now * 2.7))) * fresh));
     }
   };
-  function stop() { if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer); endTimer = null }
 })();

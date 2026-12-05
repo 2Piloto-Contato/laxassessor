@@ -30,6 +30,7 @@ function init() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -37,6 +38,8 @@ function init() {
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   cam.position.set(0, 1.75, 7.3); cam.lookAt(0, 1.12, 0);
   const key = new THREE.DirectionalLight(0xfff4ea, 1.6); key.position.set(-3, 5, 5); scene.add(key);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.002; key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 14 }); key.target.position.set(0, 1.6, 0); scene.add(key.target);
   const rim = new THREE.DirectionalLight(0xc9fff0, 1.4); rim.position.set(2, 3, -4); scene.add(rim);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xd9ccf7, 0.6); scene.add(hemi);
 
@@ -63,7 +66,7 @@ function init() {
     sheen: 0.2, sheenColor: new THREE.Color(0xb8ffcb), sheenRoughness: 0.6,
     emissive: 0x08752c, emissiveIntensity: 0.35, envMapIntensity: 0.45 });
   const lax = new THREE.Group(); scene.add(lax);
-  const body = new THREE.Mesh(geo, gel); lax.add(body);
+  const body = new THREE.Mesh(geo, gel); body.receiveShadow = true; lax.add(body);
 
   /* sombra suave no chão */
   const sc = document.createElement("canvas"); sc.width = sc.height = 128;
@@ -162,56 +165,64 @@ function init() {
     }
   }
 
-  /* ---------- acessórios dos cenários ---------- */
-  const topS = (() => { ray.set(new THREE.Vector3(0.05, 6, 0), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(body)[0]; return h ? h.point.clone() : new THREE.Vector3(0.05, 2.02, 0) })();
-  const accA = new THREE.Object3D(); accA.position.copy(topS); lax.add(accA);
-  anchors.push({ o: accA, a: topS.clone(), b: topS.clone() });
-  const std = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  /* ---------- acessórios dos cenários ----------
+     Os chapéus são feitos a partir do formato real da cabeça: a copa começa exatamente
+     onde a cabeça tem o raio da copa, e a aba desce menos que a cabeça, então nada atravessa.
+     Cada vértice do chapéu passa pela mesma deformação do corpo (D), então ele acompanha
+     o Lax quando ele respira, pula ou é apertado. */
+  const domeY = r => { const c = Math.min(1, r / 1.10) ** 1.25; return 0.70 + 1.32 * Math.sqrt(1 - c * c) };
+  const apexX = 0.05 * (2.02 / 2) ** 2;
+  const lathe = (pts, seg = 72) => {
+    const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+    const P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) + apexX, P.getY(i), P.getZ(i) * 0.92);  // cabeça é levemente oval
+    g.computeVertexNormals(); return g;
+  };
+  const std = (c, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, side: THREE.DoubleSide });
+  const straw = (() => {   // trama de palha desenhada num canvas
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+    x.fillStyle = "#e6d3a6"; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 8) for (let j = 0; j < 128; j += 8) {
+      x.fillStyle = (i + j) % 16 ? "rgba(150,110,50,.16)" : "rgba(255,250,230,.22)"; x.fillRect(i, j, 8, 4);
+      x.fillStyle = "rgba(120,85,40,.12)"; x.fillRect(i + ((j / 8) % 2) * 4, j + 4, 4, 4);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
   const ACC = {
-    praia() {
-      const g = new THREE.Group(), straw = std(0xe9c77b, 0.85);
-      mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.035, 48), straw, g, null, [0, 0.0, 0]);
-      const crown = mesh(new THREE.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), straw, g, [1, 0.75, 1]);
-      crown.position.y = 0.0;
-      mesh(new THREE.CylinderGeometry(0.505, 0.505, 0.11, 40, 1, true), std(0xe2553f, 0.5), g, null, [0, 0.07, 0]);
-      g.rotation.z = -0.16; g.rotation.x = 0.08; g.position.set(0.02, -0.12, 0); return g;
+    praia() {   // chapéu de palha estilo panamá, fita escura
+      const rc = 0.76, y0 = domeY(rc) + 0.025, g = new THREE.Group();
+      const M = new THREE.MeshStandardMaterial({ map: straw, roughness: 0.92, side: THREE.DoubleSide });
+      g.add(new THREE.Mesh(lathe([[0, y0 + 0.5], [rc - 0.3, y0 + 0.52], [rc - 0.1, y0 + 0.47], [rc - 0.02, y0 + 0.28], [rc + 0.02, y0]]), M));
+      g.add(new THREE.Mesh(lathe([[rc + 0.02, y0 + 0.005], [rc + 0.3, y0 - 0.045], [rc + 0.52, y0 - 0.1], [rc + 0.63, y0 - 0.085], [rc + 0.645, y0 - 0.1],
+        [rc + 0.52, y0 - 0.122], [rc + 0.3, y0 - 0.07], [rc + 0.02, y0 - 0.022]]), M));
+      g.add(new THREE.Mesh(lathe([[rc + 0.024, y0 + 0.01], [rc + 0.03, y0 + 0.06], [rc + 0.02, y0 + 0.115]]), std(0x23262e, 0.55)));
+      return g;
     },
-    cofre() {
-      const g = new THREE.Group(), blk = std(0x1c1b24, 0.45), gold = new THREE.MeshStandardMaterial({ color: 0xe8b636, metalness: 0.8, roughness: 0.3 });
-      mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.035, 40), blk, g);
-      mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.56, 40), blk, g, null, [0, 0.29, 0]);
-      mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.09, 40, 1, true), gold, g, null, [0, 0.08, 0]);
-      g.rotation.z = 0.14; g.position.set(0.05, -0.08, 0); return g;
-    },
-    noite() {
-      const g = new THREE.Group(), blue = std(0x3b5bdb, 0.8);
-      const cone = mesh(new THREE.ConeGeometry(0.56, 1.05, 32, 1, true), blue, g, null, [0, 0.5, 0]);
-      cone.material.side = THREE.DoubleSide;
-      mesh(new THREE.TorusGeometry(0.56, 0.09, 12, 40).rotateX(Math.PI / 2), std(0xf8f5ff, 0.9), g, null, [0, 0.02, 0]);
-      mesh(new THREE.SphereGeometry(0.13, 20, 12), std(0xf8f5ff, 0.9), g, null, [0.0, 1.06, 0]);
-      g.rotation.z = -0.42; g.position.set(0.1, -0.12, 0); return g;
-    },
-    jardim() {
-      const g = new THREE.Group(), leaf = std(0x5fd36b, 0.5);
-      mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.32, 10), std(0x2f9e44, 0.6), g, null, [0, 0.14, 0]);
-      const l1 = mesh(sph, leaf, g, [0.2, 0.05, 0.11], [-0.17, 0.3, 0]); l1.rotation.z = 0.5;
-      const l2 = mesh(sph, leaf, g, [0.2, 0.05, 0.11], [0.17, 0.32, 0]); l2.rotation.z = -0.5;
+    cofre() {   // cartola preta com fita dourada fina
+      const rc = 0.6, y0 = domeY(rc) + 0.02, g = new THREE.Group(), blk = std(0x17171c, 0.42);
+      g.add(new THREE.Mesh(lathe([[0, y0 + 0.62], [rc + 0.02, y0 + 0.62], [rc + 0.035, y0 + 0.6], [rc + 0.0, y0 + 0.25], [rc + 0.02, y0]]), blk));
+      g.add(new THREE.Mesh(lathe([[rc + 0.02, y0 + 0.004], [rc + 0.18, y0 + 0.004], [rc + 0.27, y0 + 0.03], [rc + 0.3, y0 + 0.07], [rc + 0.31, y0 + 0.05],
+        [rc + 0.27, y0 + 0.008], [rc + 0.18, y0 - 0.018], [rc + 0.02, y0 - 0.018]]), blk));
+      g.add(new THREE.Mesh(lathe([[rc + 0.022, y0 + 0.02], [rc + 0.026, y0 + 0.06], [rc + 0.02, y0 + 0.1]]), std(0xd9a93c, 0.3, 0.85)));
       return g;
     }
   };
-  const LIGHT = {
-    padrao: [0xffffff, 0xd9ccf7, 0.6, 0xfff4ea, 1],
-    cofre: [0xffe7b0, 0x2a4a3a, 0.7, 0xffd98a, 0.9],
-    praia: [0xd8f2ff, 0xf3d9a0, 0.75, 0xfff1d6, 0.9],
-    jardim: [0xeafff0, 0x9bd48a, 0.65, 0xfff8e8, 0.95],
-    noite: [0x9fb4ff, 0x1b2148, 0.55, 0xc4d2ff, 1]
+  const LIGHT = {   // [céu, chão, força, luz principal, sombra]
+    padrao: [0xffffff, 0xa9bfb0, 0.6, 0xfff4ea, 0.8, 1.6],
+    cofre: [0xffe2b0, 0x1b2621, 0.45, 0xffd49a, 0.9, 1.3],
+    praia: [0xd9e6f2, 0xd9bf8f, 0.7, 0xffd6a6, 0.75, 1.6],
+    jardim: [0xeaf4ff, 0x3f7a2e, 0.55, 0xfff3dc, 0.85, 1.5],
+    noite: [0x8fa6ff, 0x3b2a20, 0.4, 0xffd2a0, 0.95, 1.05]
   };
-  let acc = null;
+  let acc = null, accGeo = [];
   function setScene(name) {
-    if (acc) { accA.remove(acc); acc = null }
-    if (ACC[name]) { acc = ACC[name](); accA.add(acc) }
+    if (acc) { lax.remove(acc); acc.traverse(o => o.geometry && o.geometry.dispose()); acc = null; accGeo = [] }
+    if (ACC[name]) {
+      acc = ACC[name](); lax.add(acc); acc.traverse(o => { o.castShadow = true });
+      acc.traverse(o => { if (o.geometry) accGeo.push({ g: o.geometry, r: o.geometry.attributes.position.array.slice() }) });
+    }
     const L = LIGHT[name] || LIGHT.padrao;
-    hemi.color.setHex(L[0]); hemi.groundColor.setHex(L[1]); hemi.intensity = L[2]; key.color.setHex(L[3]);
+    hemi.color.setHex(L[0]); hemi.groundColor.setHex(L[1]); hemi.intensity = L[2]; key.color.setHex(L[3]); key.intensity = L[5];
     shadow.material.opacity = L[4];
   }
 
@@ -359,6 +370,11 @@ function init() {
     for (let i = 0; i < pos.count; i++) { D(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2], v); pos.setXYZ(i, v.x, v.y, v.z) }
     pos.needsUpdate = true; geo.computeVertexNormals();
     for (const a of anchors) { D(a.a.x, a.a.y, a.a.z, v); v.sub(a.a); a.o.position.copy(a.b).add(v) }
+    for (const h of accGeo) {
+      const P = h.g.attributes.position, r = h.r;
+      for (let i = 0; i < P.count; i++) { D(r[i * 3], r[i * 3 + 1], r[i * 3 + 2], v); P.setXYZ(i, v.x, v.y, v.z) }
+      P.needsUpdate = true; h.g.computeVertexNormals();
+    }
 
     const mode = st.squint < 0.5 ? "arc" : target.eyes;
     for (const e of eyes) {

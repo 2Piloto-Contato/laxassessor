@@ -30,10 +30,8 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card)
 [hidden]{display:none!important}
 
 /* ---- cenário ---- */
-.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.scene .sky{position:absolute;left:0;right:0;top:0;height:var(--hz)}
-.scene .ground{position:absolute;left:0;right:0;top:var(--hz);bottom:0}
-.scene svg,.thumb svg{width:100%;height:100%;display:block}
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scene-bg,var(--bg)) no-repeat;opacity:0;transition:opacity .5s}
+.scene.on{opacity:1}
 body.on-sheet .scene{display:none}
 
 /* ---- início ---- */
@@ -95,12 +93,12 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;border-radius:99px;background:var(--line);border:0;padding:0;position:relative;flex:none;cursor:pointer;transition:background .2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw input:checked{background:var(--gel3)}.sw input:checked::after{transform:translateX(20px)}
+.pick{display:grid;gap:6px;padding:12px 2px 4px;font-weight:700}.pick small{display:block;color:var(--mute);font-weight:600;font-size:14px}
 .sw small{display:block;color:var(--mute);font-weight:600;font-size:14px}
 .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .scenes button{background:none;color:var(--ink);padding:0;min-height:0;border-radius:16px;display:grid;gap:6px;font-size:14px;font-weight:800}
-.thumb{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;--hz:62%}
-.thumb .sky{position:absolute;left:0;right:0;top:0;height:62%}.thumb .ground{position:absolute;left:0;right:0;top:62%;bottom:0}
-.thumb i{position:absolute;left:50%;top:62%;width:34%;aspect-ratio:1.1;transform:translate(-50%,-82%);border-radius:50% 50% 44% 44%/60% 60% 40% 40%;background:radial-gradient(circle at 38% 30%,#7fe09a,#1a9a4c 55%,#0d6a33)}
+.thumb{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:3px solid transparent;background:#ccc center/cover no-repeat}
+.thumb i{position:absolute;left:50%;top:59%;width:26%;aspect-ratio:1.15;transform:translate(-50%,-92%);border-radius:50% 50% 40% 40%/62% 62% 38% 38%;background:radial-gradient(circle at 38% 30%,#7fe09a,#1a9a4c 55%,#0d6a33);box-shadow:0 4px 6px -3px rgba(0,0,0,.4)}
 .scenes button[aria-pressed=true] .thumb{border-color:var(--gel2)}
 .note{font-size:13px;color:var(--mute)}
 .done{width:100%;margin-top:22px}
@@ -224,13 +222,14 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  <p class="note" style="margin:0">Escolha como o Lax fala e onde ele mora.</p>
  <h3>Voz</h3>
  <div class="opts" id="voiceOpts">
-  <label class="opt"><input type="radio" name="voice" value="animado"><span><b>Lax Animado</b><small>Agudinho e cheio de energia</small></span><button type="button" class="ghost" data-try="animado">Ouvir</button></label>
-  <label class="opt"><input type="radio" name="voice" value="tranquilo"><span><b>Lax Tranquilo</b><small>Mais grave, calmo e sereno</small></span><button type="button" class="ghost" data-try="tranquilo">Ouvir</button></label>
+  <label class="opt"><input type="radio" name="voice" value="natural"><span><b>Natural</b><small>Ritmo de conversa, leve e simpático</small></span><button type="button" class="ghost" data-try="natural">Ouvir</button></label>
+  <label class="opt"><input type="radio" name="voice" value="tranquila"><span><b>Tranquila</b><small>Calma, pausada, sem pressa</small></span><button type="button" class="ghost" data-try="tranquila">Ouvir</button></label>
   <label class="opt"><input type="radio" name="voice" value="off"><span><b>Sem voz</b><small>O Lax só escreve no balão</small></span></label>
  </div>
+ <label class="pick" id="pickWrap"><span>Voz do aparelho<small>As marcadas com ★ são as mais humanas</small></span><select id="pickVoice"></select></label>
  <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
  <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
- <p class="note" id="voiceNote" hidden>Este navegador não tem voz em português instalada. No celular, confira as vozes nas configurações de acessibilidade.</p>
+ <p class="note" id="voiceNote">Dica: no iPhone, baixe uma voz “Aprimorada” ou “Premium” em português (Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil)). No Android, instale “Serviços de fala do Google”. Elas soam bem mais humanas.</p>
  <h3>Cenário</h3>
  <div class="scenes" id="scenes"></div>
  <button class="done" id="closePrefs">Pronto</button>
@@ -416,17 +415,21 @@ addEventListener("pointermove",e=>{if(window.lax3d)return;const r=box.getBoundin
 /* ---------- voz e cenário ---------- */
 const IC_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-let lastVoice=V.mode=="off"?"animado":V.mode;
+let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Oba, posso falar de novo!","Voltei a falar!"]));M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
 function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;
- $("voiceNote").hidden=V.available&&(speechSynthesis.getVoices().length==0||speechSynthesis.getVoices().some(v=>/^pt/i.test(v.lang)))}
-$("voiceOpts").addEventListener("change",e=>{if(e.target.name=="voice"){V.mode=e.target.value;if(V.mode!="off")lastVoice=V.mode;paintMute()}});
+ fillVoices()}
+function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2;
+ $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
+$("pickVoice").addEventListener("change",e=>{const m=V.mode=="off"?lastVoice:V.mode;V.choose(m,e.target.value);if(V.mode=="off"){V.mode=m;paintMute();syncPrefs()}V.speak(m=="tranquila"?"Oi. Assim fica bom pra você?":"Oi! Assim fica bom pra você?")});
+if(window.speechSynthesis)speechSynthesis.addEventListener?.("voiceschanged",()=>{if($("prefs").open)fillVoices()});
+$("voiceOpts").addEventListener("change",e=>{if(e.target.name=="voice"){V.mode=e.target.value;if(V.mode!="off")lastVoice=V.mode;paintMute();fillVoices()}});
 $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]");if(!b)return;e.preventDefault();const m=b.dataset.try;
- V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="animado"?"Oi! Eu sou o Lax Animado e tô pronto pra anotar tudinho!":"Olá. Eu sou o Lax Tranquilo. Vamos cuidar do seu dinheiro com calma.");M().react("hello")});
+ V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="natural"?"Oi! Eu sou o Lax. Me conta o que você gastou hoje que eu anoto tudinho.":"Oi. Eu sou o Lax. Vamos cuidar do seu dinheiro com calma, um passo de cada vez.");M().react("hello")});
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
-function paintScenes(){$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb">${LaxScenes.thumb(s.id)}<i></i></div>${esc(s.name)}</button>`).join("")}
+function paintScenes(){$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb" style="background-image:url(${LaxScenes.thumb(s.id)})"><i></i></div>${esc(s.name)}</button>`).join("")}
 $("scenes").addEventListener("click",e=>{const b=e.target.closest("[data-scene]");if(!b)return;LaxScenes.set(b.dataset.scene);paintScenes();M().react(pick(["happy","hello","surprised"]))});
 $("openPrefs").addEventListener("click",()=>{syncPrefs();paintScenes();$("prefs").showModal()});
 $("closePrefs").addEventListener("click",()=>$("prefs").close());
