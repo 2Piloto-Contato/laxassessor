@@ -33,8 +33,8 @@ const CATS = {
   "Jogos":"jogo,game,steam,playstation,xbox,nintendo"}},
  "Compras":{c:"#f2b705",s:{
   "Roupas & Calçados":"roupa,camisa,camiseta,calca,tenis,sapato,vestido,bermuda,blusa,jaqueta,meia,shein,renner,riachuelo,zara",
-  "Eletrônicos":"celular novo,fone,notebook,computador,teclado,mouse,carregador,tablet,eletronico",
-  "Casa & Decoração":"moveis,movel,sofa,colchao,panela,decoracao,utensilio,toalha,lencol",
+  "Eletrônicos":"celular novo,tv,televisao,televisor,smart tv,iphone,smartphone,videogame,playstation,xbox,console,smartwatch,fone,notebook,computador,teclado,mouse,carregador,tablet,eletronico",
+  "Casa & Decoração":"geladeira,fogao,microondas,maquina de lavar,lava e seca,ar condicionado,ventilador,eletrodomestic,guarda-roupa,armario,moveis,movel,sofa,colchao,panela,decoracao,utensilio,toalha,lencol",
   "Presentes":"presente,lembrancinha",
   "Lojas online":"shopee,amazon,mercado livre,aliexpress"}},
  "Cuidados pessoais":{c:"#ff6f91",s:{
@@ -112,7 +112,7 @@ const IN_STRONG=/(^|\s)(recebi|receber|recebendo|recebido|recebida|ganhei|ganhar
 const OUT_VERB=/(^|\s)(gastei|gastar|gastando|paguei|pagar|pagando|comprei|comprar|transferi|mandei|doei|investi|apliquei|torrei)(\s|$)/;
 const IN_WEAK=/(^|\s)(salario|extra|bonus|bonificacao|13o|decimo terceiro|plr|comissao|gorjeta|reembolso|restituicao|cashback|estorno|mesada|freela|dividendos?|rendimento)(\s|$)/;
 const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
-const STOP=new Set("me pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
+const STOP=new Set("me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
 
 const norm=s=>s.replace(/(\d)\s*[ºo°]/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

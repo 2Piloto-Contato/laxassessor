@@ -221,6 +221,39 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 .tview table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}.tview th,.tview td{padding:6px 4px;border-bottom:1px solid var(--p-line);text-align:right}.tview th:first-child,.tview td:first-child{text-align:left}
 #lSubs .crow{padding:8px 0}
 
+/* contas a vencer e atalhos (início) */
+.dues{display:grid;gap:6px;width:100%;max-width:520px;margin:12px auto 0}
+.due{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px;font:600 14px/1.3 Manrope,sans-serif}
+.due .dt{flex:1;min-width:0}.due .dt b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due .dt small{font-size:12.5px;opacity:.75}
+.due.late .dt small{color:#b3261e;opacity:1;font-weight:700}body.dark-scene .due.late .dt small{color:#ff9a90}
+.due button{min-height:38px;border-radius:11px;padding:0 13px;font:800 13.5px Manrope,sans-serif;background:#121614;color:#fff;flex:none}
+.due button.x{background:transparent;color:inherit;padding:0 8px;opacity:.6;font-size:18px}
+body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
+.quick{display:flex;gap:8px;overflow-x:auto;width:100%;max-width:520px;margin:12px auto 0;padding:2px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;min-height:40px;border-radius:99px;padding:0 14px;font:700 14px Manrope,sans-serif;white-space:nowrap}
+.quick button small{font-weight:600;opacity:.65;margin-left:5px}
+.quick button:active{transform:scale(.96)}
+.bact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;position:relative}
+.bact button{min-height:36px;border-radius:11px;padding:0 13px;font:800 13.5px Manrope,sans-serif;background:#121614;color:#fff}
+.bact button.q{background:transparent;color:#1f2a22;border:1px solid #d5ddd7}
+/* contas do mês e comprometido (extrato) */
+.page button.rrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;color:var(--p-ink);border-radius:0;border-top:1px solid var(--p-line);min-height:56px;padding:9px 2px;font-weight:400;font-size:15px}
+.page button.rrow:hover{background:light-dark(#f7f6f2,#181d1a)}
+.rrow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow small{display:block;font-size:12.5px;color:var(--p-3)}
+.rrow .amt{font-weight:700;white-space:nowrap}.rrow svg{width:18px;height:18px}
+.rrow.ok svg{color:var(--c-ok)}.rrow.late svg{color:var(--c-bad)}.rrow.soon svg{color:#c98a00}.rrow.wait svg{color:var(--p-3)}
+.rrow.late small{color:var(--p-neg);font-weight:700}
+.frow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--p-line)}
+.frow .m{font-weight:700;font-size:14px}.frow .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.frow .tr{grid-column:2;margin:0}.frow .tr i{background:var(--c-out)}
+.frow small{grid-column:2/-1;color:var(--p-3);font-size:12.5px}
+.tag.parc{background:light-dark(#efeaff,#221c3a);color:light-dark(#5a3fc0,#c3b5ff)}
+.tag.rec{background:light-dark(#e6f4ef,#12271f);color:light-dark(#0b6b4a,#7fe0bb)}
+.bk{background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.bk p{margin:0;color:var(--p-2);font-size:14px}.bk p b{display:block;color:var(--p-ink);font-size:15px;margin-bottom:2px}
+.sheetdlg .sw{padding:12px 0 4px}
+
 /* metas */
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .goal{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:18px}
@@ -308,6 +341,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <div id="laxBox" role="button" tabindex="0" aria-label="Lax. Toque para falar com ele"></div>
   <div class="bubble" id="bubble" aria-live="polite"><p>Oi, eu sou o Lax!</p></div>
  </section>
+ <div class="dues" id="dues" hidden></div>
+ <div class="quick" id="quick" role="group" aria-label="Atalhos: toque para anotar" hidden></div>
  <form class="say glass" id="say">
   <input id="txt" autocomplete="off" placeholder="Ou escreva aqui..." aria-label="O que você gastou ou recebeu">
   <button>Contar</button>
@@ -328,6 +363,17 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section class="kpis" id="kpis"></section>
   <section class="meter" id="spend"></section>
+  <div class="grid2" id="planRow">
+   <section class="card" id="recCard">
+    <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
+    <div id="recList"></div>
+   </section>
+   <section class="card" id="futCard">
+    <div class="sec-h"><h2>Já comprometido</h2><span>próximos meses</span></div>
+    <p class="csub" id="futTxt"></p>
+    <div id="futList"></div>
+   </section>
+  </div>
   <section class="insight"><div id="miniLax"></div><div><p id="moodTxt"></p><blockquote id="mquote"></blockquote></div></section>
   <div class="grid2">
    <section class="card">
@@ -406,8 +452,13 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section>
    <h2>Dados</h2>
-   <div class="foot" style="margin-top:0"><button class="q" id="csv2">Exportar tudo (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
-   <p class="note">Tudo fica guardado só neste aparelho.</p>
+   <div class="bk">
+    <p><b>Backup</b>Salve um arquivo com tudo (lançamentos, metas, contas fixas, limites e ajustes) e guarde no Drive, no e-mail ou no WhatsApp. Se trocar de celular, é só restaurar.</p>
+    <p class="note" id="bkInfo"></p>
+    <div class="foot" style="margin-top:8px"><button id="bkSave">Salvar backup</button><button class="q" id="bkLoad">Restaurar backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+   </div>
+   <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
+   <p class="note">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
   </section>
  </div>
 </main>
@@ -438,6 +489,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </div>
   <label for="eData">Data</label>
   <input id="eData" type="date">
+  <p class="said" id="eParc" hidden></p>
+  <label class="sw" id="eRecWrap"><span>Repetir todo mês<small id="eRecTxt">O Lax lembra no mesmo dia, todo mês</small></span><input type="checkbox" id="eRec"></label>
   <button type="button" class="splitbtn" id="eSplitBtn">Dividir com a empresa</button>
   <div class="splitbox" id="eSplitBox" hidden>
    <input type="range" id="eSplit" min="0" max="100" step="5" value="50" aria-label="Quanto fica em cada conta">
@@ -469,6 +522,20 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <p class="said" id="dInfo"></p>
   <label for="dVal">Valor</label><input id="dVal" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00">
   <div class="acts"><button type="button" class="del" id="dOut">Retirar</button><button class="ok" value="ok">Guardar</button></div>
+ </form>
+</dialog>
+
+<dialog id="recDlg" class="sheetdlg" aria-label="Conta fixa">
+ <div class="grab"></div>
+ <form method="dialog" id="recForm">
+  <h2 id="rTitle">Conta fixa</h2>
+  <label for="rDesc">Nome</label><input id="rDesc" autocomplete="off" required>
+  <div class="two">
+   <div><label for="rVal">Valor de sempre</label><input id="rVal" class="money" inputmode="decimal" required></div>
+   <div><label for="rDay">Todo dia</label><input id="rDay" type="number" inputmode="numeric" min="1" max="31" required></div>
+  </div>
+  <p class="hint" id="rHint"></p>
+  <div class="acts"><button type="button" class="del" id="rDel">Parar de repetir</button><button class="ok" value="ok">Salvar</button></div>
  </form>
 </dialog>
 
@@ -553,15 +620,19 @@ function reply(it){
  if(it.val>=500)return pick([v+" em "+sl+". Gasto grande, mas tá anotado.","Anotei "+v+" em "+sl+". Pesou, né? Pelo menos agora você sabe pra onde foi."])+extra;
  return pick([v+" em "+sl+". Anotado.","Anotei: "+sl+", "+v+".","Pronto, "+v+" em "+sl+".","Tá na planilha. "+v+" em "+sl+"."])+extra}
 
-function record(p){
+function record(p,opt={}){
  const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data,orig:p.orig,conta:p.conta||"pessoal"};
+ if(p.rec)it.rec=p.rec;
  items.unshift(it);save();paintChip();
+ if(opt.makeRec)makeRec(it,opt.day);
  const kind=it.tipo=="receita"||it.sub=="Investimentos"?"celebrate":it.cat=="Outros"?"confused":it.val>=500?"worried":it.val<=30?"happy":pick(["happy","proud"]);
  const moved=prof.biz&&it.conta!=prof.conta?" Coloquei na conta "+(it.conta=="empresa"?"da empresa":"pessoal")+".":"";
  let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
  if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
   lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
- say(reply(it)+moved+lw,contaOf(it)=="empresa"?null:LaxQuotes.forItem(it),kind,{listenAfter:true})}
+ const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
+ say(reply(it)+moved+lw+rt,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
+ afterRecord(it,opt);paintHome()}
 
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
@@ -601,7 +672,9 @@ function goalByVoice(v){
 
 function handle(v){
  v=v.trim();if(!v)return;
- if(!waiting){const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return}
+ if(!waiting){const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;if(parcelas(v))return}
+ let recOpt=null;const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i,rm=v.match(RW);
+ if(rm){recOpt={makeRec:true,noAsk:true,day:+(rm[4]||rm[5])||0};v=v.replace(RW," ").replace(/\s+/g," ").trim()}
  let p=parse(v,prof.biz?prof.conta:false);
  if(waiting&&p.val!=null&&(p.cat=="Outros"||p.sub=="Outras receitas"||!p.kw)){
   waiting.val=p.val;waiting.orig+=" · "+v;p=waiting;waiting=null;record(p);return}
@@ -611,7 +684,7 @@ function handle(v){
   if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true});
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true});
   return}
- waiting=null;record(p)}
+ waiting=null;record(p,recOpt||{})}
 $("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";handle(v)});
 
 const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
@@ -623,7 +696,7 @@ function paintChip(){
  $("chipL").textContent=(prof.biz?contaName(c)+" · ":"Saldo · ")+MES[+mo.slice(5)-1];$("chipV").textContent=(b<0?"−":"")+brl(Math.abs(b))}
 function paintAcct(){$("acctHome").hidden=!prof.biz;for(const b of $("acctHome").children)b.setAttribute("aria-pressed",String(b.dataset.conta==prof.conta));
  $("acctHome").children[1].textContent=prof.bizName?prof.bizName.slice(0,14):"Empresa";paintChip()}
-$("acctHome").addEventListener("click",e=>{const b=e.target.closest("[data-conta]");if(!b||b.dataset.conta==prof.conta)return;prof.conta=b.dataset.conta;saveProf();paintAcct();
+$("acctHome").addEventListener("click",e=>{const b=e.target.closest("[data-conta]");if(!b||b.dataset.conta==prof.conta)return;prof.conta=b.dataset.conta;saveProf();paintAcct();paintHome();
  waiting=null;M().react("hello");bubble.innerHTML="<p>"+(prof.conta=="empresa"?"Modo empresa. O que você me contar agora vai pra conta da empresa.":"De volta pro pessoal.")+"</p>";requestAnimationFrame(LaxScenes.align)});
 
 /* ---------- ouvir ---------- */
@@ -688,7 +761,7 @@ $("pName").addEventListener("change",e=>{prof.name=e.target.value.trim().slice(0
 $("pBiz").addEventListener("change",e=>{prof.biz=e.target.checked;if(!prof.biz)prof.conta="pessoal";saveProf();paintProfile();paintAcct()});
 $("pBizName").addEventListener("change",e=>{prof.bizName=e.target.value.trim().slice(0,40);saveProf();paintAcct()});
 $("wipe").addEventListener("click",()=>{if(!confirm("Apagar todos os lançamentos e metas deste aparelho? Não dá pra desfazer."))return;
- items=[];goals=[];save();saveGoals();store("lax.learn",{});paintChip();alert("Pronto, tudo apagado.")});
+ items=[];goals=[];recs=[];limits={};save();saveGoals();saveRecs();store("lax.limits",{});store("lax.learn",{});store("lax.recNo",[]);paintHome();paintChip();alert("Pronto, tudo apagado.")});
 paintMute();
 
 /* ================= extrato ================= */
@@ -812,7 +885,8 @@ function renderSheet(){
  $("sTitle").textContent="Extrato";
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  $("mLabel").textContent=MES[+month.slice(5)-1]+" "+month.slice(0,4);
- $("mPrev").disabled=month<=first&&month<=now;$("mNext").disabled=month>=now;
+ const lastM=items.reduce((a,x)=>mk(x.data)>a?mk(x.data):a,now);
+ $("mPrev").disabled=month<=first&&month<=now;$("mNext").disabled=month>=lastM;
  const vis=items.filter(x=>mk(x.data)==month&&inConta(x)),prev=items.filter(x=>mk(x.data)==shiftM(month,-1)&&inConta(x));
  const g=sumOf(vis,"gasto"),r=sumOf(vis,"receita"),b=r-g,pg=sumOf(prev,"gasto");
  const biz=prof.biz&&sConta=="empresa";
@@ -833,13 +907,13 @@ function renderSheet(){
   const q=LaxQuotes.forTags([mood=="idle"?"inicio":mood=="good"?"saldo_pos":"saldo_neg"]);
   $("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";
   if(mood!="idle")setTimeout(()=>miniLax.react(mood=="good"?"celebrate":"worried"),350)}
- renderViz(vis,g,r,biz);
+ renderViz(vis,g,r,biz);renderPlan();
  const nq=norm(query.trim());
  const L=vis.filter(x=>(filt=="all"||x.tipo==filt)&&(!nq||norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")).includes(nq))).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
  $("txCount").textContent=L.length?L.length+" de "+vis.length:"";
  let h="",cur="";
  for(const x of L){if(x.data!=cur){cur=x.data;const dl=L.filter(y=>y.data==cur),net=sumOf(dl,"receita")-sumOf(dl,"gasto");h+=`<div class="day"><span>${esc(dayLabel(cur))}</span><span>${net<0?"−":"+"} ${money(net)}</span></div>`}
-  const inc=x.tipo=="receita",tags=(prof.biz&&sConta=="todas"&&contaOf(x)=="empresa"?`<span class="tag biz">empresa</span>`:"")+(x.split?`<span class="tag">dividido</span>`:"");
+  const inc=x.tipo=="receita",tags=(prof.biz&&sConta=="todas"&&contaOf(x)=="empresa"?`<span class="tag biz">empresa</span>`:"")+(x.split?`<span class="tag">dividido</span>`:"")+(x.parc?`<span class="tag parc">${x.parc.i}/${x.parc.n}</span>`:"")+(x.rec&&recs.some(r=>r.id==x.rec)?`<span class="tag rec">fixa</span>`:"");
   h+=`<button class="tx" data-id="${x.id}"><span class="av${inc?" in":""}" aria-hidden="true">${esc(initials(x.cat))}</span><span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button>`}
  $("rows").innerHTML=h||`<p class="empty">${vis.length?"Nada encontrado com esse filtro.":"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
 
@@ -866,6 +940,8 @@ function openEdit(it,isNew){editing={...it,conta:contaOf(it),isNew,splitting:fal
  $("eTitle").textContent=isNew?"Novo lançamento":"Editar lançamento";
  $("eSaid").hidden=!it.orig;$("eSaid").textContent=it.orig?"Você disse: “"+it.orig+"”":"";
  $("eVal").value=it.val?it.val.toFixed(2).replace(".",","):"";$("eDesc").value=it.desc;$("eData").value=it.data;$("eDel").hidden=!!isNew;$("eSplit").value=50;
+ $("eParc").hidden=!it.parc;if(it.parc){const P=items.filter(x=>x.parc&&x.parc.g==it.parc.g);$("eParc").textContent="Parcela "+it.parc.i+" de "+it.parc.n+" · total "+brl(P.reduce((a,x)=>a+x.val,0))}
+ $("eRecWrap").hidden=!!it.parc;$("eRec").checked=!!(it.rec&&recs.some(r=>r.id==it.rec));$("eRecTxt").textContent="O Lax lembra todo dia "+(+(it.data||today()).slice(8))+", 3 dias antes";
  fillCats();$("edit").showModal();if(isNew)$("eVal").focus()}
 $("eTipo").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;editing.tipo=b.dataset.t;if(editing.tipo!="gasto")editing.splitting=false;fillCats()});
 $("eConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;editing.conta=b.dataset.c;fillCats()});
@@ -881,6 +957,10 @@ $("editForm").addEventListener("submit",()=>{
  const moved=it.cat!=editing.cat||it.sub!=editing.sub||it.tipo!=editing.tipo||contaOf(it)!=editing.conta;
  Object.assign(it,{tipo:editing.tipo,cat:editing.cat,sub:editing.sub,val:v,conta:editing.conta,desc:$("eDesc").value.trim()||editing.sub,data:$("eData").value||it.data||today()});
  if(editing.isNew)items.unshift(it);if(moved&&!editing.isNew)teach(it);
+ const hasRec=it.rec&&recs.find(r=>r.id==it.rec);
+ if($("eRec").checked&&!hasRec&&!it.parc)makeRec(it);
+ else if(!$("eRec").checked&&hasRec){recs=recs.filter(r=>r!==hasRec);saveRecs()}
+ else if(hasRec&&$("eRec").checked){Object.assign(hasRec,{desc:it.desc,cat:it.cat,sub:it.sub,tipo:it.tipo,conta:it.conta});saveRecs()}
  const p=+$("eSplit").value;
  if(editing.splitting&&p<100){   // divide o custo: uma parte fica aqui, o resto vai pra outra conta
   const oc=other(it.conta),cl=classify(norm(it.desc),it.tipo,oc),gid="s"+it.id;
@@ -888,10 +968,13 @@ $("editForm").addEventListener("submit",()=>{
   else{it.val=Math.round(v*p)/100;it.split=gid;
    items.unshift({id:Date.now()+1,tipo:it.tipo,val:Math.round(v*(100-p))/100,cat:cl.c,sub:cl.s,desc:it.desc,data:it.data,orig:it.orig||"",conta:oc,split:gid})}}
  save();paintChip();month=mk(it.data);renderSheet()});
-$("eDel").addEventListener("click",()=>{const i=items.findIndex(x=>x.id==editing.id);if(i>=0){lastDel=items.splice(i,1)[0];save();paintChip()}$("edit").close();renderSheet();showToast()});
+$("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id);if(!it){$("edit").close();return}
+ const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):[it];
+ lastDel=P.length>1&&confirm("Excluir também as outras "+(P.length-1)+" parcelas desta compra? (Cancelar exclui só esta)")?P:[it];
+ items=items.filter(x=>!lastDel.includes(x));save();paintChip();$("edit").close();renderSheet();showToast()});
 for(const d of ["edit","goalDlg","depDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
 let tt;function showToast(){$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$("toast").hidden=true;lastDel=null},6000)}
-$("undo").addEventListener("click",()=>{if(lastDel){items.push(lastDel);lastDel=null;save();paintChip();renderSheet()}$("toast").hidden=true});
+$("undo").addEventListener("click",()=>{if(lastDel){items.push(...lastDel);lastDel=null;save();paintChip();renderSheet()}$("toast").hidden=true});
 function csv(){
  const c=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const rows=[["Data","Conta","Tipo","Categoria","Subcategoria","Descrição","Valor"]].concat(items.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(x=>[x.data,contaName(contaOf(x)),x.tipo=="receita"?"Entrada":"Saída",x.cat,x.sub,x.desc,(x.tipo=="receita"?"":"-")+x.val.toFixed(2).replace(".",",")]));
@@ -926,6 +1009,148 @@ const depMove=sign=>{const v=pn($("dVal").value.replace(/[^\d.,]/g,"")||"0");if(
 $("depForm").addEventListener("submit",()=>depMove(1));
 $("dOut").addEventListener("click",()=>{depMove(-1);$("depDlg").close()});
 
+/* ================= contas fixas, parcelas, atalhos e backup ================= */
+let recs=load("lax.recs",[]);
+const saveRecs=()=>store("lax.recs",recs);
+const ymNow=()=>today().slice(0,7),dNow=()=>+today().slice(8);
+const dimOf=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate();
+const dueIn=(r,k)=>Math.min(r.day,dimOf(k));
+const paidItem=(r,k)=>items.find(x=>x.rec==r.id&&x.data.slice(0,7)==k);
+const skipped=(r,k)=>(r.skip||[]).includes(k);
+const addMonths=(d,i)=>{const k=shiftM(d.slice(0,7),i);return k+"-"+String(Math.min(+d.slice(8),dimOf(k))).padStart(2,"0")};
+const monShort=d=>MES[+d.slice(5,7)-1].slice(0,3)+"/"+d.slice(2,4);
+const recKey=x=>norm(x.desc).trim()+"|"+x.cat+"|"+contaOf(x);
+const IC_CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.3l2.6 2.6L14 7.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IC_CLOCK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5V10l3 2"/></svg>';
+const IC_ALERT='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 5.5v5.2M10 14.2v.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const IC_SKIP='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10h8"/></svg>';
+
+function makeRec(it,day){
+ const r={id:"r"+Date.now(),desc:it.desc,val:it.val,cat:it.cat,sub:it.sub,tipo:it.tipo,conta:contaOf(it),day:day||+it.data.slice(8)};
+ recs.push(r);saveRecs();it.rec=r.id;save();return r}
+/* parece conta de todo mês? uma vez no mês passado, valor parecido, e só uma vez neste mês */
+function looksRecurring(it){
+ if(it.rec||it.parc)return false;const key=recKey(it);
+ if(load("lax.recNo",[]).includes(key)||recs.some(r=>recKey(r)==key))return false;
+ const k=it.data.slice(0,7),pk=shiftM(k,-1),same=x=>x!==it&&!x.parc&&recKey(x)==key;
+ const prev=items.filter(x=>same(x)&&x.data.slice(0,7)==pk),now=items.filter(x=>same(x)&&x.data.slice(0,7)==k);
+ return prev.length==1&&!now.length&&Math.abs(prev[0].val-it.val)<=Math.max(5,it.val*.25)}
+
+/* botões dentro do balão do Lax */
+function actions(list){const d=document.createElement("div");d.className="bact";
+ for(const a of list){const b=document.createElement("button");b.type="button";b.textContent=a.label;if(a.q)b.className="q";b.addEventListener("click",e=>{e.stopPropagation();V.stop();a.fn()});d.appendChild(b)}
+ bubble.appendChild(d);requestAnimationFrame(LaxScenes.align)}
+function undo(it){
+ const g=it.parc&&it.parc.g;items=items.filter(x=>g?!(x.parc&&x.parc.g==g):x!==it);save();paintChip();paintHome();
+ if($("sheet")&&!$("sheet").hidden)renderSheet();
+ M().react("thinking");bubble.innerHTML="<p>"+(g?"Pronto, tirei todas as parcelas.":"Pronto, desfiz.")+"</p>";requestAnimationFrame(LaxScenes.align)}
+function afterRecord(it,opt){
+ const acts=[];
+ if(!opt.noAsk&&looksRecurring(it)){
+  const d=+it.data.slice(8);
+  bubble.querySelector("p").textContent+=" "+(it.tipo=="receita"?"Isso entrou mês passado também.":"Mês passado teve essa conta também.")+" Quer que eu lembre todo dia "+d+"?";
+  acts.push({label:"Sim, todo dia "+d,fn:()=>{makeRec(it,d);paintHome();say("Combinado. Todo dia "+d+" eu te lembro de "+it.desc.toLowerCase()+".",null,"proud")}});
+  acts.push({label:"Não",q:1,fn:()=>{const L=load("lax.recNo",[]);L.push(recKey(it));store("lax.recNo",L);bubble.querySelector(".bact")?.remove()}})}
+ if(opt.change)acts.push({label:"Mudar valor",q:1,fn:()=>openEdit(it)});
+ acts.push({label:"Desfazer",q:1,fn:()=>undo(it)});
+ actions(acts)}
+
+/* "comprei uma TV em 10x de 200" ou "2000 em 10 vezes" */
+const PARC=/\b(?:(?:em|parcelad[oa] em|dividid[oa] em|parcelei em|dividi em)\s+)?(\d{1,2})\s*(?:x(?!-)|vezes|parcelas)\b(?:\s+sem\s+juros)?(?:\s+de\s+(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?:\s*(?:reais|real|conto|pila))?)?/i;
+function parcelas(v){
+ const m=v.match(PARC);if(!m||!/\d/.test(m[1]))return false;const n=+m[1];if(n<2||n>48)return false;
+ const p=parse(v.replace(m[0]," ").replace(/\bsem juros\b/i," "),prof.biz?prof.conta:false);
+ p.desc=p.desc.replace(/^Tv\b/,"TV");
+ if(/\b(celular|smartphone)\b/i.test(v)&&p.cat!="Compras"){p.cat="Compras";p.sub="Eletrônicos"}
+ let per=m[2]?pn(m[2]):null;if(!per&&p.val)per=Math.round(p.val/n*100)/100;
+ if(!per){say("Entendi que foi parcelado em "+n+" vezes. Qual o valor de cada parcela? Tipo: "+n+" vezes de 150.",null,"thinking",{listenAfter:true});return true}
+ const g="p"+Date.now(),base=Date.now(),first=p.data;
+ for(let i=0;i<n;i++)items.unshift({id:base+i,tipo:"gasto",val:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n}});
+ save();paintChip();paintHome();
+ const it=items.find(x=>x.parc&&x.parc.g==g&&x.parc.i==1);
+ say("Lancei "+n+" parcelas de "+brl(per)+" em "+p.sub.toLowerCase()+", de "+monShort(first)+" a "+monShort(addMonths(first,n-1))+". No total, "+brl(per*n)+". Já aparece no extrato em “Já comprometido”.",null,"thinking",{listenAfter:true});
+ actions([{label:"Desfazer",q:1,fn:()=>undo(it)}]);return true}
+
+/* ---------- início: contas a vencer ---------- */
+function dueText(r,k){const d=dueIn(r,k)-dNow(),w=r.tipo=="receita"?["cai hoje","cai amanhã","caiu dia ","cai dia "]:["vence hoje","vence amanhã","venceu dia ","vence dia "];
+ return d==0?w[0]:d==1?w[1]:d<0?w[2]+dueIn(r,k):w[3]+dueIn(r,k)}
+function paintDues(){
+ const k=ymNow(),c=curConta();
+ const L=recs.filter(r=>(!prof.biz||r.conta==c)&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)-dNow()<=3).sort((a,b)=>a.day-b.day);
+ $("dues").hidden=!L.length;
+ $("dues").innerHTML=L.slice(0,2).map(r=>`<div class="due glass${dueIn(r,k)<dNow()?" late":""}"><div class="dt"><b>${esc(r.desc)} · ${brl(r.val)}</b><small>${dueText(r,k)}</small></div><button type="button" data-pay="${r.id}">${r.tipo=="receita"?"Recebi":"Paguei"}</button><button type="button" class="x" data-skip="${r.id}" aria-label="Pular ${esc(r.desc)} este mês" title="Pular este mês">×</button></div>`).join("")+
+  (L.length>2?`<a class="due glass" href="#extrato" style="justify-content:center;text-decoration:none;color:inherit;font-weight:700">e mais ${L.length-2} no extrato</a>`:"")}
+$("dues").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=recs.find(x=>x.id==(b.dataset.pay||b.dataset.skip));if(!r)return;
+ if(b.dataset.skip){r.skip=(r.skip||[]).concat(ymNow());saveRecs();paintDues();bubble.innerHTML="<p>Ok, "+esc(r.desc.toLowerCase())+" fica fora deste mês.</p>";return}
+ record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true})});
+
+/* ---------- início: atalhos de um toque ---------- */
+let qList=[];
+function paintQuick(){
+ const since=today(90),c=curConta(),g={};
+ for(const x of items){if(x.tipo!="gasto"||x.rec||x.parc||x.data<since||x.data>today()||contaOf(x)!=c)continue;const k=recKey(x);(g[k]=g[k]||{x,vals:[],last:x.data}).vals.push(x.val);if(x.data>g[k].last){g[k].last=x.data;g[k].x=x}}
+ const rk=new Set(recs.map(recKey));
+ qList=Object.entries(g).filter(([k,o])=>o.vals.length>=2&&!rk.has(k)).sort((a,b)=>b[1].vals.length-a[1].vals.length||b[1].last.localeCompare(a[1].last)).slice(0,6).map(([k,o])=>{
+  const s=o.vals.slice().sort((a,b)=>a-b),med=s[Math.floor(s.length/2)];return {x:o.x,val:med>=20?Math.round(med):Math.round(med*100)/100}});
+ $("quick").hidden=!qList.length;
+ $("quick").innerHTML=qList.map((q,i)=>`<button type="button" class="glass" data-q="${i}" aria-label="Anotar ${esc(q.x.desc)}, ${brl(q.val)}">${esc(q.x.desc)}<small>${brl(q.val).replace(",00","")}</small></button>`).join("")}
+$("quick").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=qList[+b.dataset.q];if(!q)return;
+ record({tipo:"gasto",val:q.val,cat:q.x.cat,sub:q.x.sub,desc:q.x.desc,data:today(),orig:"",conta:contaOf(q.x)},{noAsk:true,change:true})});
+function paintHome(){paintDues();paintQuick()}
+
+/* ---------- extrato: contas do mês e já comprometido ---------- */
+function renderPlan(){
+ const k=month,now=ymNow(),R=recs.filter(r=>inConta({conta:r.conta})).sort((a,b)=>a.day-b.day);
+ let paid=0,toPay=0;
+ $("recList").innerHTML=R.length?R.map(r=>{const it=paidItem(r,k),sk=skipped(r,k),d=dueIn(r,k),inc=r.tipo=="receita";
+  let st,txt;
+  if(it){st="ok";txt=(inc?"recebido":"pago")+" dia "+(+it.data.slice(8));paid+=it.val}
+  else if(sk){st="wait";txt="pulado este mês"}
+  else{if(!inc)toPay+=r.val;
+   if(k<now||(k==now&&d<dNow())){st="late";txt=k<now?(inc?"não recebido":"não pago"):(inc?"era pra cair dia ":"venceu dia ")+d}
+   else if(k==now&&d-dNow()<=3){st="soon";txt=dueText(r,k)}else{st="wait";txt=(inc?"cai dia ":"vence dia ")+d}}
+  return `<button class="rrow ${st}" data-rec="${r.id}">${st=="ok"?IC_CHECK:st=="late"?IC_ALERT:sk?IC_SKIP:IC_CLOCK}<span><b>${esc(r.desc)}</b><small>${txt}${prof.biz&&sConta=="todas"&&r.conta=="empresa"?" · empresa":""}</small></span><span class="amt">${inc?"+ ":""}${brl(it?it.val:r.val)}</span></button>`}).join("")
+  :`<p class="csub" style="margin:4px 0 0">Nenhuma conta fixa ainda. Quando você anotar uma conta que se repete (aluguel, internet, academia), o Lax pergunta se quer repetir todo mês. Também dá pra abrir um lançamento e marcar “Repetir todo mês”, ou falar: “pago 120 de internet todo mês”.</p>`;
+ $("recTot").textContent=R.length?(toPay>0?"falta "+brl(toPay):"tudo em dia"):"";
+ // próximos 6 meses: parcelas já lançadas + contas fixas
+ const rows=[];let tot=0,lastParc=null;
+ for(let i=1;i<=6;i++){const kk=shiftM(now,i),P=items.filter(x=>x.parc&&x.tipo=="gasto"&&x.data.slice(0,7)==kk&&inConta(x)),F=R.filter(r=>r.tipo=="gasto"&&!skipped(r,kk));
+  const v=P.reduce((a,x)=>a+x.val,0)+F.reduce((a,r)=>a+r.val,0);tot+=v;rows.push({kk,v,np:P.length,nf:F.length})}
+ for(const x of items)if(x.parc&&inConta(x)&&x.data>today()&&(!lastParc||x.data>lastParc))lastParc=x.data;
+ $("futCard").hidden=!tot;$("planRow").hidden=!R.length&&!tot&&k!=now;
+ if(tot){const mx=Math.max(...rows.map(r=>r.v));
+  $("futTxt").innerHTML=`Nos próximos 6 meses, <b>${brl(tot)}</b> já têm destino.`+(lastParc?` A última parcela termina em ${monShort(lastParc)}.`:"");
+  $("futList").innerHTML=rows.map(r=>`<div class="frow"><span class="m">${MES[+r.kk.slice(5)-1].slice(0,3)}/${r.kk.slice(2,4)}</span><div class="tr"><i style="width:${r.v?Math.max(2,r.v/mx*100).toFixed(1):0}%"></i></div><span class="v">${brl(r.v)}</span><small>${[r.np?r.np+" parcela"+(r.np>1?"s":""):"",r.nf?r.nf+" conta"+(r.nf>1?"s":"")+" fixa"+(r.nf>1?"s":""):""].filter(Boolean).join(" · ")||"nada previsto"}</small></div>`).join("")}}
+let recEd=null;
+$("recList").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(!b)return;recEd=recs.find(r=>r.id==b.dataset.rec);if(!recEd)return;
+ $("rTitle").textContent=recEd.tipo=="receita"?"Entrada fixa":"Conta fixa";$("rDesc").value=recEd.desc;$("rVal").value=recEd.val.toFixed(2).replace(".",",");$("rDay").value=recEd.day;
+ const n=items.filter(x=>x.rec==recEd.id).length;$("rHint").textContent=(n?"Lançada "+n+" vez"+(n>1?"es":"")+". ":"")+"O Lax lembra na tela inicial 3 dias antes.";$("recDlg").showModal()});
+$("recForm").addEventListener("submit",()=>{if(!recEd)return;const v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));
+ if(v>0)Object.assign(recEd,{desc:$("rDesc").value.trim()||recEd.desc,val:v,day:d});saveRecs();renderSheet()});
+$("rDel").addEventListener("click",()=>{if(recEd&&confirm("Parar de repetir "+recEd.desc+"? Os lançamentos que já existem continuam no extrato.")){recs=recs.filter(r=>r!==recEd);saveRecs();renderSheet()}$("recDlg").close()});
+$("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").close()});
+
+/* ---------- backup em arquivo ---------- */
+function paintBk(){const at=localStorage.getItem("lax.bkAt");
+ $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
+$("bkSave").addEventListener("click",async()=>{
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&k!="lax.bkAt")data[k]=localStorage.getItem(k)}
+ const name="laxassessor-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
+ let done=false;
+ try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do Laxassessor"});done=true}}
+ catch(e){if(e.name=="AbortError")return}
+ if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ localStorage.setItem("lax.bkAt",new Date().toISOString());paintBk()});
+$("bkLoad").addEventListener("click",()=>$("bkFile").click());
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ let b;try{b=JSON.parse(await f.text())}catch(err){alert("Esse arquivo não parece um backup do Laxassessor.");return}
+ if(!b||b.app!="laxassessor"||!b.data||typeof b.data!="object"){alert("Esse arquivo não parece um backup do Laxassessor.");return}
+ let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(err){}
+ if(!confirm("Restaurar o backup de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos)? Os dados atuais deste aparelho serão substituídos."))return;
+ for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);
+ for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
+ localStorage.setItem("lax.bkAt",b.at);location.hash="";location.reload()});
+
 /* ---------- navegação pelo menu inferior ---------- */
 function route(){
  let r=location.hash.slice(1)||"home";if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes"].includes(r))r="home";
@@ -933,10 +1158,10 @@ function route(){
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas")renderGoals();
- if(r=="ajustes"){paintProfile();paintColors();paintScenes();syncPrefs()}}
+ if(r=="ajustes"){paintBk();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
