@@ -171,6 +171,56 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121614;color:#eef2ef;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;font:600 14px Manrope,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);z-index:40}
 .page .toast button{background:#2a302c;color:#9ff0bd;min-height:36px}
 
+/* gráficos: paleta categórica validada (claro/escuro), entradas verde x saídas azul */
+:root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s0:#a3a8a5;
+ --c-in:#008a17;--c-out:#257de0;--c-muted:#b9bdb9;--s0i:#1b1f1d;--c-grid:#ebe9e3;--c-base:#c9c7c0;--c-ok:#0aac23;--c-warn:#fbb315;--c-bad:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s0:#5f6662;
+ --c-in:#0aac23;--c-out:#338ced;--c-muted:#59615c;--s0i:#fff;--c-grid:#232926;--c-base:#3b423e}}
+.card{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:18px 18px 16px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2 .card{margin-top:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr;gap:0}}
+.card .sec-h{margin-bottom:4px}
+.csub{color:var(--p-2);font-size:14px;margin:0 0 10px;line-height:1.45}.csub b{color:var(--p-ink)}
+.legend{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px!important}
+.legend .k{display:inline-block;width:12px;height:3px;border-radius:2px;margin-left:6px}.legend .k:first-child{margin-left:0}
+.chart{width:100%;touch-action:pan-y}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.c-grid{stroke:var(--c-grid);stroke-width:1}.c-base{stroke:var(--c-base);stroke-width:1}
+.c-tick{fill:var(--p-3);font:600 11px Manrope,sans-serif;font-variant-numeric:tabular-nums}.c-tick-sel{fill:var(--p-ink);font-weight:800}
+.c-val{fill:var(--p-ink);font:800 12px Manrope,sans-serif}
+.c-cur,.c-prev{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.c-dot{stroke:var(--p-card);stroke-width:2}.c-cross{stroke:var(--p-3);stroke-width:1}
+.c-col{cursor:pointer;outline:none}.c-selbg{fill:light-dark(#f2f1ec,#1c221f)}.c-col:focus-visible .c-selbg,.c-col:hover .c-selbg{fill:light-dark(#ecebe5,#202723)}
+.ctip{position:fixed;z-index:60;pointer-events:none;background:var(--p-card,#fff);color:var(--p-ink,#121614);border:1px solid var(--p-line,#e7e5df);border-radius:12px;padding:9px 12px;font:13px/1.35 Manrope,sans-serif;box-shadow:0 12px 28px -12px rgba(0,0,0,.35);min-width:150px}
+@media(prefers-color-scheme:dark){.ctip{background:#1a1f1c;color:#eef2ef;border-color:#2b322e}}
+.ctip-h{font-weight:700;margin-bottom:4px}.ctip-r{display:flex;align-items:center;gap:7px}.ctip-r i{width:12px;height:3px;border-radius:2px}.ctip-r b{font-variant-numeric:tabular-nums}.ctip-r span{color:var(--p-3,#7d847f)}
+.segbar{display:flex;gap:2px;height:28px;margin:12px 0 6px}
+.segbar span{min-width:3px;border-radius:4px;font:800 12px/28px Manrope,sans-serif;padding:0 7px;white-space:nowrap;overflow:hidden;cursor:default}
+/* medidor: quanto do que entrou já saiu */
+.meter{padding:18px 0;border-bottom:1px solid var(--p-line)}
+.meter .mh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-weight:600;color:var(--p-2);font-size:14px;margin-bottom:8px}
+.meter .mh b{color:var(--p-ink);font-size:15px}
+.mtr{height:10px;border-radius:6px;background:light-dark(#e9efe9,#1b2420);overflow:hidden;position:relative}
+.mtr i{display:block;height:100%;border-radius:6px;background:var(--c-ok)}
+.mtr.warn{background:light-dark(#fbf1dc,#2a2414)}.mtr.warn i{background:var(--c-warn)}
+.mtr.bad{background:light-dark(#fbe6e6,#2c1616)}.mtr.bad i{background:var(--c-bad)}
+.stat{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--p-2);margin-top:7px}
+.stat svg{width:14px;height:14px;flex:none}
+.stat.ok svg{color:var(--c-ok)}.stat.warn svg{color:#c98a00}.stat.bad svg{color:var(--c-bad)}
+/* categorias */
+.page button.crow{display:grid;width:100%;text-align:left;background:none;color:var(--p-ink);border-radius:0;min-height:0;font-weight:400;font-size:15px;padding:12px 2px;cursor:pointer}
+.page button.crow:hover{background:light-dark(#f7f6f2,#181d1a)}
+.crow strong{display:flex;align-items:center;gap:8px;white-space:normal;line-height:1.25}.crow strong .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.crow .tr i{background:var(--cc)}
+.crow .lim{grid-column:1/-1}
+/* destaques */
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hl>div{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:16px 18px;margin-top:14px}
+.hl .eyebrow{margin-bottom:6px}.hl b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em}.hl small{display:block;color:var(--p-2);font-size:13px;margin-top:3px;line-height:1.4}
+@media(max-width:820px){.hl{grid-template-columns:1fr;gap:0}}
+.tview{margin-top:10px;font-size:13px}.tview summary{cursor:pointer;color:var(--p-2);font-weight:700}
+.tview table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}.tview th,.tview td{padding:6px 4px;border-bottom:1px solid var(--p-line);text-align:right}.tview th:first-child,.tview td:first-child{text-align:left}
+#lSubs .crow{padding:8px 0}
+
 /* metas */
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .goal{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:18px}
@@ -277,13 +327,30 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="delta" id="delta"></div>
   </section>
   <section class="kpis" id="kpis"></section>
+  <section class="meter" id="spend"></section>
   <section class="insight"><div id="miniLax"></div><div><p id="moodTxt"></p><blockquote id="mquote"></blockquote></div></section>
-  <div class="cols">
-   <section>
-    <div class="sec-h"><h2>Para onde foi</h2><span id="catTot"></span></div>
-    <div id="cats"></div>
+  <div class="grid2">
+   <section class="card">
+    <div class="sec-h"><h2>Ritmo do mês</h2><span class="legend" id="paceLeg"></span></div>
+    <p class="csub" id="paceTxt"></p>
+    <div class="chart" id="paceChart"></div>
    </section>
-   <section>
+   <section class="card">
+    <div class="sec-h"><h2>Últimos 6 meses</h2><span class="legend"><i class="k" style="background:var(--c-in)"></i>Entrou<i class="k" style="background:var(--c-out)"></i>Saiu</span></div>
+    <p class="csub" id="monTxt"></p>
+    <div class="chart" id="monChart"></div>
+    <details class="tview"><summary>Ver em tabela</summary><table id="monTable"></table></details>
+   </section>
+  </div>
+  <section class="card">
+   <div class="sec-h"><h2>Para onde foi</h2><span id="catTot"></span></div>
+   <div id="catBar"></div>
+   <div id="cats"></div>
+   <p class="csub" style="margin:12px 0 0">Toque numa categoria para ver os detalhes e definir um limite por mês.</p>
+  </section>
+  <section class="hl" id="hl"></section>
+  <div>
+   <section class="card">
     <div class="sec-h"><h2>Lançamentos</h2><span id="txCount"></span></div>
     <div class="tools">
      <div class="seg" id="filt"><button aria-pressed="true" data-f="all">Todos</button><button aria-pressed="false" data-f="gasto">Saídas</button><button aria-pressed="false" data-f="receita">Entradas</button></div>
@@ -405,6 +472,18 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </form>
 </dialog>
 
+<dialog id="limDlg" class="sheetdlg" aria-label="Categoria">
+ <div class="grab"></div>
+ <form method="dialog" id="limForm">
+  <h2 id="lTitle">Categoria</h2>
+  <p class="csub" id="lInfo"></p>
+  <div id="lSubs"></div>
+  <label for="lVal">Limite por mês</label><input id="lVal" class="money" inputmode="decimal" placeholder="Sem limite" autocomplete="off">
+  <p class="hint" style="margin-top:6px">O Lax avisa quando chegar perto. Deixe vazio para não ter limite.</p>
+  <div class="acts"><button type="button" class="del" id="lList">Ver lançamentos</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
 <script src="quotes.js"></script>
@@ -412,6 +491,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <script src="voice.js"></script>
 <script src="laxsvg.js"></script>
 <script src="scenes.js"></script>
+<script src="charts.js"></script>
 <script>
 {
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -478,7 +558,10 @@ function record(p){
  items.unshift(it);save();paintChip();
  const kind=it.tipo=="receita"||it.sub=="Investimentos"?"celebrate":it.cat=="Outros"?"confused":it.val>=500?"worried":it.val<=30?"happy":pick(["happy","proud"]);
  const moved=prof.biz&&it.conta!=prof.conta?" Coloquei na conta "+(it.conta=="empresa"?"da empresa":"pessoal")+".":"";
- say(reply(it)+moved,contaOf(it)=="empresa"?null:LaxQuotes.forItem(it),kind,{listenAfter:true})}
+ let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
+ if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
+  lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
+ say(reply(it)+moved+lw,contaOf(it)=="empresa"?null:LaxQuotes.forItem(it),kind,{listenAfter:true})}
 
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
@@ -620,6 +703,108 @@ function dayLabel(d){const t=today(),y=new Date(Date.now()-864e5).toISOString().
 const initials=s=>s.split(/\s+|&/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase()||s[0];
 const inConta=x=>!prof.biz||sConta=="todas"||contaOf(x)==sConta;
 
+/* ---------- gráficos e leituras do extrato ---------- */
+const ICO={ok:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ warn:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l7 12.5H1z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7v.1" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ bad:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+let limits=load("lax.limits",{});
+const limConta=()=>prof.biz?(sConta=="todas"?null:sConta):"pessoal";
+const limOf=c=>{const k=limConta();return k?limits[k+"|"+c]||0:0};
+const stOf=pc=>pc>=100?"bad":pc>=80?"warn":"ok";
+const MESC=k=>MES[+k.slice(5)-1].slice(0,3);
+const daysIn=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate();
+const WD=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],WDP=["Domingos","Segundas","Terças","Quartas","Quintas","Sextas","Sábados"];
+const cumul=(L,n)=>{const a=new Array(n).fill(0);for(const x of L){const d=+x.data.slice(8);if(d<=n)a[d-1]+=x.val}for(let i=1;i<n;i++)a[i]+=a[i-1];return a};
+let catSlot={};
+
+function renderViz(vis,g,r,biz){
+ const now=today().slice(0,7),isNow=month==now,nd=daysIn(month),d0=isNow?+today().slice(8):nd,pk=shiftM(month,-1);
+ const gastos=vis.filter(x=>x.tipo=="gasto"),wd=biz?"custos":"gastos";
+ /* 1. medidor: do que entrou, quanto já saiu */
+ const sp=$("spend");
+ if(r>0){const pc=g/r*100,st=stOf(pc>=100?100:pc>=85?80:0),sob=r-g;
+  sp.hidden=false;
+  sp.innerHTML=`<div class="mh"><span>${biz?"Do faturamento, os custos já levaram":"Do que entrou, já saiu"}</span><b>${Math.round(pc)}%</b></div>
+   <div class="mtr ${st}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100,pc))}" aria-label="Porcentagem do que entrou que já saiu"><i style="width:${Math.min(100,pc).toFixed(1)}%"></i></div>
+   <span class="stat ${st}">${ICO[st]}${st=="ok"?"Tranquilo. Ainda sobram "+brl(sob)+(isNow&&nd>d0?", uns "+brl(sob/(nd-d0+1))+" por dia até o fim do mês":""):st=="warn"?"Atenção: restam só "+brl(sob)+" do que entrou":"Saiu "+brl(-sob)+" a mais do que entrou"}</span>`}
+ else if(g>0){sp.hidden=false;sp.innerHTML=`<div class="mh"><span>Nenhuma entrada anotada neste mês</span><b>${brl(g)} saíram</b></div><p class="csub" style="margin:0">Conte pro Lax o que entrou (salário, vendas, extras) que ele mostra quanto ainda dá pra gastar.</p>`}
+ else sp.hidden=true;
+
+ /* 2. ritmo do mês: gasto acumulado, este mês x anterior */
+ const prevG=items.filter(x=>mk(x.data)==pk&&inConta(x)&&x.tipo=="gasto");
+ const cur=cumul(gastos,d0),pv=prevG.length?cumul(prevG,daysIn(pk)):[];
+ const cOut=cv("--c-out");
+ $("paceLeg").innerHTML=`<i class="k" style="background:${cOut}"></i>${esc(MESC(month))}`+(pv.length?`<i class="k" style="background:${cv("--c-muted")}"></i>${esc(MESC(pk))}`:"");
+ let pt="";
+ if(!gastos.length)pt=`Nenhum gasto em ${MES[+month.slice(5)-1]} ainda.`;
+ else if(isNow){const same=pv.length?pv[Math.min(d0,pv.length)-1]:null,dif=same==null?0:cur[d0-1]-same;
+  pt=`Até hoje você ${biz?"teve":"gastou"} <b>${brl(cur[d0-1])}</b>`+(same!=null&&Math.abs(dif)>=1?`, ${brl(Math.abs(dif))} ${dif>0?"a mais":"a menos"} que no mesmo ponto de ${MES[+pk.slice(5)-1]}.`:".")+
+   (()=>{if(d0<7||nd<=d0)return "";const FIX=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura)$/,vr=gastos.filter(x=>!FIX.test(x.cat)).reduce((a,x)=>a+x.val,0);
+   return ` No ritmo atual, o mês fecha em uns <b>${brl(cur[d0-1]+vr/d0*(nd-d0))}</b>.`})()}
+ else{const tp=pv.length?pv[pv.length-1]:0,dif=cur[nd-1]-tp;pt=`Em ${MES[+month.slice(5)-1]} saíram <b>${brl(cur[nd-1])}</b>`+(tp?`, ${brl(Math.abs(dif))} ${dif>0?"a mais":"a menos"} que em ${MES[+pk.slice(5)-1]}.`:".")}
+ $("paceTxt").innerHTML=pt;
+ $("paceChart").hidden=!gastos.length&&!pv.length;$("paceLeg").hidden=$("paceChart").hidden;
+ if(!$("paceChart").hidden)LaxCharts.pace($("paceChart"),{cur,prev:pv,days:nd,color:cOut,curName:MES[+month.slice(5)-1],prevName:MES[+pk.slice(5)-1],label:"Gasto acumulado dia a dia"});
+
+ /* 3. últimos 6 meses */
+ const ms=[];for(let i=5;i>=0;i--){const k=shiftM(month,-i),L=items.filter(x=>mk(x.data)==k&&inConta(x));ms.push({k,label:MESC(k),full:MES[+k.slice(5)-1]+" "+k.slice(0,4),inc:sumOf(L,"receita"),out:sumOf(L,"gasto")})}
+ const withData=ms.filter(m=>m.inc||m.out);
+ if(withData.length>=2){const avg=withData.reduce((a,m)=>a+m.out,0)/withData.length,top=withData.slice().sort((a,b)=>b.out-a.out)[0],pos=withData.filter(m=>m.inc>=m.out).length;
+  $("monTxt").innerHTML=`Em média saem <b>${brl(avg)}</b> por mês. O mais pesado foi ${esc(top.full.split(" ")[0])}. Sobrou dinheiro em ${pos} de ${withData.length} meses.`}
+ else $("monTxt").textContent=withData.length?"Com mais meses anotados, aqui aparece a comparação. Toque numa coluna para abrir o mês.":"Quando você anotar entradas e saídas, os meses aparecem aqui lado a lado.";
+ $("monChart").hidden=$("monTable").parentElement.hidden=!withData.length;
+ if(withData.length)LaxCharts.months($("monChart"),{data:ms,current:month,cIn:cv("--c-in"),cOut,onPick:k=>{month=k;lastMood=null;renderSheet();$("sheet").scrollIntoView({behavior:"smooth"})}});
+ $("monTable").innerHTML="<tr><th>Mês</th><th>Entrou</th><th>Saiu</th><th>Saldo</th></tr>"+ms.map(m=>`<tr><td>${esc(m.full)}</td><td>${brl(m.inc)}</td><td>${brl(m.out)}</td><td>${m.inc-m.out<0?"−":""}${brl(Math.abs(m.inc-m.out))}</td></tr>`).join("");
+
+ /* 4. para onde foi: barra dividida + categorias com limite */
+ const by={};for(const x of gastos){by[x.cat]=by[x.cat]||{t:0,s:{}};by[x.cat].t+=x.val;by[x.cat].s[x.sub]=(by[x.cat].s[x.sub]||0)+x.val}
+ const ks=Object.keys(by).sort((a,b)=>by[b].t-by[a].t),mx=ks.length?by[ks[0]].t:1;
+ catSlot={};let n=0;for(const k of ks)catSlot[k]=k!="Outros"&&n<7?"s"+(++n):"s0";
+ const parts=[],rest={name:"Outros",val:0,color:"var(--s0)",ink:"var(--s0i)"};
+ for(const k of ks){if(catSlot[k]=="s0")rest.val+=by[k].t;else parts.push({name:k,val:by[k].t,color:`var(--${catSlot[k]})`,ink:catSlot[k]=="s4"?"#0b0b0b":"#fff"})}
+ if(rest.val)parts.push(rest);
+ $("catTot").textContent=ks.length?brl(g)+" em "+ks.length+" categoria"+(ks.length>1?"s":""):"";
+ if(parts.length)LaxCharts.split($("catBar"),parts,g);else $("catBar").textContent="";
+ const lc=limConta();
+ $("cats").innerHTML=ks.length?ks.map(k=>{const pc=by[k].t/g*100,lim=limOf(k),lp=lim?by[k].t/lim*100:0,st=stOf(lp);
+  return `<button class="crow" data-cat="${esc(k)}" style="--cc:var(--${catSlot[k]})" aria-label="${esc(k)}: ${brl(by[k].t)}, ${pc.toFixed(0)}% das saídas${lim?", limite "+brl(lim):""}"><strong><i class="dot" style="background:var(--${catSlot[k]})"></i>${esc(k)}</strong><span class="v">${brl(by[k].t)}</span><span class="pc">${pc.toFixed(0)}%</span><div class="tr"><i style="width:${Math.max(1.5,by[k].t/mx*100).toFixed(1)}%"></i></div>`+
+   (lim?`<span class="lim stat ${st}">${ICO[st]}${st=="bad"?"Passou "+brl(by[k].t-lim)+" do limite de "+brl(lim):st=="warn"?Math.round(lp)+"% do limite de "+brl(lim)+". Restam "+brl(lim-by[k].t):"Dentro do limite: restam "+brl(lim-by[k].t)+" de "+brl(lim)}</span>`:"")+
+   `<small>${Object.entries(by[k].s).sort((a,b)=>b[1]-a[1]).map(([s,v])=>esc(s)+" "+brl(v)).join(" · ")}</small></button>`}).join("")
+  :`<p class="empty">Sem ${wd} neste mês.</p>`;
+
+ /* 5. destaques */
+ const hl=[];
+ if(gastos.length){const big=gastos.slice().sort((a,b)=>b.val-a.val)[0];
+  hl.push(`<div><p class="eyebrow">Maior ${biz?"custo":"gasto"}</p><b>${brl(big.val)}</b><small>${esc(big.desc)} · ${esc(dayLabel(big.data).split(" · ")[1])}</small></div>`);
+  const w=new Array(7).fill(0),wn=new Array(7).fill(0);for(const x of gastos){const d=new Date(x.data+"T12:00:00").getDay();w[d]+=x.val;wn[d]++}
+  const wi=w.indexOf(Math.max(...w));
+  hl.push(`<div><p class="eyebrow">Dia que mais pesa</p><b>${WDP[wi]}</b><small>${brl(w[wi])} em ${wn[wi]} lançamento${wn[wi]>1?"s":""} neste mês</small></div>`);
+  if(biz){const rc=vis.filter(x=>x.tipo=="receita"&&x.cat=="Faturamento");
+   hl.push(rc.length?`<div><p class="eyebrow">Venda média</p><b>${brl(sumOf(rc,"receita")/rc.length)}</b><small>${rc.length} entrada${rc.length>1?"s":""} de faturamento</small></div>`:`<div><p class="eyebrow">Impostos</p><b>${brl(gastos.filter(x=>x.cat=="Impostos").reduce((a,x)=>a+x.val,0))}</b><small>Anote as vendas para ver a venda média</small></div>`)}
+  else{const fx=gastos.filter(x=>x.cat=="Moradia"||x.cat=="Contas & Assinaturas").reduce((a,x)=>a+x.val,0);
+   hl.push(`<div><p class="eyebrow">Contas fixas</p><b>${brl(fx)}</b><small>${g?Math.round(fx/g*100):0}% das saídas são moradia, contas e assinaturas</small></div>`)}}
+ $("hl").innerHTML=hl.join("");$("hl").hidden=!hl.length}
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* detalhe da categoria + limite */
+let limCat=null;
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;limCat=b.dataset.cat;
+ const L=items.filter(x=>x.tipo=="gasto"&&x.cat==limCat&&inConta(x)),cur=L.filter(x=>mk(x.data)==month),t=cur.reduce((a,x)=>a+x.val,0);
+ const m3=[1,2,3].map(i=>L.filter(x=>mk(x.data)==shiftM(month,-i)).reduce((a,x)=>a+x.val,0)),had=m3.filter(v=>v>0),avg=had.length?had.reduce((a,v)=>a+v,0)/had.length:0;
+ $("lTitle").textContent=limCat;
+ $("lInfo").innerHTML=`<b>${brl(t)}</b> em ${MES[+month.slice(5)-1]}`+(avg?` · média de ${brl(avg)} nos meses anteriores`:"");
+ const subs={};for(const x of cur)subs[x.sub]=(subs[x.sub]||0)+x.val;const sm=Math.max(1,...Object.values(subs));
+ $("lSubs").innerHTML=Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="crow" style="--cc:var(--${catSlot[limCat]||"s0"})"><strong>${esc(s)}</strong><span class="v">${brl(v)}</span><span class="pc">${(v/t*100).toFixed(0)}%</span><div class="tr"><i style="width:${(v/sm*100).toFixed(1)}%"></i></div></div>`).join("");
+ const lc=limConta();$("lVal").parentElement.querySelector("label[for=lVal]").hidden=$("lVal").hidden=!lc;
+ $("lVal").value=limOf(limCat)?limOf(limCat).toFixed(2).replace(".",","):"";
+ $("limDlg").showModal()});
+$("limForm").addEventListener("submit",()=>{const lc=limConta();if(!lc||!limCat)return;const v=pn($("lVal").value.replace(/[^\d.,]/g,"")||"0");
+ if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);renderSheet()});
+$("lList").addEventListener("click",()=>{$("limDlg").close();query=limCat;$("q").value=limCat;filt="gasto";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="gasto"));renderSheet();$("rows").scrollIntoView({behavior:"smooth",block:"start"})});
+$("limDlg").addEventListener("click",e=>{if(e.target==$("limDlg"))$("limDlg").close()});
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$("sheet").hidden)renderSheet()},150)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(!$("sheet").hidden)renderSheet()});
+
 function renderSheet(){
  if(!prof.biz)sConta="pessoal";else if(!sConta)sConta=prof.conta;
  $("sConta").hidden=!prof.biz;for(const b of $("sConta").children)b.setAttribute("aria-pressed",String(b.dataset.c==sConta));
@@ -648,10 +833,7 @@ function renderSheet(){
   const q=LaxQuotes.forTags([mood=="idle"?"inicio":mood=="good"?"saldo_pos":"saldo_neg"]);
   $("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";
   if(mood!="idle")setTimeout(()=>miniLax.react(mood=="good"?"celebrate":"worried"),350)}
- const by={};for(const x of vis)if(x.tipo=="gasto"){by[x.cat]=by[x.cat]||{t:0,s:{}};by[x.cat].t+=x.val;by[x.cat].s[x.sub]=(by[x.cat].s[x.sub]||0)+x.val}
- const ks=Object.keys(by).sort((a,b)=>by[b].t-by[a].t),mx=ks.length?by[ks[0]].t:1;
- $("catTot").textContent=ks.length?ks.length+" categoria"+(ks.length>1?"s":""):"";
- $("cats").innerHTML=ks.length?ks.map(k=>{const pc=by[k].t/g*100;return `<div class="crow" title="${esc(k)}: ${brl(by[k].t)} (${pc.toFixed(1).replace(".",",")}%)"><strong>${esc(k)}</strong><span class="v">${brl(by[k].t)}</span><span class="pc">${pc.toFixed(0)}%</span><div class="tr"><i style="width:${Math.max(1.5,by[k].t/mx*100).toFixed(1)}%"></i></div><small>${Object.entries(by[k].s).sort((a,b)=>b[1]-a[1]).map(([s,v])=>esc(s)+" "+brl(v)).join(" · ")}</small></div>`}).join(""):`<p class="empty">Sem saídas neste mês.</p>`;
+ renderViz(vis,g,r,biz);
  const nq=norm(query.trim());
  const L=vis.filter(x=>(filt=="all"||x.tipo==filt)&&(!nq||norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")).includes(nq))).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
  $("txCount").textContent=L.length?L.length+" de "+vis.length:"";
