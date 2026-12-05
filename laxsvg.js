@@ -16,6 +16,14 @@
  <ellipse class="shadow" cx="150" cy="258" rx="112" ry="14" fill="#271d3a" opacity=".13"/>
  <g class="body">
   <path class="goo" fill="url(#${g})" d="M44 250 C20 250 26 214 40 196 C36 120 78 54 150 54 C222 54 264 120 260 196 C274 214 280 250 256 250 C236 250 236 238 222 240 C206 242 206 256 186 254 C168 252 170 242 150 242 C130 242 132 254 112 254 C92 256 92 242 76 240 C62 238 62 250 44 250 Z"/>
+  <clipPath id="clip${suffix}"><path d="M44 250 C20 250 26 214 40 196 C36 120 78 54 150 54 C222 54 264 120 260 196 C274 214 280 250 256 250 C236 250 236 238 222 240 C206 242 206 256 186 254 C168 252 170 242 150 242 C130 242 132 254 112 254 C92 256 92 242 76 240 C62 238 62 250 44 250 Z"/></clipPath>
+  <g class="suit" clip-path="url(#clip${suffix})">
+   <rect x="0" y="206" width="300" height="60" fill="#1f2b47"/>
+   <path d="M124 206 H176 L150 246 Z" fill="#f6f5f0"/>
+   <path d="M146 207 H154 L156 214 L159 236 L150 244 L141 236 L144 214 Z" fill="#c62a36"/>
+   <path d="M124 206 L112 206 L146 252 L150 246 Z M176 206 L188 206 L154 252 L150 246 Z" fill="#172038"/>
+   <circle cx="151" cy="250" r="2.6" fill="#0d1322"/><path d="M200 222 h18 v4 h-18Z" fill="#152036"/><path d="M203 222 l5 -5 l5 5Z" fill="#f2c14e"/>
+  </g>
   <ellipse cx="108" cy="104" rx="30" ry="16" opacity=".55" fill="url(#${s})" transform="rotate(-28 108 104)"/>
   <circle cx="210" cy="96" r="7" fill="#fff" opacity=".6"/>
   <g class="eyes">

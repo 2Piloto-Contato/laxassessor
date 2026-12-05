@@ -170,16 +170,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const today=(d=0)=>{const t=new Date();t.setDate(t.getDate()-d);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
 
+const numPlace=v=>v>=100?100:v>=20?10:0;
 function wordsToDigits(t){
  const k=t.split(/\s+/).filter(Boolean),out=[];let i=0;
  const isNum=(w,j,started)=>w in NUM&&(started||!(w=="um"||w=="uma")||CURSET.has(k[j+1])||k[j+1]=="mil");
  while(i<k.length){
   if(!(isNum(k[i],i,false)||k[i]=="mil")||(k[i]=="mil"&&/^\d/.test(out[out.length-1]||""))){out.push(k[i++]);continue}
-  let tot=0,cur=0,st=false;
+  let tot=0,cur=0,st=false,pl=Infinity;
   while(i<k.length){const w=k[i];
-   if(w=="mil"){tot+=(cur||1)*1000;cur=0;st=true;i++;continue}
-   if(isNum(w,i,st)){cur+=NUM[w];st=true;i++;continue}
-   if(w=="e"&&st&&k[i+1] in NUM){i++;continue}
+   if(w=="mil"){if(pl==1000)break;tot+=(cur||1)*1000;cur=0;st=true;pl=1000;i++;continue}
+   if(isNum(w,i,st)&&NUM[w]<pl){cur+=NUM[w];st=true;pl=numPlace(NUM[w]);i++;continue}
+   if(w=="e"&&st&&k[i+1] in NUM&&NUM[k[i+1]]<pl){i++;continue}
    break}
   out.push(String(tot+cur))}
  return out.join(" ")}
@@ -239,8 +240,55 @@ function parse(orig,contaPadrao){
 /* ---------- vários lançamentos numa frase só: "30 no almoço, 20 de uber e 15 no café" ---------- */
 const DIA_RE=/\b(?:todo\s+|no\s+)?dia\s+(\d{1,2}|um|dois|tres|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte(?:\s+e\s+\w+)?|trinta(?:\s+e\s+um)?)\b/i;
 const hasAmount=s=>findAmount(wordsToDigits(norm(s.replace(new RegExp(DIA_RE.source,"gi")," ")).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")))!=null;
+/* frase falada sem vírgula nem "e": "gastei 30 no almoço 20 no uber" / "almoço 30 uber 20".
+   acha cada valor e corta a frase entre eles, levando a descrição pro lado certo */
+const PREPS=new Set("de do da dos das no na nos nas em num numa com pra pro para ao a o".split(" "));
+const NOT_MONEY_AFTER=/^(x|vezes|vez|parcelas?|%|por ?cento|dias|meses|mes|anos?|horas?|h|minutos?|km|litros?|kg|quilos?|gramas?|unidades?|pessoas?)$/;
+function moneySpans(w){
+ const S=[],isN=t=>/^(r\$)?\d[\d.,]*$/.test(t);
+ for(let i=0;i<w.length;){
+  const t=w[i];let j=i,ok=false;
+  if(isN(t)){j=i+1;if(w[j]=="mil")j++;ok=true}
+  else if(t in NUM&&(!(t=="um"||t=="uma")||CURSET.has(w[i+1])||w[i+1]=="mil")||t=="mil"){
+   let pl=Infinity;j=i;
+   while(j<w.length){const x=w[j];
+    if(x=="mil"&&pl!=1000){pl=1000;j++;continue}
+    if(x in NUM&&NUM[x]<pl&&(j==i||!(x=="um"||x=="uma")||pl<Infinity)){pl=numPlace(NUM[x]);j++;continue}
+    if(x=="e"&&j>i&&w[j+1] in NUM&&NUM[w[j+1]]<pl){j++;continue}
+    break}
+   ok=j>i}
+  if(!ok){i++;continue}
+  let k=j;if(CURSET.has(w[k]))k++;
+  if(w[k]=="e"&&w[k+2]&&/^centavos?$/.test(w[k+2]))k+=3;else if(/^centavos?$/.test(w[k]||""))k++;
+  const st=i>0&&w[i-1]=="r$"?i-1:i,prev=w[st-1]||"",next=w[j]||"";
+  const notMoney=(prev=="dia"||NOT_MONEY_AFTER.test(next)||/^(99|123)$/.test(t)&&(/^(pop|taxi|food|moto|milhas)$/.test(next)||/^(da|de|na|no|uma|um)$/.test(prev)&&!CURSET.has(next)));
+  if(!notMoney)S.push({a:st,b:k});
+  i=Math.max(k,i+1)}
+ return S}
+function splitBare(piece){
+ const W=piece.split(/\s+/).filter(Boolean),w=W.map(x=>{const n=norm(x);return /^r\$/.test(n)&&!/\d/.test(n)?"r$":n.replace(/^[^\w$]+|[^\w%]+$/g,"")});
+ const S=moneySpans(w);if(S.length<2)return [piece];
+ const content=i=>w[i]&&!STOP.has(w[i])&&!PREPS.has(w[i])&&!CURSET.has(w[i])&&!/^(r\$)?\d/.test(w[i])&&!(w[i] in NUM)&&!/^(mil|centavos?|reais|real)$/.test(w[i]);
+ const anyContent=(a,b)=>{for(let i=a;i<b;i++)if(content(i))return true;return false};
+ const descFirst=anyContent(0,S[0].a);
+ const cuts=[];
+ for(let k=0;k<S.length-1;k++){
+  if(descFirst){let c=S[k].b;   // "almoço 30 | uber 20": corta depois do valor (e leva junto "dia 5", "todo mês")
+   for(;;){const r=w.slice(c,c+4).join(" ");const m=r.match(/^((que )?(vence|vencendo|vencimento) )?((todo|no|ate) )?dia \d{1,2}\b|^(todo|por) mes\b|^mensal(mente)?\b/);
+    if(!m)break;c+=m[0].split(" ").length}
+   cuts.push(Math.min(c,S[k+1].a))}
+  else{const nb=k+2<S.length?S[k+2].a:w.length;
+   if(anyContent(S[k+1].b,nb))cuts.push(S[k+1].a);   // "30 no almoço | 20 no uber"
+   else{let c=S[k+1].a;const C=[];for(let i=S[k].b;i<S[k+1].a;i++)if(content(i))C.push(i);
+    if(C.length>=2&&C[C.length-1]-1==C[C.length-2])c=C[C.length-1];  // "30 no almoço | uber 20"
+    cuts.push(c)}}}
+ const seg=[];let a=0;for(const c of cuts.concat([W.length])){if(c>a)seg.push([a,c]);a=c}
+ const out=[];
+ for(const [x,y] of seg){if(out.length&&!anyContent(x,y)||out.length&&!moneySpans(w.slice(x,y)).length)out[out.length-1][1]=y;else out.push([x,y])}
+ if(out.length>1&&!anyContent(out[0][0],out[0][1])){out[1][0]=out[0][0];out.shift()}
+ return out.map(([x,y])=>W.slice(x,y).join(" "))}
 function splitMany(orig,{carry=true}={}){
- const SEP=/(\s*;\s*|,\s+|\s+(?:e também|e tambem|e mais|e depois|e aí|e ai|e|mais|depois|também|tambem|aí)\s+)/i;
+ const SEP=/(\s*;\s*|,\s+|[.!?]\s+|\s+(?:e também|e tambem|e mais|e depois|e aí|e ai|e|mais|depois|também|tambem|aí)\s+)/i;
  const raw=orig.trim().split(SEP),NW=w=>w in NUM||w=="mil";
  // junta de volta o "e" que faz parte do número: "trinta e cinco", "50 reais e 30 centavos"
  const bits=[raw[0]];
@@ -254,7 +302,7 @@ function splitMany(orig,{carry=true}={}){
  for(let i=0;i<bits.length;i+=2){const txt=pend+bits[i];
   if(hasAmount(bits[i])){g.push(txt);pend=""}else pend=txt+(bits[i+1]||" ")}
  if(pend.trim()){if(g.length)g[g.length-1]+=" "+bits[bits.length-2]?.trim()+" "+pend.replace(/\s+$/,"").replace(/^\s+/,"");else g.push(pend.trim())}
- const out=g.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ const out=g.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).flatMap(splitBare);
  if(out.length<2||!carry)return out;
  // o que vale pra frase inteira passa adiante: verbo ("gastei"), data ("ontem") e conta ("da empresa")
  let verb="",when="",mark="";

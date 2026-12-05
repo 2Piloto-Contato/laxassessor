@@ -57,6 +57,14 @@ body.dark-scene:not(.on-page) .tabbar a[aria-current=page]{color:#9ff0bd;backgro
 body.dark-scene .glass{background:rgba(18,22,30,.62);color:#eef3ff}
 .ico{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:14px}
 .ico svg{width:22px;height:22px}
+.biztab{justify-self:start;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 11px;border-radius:14px;font:800 13.5px Manrope,sans-serif;letter-spacing:.01em}
+.biztab svg{width:19px;height:19px}
+.biztab[aria-pressed=true]{background:#1f2b47;color:#fff;box-shadow:0 0 0 2px #e9b949,0 10px 24px -12px rgba(15,25,50,.7)}
+.biztab[aria-pressed=true] svg{color:#f2c14e}
+body.biz-mode .chip{background:#1f2b47;color:#fff}
+body.biz-mode .chip small{color:#f2c14e;opacity:1}
+.bizbadge{display:inline-block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#1f2b47;color:#f2c14e;border-radius:99px;padding:3px 9px;margin-bottom:6px}
+.laxsvg .suit{display:none}body.biz-mode .laxsvg .suit{display:inline}
 .acct{justify-self:center;display:flex;padding:4px;border-radius:14px;font:700 13.5px Manrope,sans-serif}
 .acct button{min-height:34px;padding:0 14px;border-radius:10px;background:none;color:inherit;font:inherit;opacity:.7}
 .acct button[aria-pressed=true]{background:#121614;color:#fff;opacity:1}
@@ -420,6 +428,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <main id="home">
  <div class="top">
   <button class="glass ico" id="mute" aria-label="Voz do Lax"></button>
+  <button type="button" class="biztab glass" id="bizTab" aria-pressed="false" aria-label="Modo empresário: contas da empresa separadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v4.5H3V8a2 2 0 0 1 2-2h4Zm2 0h2V5h-2v1Zm-8 8h7v1.5h4V14h7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4Z" fill="currentColor"/></svg><span>Empresário</span></button>
   <div class="acct glass" id="acctHome" role="group" aria-label="Conta" hidden><button data-conta="pessoal" aria-pressed="true">Pessoal</button><button data-conta="empresa" aria-pressed="false">Empresa</button></div>
   <a class="chip glass" href="#extrato" id="chip"><small id="chipL">Saldo do mês</small><b id="chipV">R$ 0,00</b></a>
  </div>
@@ -708,7 +717,16 @@ const M=()=>window.lax3d||{react:k=>svgLax.react(SVGMAP[k]||k),listen:o=>svgLax.
 $("miniLax").innerHTML=laxSvgMarkup("M");
 const miniLax=LaxSVG($("miniLax").querySelector("svg"));
 applyColor(prof.color);
-addEventListener("lax3d-ready",()=>window.lax3d.setColor(prof.color));
+addEventListener("lax3d-ready",()=>{window.lax3d.setColor(prof.color);paintAcct.on=null;paintAcct()});
+$("bizTab").addEventListener("click",()=>{
+ const toBiz=curConta()!="empresa";const first=toBiz&&!prof.biz;
+ if(toBiz)prof.biz=true;prof.conta=toBiz?"empresa":"pessoal";saveProf();if(typeof paintProfile=="function")paintProfile();
+ waiting=null;if(batch)batch=null;if(lsn)lsn.cancel();paintAcct();paintHome();
+ if(toBiz){M().react("proud");
+  say((first?"Prontinho, coloquei o terno! ":"Modo empresário. ")+"Aqui eu cuido só das contas "+(prof.bizName?"da "+prof.bizName:"da empresa")+": tudo o que você me falar agora vai pra empresa, separado do pessoal. Pra voltar, toca na aba de novo.",null,"proud");
+  if(!prof.bizName)actions([{label:"Dar nome à empresa",q:1,fn:()=>{location.hash="#ajustes";setTimeout(()=>{$("pBizName")?.focus()},450)}}])}
+ else say("De volta pro pessoal. Tirei o terno.",null,"hello");
+ requestAnimationFrame(LaxScenes.align)});
 
 let lastSayAt=0;
 /* fala "de fundo" (conquista, retrospectiva) espera a conversa acalmar */
@@ -720,6 +738,7 @@ function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();
  const txt=msg+(q&&V.quotes?" "+(q.lax?"Uma dica: ":pick(["Tem uma frase de "+q.author.replace(/^atribuída a /,"")+" que eu gosto: ",q.author.replace(/^atribuída a /,"")+" dizia: "]))+q.text:"");
  const again=listenAfter&&(V.keepListening||batch)&&SR,tok=++sayTok,go=()=>{if(tok==sayTok)listen(true)};
  if(batch)bubble.insertAdjacentHTML("afterbegin","<span class=\"batchtag\">Contas fixas</span>");
+ else if(document.body.classList.contains("biz-mode"))bubble.insertAdjacentHTML("afterbegin","<span class=\"bizbadge\">Empresa</span>");
  if(V.mode!="off"&&V.available)V.speak(txt,{onEnd:()=>{if(again)setTimeout(go,350)}});
  else if(again)setTimeout(go,1400);requestAnimationFrame(LaxScenes.align)}
 
@@ -897,7 +916,9 @@ const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
 function paintChip(){
  const mo=today().slice(0,7),c=curConta(),L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo),b=sumOf(L,"receita")-sumOf(L,"gasto");
  $("chipL").textContent=(prof.biz?contaName(c)+" · ":"Saldo · ")+MES[+mo.slice(5)-1];$("chipV").textContent=(b<0?"−":"")+brl(Math.abs(b))}
-function paintAcct(){$("acctHome").hidden=!prof.biz;for(const b of $("acctHome").children)b.setAttribute("aria-pressed",String(b.dataset.conta==prof.conta));
+function paintAcct(){$("acctHome").hidden=true;
+ const biz=curConta()=="empresa";$("bizTab").setAttribute("aria-pressed",String(biz));document.body.classList.toggle("biz-mode",biz);
+ if(window.lax3d&&window.lax3d.setOutfit&&paintAcct.on!==biz){window.lax3d.setOutfit(biz?"suit":null);paintAcct.on=biz}for(const b of $("acctHome").children)b.setAttribute("aria-pressed",String(b.dataset.conta==prof.conta));
  $("acctHome").children[1].textContent=prof.bizName?prof.bizName.slice(0,14):"Empresa";paintChip()}
 $("acctHome").addEventListener("click",e=>{const b=e.target.closest("[data-conta]");if(!b||b.dataset.conta==prof.conta)return;prof.conta=b.dataset.conta;saveProf();paintAcct();paintHome();
  waiting=null;M().react("hello");bubble.innerHTML="<p>"+(prof.conta=="empresa"?"Modo empresa. O que você me contar agora vai pra conta da empresa.":"De volta pro pessoal.")+"</p>";requestAnimationFrame(LaxScenes.align)});
@@ -917,8 +938,9 @@ function listen(auto){
  if(!SR){keyboard("Seu navegador ainda não me deixa ouvir direto. Toca no microfone do teclado que eu entendo do mesmo jeito!");return}
  const S={prev:[],cur:[],interim:"",done:false,t0:Date.now(),spoke:false,restarts:0,err:""};lsn=S;
  // o Android às vezes repete o pedaço anterior no resultado seguinte; fica só a versão mais completa
- const joinF=a=>{const o=[];for(const f of a){if(!f)continue;const x=norm(f).trim(),l=o.length?norm(o[o.length-1]).trim():"";
-  if(l&&x.startsWith(l))o[o.length-1]=f;else if(!(l&&l.startsWith(x)))o.push(f)}return o};
+ const key=f=>norm(f).replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim();
+ const joinF=a=>{const o=[];for(const f of a){if(!f||!key(f))continue;const x=key(f),l=o.length?key(o[o.length-1]):"";
+  if(l&&x.includes(l))o[o.length-1]=f;else if(!(l&&l.includes(x)))o.push(f)}return o};
  const text=()=>joinF(S.prev.concat(S.cur,[S.interim])).join(" ").replace(/\s+/g," ").trim();
  const stop=()=>{S.done=true;clearTimeout(S.timer);clearTimeout(S.maxT);live=false;if(lsn==S)lsn=null;hear(false);try{rec&&rec.abort()}catch(e){}};
  const arm=()=>{clearTimeout(S.timer);S.timer=setTimeout(S.finish,S.spoke?(batch?SIL_BATCH:SIL_AFTER):Math.max(500,SIL_FIRST-(Date.now()-S.t0)))};

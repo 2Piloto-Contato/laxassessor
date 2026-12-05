@@ -216,6 +216,52 @@ function init() {
     jardim: [0xeaf4ff, 0x3f7a2e, 0.55, 0xfff3dc, 0.85, 1.5],
     noite: [0x8fa6ff, 0x3b2a20, 0.4, 0xffd2a0, 0.95, 1.05]
   };
+  /* ---------- terno do modo empresário ----------
+     Uma "capa" que segue o mesmo perfil e as mesmas ondinhas do corpo, um tiquinho por fora,
+     da barra até abaixo da boca. Paletó, camisa, gravata, lapelas e botões são pintados num canvas. */
+  const bodyR = y => { for (let i = 2; i < prof.length; i++) if (prof[i][1] >= y) { const [r0, y0] = prof[i - 1], [r1, y1] = prof[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0) } return 0 };
+  const suitTex = (() => {
+    const W = 2048, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const Y0 = 0.09, Y1 = 0.80, X = u => W / 2 + u * 250, Y = y => (Y1 - y) / (Y1 - Y0) * H;   // u: distância do meio da frente
+    x.fillStyle = "#1f2b47"; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < W; i += 9) { x.fillStyle = "rgba(255,255,255,.035)"; x.fillRect(i, 0, 2, H) }           // risca de giz bem leve
+    const poly = (pts, fill) => { x.beginPath(); pts.forEach(([u, y], i) => i ? x.lineTo(X(u), Y(y)) : x.moveTo(X(u), Y(y))); x.closePath(); x.fillStyle = fill; x.fill() };
+    poly([[-0.34, 0.81], [0.34, 0.81], [0, 0.4]], "#f6f5f0");                                                 // camisa
+    poly([[-0.34, 0.81], [-0.2, 0.81], [-0.07, 0.62], [0, 0.4], [-0.13, 0.52]], "#e2e1da");                     // gola
+    poly([[0.34, 0.81], [0.2, 0.81], [0.07, 0.62], [0, 0.4], [0.13, 0.52]], "#e2e1da");
+    poly([[-0.045, 0.79], [0.045, 0.79], [0.035, 0.73], [-0.035, 0.73]], "#a8202c");                           // nó da gravata
+    poly([[-0.035, 0.73], [0.035, 0.73], [0.075, 0.5], [0, 0.43], [-0.075, 0.5]], "#c62a36");                  // gravata
+    x.save(); x.beginPath(); [[-0.035, 0.73], [0.035, 0.73], [0.075, 0.5], [0, 0.43], [-0.075, 0.5]].forEach(([u, y], i) => i ? x.lineTo(X(u), Y(y)) : x.moveTo(X(u), Y(y))); x.clip();
+    x.strokeStyle = "rgba(255,210,120,.45)"; x.lineWidth = 6; for (let k = -12; k < 12; k++) { x.beginPath(); x.moveTo(X(-0.1), Y(0.75 - k * 0.04)); x.lineTo(X(0.1), Y(0.71 - k * 0.04 - 0.06)); x.stroke() } x.restore();
+    for (const s of [-1, 1]) {                                                                                  // lapelas
+      poly([[0.34 * s, 0.81], [0.47 * s, 0.81], [0.44 * s, 0.7], [0.5 * s, 0.66], [0.08 * s, 0.33], [0, 0.4]], "#172038");
+      x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 3; x.beginPath(); x.moveTo(X(0.47 * s), Y(0.81)); x.lineTo(X(0.44 * s), Y(0.7)); x.lineTo(X(0.5 * s), Y(0.66)); x.lineTo(X(0.08 * s), Y(0.33)); x.stroke();
+      x.fillStyle = "#152036"; x.fillRect(X(0.62 * s) - (s > 0 ? 0 : 150), Y(0.3), 150, 26);                    // bolsos
+      x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(X(0.62 * s) - (s > 0 ? 0 : 150), Y(0.3), 150, 3);
+    }
+    x.fillStyle = "#152036"; x.fillRect(X(0.58), Y(0.6), 120, 18);                                              // bolso do peito + lencinho
+    poly([[0.6, 0.6], [0.66, 0.66], [0.72, 0.6]], "#f2c14e");
+    x.strokeStyle = "#111a2c"; x.lineWidth = 4; x.beginPath(); x.moveTo(X(0.0), Y(0.4)); x.lineTo(X(0.02), Y(Y0)); x.stroke();   // abertura
+    for (const y of [0.29, 0.19]) { x.beginPath(); x.arc(X(0.05), Y(y), 11, 0, 7); x.fillStyle = "#0d1322"; x.fill(); x.beginPath(); x.arc(X(0.05) - 3, Y(y) - 3, 4, 0, 7); x.fillStyle = "rgba(255,255,255,.25)"; x.fill() }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  })();
+  function makeSuit() {
+    const pts = []; for (let i = 0; i <= 28; i++) { const y = 0.09 + (0.80 - 0.09) * i / 28; pts.push(new THREE.Vector2(bodyR(y) + 0.028, y)) }
+    const g = new THREE.LatheGeometry(pts, 96, Math.PI, Math.PI * 2), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) {   // mesmas ondinhas da base do corpo
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), th = Math.atan2(z, x), w = Math.max(0, 1 - y / 1.0) ** 1.4;
+      const f = 1 + w * (0.09 * Math.sin(5 * th + 0.4) + 0.05 * Math.sin(9 * th + 1.3) + 0.035 * Math.sin(3 * th + 2.1));
+      P.setXYZ(i, x * f + 0.05 * (y / 2) ** 2, y, z * f * 0.92);
+    }
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: suitTex, roughness: 0.78, side: THREE.DoubleSide }));
+    m.castShadow = true; return m;
+  }
+  let outfit = null, outGeo = [];
+  function setOutfit(name) {
+    if (outfit) { lax.remove(outfit); outfit.geometry.dispose(); outfit = null; outGeo = [] }
+    if (name === "suit") { outfit = makeSuit(); lax.add(outfit); outGeo = [{ g: outfit.geometry, r: outfit.geometry.attributes.position.array.slice() }] }
+  }
   let acc = null, accGeo = [];
   function setScene(name) {
     if (acc) { lax.remove(acc); acc.traverse(o => o.geometry && o.geometry.dispose()); acc = null; accGeo = [] }
@@ -338,7 +384,7 @@ function init() {
     listen(on) { st.listening = on; target = EXPR[on ? "listening" : base] },
     /* humor do mês: a expressão de descanso do Lax */
     setMood(m) { base = EXPR[m] ? m : "neutral"; if (!st.listening && !exprTimer) target = EXPR[base]; },
-    setScene, press() {}, release() {}, look() {},
+    setScene, setOutfit, press() {}, release() {}, look() {},
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
       const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
       gel.color.copy(c); gel.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.62));
@@ -379,7 +425,7 @@ function init() {
     for (let i = 0; i < pos.count; i++) { D(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2], v); pos.setXYZ(i, v.x, v.y, v.z) }
     pos.needsUpdate = true; geo.computeVertexNormals();
     for (const a of anchors) { D(a.a.x, a.a.y, a.a.z, v); v.sub(a.a); a.o.position.copy(a.b).add(v) }
-    for (const h of accGeo) {
+    for (const h of accGeo.concat(outGeo)) {
       const P = h.g.attributes.position, r = h.r;
       for (let i = 0; i < P.count; i++) { D(r[i * 3], r[i * 3 + 1], r[i * 3 + 2], v); P.setXYZ(i, v.x, v.y, v.z) }
       P.needsUpdate = true; h.g.computeVertexNormals();
