@@ -334,7 +334,12 @@ function init() {
     },
     express,
     listen(on) { st.listening = on; target = EXPR[on ? "listening" : base] },
-    setScene, press() {}, release() {}, look() {}
+    setScene, press() {}, release() {}, look() {},
+    setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
+      const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
+      gel.color.copy(c); gel.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.62));
+      gel.sheenColor.setHSL(hsl.h, hsl.s * 0.7, Math.min(0.9, hsl.l + 0.45));
+    }
   };
 
   /* ---------- laço de animação ---------- */
@@ -398,6 +403,7 @@ function init() {
   box.appendChild(renderer.domElement);
   box.classList.add("is3d");
   window.lax3d = api;
+  try { const c = JSON.parse(localStorage.getItem("lax.profile") || "{}").color; if (c) api.setColor(c) } catch (e) {}
   window.dispatchEvent(new Event("lax3d-ready"));
 }
 

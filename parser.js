@@ -63,6 +63,47 @@ const INC = {"Receitas":{c:"#0f7a3c",s:{
  "Presentes & Mesada":"presente,mesada,me deu,me deram",
  "Outras receitas":""}}};
 
+/* ---------- lado empresa: custos e faturamento do negócio ---------- */
+const BIZ = {
+ "Operação":{c:"#1c8a4b",s:{
+  "Fornecedores & Estoque":"fornecedor,fornecedores,estoque,mercadoria,mercadorias,materia prima,insumo,insumos,revenda,atacado,embalagem,embalagens",
+  "Frete & Logística":"frete,entrega,entregas,correios,transportadora,motoboy,envio",
+  "Equipamentos":"equipamento,equipamentos,maquina,maquinas,ferramenta,ferramentas,movel,moveis,impressora,computador,notebook"}},
+ "Equipe":{c:"#2f6fe0",s:{
+  "Funcionários":"funcionario,funcionaria,funcionarios,folha,folha de pagamento,salario do funcionario,salario da funcionaria,vale transporte,vale refeicao",
+  "Pró-labore":"pro labore,prolabore,meu salario da empresa,retirada",
+  "Terceiros & Freelas":"freelancer,freela,terceirizado,prestador,diarista,faxina",
+  "Encargos":"fgts,inss,encargo,encargos,decimo terceiro do funcionario,ferias do funcionario"}},
+ "Impostos":{c:"#b3261e",s:{
+  "DAS / Simples":"das,simples nacional,simples,mei,guia do mei",
+  "Outros impostos & Taxas":"imposto,impostos,iss,icms,irpj,csll,darf,alvara,taxa da prefeitura"}},
+ "Estrutura":{c:"#7c4ddb",s:{
+  "Aluguel & Condomínio":"aluguel,sala,escritorio,loja,ponto,condominio,coworking,iptu",
+  "Contas (luz, água, internet)":"luz,energia,agua,internet,telefone,celular da empresa"}},
+ "Marketing":{c:"#e0508f",s:{
+  "Anúncios online":"anuncio,anuncios,trafego,ads,instagram,facebook,google,impulsionar,impulsionamento,patrocinado",
+  "Materiais & Brindes":"panfleto,panfletos,cartao de visita,brinde,brindes,banner,adesivo,propaganda,influenciador"}},
+ "Tecnologia":{c:"#0f8a9e",s:{
+  "Software & Assinaturas":"software,sistema,assinatura,licenca,app,aplicativo,erp,crm,canva,notion",
+  "Site & Domínio":"site,dominio,hospedagem,loja virtual,servidor"}},
+ "Serviços":{c:"#d9822b",s:{
+  "Contabilidade":"contador,contadora,contabilidade,escritorio contabil",
+  "Jurídico & Consultoria":"advogado,advogada,juridico,consultoria,consultor,mentoria"}},
+ "Financeiro":{c:"#6b5a4a",s:{
+  "Tarifas & Maquininha":"tarifa,tarifas,maquininha,taxa do cartao,taxa da maquina,boleto,banco,conta pj",
+  "Juros & Empréstimos":"juros,emprestimo,financiamento,parcela do emprestimo"}},
+ "Outros":{c:"#a99fbd",s:{"A classificar":""}}};
+const BIZ_INC = {"Faturamento":{c:"#0f7a3c",s:{
+ "Vendas":"vendi,venda,vendas,pedido,pedidos,faturei,faturamento",
+ "Serviços prestados":"servico,servicos,cliente,clientes,projeto,consultoria,nota fiscal,orcamento",
+ "Aportes & Empréstimos":"aporte,emprestimo,investimento do socio,socio",
+ "Outras receitas":""}}};
+/* frases que indicam de que lado é o lançamento */
+const BIZ_MARK=/(^|\s)(da empresa|pra empresa|para a empresa|para empresa|na empresa|do negocio|pro negocio|da loja|pra loja|do escritorio|pro escritorio|cnpj|pj|conta pj|do mei|da firma|pra firma|empresarial)(\s|$)/;
+const PES_MARK=/(^|\s)(pessoal|particular|pra mim|pra casa|da casa|meu proprio|minha propria)(\s|$)/;
+const contaDe=(t,def)=>BIZ_MARK.test(t)?"empresa":PES_MARK.test(t)?"pessoal":def||"pessoal";
+const treeOf=(tipo,conta)=>conta=="empresa"?(tipo=="receita"?BIZ_INC:BIZ):(tipo=="receita"?INC:CATS);
+
 const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
 const CUR="reais|real|rs|conto|contos|pila|pilas|pratas|mangos|reau";
 const CURSET=new Set(CUR.split("|"));
@@ -107,17 +148,18 @@ function findAmount(t){
 
 function learned(){try{return JSON.parse(localStorage.getItem("lax.learn")||"{}")}catch(e){return{}}}
 
-function classify(t,tipo){
+function classify(t,tipo,conta){
+ conta=conta||"pessoal";
  const L=learned();let best=null;
- for(const k in L){if(t.includes(k)&&(!best||k.length+100>best.sc)){const[c,s,tp]=L[k].split("|");if(tp==tipo)best={c,s,sc:k.length+100,kw:k}}}
+ for(const k in L){if(t.includes(k)&&(!best||k.length+100>best.sc)){const[c,s,tp,ct]=L[k].split("|");if(tp==tipo&&(ct||"pessoal")==conta)best={c,s,sc:k.length+100,kw:k}}}
  if(best)return best;
- const tree=tipo=="receita"?INC:CATS;
+ const tree=treeOf(tipo,conta);
  for(const c in tree)for(const s in tree[c].s){
   const kws=tree[c].s[s];if(!kws)continue;
   for(const kw of kws.split(",")){
    const ek=kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
    if(new RegExp("(^|[^a-z0-9])"+ek+(kw.length<=4?"(s|es)?($|[^a-z0-9])":"")).test(t)&&(!best||kw.length>best.sc))best={c,s,sc:kw.length,kw}}}
- return best||(tipo=="receita"?{c:"Receitas",s:"Outras receitas"}:{c:"Outros",s:"A classificar"})}
+ return best||(tipo=="receita"?(conta=="empresa"?{c:"Faturamento",s:"Outras receitas"}:{c:"Receitas",s:"Outras receitas"}):{c:"Outros",s:"A classificar"})}
 
 function describe(orig,fallback){
  let s=" "+orig.toLowerCase().replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")+" ";
@@ -132,13 +174,14 @@ function describe(orig,fallback){
  if(!d)d=trim(s.split(/,/)[0]);if(!d)d=s.split(" ").filter(w=>w&&!STOP.has(norm(w))).join(" ");
  d=d.slice(0,40);return d?d[0].toUpperCase()+d.slice(1):fallback}
 
-function parse(orig){
+function parse(orig,contaPadrao){
  const n=norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ");
  const t=wordsToDigits(n);
  const tipo=tipoDe(" "+t+" ");
- const val=findAmount(t);const cl=classify(t,tipo);
+ const conta=contaPadrao===false?"pessoal":contaDe(" "+t+" ",contaPadrao);
+ const val=findAmount(t);const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=/\banteontem\b/.test(t)?today(2):/\bontem\b/.test(t)?today(1):today();
- return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig,cl.s),data}}
+ return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig.replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta}}
 
 
 /* ---------- conversa: perguntas e papo que não são lançamentos ---------- */

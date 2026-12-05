@@ -10,7 +10,7 @@
     const g = "gel" + suffix, s = "shine" + suffix;
     return `<svg viewBox="0 0 300 280" aria-hidden="true" class="laxsvg">
  <defs>
-  <radialGradient id="${g}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#8fe0a6"/><stop offset=".55" stop-color="#22a457"/><stop offset="1" stop-color="#0b6b33"/></radialGradient>
+  <radialGradient class="gelg" id="${g}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#8fe0a6"/><stop offset=".55" stop-color="#22a457"/><stop offset="1" stop-color="#0b6b33"/></radialGradient>
   <radialGradient id="${s}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
  </defs>
  <ellipse class="shadow" cx="150" cy="258" rx="112" ry="14" fill="#271d3a" opacity=".13"/>
@@ -31,6 +31,12 @@
   };
 
   /* confete de estrelinhas em volta de um elemento (DOM, funciona com SVG e com 3D) */
+  /* cor do Lax: clara, média e escura a partir de uma cor */
+  const hsl = hex => { let [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l] };
+  const css = (h, s, l) => `hsl(${(h + 360) % 360} ${Math.round(s * 100)}% ${Math.round(Math.max(0, Math.min(1, l)) * 100)}%)`;
+  window.laxShades = hex => { const [h, s, l] = hsl(hex); return [css(h, s * 0.8, l + 0.3), css(h, s, l + 0.07), css(h, s, l - 0.12)] };
+  window.laxPaint = hex => { const sh = window.laxShades(hex); document.querySelectorAll("radialGradient.gelg").forEach(gr => gr.querySelectorAll("stop").forEach((st, i) => st.setAttribute("stop-color", sh[i]))) };
   window.laxBurst = function (el) {
     const g = window.gsap; if (!g || !el) return;
     const cols = ["#ff6461", "#f2b705", "#38c7a3", "#8a5cf6", "#ff8fa3", "#3d7bff"];
