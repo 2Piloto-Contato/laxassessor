@@ -322,21 +322,23 @@ function say(msg,q,kind,{listenAfter=false}={}){
  if(kind)M().react(kind);
  const cite=q?(q.lax?"Dica do Lax":esc(q.author)+(q.source?" <small>· "+esc(q.source)+"</small>":"")):"";
  bubble.innerHTML="<p>"+esc(msg)+"</p>"+(q?"<blockquote>“"+esc(q.text)+"”<cite>"+cite+"</cite></blockquote>":"");
- const txt=msg+(q&&V.quotes?". "+(q.lax?"Uma dica: ":"Como disse "+q.author.replace(/^atribuída a /,"")+": ")+q.text:"");
+ const txt=msg+(q&&V.quotes?" "+(q.lax?"Uma dica: ":pick(["Tem uma frase de "+q.author.replace(/^atribuída a /,"")+" que eu gosto: ",q.author.replace(/^atribuída a /,"")+" dizia: "]))+q.text:"");
  const again=listenAfter&&V.keepListening&&SR;
  if(V.mode!="off"&&V.available)V.speak(txt,{onEnd:()=>{if(again)setTimeout(listen,350)}});
  else if(again)setTimeout(listen,1400);requestAnimationFrame(LaxScenes.align)}
 
 function reply(it){
- const v=brl(it.val),s=it.sub;
+ const v=brl(it.val),s=it.sub,sl=s.toLowerCase(),mo=it.data.slice(0,7);
+ const same=items.filter(x=>x.sub==s&&x.tipo==it.tipo&&x.data.slice(0,7)==mo),tot=same.reduce((a,b)=>a+b.val,0);
+ const extra=same.length>=2&&Math.random()<.7?" "+pick(["Com esse, "+sl+" já soma "+brl(tot)+" no mês.","No mês, "+sl+" já dá "+brl(tot)+".","É a "+same.length+"ª vez esse mês, "+brl(tot)+" no total."]):"";
  if(it.tipo=="receita"){
-  if(s=="Salário")return pick(["Salário na conta! Entrou "+v+". Que tal já separar um pedacinho pra você do futuro?","Dia de salário é dia feliz! "+v+" anotados.","Anotei seu salário: "+v+". Bora fazer ele render o mês inteiro?"]);
-  if(s=="Extras & Bônus")return pick(["Oba, um extra de "+v+"! Dinheiro extra é ótimo pra adiantar um sonho.","Que notícia boa! "+v+" de "+s.toLowerCase()+" anotados.","Extra na área: "+v+". Já guardei na planilha!"]);
-  return pick(["Que notícia boa! Entrou "+v+" em "+s+". Já anotei.","Oba, "+v+" entrando! Coloquei em "+s+".","Anotei a entrada de "+v+". Que tal separar um pedacinho pra você do futuro?"])}
- if(it.sub=="Investimentos")return pick(["Olha você cuidando do seu futuro! "+v+" investidos, anotado.","Que orgulho! "+v+" guardados pra mais tarde."]);
- if(it.cat=="Outros")return "Anotei "+v+", mas fiquei na dúvida da categoria. Quando puder, me ensina lá na planilha?";
- if(it.val>=500)return pick(["Anotado: "+v+" em "+s+". Foi um gasto maior, e tudo bem: o importante é saber pra onde ele foi.","Guardei "+v+" em "+s+". Gastos grandes ficam mais leves quando a gente acompanha."]);
- return pick(["Anotei! "+v+" em "+s+".","Pronto, "+v+" em "+s+" guardadinho na planilha.","Feito! "+v+" em "+it.cat+", "+s+".","Tá anotado: "+v+" em "+s+". Obrigado por me contar!"])}
+  if(s=="Salário")return pick(["Caiu o salário: "+v+". Anotado.","Salário anotado, "+v+". Se der, separa um pouco antes de começar a pagar as contas.",v+" de salário. Agora o mês começa de verdade."]);
+  if(s=="Extras & Bônus")return pick(["Um extra de "+v+". Anotei.",v+" a mais esse mês. Bom demais.","Extra anotado: "+v+". Dá pra adiantar alguma coisa com ele, se você quiser."]);
+  return pick(["Entrou "+v+" em "+sl+". Anotei.",v+" de "+sl+", anotado.","Anotei a entrada: "+v+"."])+extra}
+ if(it.sub=="Investimentos")return pick([v+" investidos. Esse dinheiro vai trabalhar pra você.","Anotei "+v+" em investimento. Gosto de ver isso."])+extra;
+ if(it.cat=="Outros")return "Anotei "+v+", mas não sei em que categoria colocar. Depois você me ensina na planilha?";
+ if(it.val>=500)return pick([v+" em "+sl+". Gasto grande, mas tá anotado.","Anotei "+v+" em "+sl+". Pesou, né? Pelo menos agora você sabe pra onde foi."])+extra;
+ return pick([v+" em "+sl+". Anotado.","Anotei: "+sl+", "+v+".","Pronto, "+v+" em "+sl+".","Tá na planilha. "+v+" em "+sl+"."])+extra}
 
 function record(p){
  const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data,orig:p.orig};
@@ -347,25 +349,25 @@ function record(p){
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
  if(p=="semana")return(Date.parse(t)-Date.parse(d))/864e5<7;if(p=="ano")return d.slice(0,4)==t.slice(0,4);return d.slice(0,7)==t.slice(0,7)};
-const PER={hoje:"hoje",ontem:"ontem",semana:"nos últimos 7 dias",ano:"este ano",mes:"este mês"};
+const PER={hoje:"hoje",ontem:"ontem",semana:"nos últimos sete dias",ano:"este ano",mes:"este mês"};
 function converse(n){
  const k=n.kind,sum=(tp,f=()=>true)=>items.filter(x=>x.tipo==tp&&inPeriod(x.data,n.period)&&f(x)).reduce((a,b)=>a+b.val,0);
  if(k=="spent"){const c=n.cat&&n.cat.c,v=sum("gasto",x=>!c||x.cat==c);
-  return say(v?"Você gastou "+brl(v)+(c?" com "+c.toLowerCase():"")+" "+PER[n.period]+".":"Nenhum gasto"+(c?" com "+c.toLowerCase():"")+" "+PER[n.period]+". Bonito!",null,v?"thinking":"proud",{listenAfter:true})}
- if(k=="earned"){const v=sum("receita");return say(v?"Entrou "+brl(v)+" "+PER[n.period]+". Que bom!":"Ainda não anotei nenhuma entrada "+PER[n.period]+".",null,v?"happy":"thinking",{listenAfter:true})}
+  return say(v?"Você gastou "+brl(v)+(c?" com "+c.toLowerCase():"")+" "+PER[n.period]+".":"Nada gasto"+(c?" com "+c.toLowerCase():"")+" "+PER[n.period]+". Pelo menos nada que você tenha me contado.",null,v?"thinking":"proud",{listenAfter:true})}
+ if(k=="earned"){const v=sum("receita");return say(v?"Entrou "+brl(v)+" "+PER[n.period]+".":"Não tenho nenhuma entrada anotada "+PER[n.period]+".",null,v?"happy":"thinking",{listenAfter:true})}
  if(k=="balance"){const r=sum("receita"),g=sum("gasto"),b=r-g;
-  return say(!r&&!g?"Ainda não tenho anotações "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Seu saldo "+PER[n.period]+" está positivo: "+brl(b)+". Entrou "+brl(r)+" e saiu "+brl(g)+". Tô orgulhoso!":"Saiu "+brl(-b)+" a mais do que entrou "+PER[n.period]+". Bora olhar juntos onde dá pra ajustar?",
+  return say(!r&&!g?"Ainda não tenho nada anotado "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Sobrou "+brl(b)+" "+PER[n.period]+". Entrou "+brl(r)+" e saiu "+brl(g)+".":"Saiu "+brl(-b)+" a mais do que entrou "+PER[n.period]+". Quer ver na planilha onde pesou mais?",
    LaxQuotes.forTags([b>=0?"saldo_pos":"saldo_neg"]),b>=0?"proud":"worried",{listenAfter:true})}
  if(k=="biggest"){const g=items.filter(x=>x.tipo=="gasto"&&inPeriod(x.data,n.period)),by={};for(const x of g)by[x.cat]=(by[x.cat]||0)+x.val;
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
-  return say(top?"Seu maior gasto "+PER[n.period]+" foi com "+top[0].toLowerCase()+": "+brl(top[1])+".":"Não tenho gastos anotados "+PER[n.period]+" ainda.",null,"thinking",{listenAfter:true})}
+  return say(top?"O que mais pesou "+PER[n.period]+" foi "+top[0].toLowerCase()+": "+brl(top[1])+".":"Não tenho gasto anotado "+PER[n.period]+".",null,"thinking",{listenAfter:true})}
  const R={
-  hello:[["Oi! Que bom te ver. Me conta: gastou ou recebeu alguma coisa hoje?","hello"],["Oie! Tô aqui, prontinho pra anotar. Como foi o dia com o dinheiro?","hello"]],
-  howareyou:[["Tô ótimo, todo gelatinoso e feliz! E você, como estão as contas?","happy"],["Tô bem demais, obrigado por perguntar! Vamos cuidar do seu dinheiro?","love"]],
-  thanks:[["Imagina! Cuidar do seu dinheiro com você é o que eu mais gosto.","love"],["De nada! Tamo junto.","happy"]],
-  love:[["Ai, assim eu derreto! Você também é demais.","love"],["Fiquei até mais verde de vergonha!","love"]],
-  bye:[["Até mais! Quando gastar ou receber, é só me chamar.","hello"],["Tchau! Tô aqui guardando suas contas.","hello"]],
-  help:[["É simples: me conta o que gastou ou recebeu, tipo “gastei 30 no almoço” ou “recebi meu salário de 3 mil”. Também posso responder “quanto gastei este mês?” ou “qual meu saldo?”.","thinking"]]};
+  hello:[["Oi. Gastou alguma coisa hoje?","hello"],["Oi! Me conta o que entrou ou saiu hoje.","hello"],["E aí. Tô aqui, pode falar.","hello"]],
+  howareyou:[["Tô bem, meio gelatinoso como sempre. E as contas, como tão?","happy"],["Bem. Melhor ainda se você me contar um gasto.","happy"]],
+  thanks:[["De nada.","love"],["Imagina. Tô aqui pra isso.","happy"]],
+  love:[["Assim eu derreto.","love"],["Fiquei até mais verde.","love"]],
+  bye:[["Até mais. Quando gastar alguma coisa, me chama.","hello"],["Tchau! Suas contas ficam comigo.","hello"]],
+  help:[["Me fala o que gastou ou recebeu, do jeito que você falaria com alguém. Tipo: gastei 30 no almoço. Ou: recebi o salário, 3 mil. Também te digo quanto você gastou no mês e qual é o saldo.","thinking"]]};
  const [m,kind]=pick(R[k]);say(m,null,kind,{listenAfter:k!="bye"})}
 
 function handle(v){
@@ -375,15 +377,15 @@ function handle(v){
  if(waiting&&p.val!=null&&(p.cat=="Outros"||p.sub=="Outras receitas"||!p.kw)){
   waiting.val=p.val;waiting.orig+=" · "+v;p=waiting;waiting=null;record(p);return}
  if(p.val==null){
-  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){say("Hmm, não entendi direitinho. Tenta algo como “gastei 30 reais no almoço”.",null,"confused",{listenAfter:true});return}
+  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true});return}
   waiting=p;
-  if(p.tipo=="receita")say(pick(["Oba, "+(p.sub=="Extras & Bônus"?"um extra":p.sub=="Salário"?"salário":"dinheiro entrando")+"! Quanto entrou?","Que notícia boa! E de quanto foi?"]),null,"surprised",{listenAfter:true});
-  else say("Entendi que foi com "+p.desc.toLowerCase()+". E quanto foi? Pode me dizer só o valor.",null,"thinking",{listenAfter:true});
+  if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true});
+  else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true});
   return}
  waiting=null;record(p)}
 $("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";handle(v)});
 
-const INVITE=["Oi, eu sou o Lax! Toca em mim e me conta pra onde seu dinheiro foi passear hoje. Sem julgamentos, prometo.","Oi, eu sou o Lax! Toca em mim e me conta o que você gastou hoje. Eu anoto tudo pra você não precisar lembrar.","Oi, eu sou o Lax! Cada real que você me conta é um real que você passa a entender. Toca em mim e bora?"];
+const INVITE=["Oi, eu sou o Lax. Toca em mim e me conta o que você gastou hoje. Eu anoto.","Oi, eu sou o Lax. Me fala um gasto do jeito que você falaria com um amigo. O resto é comigo.","Oi, sou o Lax. Gastou alguma coisa hoje? Toca em mim e me conta. Sem sermão, prometo."];
 
 /* ---------- ouvir ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -397,13 +399,13 @@ function listen(){
  if(!SR){keyboard("Seu navegador ainda não me deixa ouvir direto. Toca no microfone do teclado que eu entendo do mesmo jeito!");return}
  try{rec=new SR()}catch(e){keyboard("Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.");return}
  rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;heard="";
- rec.onstart=()=>{live=true;hear(true);bubble.innerHTML="<p>Tô ouvindo! Pode falar do seu jeitinho...</p>"};
+ rec.onstart=()=>{live=true;hear(true);bubble.innerHTML="<p>"+pick(["Pode falar.","Tô ouvindo.","Fala que eu anoto."])+"</p>"};
  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;heard=t;bubble.innerHTML="<p>“"+esc(t)+"”</p>"};
  rec.onerror=e=>{live=false;hear(false);
   if(e.error=="not-allowed"||e.error=="service-not-allowed")keyboard("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.");
-  else if(e.error=="no-speech")bubble.innerHTML="<p>Não ouvi nada... toca em mim quando quiser falar.</p>";
+  else if(e.error=="no-speech")bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>";
   else if(e.error!="aborted")keyboard("Deu um probleminha pra ouvir ("+e.error+"). Tenta de novo ou escreve aqui embaixo.")};
- rec.onend=()=>{const was=live;live=false;hear(false);if(was&&heard.trim())handle(heard);else if(was)bubble.innerHTML="<p>Não ouvi nada... toca em mim quando quiser falar.</p>"};
+ rec.onend=()=>{const was=live;live=false;hear(false);if(was&&heard.trim())handle(heard);else if(was)bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>"};
  try{rec.start()}catch(e){keyboard("Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.")}}
 box.addEventListener("click",()=>{if(window.__laxDragged){window.__laxDragged=false;return}listen()});
 box.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();listen()}});
@@ -417,16 +419,16 @@ const IC_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
-$("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Oba, posso falar de novo!","Voltei a falar!"]));M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
+$("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]));M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
 function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;
  fillVoices()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2;
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
-$("pickVoice").addEventListener("change",e=>{const m=V.mode=="off"?lastVoice:V.mode;V.choose(m,e.target.value);if(V.mode=="off"){V.mode=m;paintMute();syncPrefs()}V.speak(m=="tranquila"?"Oi. Assim fica bom pra você?":"Oi! Assim fica bom pra você?")});
+$("pickVoice").addEventListener("change",e=>{const m=V.mode=="off"?lastVoice:V.mode;V.choose(m,e.target.value);if(V.mode=="off"){V.mode=m;paintMute();syncPrefs()}V.speak("Oi. Assim tá bom pra você?")});
 if(window.speechSynthesis)speechSynthesis.addEventListener?.("voiceschanged",()=>{if($("prefs").open)fillVoices()});
 $("voiceOpts").addEventListener("change",e=>{if(e.target.name=="voice"){V.mode=e.target.value;if(V.mode!="off")lastVoice=V.mode;paintMute();fillVoices()}});
 $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]");if(!b)return;e.preventDefault();const m=b.dataset.try;
- V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="natural"?"Oi! Eu sou o Lax. Me conta o que você gastou hoje que eu anoto tudinho.":"Oi. Eu sou o Lax. Vamos cuidar do seu dinheiro com calma, um passo de cada vez.");M().react("hello")});
+ V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="natural"?"Oi, eu sou o Lax. Me conta o que você gastou hoje, que eu anoto.":"Oi. Eu sou o Lax. Sem pressa: me conta o que você gastou hoje.");M().react("hello")});
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 function paintScenes(){$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb" style="background-image:url(${LaxScenes.thumb(s.id)})"><i></i></div>${esc(s.name)}</button>`).join("")}
@@ -460,7 +462,8 @@ function renderSheet(){
  const days=month==now?+today().slice(8):new Date(+month.slice(0,4),+month.slice(5),0).getDate();
  $("kpis").innerHTML=`<div><p class="eyebrow">Entradas</p><span class="pos">${brl(r)}</span></div><div><p class="eyebrow">Saídas</p><span>${brl(g)}</span></div><div><p class="eyebrow">Média/dia</p><span>${brl(g/days)}</span></div><div><p class="eyebrow">Poupado</p><span>${r>0?Math.max(0,b/r*100).toFixed(0)+"%":"—"}</span></div>`;
  const mood=!vis.length?"idle":b>=0?"good":"bad";
- $("moodTxt").textContent=mood=="idle"?"Seu mês está em branco. Conta o primeiro gasto pro Lax e eu organizo tudo aqui.":mood=="good"?"Este mês entrou mais do que saiu. Tô orgulhoso de você!":"Este mês saiu mais do que entrou. Bora olhar juntos onde dá pra ajustar?";
+ const bySum={};for(const x of vis)if(x.tipo=="gasto")bySum[x.cat]=(bySum[x.cat]||0)+x.val;const ks0=Object.keys(bySum).sort((a,b)=>bySum[b]-bySum[a])[0];
+ $("moodTxt").textContent=mood=="idle"?"Nada anotado neste mês ainda. Conta um gasto pro Lax e ele aparece aqui.":mood=="good"?"Entrou mais do que saiu este mês. Sobraram "+brl(b)+".":"Este mês saiu "+brl(-b)+" a mais do que entrou. "+(ks0?"O que mais pesou foi "+ks0.toLowerCase()+".":"");
  if(mood!==lastMood){lastMood=mood;
   const q=LaxQuotes.forTags([mood=="idle"?"inicio":mood=="good"?"saldo_pos":"saldo_neg"]);
   $("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";

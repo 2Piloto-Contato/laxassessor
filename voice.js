@@ -15,8 +15,8 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} };
 
   const PROFILES = {
-    natural: { label: "Natural", rate: 1.0, pitch: 1.0, gap: 120 },
-    tranquila: { label: "Tranquila", rate: 0.86, pitch: 1.0, gap: 320 }
+    natural: { label: "Natural", rate: 1.02, pitch: 1.0, gap: 140 },
+    tranquila: { label: "Tranquila", rate: 0.88, pitch: 0.98, gap: 380 }
   };
 
   /* vozes "de brinquedo" do iPhone/Mac e vozes antigas: soam robóticas */
@@ -57,7 +57,7 @@
     .replace(/›/g, ",").replace(/[“”"«»]/g, "").replace(/·/g, ",")
     .replace(/\p{Extended_Pictographic}/gu, "")
     .replace(/\s+/g, " ").trim();
-  const sentences = s => (toSpeech(s).match(/[^.!?…]+[.!?…]*/g) || []).map(x => x.trim()).filter(Boolean);
+  const sentences = s => (toSpeech(s).replace(/:\s/g, ". ").replace(/;\s/g, ". ").match(/[^.!?…]+[.!?…]*/g) || []).map(x => x.trim()).filter(Boolean);
 
   let speaking = false, lastBoundary = 0, token = 0, endTimer = null;
   function speak(text, opts = {}) {
@@ -71,7 +71,11 @@
       if (my !== token) return;
       if (i >= parts.length) return finish();
       const u = new SpeechSynthesisUtterance(parts[i++]);
-      u.lang = v ? v.lang : "pt-BR"; if (v) u.voice = v; u.rate = p.rate; u.pitch = p.pitch;
+      u.lang = v ? v.lang : "pt-BR"; if (v) u.voice = v;
+      /* gente não fala tudo no mesmo ritmo: frases curtas saem mais devagar, perguntas sobem um pouco no fim */
+      const words = u.text.split(" ").length, q = /\?$/.test(u.text), ex = /!$/.test(u.text);
+      u.rate = p.rate * (1 + (Math.random() - 0.5) * 0.06) * (words <= 3 ? 0.94 : 1);
+      u.pitch = p.pitch + (q ? 0.04 : ex ? 0.03 : 0) + (Math.random() - 0.5) * 0.02;
       u.onstart = () => { speaking = true; lastBoundary = performance.now() / 1000; if (!started) { started = true; opts.onStart && opts.onStart() } };
       u.onboundary = () => { lastBoundary = performance.now() / 1000 };
       u.onend = u.onerror = () => { clearTimeout(endTimer); if (my !== token) return; speaking = false; setTimeout(next, p.gap) };
