@@ -396,7 +396,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .sheetdlg label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p-3);margin:14px 0 6px}
 .sheetdlg input,.sheetdlg select{font-family:inherit;width:100%;border:1px solid var(--p-line);border-radius:10px;background:var(--p-bg);color:var(--p-ink);min-height:46px;padding:8px 12px;font-size:16px}
 .sheetdlg .money{font-size:26px;font-weight:700;letter-spacing:-.02em;min-height:56px}
-.sheetdlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheetdlg .two,.set .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sheetdlg .seg{background:var(--p-bg)}
 .sheetdlg .seg button{flex:1;padding:0}
 .sheetdlg .acts{display:flex;gap:10px;margin-top:24px}
@@ -544,6 +544,16 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
    <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
    <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR “Faber”), gerado no seu aparelho. No iPhone, as vozes “Aprimoradas” em Ajustes › Acessibilidade › Conteúdo Falado também soam bem.</p>
+  </section>
+  <section id="lembrete">
+   <h2>Lembrete diário</h2>
+   <p class="note" style="margin:0 0 12px">O Lax coloca um lembrete na agenda do seu celular, com alarme e o link do app. Funciona no iPhone e no Android, sem precisar de conta.</p>
+   <div class="two">
+    <label class="field">Horário<input type="time" id="rTime" value="21:00"></label>
+    <label class="field">Quando<select id="rDays"><option value="all">Todos os dias</option><option value="week">Segunda a sexta</option></select></label>
+   </div>
+   <div class="foot" style="margin-top:6px"><button id="rIcs">Adicionar à agenda</button><button class="q" id="rGoogle">Google Agenda</button></div>
+   <p class="note" id="rInfo"></p>
   </section>
   <section>
    <h2>Dados</h2>
@@ -735,7 +745,8 @@ function record(p,opt={}){
  let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
  if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
   lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
- let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!"}
+ let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
+  if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
  say(reply(it)+moved+lw+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
  afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
@@ -1165,6 +1176,7 @@ function afterRecord(it,opt){
   acts.push({label:"Sim, todo dia "+d,fn:()=>{makeRec(it,d);paintHome();say("Combinado. Todo dia "+d+" eu te lembro de "+it.desc.toLowerCase()+".",null,"proud")}});
   acts.push({label:"Não",q:1,fn:()=>{const L=load("lax.recNo",[]);L.push(recKey(it));store("lax.recNo",L);bubble.querySelector(".bact")?.remove()}})}
  acts.push(...chalAfterRecord());
+ if(opt.remind){const r=offerRemind();if(r)acts.unshift(r)}
  if(opt.change)acts.push({label:"Mudar valor",q:1,fn:()=>openEdit(it)});
  acts.push({label:"Desfazer",q:1,fn:()=>undo(it)});
  actions(acts)}
@@ -1528,6 +1540,29 @@ function moodLine(){const n=prof.name?", "+prof.name:"";
  if(mood=="radiant")return pick(["Oi"+n+"! Que mês bom, tô até brilhando. Me conta o de hoje?","Oi"+n+". As contas tão em ordem e eu tô radiante. Gastou algo hoje?"]);
  return null}
 
+/* ================= lembrete diário pela agenda do celular ================= */
+const APP_URL=location.origin+location.pathname;
+const RTXT={sum:"Anotar os gastos do dia com o Lax",desc:"Leva 10 segundos: abre o Lax e conta o que você gastou hoje. "};
+function remindParts(){const [h,m]=($("rTime").value||"21:00").split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+ const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00";
+ const e=new Date(d.getTime()+5*60e3),rr="RRULE:FREQ="+($("rDays").value=="week"?"WEEKLY;BYDAY=MO,TU,WE,TH,FR":"DAILY");
+ return {start:f(d),end:f(e),rr,time:$("rTime").value||"21:00",days:$("rDays").value}}
+function saveRemind(r,how){store("lax.remind",{time:r.time,days:r.days,how,at:today()});paintRemind()}
+function paintRemind(){const r=load("lax.remind",null);if(r){$("rTime").value=r.time;$("rDays").value=r.days}
+ $("rInfo").textContent=r?"Lembrete criado em "+new Date(r.at+"T12:00:00").toLocaleDateString("pt-BR")+" para as "+r.time+(r.days=="week"?", de segunda a sexta":", todos os dias")+". Para mudar, apague o evento antigo na agenda e crie outro aqui.":"Depois de tocar no botão, confirme em “Adicionar” na sua agenda."}
+$("rIcs").addEventListener("click",()=>{const r=remindParts(),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Laxassessor//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:lax-lembrete-"+Date.now()+"@laxassessor","DTSTAMP:"+now,
+  "DTSTART:"+r.start,"DTEND:"+r.end,r.rr,"SUMMARY:"+RTXT.sum,"DESCRIPTION:"+RTXT.desc+APP_URL,"URL:"+APP_URL,
+  "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Hora de contar pro Lax o que você gastou hoje","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="lembrete-do-lax.ics";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000);saveRemind(r,"ics")});
+$("rGoogle").addEventListener("click",()=>{const r=remindParts();let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(RTXT.sum)+"&details="+encodeURIComponent(RTXT.desc+APP_URL)+"&dates="+r.start+"/"+r.end+"&recur="+encodeURIComponent(r.rr)+(tz?"&ctz="+encodeURIComponent(tz):"");
+ open(u,"_blank","noopener");saveRemind(r,"google")});
+/* no 3º dia seguido, o Lax oferece o lembrete (uma vez só) */
+function offerRemind(){if(load("lax.remind",null)||load("lax.remindAsk",false))return null;store("lax.remindAsk",true);
+ return {label:"Me lembra todo dia",fn:()=>{history.pushState(null,"","#ajustes");route();setTimeout(()=>$("lembrete").scrollIntoView({behavior:"smooth",block:"start"}),100)}}}
+
 /* ---------- navegação pelo menu inferior ---------- */
 function route(){
  let r=location.hash.slice(1)||"home";if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes"].includes(r))r="home";
@@ -1538,7 +1573,7 @@ function route(){
  if(r=="home"){paintAcct();paintHome();setTimeout(()=>{showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
- if(r=="ajustes"){paintBk();paintProfile();paintColors();paintScenes();syncPrefs()}}
+ if(r=="ajustes"){paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
