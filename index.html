@@ -254,6 +254,64 @@ body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .bk p{margin:0;color:var(--p-2);font-size:14px}.bk p b{display:block;color:var(--p-ink);font-size:15px;margin-bottom:2px}
 .sheetdlg .sw{padding:12px 0 4px}
 
+/* sequência e conquistas */
+.streak{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.sk-n{display:flex;align-items:center;gap:12px}.sk-n svg{width:40px;height:40px;fill:#f2911b}
+.sk-n b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}.sk-n span{font-weight:700;font-size:15px;line-height:1.25}.sk-n small{display:block;font-weight:500;color:var(--p-3);font-size:12.5px;max-width:240px}
+.week{display:flex;gap:6px}.wd{display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--p-3);text-transform:uppercase}
+.wd i{width:26px;height:26px;border-radius:50%;background:var(--p-line)}.wd.on i{background:#f2911b;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}.wd.now{color:var(--p-ink)}.wd.now i{outline:2px solid var(--p-ink);outline-offset:2px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ach{display:grid;grid-template-columns:46px 1fr;gap:12px;background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:14px}
+.ai{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--p-line);color:var(--p-3)}
+.ai svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ach.done .ai{background:linear-gradient(145deg,var(--lx1),var(--lx3));color:#fff;box-shadow:0 6px 14px -8px var(--lx3)}
+.ab b{display:flex;align-items:center;gap:6px;font-weight:700}.ab>small{display:block;color:var(--p-2);font-size:13px;line-height:1.35}
+.ach:not(.done) .ab b{color:var(--p-2)}
+.ab .tr{margin:8px 0 2px;height:5px}.ab .tr i{background:var(--p-3)}.ab .ap{font-size:12px;color:var(--p-3)}
+.rw{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:var(--p-3)}.ach.done .rw{color:var(--p-acc)}
+.sw8{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}.sw8.sc{border-radius:4px;background-size:cover;background-position:center}
+.new{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#f2911b;color:#fff;border-radius:6px;padding:1px 6px}
+.colors button.lock,.scenes button.lock{position:relative;filter:grayscale(.85) brightness(1.05);opacity:.55}
+.colors button.lock::after,.scenes button.lock .thumb::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5' fill='%23121614'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%23121614' stroke-width='2.4'/%3E%3C/svg%3E")}
+.scenes button.lock .thumb{position:relative}
+/* retrospectiva */
+.page button.retro{margin-top:14px;display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,var(--lx3),#1a2a40);color:#fff;border-radius:14px;min-height:48px;padding:0 16px;font-size:14.5px}
+.page button.retro::before{content:"";width:22px;height:22px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4'/%3E%3Cpath d='M10 8.5v7l5.5-3.5z' fill='white'/%3E%3C/svg%3E")}
+#story{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0b0f0d;color:#fff;overflow:hidden;font-family:Manrope,system-ui,sans-serif}
+#story::backdrop{background:#000}
+.st-bars{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:5}
+.st-bars span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}.st-bars i{display:block;height:100%;width:0;background:#fff}
+#story .st-x{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 12px);right:10px;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:26px;line-height:1;padding:0}
+.st-nav{position:absolute;top:0;bottom:0;z-index:1;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.st-nav.prev{left:0;width:30%}.st-nav.next{right:0;width:70%}
+.st-slides{position:absolute;inset:0;max-width:520px;margin:0 auto}
+.st-s{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:70px 28px 50px;opacity:0;visibility:hidden;transition:opacity .35s}
+.st-s.on{opacity:1;visibility:visible}
+#story .st-s{pointer-events:none}#story .st-s.on{z-index:3}#story .st-act button{pointer-events:auto}
+.st-s>*{transform:translateY(16px);opacity:0}.st-s.on>*{animation:stIn .6s cubic-bezier(.2,.8,.2,1) forwards}
+.st-s.on>*:nth-child(2){animation-delay:.12s}.st-s.on>*:nth-child(3){animation-delay:.3s}.st-s.on>*:nth-child(4){animation-delay:.5s}.st-s.on>*:nth-child(5){animation-delay:.7s}
+@keyframes stIn{to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.st-s.on>*{animation:none;transform:none;opacity:1}}
+#stSlides .s0{background:radial-gradient(circle at 50% 30%,var(--lx2),var(--lx3) 45%,#0b1410)}
+#stSlides .s1{background:linear-gradient(160deg,#0f5132,#0b1f17)}
+#stSlides .s2{background:linear-gradient(160deg,#1e4fa8,#0c1730)}
+#stSlides .s3{background:linear-gradient(160deg,#b4452a,#2a0f0a)}
+#stSlides .s4{background:linear-gradient(160deg,#5b3fc0,#170f33)}
+#stSlides .s5{background:radial-gradient(circle at 50% 35%,var(--lx2),var(--lx3) 50%,#0b1410)}
+.st-k{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin:0 0 10px}
+.st-s h2{font-size:clamp(40px,11vw,60px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0 0 14px}
+.st-p{font-size:19px;line-height:1.45;font-weight:600;margin:0 0 12px;opacity:.92}.st-p em{font-style:normal;background:rgba(255,255,255,.18);padding:0 6px;border-radius:6px}
+.st-p.big{font-size:22px;margin-top:18px}
+.st-row{display:flex;flex-direction:column;margin-bottom:16px}.st-row small{font-size:15px;font-weight:700;opacity:.7}.st-row b{font-size:clamp(40px,12vw,58px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.st-lax{width:min(240px,60vw);margin:10px auto 18px}
+.st-lax svg{width:100%;height:auto;display:block}.st-s.on .st-lax svg{animation:lxPop .9s .35s cubic-bezier(.3,1.7,.5,1) both}@keyframes lxPop{from{transform:scale(.5)}to{transform:scale(1)}}
+.st-bars2{display:grid;gap:12px;margin-top:14px}.st-bars2 div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-weight:700}
+.st-bars2 i{grid-column:1/-1;height:10px;border-radius:6px;background:rgba(255,255,255,.9);width:0;animation:stW 1s var(--d) cubic-bezier(.2,.8,.2,1) forwards}@keyframes stW{to{width:var(--w)}}
+.st-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.st-list li{display:flex;justify-content:space-between;gap:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;font-weight:700}
+.st-act{display:flex;gap:10px;margin-top:10px;position:relative;z-index:3}
+#story .st-act button{min-height:50px;border-radius:14px;padding:0 20px;font:800 16px Manrope,sans-serif;background:#fff;color:#111}
+#story .st-act button.q{background:rgba(255,255,255,.16);color:#fff}
+.st-note{font-size:12.5px;opacity:.6;margin-top:12px}
+
 /* metas */
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .goal{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:18px}
@@ -360,6 +418,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <p class="eyebrow" id="balLabel">Saldo do mês</p>
    <div class="big" id="bal"></div>
    <div class="delta" id="delta"></div>
+   <button class="retro" id="retroBtn" type="button" hidden></button>
   </section>
   <section class="kpis" id="kpis"></section>
   <section class="meter" id="spend"></section>
@@ -413,10 +472,14 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 
 <main id="metas" class="page" hidden>
  <div class="wrap">
-  <div class="ptop"><h1 class="ptitle">Metas<small>Dinheiro guardado com nome e data</small></h1><button id="gNew">Nova meta</button></div>
+  <div class="ptop"><h1 class="ptitle">Metas<small>Seus objetivos e conquistas</small></h1><button id="gNew">Nova meta</button></div>
+  <section class="streak" id="streak"></section>
   <div class="gsum" id="gSum"></div>
   <div class="goals" id="goals"></div>
   <p class="pnote">Você também pode falar pro Lax: “guardei 100 reais pra viagem”.</p>
+  <div class="sec-h" style="margin-top:30px"><h2>Conquistas</h2><span id="achCount"></span></div>
+  <p class="csub">Cada conquista destrava uma cor ou um cenário novo para o Lax.</p>
+  <div class="achs" id="achs"></div>
  </div>
 </main>
 
@@ -435,6 +498,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <p class="colors-name" id="colorName"></p>
    <h2 style="margin-top:22px">Cenário</h2>
    <div class="scenes" id="scenes"></div>
+   <p class="colors-name" id="sceneName"></p>
   </section>
   <section>
    <h2>Voz</h2>
@@ -525,6 +589,13 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </form>
 </dialog>
 
+<dialog id="story" aria-label="Retrospectiva do mês">
+ <div class="st-bars" id="stBars"></div>
+ <button class="st-x" id="stX" type="button" aria-label="Fechar">×</button>
+ <div class="st-slides" id="stSlides"></div>
+ <button class="st-nav prev" id="stPrev" type="button" aria-label="Anterior"></button><button class="st-nav next" id="stNext" type="button" aria-label="Próximo"></button>
+</dialog>
+
 <dialog id="recDlg" class="sheetdlg" aria-label="Conta fixa">
  <div class="grab"></div>
  <form method="dialog" id="recForm">
@@ -570,7 +641,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- estado ---------- */
 let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null;
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
-const save=()=>store("lax.items",items),saveGoals=()=>store("lax.goals",goals),saveProf=()=>store("lax.profile",prof);
+const save=()=>store("lax.items",items),saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
 const tree=(tp,c)=>treeOf(tp,c||"pessoal");
@@ -594,7 +665,10 @@ const miniLax=LaxSVG($("miniLax").querySelector("svg"));
 applyColor(prof.color);
 addEventListener("lax3d-ready",()=>window.lax3d.setColor(prof.color));
 
-function say(msg,q,kind,{listenAfter=false}={}){
+let lastSayAt=0;
+/* fala "de fundo" (conquista, retrospectiva) espera a conversa acalmar */
+const later=(fn,n=0)=>{if($("home").hidden)return;if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
+function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();
  if(kind)M().react(kind);
  const cite=q?(q.lax?"Dica do Lax":esc(q.author)+(q.source?" <small>· "+esc(q.source)+"</small>":"")):"";
  bubble.innerHTML="<p>"+esc(msg)+"</p>"+(q?"<blockquote>“"+esc(q.text)+"”<cite>"+cite+"</cite></blockquote>":"");
@@ -630,9 +704,10 @@ function record(p,opt={}){
  let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
  if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
   lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
+ let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!"}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
- say(reply(it)+moved+lw+rt,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
- afterRecord(it,opt);paintHome()}
+ say(reply(it)+moved+lw+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
+ afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
 
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
@@ -665,7 +740,7 @@ function goalByVoice(v){
  const t=" "+norm(v)+" ";if(!goals.length||!/ (guardei|separei|poupei|juntei|coloquei|depositei|botei|tirei|retirei|saquei) /.test(t))return false;
  const g=goals.map(g=>({g,w:norm(g.name).split(/\s+/).filter(w=>w.length>2)})).find(o=>o.w.some(w=>t.includes(" "+w)));
  const val=parse(v,false).val;if(!g||!val)return false;
- const out=/ (tirei|retirei|saquei) /.test(t);g.g.saved=Math.max(0,g.g.saved+(out?-val:val));saveGoals();
+ const out=/ (tirei|retirei|saquei) /.test(t);g.g.saved=Math.max(0,g.g.saved+(out?-val:val));logDay();saveGoals();
  const falta=g.g.target-g.g.saved;
  say(out?"Tirei "+brl(val)+" da meta "+g.g.name+". Ficou "+brl(g.g.saved)+".":falta<=0?"Meta "+g.g.name+" completa! Você juntou "+brl(g.g.saved)+".":"Guardei "+brl(val)+" na meta "+g.g.name+". Faltam "+brl(falta)+".",null,out?"thinking":falta<=0?"celebrate":"proud",{listenAfter:true});
  return true}
@@ -751,11 +826,16 @@ $("optAI").addEventListener("change",async e=>{V.ai=e.target.checked;paintAI();i
  $("aiBar").hidden=false;const seen={};
  const ok=await LaxAI.enable((l,g,t)=>{seen[l]=[g,t||(l=="voz"?63e6:18e6)];let G=0,T=0;for(const k in seen){G+=seen[k][0];T+=seen[k][1]}$("aiBar").firstChild.style.width=(T?G/T*100:0).toFixed(1)+"%";$("aiInfo").textContent="Baixando a voz... "+Math.round(G/1e6)+" de "+Math.round(T/1e6)+" MB"});
  $("aiBar").hidden=true;paintAI();if(ok){if(V.mode=="off"){V.mode=lastVoice;paintMute();syncPrefs()}V.speak(V.mode=="tranquila"?"Oi. Essa é a minha voz nova. Sem pressa: me conta o que você gastou hoje.":"Oi, essa é a minha voz nova. Me conta o que você gastou hoje.")}});
-function paintScenes(){$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb" style="background-image:url(${LaxScenes.thumb(s.id)})"><i></i></div>${esc(s.name)}</button>`).join("")}
-$("scenes").addEventListener("click",e=>{const b=e.target.closest("[data-scene]");if(!b)return;LaxScenes.set(b.dataset.scene);paintScenes()});
-function paintColors(){$("colors").innerHTML=COLORS.map(([n,h])=>{const sh=laxShades(h);return `<button type="button" data-color="${h}" aria-label="${n}" title="${n}" aria-pressed="${h==prof.color}" style="background:radial-gradient(circle at 35% 30%,${sh[0]},${sh[1]} 55%,${sh[2]})"></button>`}).join("");
+function paintScenes(){$("sceneName").textContent="";$("scenes").innerHTML=LaxScenes.list().map(s=>`<button type="button" data-scene="${s.id}" class="${sceneOpen(s.id)?"":"lock"}" aria-pressed="${s.id==LaxScenes.current}"><div class="thumb" style="background-image:url(${LaxScenes.thumb(s.id)})"><i></i></div>${esc(s.name)}</button>`).join("")}
+$("scenes").addEventListener("click",e=>{const b=e.target.closest("[data-scene]");if(!b)return;
+ if(!sceneOpen(b.dataset.scene)){const a=achFor("scene",b.dataset.scene);$("sceneName").textContent=(LaxScenes.list().find(x=>x.id==b.dataset.scene)||{}).name+": "+(a?lockMsg(a):"bloqueado.");return}
+ LaxScenes.set(b.dataset.scene);paintScenes()});
+function paintColors(){$("colors").innerHTML=COLORS.map(([n,h])=>{const sh=laxShades(h),open=colorOpen(h);return `<button type="button" data-color="${h}" class="${open?"":"lock"}" aria-label="${n}${open?"":" (bloqueada)"}" title="${n}" aria-pressed="${h==prof.color}" style="background:radial-gradient(circle at 35% 30%,${sh[0]},${sh[1]} 55%,${sh[2]})"></button>`}).join("");
  $("colorName").textContent=(COLORS.find(c=>c[1]==prof.color)||["Personalizada"])[0]}
-$("colors").addEventListener("click",e=>{const b=e.target.closest("[data-color]");if(!b)return;prof.color=b.dataset.color;saveProf();applyColor(prof.color);paintColors()});
+const lockMsg=a=>"Bloqueada. Destrave com a conquista “"+a.name+"”: "+a.desc.toLowerCase()+".";
+$("colors").addEventListener("click",e=>{const b=e.target.closest("[data-color]");if(!b)return;
+ if(!colorOpen(b.dataset.color)){$("colorName").textContent=(COLORS.find(c=>c[1]==b.dataset.color)||[""])[0]+": "+lockMsg(achFor("color",b.dataset.color));return}
+ prof.color=b.dataset.color;saveProf();applyColor(prof.color);paintColors()});
 function paintProfile(){$("pName").value=prof.name;$("pBiz").checked=prof.biz;$("pBizName").value=prof.bizName;$("pBizWrap").hidden=!prof.biz}
 $("pName").addEventListener("change",e=>{prof.name=e.target.value.trim().slice(0,30);saveProf()});
 $("pBiz").addEventListener("change",e=>{prof.biz=e.target.checked;if(!prof.biz)prof.conta="pessoal";saveProf();paintProfile();paintAcct()});
@@ -872,7 +952,7 @@ $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if
  $("lVal").value=limOf(limCat)?limOf(limCat).toFixed(2).replace(".",","):"";
  $("limDlg").showModal()});
 $("limForm").addEventListener("submit",()=>{const lc=limConta();if(!lc||!limCat)return;const v=pn($("lVal").value.replace(/[^\d.,]/g,"")||"0");
- if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);renderSheet()});
+ if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);checkAch();renderSheet()});
 $("lList").addEventListener("click",()=>{$("limDlg").close();query=limCat;$("q").value=limCat;filt="gasto";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="gasto"));renderSheet();$("rows").scrollIntoView({behavior:"smooth",block:"start"})});
 $("limDlg").addEventListener("click",e=>{if(e.target==$("limDlg"))$("limDlg").close()});
 let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$("sheet").hidden)renderSheet()},150)});
@@ -908,6 +988,7 @@ function renderSheet(){
   $("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";
   if(mood!="idle")setTimeout(()=>miniLax.react(mood=="good"?"celebrate":"worried"),350)}
  renderViz(vis,g,r,biz);renderPlan();
+ const hasR=month<now&&items.some(x=>mk(x.data)==month&&(!prof.biz||contaOf(x)=="pessoal"));$("retroBtn").hidden=!hasR;if(hasR)$("retroBtn").textContent="Ver a retrospectiva de "+MES[+month.slice(5)-1];
  const nq=norm(query.trim());
  const L=vis.filter(x=>(filt=="all"||x.tipo==filt)&&(!nq||norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")).includes(nq))).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
  $("txCount").textContent=L.length?L.length+" de "+vis.length:"";
@@ -917,6 +998,7 @@ function renderSheet(){
   h+=`<button class="tx" data-id="${x.id}"><span class="av${inc?" in":""}" aria-hidden="true">${esc(initials(x.cat))}</span><span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button>`}
  $("rows").innerHTML=h||`<p class="empty">${vis.length?"Nada encontrado com esse filtro.":"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
 
+$("retroBtn").addEventListener("click",()=>openRetro(month));
 $("mPrev").addEventListener("click",()=>{month=shiftM(month,-1);lastMood=null;renderSheet()});
 $("mNext").addEventListener("click",()=>{month=shiftM(month,1);lastMood=null;renderSheet()});
 $("sConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;sConta=b.dataset.c;renderSheet()});
@@ -1011,7 +1093,7 @@ $("dOut").addEventListener("click",()=>{depMove(-1);$("depDlg").close()});
 
 /* ================= contas fixas, parcelas, atalhos e backup ================= */
 let recs=load("lax.recs",[]);
-const saveRecs=()=>store("lax.recs",recs);
+const saveRecs=()=>{store("lax.recs",recs);checkAch()};
 const ymNow=()=>today().slice(0,7),dNow=()=>+today().slice(8);
 const dimOf=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate();
 const dueIn=(r,k)=>Math.min(r.day,dimOf(k));
@@ -1066,7 +1148,7 @@ function parcelas(v){
  if(!per){say("Entendi que foi parcelado em "+n+" vezes. Qual o valor de cada parcela? Tipo: "+n+" vezes de 150.",null,"thinking",{listenAfter:true});return true}
  const g="p"+Date.now(),base=Date.now(),first=p.data;
  for(let i=0;i<n;i++)items.unshift({id:base+i,tipo:"gasto",val:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n}});
- save();paintChip();paintHome();
+ save();paintChip();paintHome();logDay();if(checkAch().length)setTimeout(()=>later(announce),4200);
  const it=items.find(x=>x.parc&&x.parc.g==g&&x.parc.i==1);
  say("Lancei "+n+" parcelas de "+brl(per)+" em "+p.sub.toLowerCase()+", de "+monShort(first)+" a "+monShort(addMonths(first,n-1))+". No total, "+brl(per*n)+". Já aparece no extrato em “Já comprometido”.",null,"thinking",{listenAfter:true});
  actions([{label:"Desfazer",q:1,fn:()=>undo(it)}]);return true}
@@ -1140,7 +1222,7 @@ $("bkSave").addEventListener("click",async()=>{
  try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do Laxassessor"});done=true}}
  catch(e){if(e.name=="AbortError")return}
  if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
- localStorage.setItem("lax.bkAt",new Date().toISOString());paintBk()});
+ localStorage.setItem("lax.bkAt",new Date().toISOString());paintBk();checkAch()});
 $("bkLoad").addEventListener("click",()=>$("bkFile").click());
 $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  let b;try{b=JSON.parse(await f.text())}catch(err){alert("Esse arquivo não parece um backup do Laxassessor.");return}
@@ -1151,6 +1233,166 @@ $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
  for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
  localStorage.setItem("lax.bkAt",b.at);location.hash="";location.reload()});
 
+/* ================= conquistas: sequência de dias e prêmios para o Lax ================= */
+const achv=load("lax.achv",{});
+const days=new Set(load("lax.days",[]));
+const logDay=()=>{const t=today();if(!days.has(t)){days.add(t);store("lax.days",[...days]);return true}return false};
+function streakInfo(){
+ const S=new Set(days);for(const x of items)if(x.data<=today()&&!(x.parc&&x.parc.i>1))S.add(x.data);
+ let cur=0;const off=S.has(today())?0:1;while(S.has(today(off+cur)))cur++;
+ let best=0,run=0,prev=null;for(const s of [...S].sort()){run=prev&&(Date.parse(s)-Date.parse(prev))/864e5<1.5?run+1:1;best=Math.max(best,run);prev=s}
+ best=Math.max(best,load("lax.bestStreak",0));store("lax.bestStreak",best);
+ return {cur,best,S,hasToday:S.has(today())}}
+const notes=()=>items.filter(x=>!(x.parc&&x.parc.i>1)).length;
+const pastMonths=()=>[...new Set(items.map(x=>x.data.slice(0,7)))].filter(k=>k<ymNow());
+const ACH_ICON={
+ star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+ flame:'<path d="M12 3c.5 3.2 4.8 5.2 4.8 10.2a4.8 4.8 0 0 1-9.6 0c0-2.7 1.6-3.9 2.2-6.2 1 1 1.6 2 1.6 3.6 1.3-1.8 1.3-4.6 1-7.6z"/>',
+ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8.8 14.5l2.2 2.2 4.2-4.3"/>',
+ repeat:'<path d="M5 10a7 7 0 0 1 12-4l2 2M19 4v4h-4M19 14a7 7 0 0 1-12 4l-2-2M5 20v-4h4"/>',
+ gauge:'<path d="M4.5 16.5a8 8 0 1 1 15 0"/><path d="M12 13l3.5-4"/><circle cx="12" cy="13.5" r="1.3"/>',
+ shield:'<path d="M12 3.5l7 2.8v5.5c0 4.3-3 7.4-7 8.7-4-1.3-7-4.4-7-8.7V6.3z"/><path d="M8.8 12l2.3 2.3 4.2-4.3"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+ notes:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+ coins:'<ellipse cx="10" cy="7" rx="6" ry="2.6"/><path d="M4 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7M4 11v4c0 1.4 2.7 2.6 6 2.6 1 0 1.9-.1 2.7-.3"/><circle cx="17" cy="16.5" r="3.5"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5"/>'};
+function azulOk(){return pastMonths().some(k=>{const L=items.filter(x=>x.data.slice(0,7)==k&&contaOf(x)=="pessoal");return L.length>=3&&sumOf(L,"receita")>sumOf(L,"gasto")})}
+function limOk(){const L=Object.entries(limits);if(!L.length)return false;
+ return pastMonths().some(k=>{let any=false;for(const [key,lim] of L){const [c,cat]=key.split("|"),t=items.filter(x=>x.tipo=="gasto"&&x.cat==cat&&contaOf(x)==c&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);if(t>0)any=true;if(t>lim)return false}return any})}
+function fixasOk(){const G=recs.filter(r=>r.tipo=="gasto");if(!G.length)return false;
+ return [ymNow(),shiftM(ymNow(),-1)].some(k=>G.every(r=>paidItem(r,k)||skipped(r,k))&&G.some(r=>paidItem(r,k)))}
+let ST={cur:0,best:0};
+const ACH=[
+ {id:"primeiro",name:"Primeiro passo",desc:"Anotar o primeiro gasto ou entrada",icon:"star",reward:["color","#17b294"],prog:()=>[Math.min(1,notes()),1]},
+ {id:"semana",name:"Uma semana firme",desc:"Anotar alguma coisa 7 dias seguidos",icon:"flame",reward:["color","#2f6fe0"],prog:()=>[ST.best,7]},
+ {id:"meta1",name:"Sonho com nome",desc:"Criar a primeira meta",icon:"target",reward:["color","#8a5cf0"],prog:()=>[Math.min(1,goals.length),1]},
+ {id:"planejador",name:"Planejador",desc:"Ter uma conta fixa ou uma compra parcelada",icon:"repeat",reward:["color","#f2911b"],test:()=>recs.length>0||items.some(x=>x.parc)},
+ {id:"fixas",name:"Nada esquecido",desc:"Pagar todas as contas fixas de um mês",icon:"cal",reward:["color","#e8508f"],test:fixasOk},
+ {id:"limite",name:"Dentro do limite",desc:"Fechar um mês sem estourar nenhum limite",icon:"gauge",reward:["color","#f0644a"],test:limOk},
+ {id:"backup",name:"Precavido",desc:"Fazer um backup dos seus dados",icon:"shield",reward:["color","#4a5058"],test:()=>!!localStorage.getItem("lax.bkAt")},
+ {id:"azul",name:"Mês no azul",desc:"Fechar um mês com mais entradas que saídas",icon:"sun",reward:["scene","praia"],test:azulOk},
+ {id:"cinquenta",name:"Caderninho cheio",desc:"Fazer 50 anotações",icon:"notes",reward:["scene","jardim"],prog:()=>[notes(),50]},
+ {id:"poupador",name:"Poupador",desc:"Juntar R$ 1.000 nas metas",icon:"coins",reward:["scene","cofre"],prog:()=>[goals.reduce((a,g)=>a+g.saved,0),1000],money:1},
+ {id:"metaok",name:"Meta batida",desc:"Completar uma meta",icon:"trophy",reward:["scene","noite"],test:()=>goals.some(g=>g.saved>=g.target)},
+ {id:"mes30",name:"Mês inteiro",desc:"Anotar alguma coisa 30 dias seguidos",icon:"flame",reward:["color","#d4a017"],prog:()=>[ST.best,30]}];
+const isDone=a=>a.test?!!a.test():(p=>p[0]>=p[1])(a.prog());
+const rewardName=r=>r[0]=="color"?"a cor "+(COLORS.find(c=>c[1]==r[1])||["nova"])[0]:"o cenário "+(LaxScenes.list().find(s=>s.id==r[1])||{name:"novo"}).name;
+/* quem já usava uma cor ou cenário antes das conquistas continua com ele */
+let grand=load("lax.grand",null);
+if(!grand){grand={colors:[prof.color],scenes:[LaxScenes.current]};store("lax.grand",grand)}
+const colorOpen=h=>h=="#0c9e44"||grand.colors.includes(h)||ACH.some(a=>achv[a.id]&&a.reward[0]=="color"&&a.reward[1]==h);
+const sceneOpen=id=>id=="padrao"||grand.scenes.includes(id)||ACH.some(a=>achv[a.id]&&a.reward[0]=="scene"&&a.reward[1]==id);
+const achFor=(t,v)=>ACH.find(a=>a.reward[0]==t&&a.reward[1]==v);
+let achQueue=[];
+function checkAch(){ST=streakInfo();const nw=[];for(const a of ACH)if(!achv[a.id]&&isDone(a)){achv[a.id]=today();nw.push(a)}
+ if(nw.length){store("lax.achv",achv);achQueue.push(...nw)}return nw}
+function useReward(a){if(a.reward[0]=="color"){prof.color=a.reward[1];saveProf();applyColor(prof.color)}else LaxScenes.set(a.reward[1])}
+/* anuncia uma conquista no balão do Lax (só na tela inicial) */
+function announce(){if($("home").hidden||!achQueue.length)return false;const a=achQueue.shift();
+ say("Conquista nova: "+a.name+"! Você ganhou "+rewardName(a.reward)+".",null,"celebrate");
+ setTimeout(()=>window.laxBurst&&laxBurst($("laxBox")),150);
+ actions([{label:"Usar agora",fn:()=>{useReward(a);M().react("joy");bubble.innerHTML="<p>Ficou bom, né?</p>"}},{label:"Ver conquistas",q:1,fn:()=>{history.pushState(null,"","#metas");route()}}]);
+ setTimeout(()=>later(()=>{announce()||offerRetro()}),6000);return true}
+const MILE=[3,7,14,21,30,45,60,90,100,180,365];
+
+function renderAch(){
+ ST=streakInfo();
+ const wk=[];for(let i=6;i>=0;i--){const d=today(i),dt=new Date(d+"T12:00:00");wk.push(`<span class="wd${ST.S.has(d)?" on":""}${i==0?" now":""}"><i></i>${dt.toLocaleDateString("pt-BR",{weekday:"narrow"})}</span>`)}
+ $("streak").innerHTML=`<div class="sk-n"><svg viewBox="0 0 24 24" aria-hidden="true">${ACH_ICON.flame}</svg><b>${ST.cur}</b><span>${ST.cur==1?"dia seguido":"dias seguidos"}<small>${ST.hasToday?"Hoje já conta.":ST.cur?"Anote algo hoje para não perder a sequência.":"Anote algo hoje para começar."} Recorde: ${ST.best} dia${ST.best==1?"":"s"}.</small></span></div><div class="week" aria-label="Últimos 7 dias">${wk.join("")}</div>`;
+ const n=ACH.filter(a=>achv[a.id]).length;$("achCount").textContent=n+" de "+ACH.length;
+ $("achs").innerHTML=ACH.map(a=>{const done=!!achv[a.id],p=a.prog&&!done?a.prog():null,fresh=done&&(Date.parse(today())-Date.parse(achv[a.id]))/864e5<3;
+  const rw=a.reward[0]=="color"?`<i class="sw8" style="background:${a.reward[1]}"></i>`:`<i class="sw8 sc" style="background-image:url(${LaxScenes.thumb(a.reward[1])})"></i>`;
+  return `<div class="ach${done?" done":""}"><div class="ai"><svg viewBox="0 0 24 24" aria-hidden="true">${ACH_ICON[a.icon]}</svg></div><div class="ab"><b>${esc(a.name)}${fresh?'<span class="new">nova</span>':""}</b><small>${esc(a.desc)}</small>
+   ${p?`<div class="tr"><i style="width:${Math.min(100,p[0]/p[1]*100).toFixed(1)}%"></i></div><small class="ap">${a.money?brl(Math.min(p[0],p[1]))+" de "+brl(p[1]):Math.min(p[0],p[1])+" de "+p[1]}</small>`:""}
+   <span class="rw">${rw}${done?"Ganhou ":"Destrava "}${esc(rewardName(a.reward))}</span></div></div>`}).join("")}
+
+/* ================= retrospectiva do mês (estilo stories) ================= */
+const WDN=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function monthStats(k){
+ const pc=c=>!prof.biz||c=="pessoal";
+ const L=items.filter(x=>x.data.slice(0,7)==k&&pc(contaOf(x))),G=L.filter(x=>x.tipo=="gasto");
+ const inc=sumOf(L,"receita"),out=sumOf(G,"gasto"),pk=shiftM(k,-1),P=items.filter(x=>x.data.slice(0,7)==pk&&pc(contaOf(x))),pout=sumOf(P,"gasto");
+ const by={};for(const x of G)by[x.cat]=(by[x.cat]||0)+x.val;const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ const dd={};for(const x of G)(dd[x.data]=dd[x.data]||[]).push(x);
+ const top=Object.entries(dd).map(([d,l])=>[d,l.reduce((a,x)=>a+x.val,0),l]).sort((a,b)=>b[1]-a[1])[0];
+ const dset=new Set([...days].filter(d=>d.slice(0,7)==k));for(const x of L)if(!(x.parc&&x.parc.i>1))dset.add(x.data);
+ let best=0,run=0;for(let d=1;d<=dimOf(k);d++){run=dset.has(k+"-"+String(d).padStart(2,"0"))?run+1:0;best=Math.max(best,run)}
+ return {k,name:MES[+k.slice(5)-1],pname:MES[+pk.slice(5)-1],L,inc,out,pout,cats,top,n:L.filter(x=>!(x.parc&&x.parc.i>1)).length,ndays:dset.size,best}}
+let story=null;
+function countUp(el,v){const t0=performance.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1100;
+ const f=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-p,3);el.textContent=brl(v*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function openRetro(k){
+ const s=monthStats(k);if(!s.L.length)return;
+ store("lax.retroSeen",k);
+ const sob=s.inc-s.out,pct=s.inc?Math.round(sob/s.inc*100):0,tot=s.out||1,mx=s.cats.length?s.cats[0][1]:1;
+ const td=s.top&&new Date(s.top[0]+"T12:00:00");
+ const dif=s.pout?Math.round((s.out-s.pout)/s.pout*100):null;
+ const lax='<div class="st-lax">'+laxSvgMarkup("R"+Date.now())+'</div>';
+ const slides=[
+  `<div class="st-s s0"><p class="st-k">Retrospectiva</p><h2>Seu ${esc(s.name)}</h2>${lax}<p class="st-p">Separei os pontos principais do seu mês. Toque para avançar.</p></div>`,
+  `<div class="st-s s1"><p class="st-k">Entrou e saiu</p><div class="st-row"><small>Entrou</small><b data-count="${s.inc}"></b></div><div class="st-row"><small>Saiu</small><b data-count="${s.out}"></b></div>
+   <p class="st-p big">${!s.inc?"Você não anotou entradas neste mês.":sob>=0?`Sobrou ${brl(sob)}. Você guardou <em>${pct}%</em> do que entrou.`:`Saiu ${brl(-sob)} a mais do que entrou.`}</p></div>`,
+  s.cats.length?`<div class="st-s s2"><p class="st-k">Para onde mais foi</p><h2>${esc(s.cats[0][0])}</h2><p class="st-p">${brl(s.cats[0][1])}, ${Math.round(s.cats[0][1]/tot*100)}% de tudo que saiu.</p>
+   <div class="st-bars2">${s.cats.slice(0,4).map(([c,v],i)=>`<div><span>${esc(c)}</span><b>${Math.round(v/tot*100)}%</b><i style="--w:${(v/mx*100).toFixed(1)}%;--d:${.3+i*.15}s"></i></div>`).join("")}</div></div>`:"",
+  s.top?`<div class="st-s s3"><p class="st-k">O dia mais caro</p><h2>${td.getDate()} de ${esc(s.name)}</h2><p class="st-p">Uma ${WDN[td.getDay()]}${td.getDay()==0||td.getDay()==6?"":"-feira"}. Saíram <em>${brl(s.top[1])}</em>.</p>
+   <ul class="st-list">${s.top[2].sort((a,b)=>b.val-a.val).slice(0,3).map(x=>`<li><span>${esc(x.desc)}</span><b>${brl(x.val)}</b></li>`).join("")}</ul></div>`:"",
+  `<div class="st-s s4"><p class="st-k">Seu ritmo</p><h2>${s.ndays} dia${s.ndays==1?"":"s"} anotando</h2><p class="st-p">${s.n} anotaç${s.n==1?"ão":"ões"} no mês. A maior sequência foram <em>${s.best} dia${s.best==1?"":"s"} seguidos</em>.</p>
+   ${dif!=null?`<p class="st-p">${dif<=0?`Você gastou <em>${Math.abs(dif)}% menos</em> que em ${esc(s.pname)}.`:`Os gastos subiram <em>${dif}%</em> em relação a ${esc(s.pname)}.`}</p>`:""}</div>`,
+  `<div class="st-s s5"><p class="st-k">Pro próximo mês</p>${lax}<h2>${sob>=0&&s.inc?"Bom mês!":"Bora ajustar"}</h2>
+   <p class="st-p">${sob>=0&&s.inc?(goals.length?"Que tal mandar parte da sobra pra meta "+esc(goals[0].name)+"?":"Que tal criar uma meta e mandar parte da sobra pra ela?"):s.cats.length?"Que tal colocar um limite em "+esc(s.cats[0][0].toLowerCase())+"? Eu te aviso quando chegar perto.":"Me conta seus gastos que no próximo mês o resumo fica completo."}</p>
+   <div class="st-act"><button type="button" id="stShare">Compartilhar</button><button type="button" class="q" id="stDone">Fechar</button></div>
+   <p class="st-note">A imagem compartilhada mostra porcentagens, não valores em reais.</p></div>`].filter(Boolean);
+ $("stSlides").innerHTML=slides.join("");$("stBars").innerHTML=slides.map(()=>"<span><i></i></span>").join("");
+ laxPaint(prof.color);
+ story={s,i:0,t:0,last:0,paused:false,n:slides.length,raf:0};
+ $("story").showModal();go(0);
+ $("stShare").onclick=e=>{e.stopPropagation();shareRetro(s)};$("stDone").onclick=e=>{e.stopPropagation();$("story").close()};
+ const tick=t=>{if(!story)return;if(!story.paused&&story.i<story.n-1){story.t+=t-(story.last||t);if(story.t>=6500)go(story.i+1)}
+  story.last=t;const b=$("stBars").children[story.i];if(b)b.firstChild.style.width=(story.i==story.n-1?100:Math.min(100,story.t/65))+"%";story.raf=requestAnimationFrame(tick)};
+ story.raf=requestAnimationFrame(tick)}
+function go(i){if(!story)return;i=Math.max(0,Math.min(story.n-1,i));story.i=i;story.t=0;
+ [...$("stSlides").children].forEach((el,j)=>el.classList.toggle("on",j==i));
+ [...$("stBars").children].forEach((el,j)=>el.firstChild.style.width=j<i?"100%":"0%");
+ const cur=$("stSlides").children[i];cur.querySelectorAll("[data-count]").forEach(el=>countUp(el,+el.dataset.count));
+}
+$("story").addEventListener("close",()=>{if(story)cancelAnimationFrame(story.raf);story=null});
+let stDown=0;
+$("story").addEventListener("pointerdown",e=>{if(!story||e.target.closest("button:not(.st-nav)"))return;stDown=performance.now();story.paused=true});
+$("story").addEventListener("pointerup",()=>{if(story)story.paused=false});
+$("stPrev").addEventListener("click",()=>{if(performance.now()-stDown<350)go(story.i-1)});
+$("stNext").addEventListener("click",()=>{if(performance.now()-stDown<350)go(story.i+1)});
+$("stX").addEventListener("click",()=>$("story").close());
+$("story").addEventListener("keydown",e=>{if(e.key=="ArrowRight")go(story.i+1);if(e.key=="ArrowLeft")go(story.i-1)});
+
+/* imagem para compartilhar (1080x1920), sem valores em reais */
+async function shareRetro(s){
+ const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const sh=laxShades(prof.color),gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,sh[2]);gr.addColorStop(1,"#0e1411");x.fillStyle=gr;x.fillRect(0,0,W,H);
+ try{await document.fonts.ready}catch(e){}
+ const F=(w,sz)=>`${w} ${sz}px Manrope, system-ui, sans-serif`;
+ x.fillStyle="rgba(255,255,255,.7)";x.font=F(700,40);x.textAlign="center";x.fillText("RETROSPECTIVA",W/2,190);
+ x.fillStyle="#fff";x.font=F(800,104);x.fillText("Meu "+s.name,W/2,320);
+ const svg=laxSvgMarkup("Z").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" ').replace(/(<radialGradient class="gelg"[^>]*>)<stop offset="0" stop-color="[^"]*"\/><stop offset=".55" stop-color="[^"]*"\/><stop offset="1" stop-color="[^"]*"\/>/,`$1<stop offset="0" stop-color="${sh[0]}"/><stop offset=".55" stop-color="${sh[1]}"/><stop offset="1" stop-color="${sh[2]}"/>`);
+ await new Promise(ok=>{const im=new Image();im.onload=()=>{x.drawImage(im,W/2-300,380,600,560);ok()};im.onerror=ok;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+ const sob=s.inc-s.out,cards=[
+  [s.inc?(sob>=0?"Guardei "+Math.round(sob/s.inc*100)+"%":"Mês apertado"):"Anotei tudo",s.inc?(sob>=0?"do que entrou":"saiu mais do que entrou"):"o que saiu"],
+  [s.cats.length?s.cats[0][0]:"—","foi onde mais gastei"],
+  [s.ndays+" dias","anotando os gastos"],
+  [s.best+" seguidos","minha maior sequência"]];
+ cards.forEach(([a,b],i)=>{const cx=i%2?560:80,cy=1010+Math.floor(i/2)*330;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect(cx,cy,440,290,36);x.fill();
+  x.textAlign="left";x.fillStyle="#fff";let sz=64;x.font=F(800,sz);while(x.measureText(a).width>380&&sz>36){sz-=4;x.font=F(800,sz)}x.fillText(a,cx+36,cy+130);
+  x.fillStyle="rgba(255,255,255,.75)";x.font=F(600,34);x.fillText(b,cx+36,cy+190)});
+ x.textAlign="center";x.fillStyle="rgba(255,255,255,.85)";x.font=F(800,44);x.fillText("Laxassessor",W/2,1780);x.font=F(600,32);x.fillStyle="rgba(255,255,255,.6)";x.fillText("meu assessor financeiro de bolso",W/2,1830);
+ const blob=await new Promise(ok=>c.toBlob(ok,"image/png")),name="meu-"+s.name+"-com-o-lax.png";
+ try{const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){await navigator.share({files:[f],title:"Meu "+s.name+" com o Lax"});return}}catch(e){if(e.name=="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+/* no começo do mês, o Lax oferece a retrospectiva do mês que passou */
+function offerRetro(){const pk=shiftM(ymNow(),-1);if(load("lax.retroSeen","")>=pk||$("home").hidden)return false;
+ if(items.filter(x=>x.data.slice(0,7)==pk).length<5)return false;
+ say(MES[+pk.slice(5)-1][0].toUpperCase()+MES[+pk.slice(5)-1].slice(1)+" fechou! Preparei a retrospectiva do seu mês.",null,"joy");
+ actions([{label:"Ver agora",fn:()=>openRetro(pk)},{label:"Depois",q:1,fn:()=>{store("lax.retroSeen",pk);bubble.innerHTML="<p>Tá bom. Fica no extrato, quando quiser.</p>"}}]);return true}
+
 /* ---------- navegação pelo menu inferior ---------- */
 function route(){
  let r=location.hash.slice(1)||"home";if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes"].includes(r))r="home";
@@ -1158,14 +1400,15 @@ function route(){
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
- if(r=="metas")renderGoals();
+ if(r=="metas"){renderGoals();renderAch()}
  if(r=="ajustes"){paintBk();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
 bubble.innerHTML="<p>"+esc(invite())+"</p>";
+if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.achv",achv)}else checkAch();
 route();
 }
 </script>
