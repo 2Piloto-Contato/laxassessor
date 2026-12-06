@@ -421,6 +421,16 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .sheetdlg{position:fixed;inset:auto 0 0 0;width:100%;margin:0;border-radius:20px 20px 0 0;background:var(--p-card);color:var(--p-ink);font:15px/1.5 Manrope,system-ui,sans-serif;padding:8px max(5vw,20px) max(20px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 @media(min-width:760px){.sheetdlg{inset:0 0 0 auto;height:100dvh;max-height:none;width:420px;border-radius:0;padding:26px 28px}}
 @media(min-width:760px){.sheetdlg.wide{width:640px}}
+.meicard{margin-bottom:18px}.meicard .mbar{height:10px;border-radius:9px;background:var(--lil);overflow:hidden;margin:6px 0 10px}
+.meicard .mbar i{display:block;height:100%;background:var(--p-bar);border-radius:9px}
+.meicard.near .mbar i{background:#d9822b}.meicard.over .mbar i{background:var(--p-neg)}
+#report{display:none}
+@media print{body>*:not(#report){display:none!important}#report{display:block;color:#111;background:#fff;font:12px/1.45 Manrope,Arial,sans-serif;padding:0}
+ #report h1{font-size:20px;margin:0}#report h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px;color:#333}
+ #report .sub{color:#555;margin:2px 0 14px}#report table{width:100%;border-collapse:collapse}#report td,#report th{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}
+ #report .n{text-align:right;white-space:nowrap}#report .tot td{font-weight:800;border-top:2px solid #111}
+ #report .kp{display:flex;gap:10px}#report .kp div{flex:1;border:1px solid #ccc;border-radius:6px;padding:8px}#report .kp b{display:block;font-size:16px}
+ #report .foot{margin-top:18px;color:#777;font-size:10px}@page{margin:14mm}}
 .improws{margin-top:14px;border-top:1px solid var(--p-line)}
 .improw{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-line)}
 .improw.off{opacity:.55}
@@ -491,6 +501,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section class="kpis" id="kpis"></section>
   <section class="meter" id="spend"></section>
+  <section class="card meicard" id="meiCard" hidden></section>
   <div class="grid2" id="planRow">
    <section class="card" id="recCard">
     <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
@@ -532,7 +543,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar lançamentos"></div>
     </div>
     <div id="rows"></div>
-    <div class="foot"><button id="add">Novo lançamento</button><button class="q" id="impBtn">Importar extrato do banco</button><button class="q" id="csv">Exportar CSV</button></div>
+    <div class="foot"><button id="add">Novo lançamento</button><button class="q" id="impBtn">Importar extrato do banco</button><button class="q" id="repBtn" hidden>Relatório para o contador</button><button class="q" id="csv">Exportar CSV</button></div>
     <input type="file" id="impFile" accept=".csv,.ofx,.txt,text/csv,application/x-ofx" hidden>
    </section>
   </div>
@@ -567,6 +578,13 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="field">Como o Lax te chama<input id="pName" autocomplete="given-name" placeholder="Seu nome"></label>
    <label class="sw"><span>Também tenho empresa<small>Separa os gastos e o faturamento da empresa dos pessoais, e deixa dividir custos entre os dois.</small></span><input type="checkbox" id="pBiz"></label>
    <label class="field" id="pBizWrap" hidden>Nome da empresa<input id="pBizName" placeholder="Ex.: Studio Aurora"></label>
+   <div id="pMeiBox" hidden>
+    <label class="sw"><span>Sou MEI<small>O Lax lembra do DAS todo dia 20 e acompanha o limite de faturamento do ano</small></span><input type="checkbox" id="pMei"></label>
+    <div class="two" id="pMeiWrap" hidden>
+     <label class="field">Valor do DAS<input id="pDas" class="money" inputmode="decimal" placeholder="R$ por mês" autocomplete="off"></label>
+     <label class="field">Limite por ano<input id="pMeiLim" inputmode="decimal" placeholder="R$ 81.000" autocomplete="off"></label>
+    </div>
+   </div>
   </section>
   <section>
    <h2>O Lax</h2>
@@ -739,6 +757,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </form>
 </dialog>
 
+<div id="report" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
 <script src="importer.js"></script>
@@ -834,6 +853,9 @@ function record(p,opt={}){
  let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
  if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
   lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
+ if(prof.biz&&it.tipo=="receita"&&contaOf(it)=="empresa"&&mei().on){const M=mei(),y=meiYear(it.data.slice(0,4)),b=y-it.val;
+  if(y>=M.lim&&b<M.lim)lw+=" Atenção: com isso o faturamento do ano passou do limite do MEI ("+brl(M.lim)+"). Fale com o contador.";
+  else if(y>=M.lim*.8&&b<M.lim*.8)lw+=" Já foi "+Math.round(y/M.lim*100)+"% do limite do MEI no ano.";}
  let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
   if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
@@ -883,7 +905,7 @@ function handle(v){
  if(batch&&batchStep(v))return;
  if(review&&reviewVoice(v))return;
  if(!waiting){const b=batchStart(v);if(b)return;
-  const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;
+  const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;if(proLabore(v))return;
   const U=understand(v,prof.biz?prof.conta:false);
   if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length)){const k=reviewSave(true);sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
   if(U.length>1&&aiOn()&&U.some(p=>p.val==null||(p.unsure||[]).some(u=>u!="cents")))return aiTry(v,()=>reviewAdd(U,v));
@@ -1215,8 +1237,29 @@ const lockMsg=a=>"Bloqueada. Destrave com a conquista “"+a.name+"”: "+a.desc
 $("colors").addEventListener("click",e=>{const b=e.target.closest("[data-color]");if(!b)return;
  if(!colorOpen(b.dataset.color)){$("colorName").textContent=(COLORS.find(c=>c[1]==b.dataset.color)||[""])[0]+": "+lockMsg(achFor("color",b.dataset.color));return}
  prof.color=b.dataset.color;saveProf();applyColor(prof.color);paintColors()});
-function paintProfile(){$("pName").value=prof.name;$("pBiz").checked=prof.biz;$("pBizName").value=prof.bizName;$("pBizWrap").hidden=!prof.biz}
+function paintProfile(){$("pName").value=prof.name;$("pBiz").checked=prof.biz;$("pBizName").value=prof.bizName;$("pBizWrap").hidden=!prof.biz;
+ const M=mei();$("pMeiBox").hidden=!prof.biz;$("pMei").checked=M.on;$("pMeiWrap").hidden=!M.on;
+ $("pDas").value=M.das?brl(M.das):"";$("pMeiLim").value=brl(M.lim)}
+/* MEI: DAS todo dia 20 (conta fixa da empresa) e limite de faturamento no ano */
+const MEI_LIM=81000;
+const mei=()=>({on:false,das:0,lim:MEI_LIM,...(prof.mei||{})});
+function syncDas(){const M=mei(),i=recs.findIndex(r=>r.mei);
+ if(!M.on||!(M.das>0)){if(i>=0){recs.splice(i,1);saveRecs()}return}
+ const r={id:i>=0?recs[i].id:"rmei"+Date.now(),desc:"DAS MEI",val:M.das,cat:"Impostos",sub:"DAS / Simples",tipo:"gasto",conta:"empresa",day:20,mei:true};
+ if(i>=0)recs[i]=r;else recs.push(r);saveRecs()}
+function meiYear(y){return items.filter(x=>contaOf(x)=="empresa"&&x.tipo=="receita"&&x.data.slice(0,4)==y).reduce((a,x)=>a+x.val,0)}
+function meiCard(){const M=mei(),el=$("meiCard");if(!el)return;
+ if(!prof.biz||!M.on||sConta!="empresa"){el.hidden=true;return}
+ const y=month.slice(0,4),t=meiYear(y),pc=t/M.lim*100,cur=y==today().slice(0,4);
+ const dayOfYear=cur?(Date.parse(today())-Date.parse(y+"-01-01"))/864e5+1:365,proj=t/dayOfYear*365;
+ el.hidden=false;el.className="card meicard"+(pc>=100?" over":pc>=80?" near":"");
+ el.innerHTML=`<div class="sec-h"><h2>Limite do MEI · ${y}</h2><span>${Math.round(pc)}%</span></div>
+  <div class="mbar"><i style="width:${Math.min(100,pc)}%"></i></div>
+  <p class="csub">Faturou <b>${brl(t)}</b> de ${brl(M.lim)}. ${pc>=100?"Passou do limite: fale com o contador sobre o desenquadramento.":pc>=80?"Chegando perto do limite. Vale conversar com o contador.":"Ainda cabe "+brl(M.lim-t)+" no ano."}${cur&&t>0&&pc<100?" No ritmo de hoje, o ano fecha em "+brl(proj)+(proj>M.lim?", acima do limite.":"."):""}</p>`}
 $("pName").addEventListener("change",e=>{prof.name=e.target.value.trim().slice(0,30);saveProf()});
+$("pMei").addEventListener("change",e=>{prof.mei={...mei(),on:e.target.checked};saveProf();syncDas();paintProfile()});
+$("pDas").addEventListener("change",e=>{prof.mei={...mei(),das:pn(e.target.value.replace(/[^\d.,]/g,"")||"0")};saveProf();syncDas();paintProfile()});
+$("pMeiLim").addEventListener("change",e=>{const v=pn(e.target.value.replace(/[^\d.,]/g,"")||"0");prof.mei={...mei(),lim:v>0?v:MEI_LIM};saveProf();paintProfile()});
 $("pBiz").addEventListener("change",e=>{prof.biz=e.target.checked;if(!prof.biz)prof.conta="pessoal";saveProf();paintProfile();paintAcct()});
 $("pBizName").addEventListener("change",e=>{prof.bizName=e.target.value.trim().slice(0,40);saveProf();paintAcct()});
 $("wipe").addEventListener("click",()=>{if(!confirm("Apagar todos os lançamentos e metas deste aparelho? Não dá pra desfazer."))return;
@@ -1342,6 +1385,7 @@ function renderSheet(){
  $("sConta").hidden=!prof.biz;for(const b of $("sConta").children)b.setAttribute("aria-pressed",String(b.dataset.c==sConta));
  $("sConta").children[1].textContent=prof.bizName?prof.bizName.slice(0,16):"Empresa";
  $("sTitle").textContent="Extrato";
+ $("repBtn").hidden=!prof.biz||sConta=="pessoal";meiCard();
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  $("mLabel").textContent=MES[+month.slice(5)-1]+" "+month.slice(0,4);
  const lastM=items.reduce((a,x)=>mk(x.data)>a?mk(x.data):a,now);
@@ -1431,8 +1475,8 @@ $("editForm").addEventListener("submit",()=>{
    items.unshift({id:Date.now()+1,tipo:it.tipo,val:Math.round(v*(100-p))/100,cat:cl.c,sub:cl.s,desc:it.desc,data:it.data,orig:it.orig||"",conta:oc,split:gid})}}
  save();paintChip();month=mk(it.data);renderSheet()});
 $("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id);if(!it){$("edit").close();return}
- const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):[it];
- lastDel=P.length>1&&confirm("Excluir também as outras "+(P.length-1)+" parcelas desta compra? (Cancelar exclui só esta)")?P:[it];
+ const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):it.link?items.filter(x=>x.link==it.link):[it];
+ lastDel=it.link?P:P.length>1&&confirm("Excluir também as outras "+(P.length-1)+" parcelas desta compra? (Cancelar exclui só esta)")?P:[it];
  for(const x of lastDel)if(x.orig&&!x.parc&&Date.now()-x.id<3*864e5)diag("apagado no extrato",x.orig,brief(x),null);
  items=items.filter(x=>!lastDel.includes(x));save();paintChip();$("edit").close();renderSheet();showToast()});
 for(const d of ["edit","goalDlg","depDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
@@ -1443,6 +1487,40 @@ function csv(){
  const c=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const rows=[["Data","Conta","Tipo","Categoria","Subcategoria","Descrição","Valor"]].concat(items.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(x=>[x.data,contaName(contaOf(x)),x.tipo=="receita"?"Entrada":"Saída",x.cat,x.sub,x.desc,(x.tipo=="receita"?"":"-")+x.val.toFixed(2).replace(".",",")]));
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(c).join(";")).join("\n")],{type:"text/csv"}));a.download="laxassessor.csv";a.click()}
+
+/* ---------- relatório do mês para o contador (imprimir ou salvar em PDF) ---------- */
+const MES_N=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function reportHtml(m){
+ const L=items.filter(x=>contaOf(x)=="empresa"&&x.data.slice(0,7)==m).sort((a,b)=>a.data.localeCompare(b.data));
+ const R=L.filter(x=>x.tipo=="receita"),G=L.filter(x=>x.tipo=="gasto"),sum=a=>a.reduce((s,x)=>s+x.val,0);
+ const fat=sum(R),cus=sum(G),pl=sum(G.filter(x=>x.sub=="Pró-labore")),res=fat-cus,mg=fat?Math.round((fat-(cus-pl))/fat*100):0;
+ const by=(a,k)=>{const o={};for(const x of a)o[x[k]]=(o[x[k]]||0)+x.val;return Object.entries(o).sort((p,q)=>q[1]-p[1])};
+ const rows=a=>a.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${brl(v)}</td></tr>`).join("");
+ const nm=MES_N[+m.slice(5)-1]+" de "+m.slice(0,4),d=x=>x.data.slice(8)+"/"+x.data.slice(5,7);
+ const M=mei(),y=meiYear(m.slice(0,4));
+ return `<h1>${esc(prof.bizName||"Minha empresa")}</h1><p class="sub">Relatório de ${nm} · gerado pelo Laxassessor em ${today().split("-").reverse().join("/")}</p>
+ <div class="kp"><div>Faturamento<b>${brl(fat)}</b></div><div>Custos e despesas<b>${brl(cus-pl)}</b></div><div>Pró-labore / retiradas<b>${brl(pl)}</b></div><div>${res>=0?"Sobrou":"Faltou"}<b>${brl(Math.abs(res))}</b></div></div>
+ <p class="sub" style="margin-top:8px">Margem antes das retiradas: ${mg}%.${M.on?" Faturamento no ano (MEI): "+brl(y)+" de "+brl(M.lim)+" ("+Math.round(y/M.lim*100)+"%).":""}</p>
+ <h2>Faturamento por tipo</h2><table>${rows(by(R,"sub"))||"<tr><td>Nenhuma entrada</td><td></td></tr>"}<tr class="tot"><td>Total</td><td class="n">${brl(fat)}</td></tr></table>
+ <h2>Custos por categoria</h2><table>${rows(by(G,"cat"))||"<tr><td>Nenhum custo</td><td></td></tr>"}<tr class="tot"><td>Total</td><td class="n">${brl(cus)}</td></tr></table>
+ <h2>Lançamentos</h2><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="n">Valor</th></tr>
+ ${L.map(x=>`<tr><td>${d(x)}</td><td>${esc(x.desc)}</td><td>${esc(x.cat+" › "+x.sub)}</td><td class="n">${x.tipo=="receita"?"+ ":"− "}${brl(x.val)}</td></tr>`).join("")||"<tr><td colspan=4>Nada anotado neste mês.</td></tr>"}</table>
+ <p class="foot">Valores anotados pelo próprio empresário. Não substitui a escrituração contábil nem os documentos fiscais.</p>`}
+$("repBtn").addEventListener("click",()=>{$("report").innerHTML=reportHtml(month);
+ const t=document.title;document.title=(prof.bizName||"Empresa")+" - relatorio "+month;
+ setTimeout(()=>{print();document.title=t},60)});
+
+/* ---------- pró-labore / retirada: sai da empresa e entra no pessoal, de uma vez ---------- */
+const PRO_RE=/\b(pro[ -]?labore)\b|\b(retirada|retirei|tirei|peguei|saquei|transferi|passei)\b.*\b(da empresa|do cnpj|da pj|da conta pj|do caixa)\b/;
+function proLabore(v){
+ if(!prof.biz)return false;const n=norm(v);if(!PRO_RE.test(n))return false;
+ const p=parse(v,"empresa");if(!(p.val>0))return false;
+ const link="pl"+Date.now(),data=p.data||today(),pro=/labore/.test(n);
+ const a={id:Date.now(),tipo:"gasto",val:p.val,cat:"Equipe",sub:"Pró-labore",desc:pro?"Pró-labore":"Retirada",data,orig:v,conta:"empresa",link};
+ const b={id:Date.now()+1,tipo:"receita",val:p.val,cat:"Receitas",sub:"Salário",desc:pro?"Pró-labore":"Retirada da empresa",data,orig:v,conta:"pessoal",link};
+ items.unshift(b,a);save();paintChip();if(logDay())ST=streakInfo();
+ say("Anotei "+(pro?"o pró-labore":"a retirada")+" de "+brl(p.val)+": saiu da empresa e entrou no seu pessoal.",null,"proud",{listenAfter:true});
+ paintHome();return true}
 
 /* ---------- importar extrato do banco (CSV/OFX) ---------- */
 let imp=null;

@@ -12,7 +12,10 @@ Gestor financeiro por voz. Você toca no **Lax** (uma gosminha verde), fala o qu
 | Arquivo | O que faz |
 |---|---|
 | `index.html` | Telas do app: início com o Lax e a planilha editável |
-| `parser.js` | O "cérebro": entende frases em português (valor, tipo, categoria, data) |
+| `parser.js` | O "cérebro": entende frases em português (valor, tipo, categoria, data) e notificações do banco |
+| `importer.js` | Lê o extrato do banco (CSV ou OFX) e categoriza cada linha |
+| `voice.js` | Voz do Lax: do aparelho, Piper (IA local) ou ElevenLabs (pelo servidor) |
+| `server/` | Servidor opcional (Cloudflare Worker): IA para frases difíceis e voz ElevenLabs. Veja `server/README.md` |
 | `lax3d.js` | Lax 3D interativo (Three.js) com física de geleia |
 | `laxsvg.js` | Lax 2D com reações animadas (GSAP); usado na planilha e como reserva |
 | `manifest.json`, `icon-*.png` | Permitem instalar como app |
@@ -35,6 +38,18 @@ Para rodar:
 ```
 node tests/run.js        # mostra só o que falhou
 node tests/run.js -v     # mostra tudo
+node tests/importer.js   # leitura dos extratos de exemplo em tests/extratos
 ```
 
 As frases que o app guarda em Ajustes › "Ajudar a melhorar o Lax" (correções, itens tirados ou apagados) viram novos casos aqui.
+
+## Extrato do banco e notificações
+
+- **Extrato › Importar extrato do banco**: aceita CSV (Nubank conta e fatura, Itaú, Inter e o formato comum dos bancos) e OFX. O que já foi anotado por voz vem desmarcado, e pagamento de fatura fica de fora para não contar duas vezes.
+- **Compartilhar com o Lax**: com o app instalado, compartilhe o texto de uma notificação ou comprovante ("Compra aprovada R$ 32,90 em IFOOD") e ele abre o cartão de conferência.
+
+## Empresário
+
+- **Relatório para o contador** (Extrato, conta da empresa): faturamento, custos por categoria, pró-labore e todos os lançamentos do mês, pronto para imprimir ou salvar em PDF.
+- **MEI** (Ajustes): lembrete do DAS todo dia 20 e acompanhamento do limite de faturamento do ano (R$ 81.000, ajustável), com aviso a partir de 80%.
+- **Pró-labore e retiradas**: "tirei 3 mil de pró-labore" anota a saída na empresa e a entrada no pessoal de uma vez.
