@@ -24,6 +24,7 @@
  --gel2:#22a457;--gel3:#0f7a3c;--lil:light-dark(#e6defa,#2d2440);
  --lx1:#8fe0a6;--lx2:#22a457;--lx3:#0b6b33;--tabh:74px}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
 body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--scene-bg,var(--bg));-webkit-tap-highlight-color:transparent}
 button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;background:var(--gel3);color:#fff;white-space:nowrap}
 button.ghost{background:var(--lil);color:var(--ink)}
@@ -44,6 +45,7 @@ body.on-page .scene{display:none}
 .tabbar a{display:grid;justify-items:center;gap:1px;padding:8px 0 6px;border-radius:18px;color:#69716c;font-size:11.5px;font-weight:700;text-decoration:none;letter-spacing:.01em;transition:background .2s,color .2s}
 .tabbar svg{width:24px;height:24px}
 .tabbar a[aria-current=page]{color:#0b6b35;background:rgba(17,138,70,.12)}
+.tabbar a[aria-current=page] .lxi .f{fill-opacity:.35}.tabbar .lxi{stroke-width:1.8}
 body.dark-scene:not(.on-page) .tabbar{background:rgba(18,22,30,.7);box-shadow:0 14px 34px -14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
 body.dark-scene:not(.on-page) .tabbar a{color:#b9c2cc}
 body.dark-scene:not(.on-page) .tabbar a[aria-current=page]{color:#9ff0bd;background:rgba(120,240,170,.14)}
@@ -154,7 +156,7 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 .crow .pc{color:var(--p-3);font-size:13px;text-align:right}
 .tr{grid-column:1/-1;height:6px;border-radius:4px;background:var(--p-line);overflow:hidden;margin:6px 0 2px}
 .tr i{display:block;height:100%;border-radius:4px;background:var(--p-bar)}
-.crow small{grid-column:1/-1;color:var(--p-3);font-size:12.5px;line-height:1.45}
+.crow small{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;white-space:normal;color:var(--p-3);font-size:12.5px;line-height:1.45}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .seg{display:flex;border:1px solid var(--p-line);border-radius:10px;padding:3px;background:var(--p-card)}
 .page .seg button,.sheetdlg .seg button{background:none;color:var(--p-2);min-height:34px;padding:0 12px;border-radius:7px;font:600 14px Manrope,sans-serif}
@@ -215,7 +217,7 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 .stat svg{width:14px;height:14px;flex:none}
 .stat.ok svg{color:var(--c-ok)}.stat.warn svg{color:#c98a00}.stat.bad svg{color:var(--c-bad)}
 /* categorias */
-.page button.crow{display:grid;width:100%;text-align:left;background:none;color:var(--p-ink);border-radius:0;min-height:0;font-weight:400;font-size:15px;padding:12px 2px;cursor:pointer}
+.page button.crow{display:grid;width:100%;min-width:0;max-width:100%;text-align:left;background:none;color:var(--p-ink);border-radius:0;min-height:0;font-weight:400;font-size:15px;padding:12px 2px;cursor:pointer}
 .page button.crow:hover{background:light-dark(#f7f6f2,#181d1a)}
 .crow strong{display:flex;align-items:center;gap:8px;white-space:normal;line-height:1.25}.crow strong .dot{width:10px;height:10px;border-radius:3px;flex:none}
 .crow .tr i{background:var(--cc)}
@@ -425,6 +427,32 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .meicard .mbar i{display:block;height:100%;background:var(--p-bar);border-radius:9px}
 .meicard.near .mbar i{background:#d9822b}.meicard.over .mbar i{background:var(--p-neg)}
 #report{display:none}
+.c-ideal{fill:none;stroke:var(--p-3);stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
+/* ícones próprios */
+.lxi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.lxi .f{fill:currentColor;fill-opacity:.2;stroke:none}
+.lxb{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none;background:color-mix(in srgb,var(--ic) 15%,var(--p-card,#fff));color:var(--ic)}
+.lxb.brand{background:var(--bc);color:var(--bt)}.lxb.brand b{font:800 14px/1 Manrope,sans-serif;letter-spacing:-.02em}
+.lxb.sm{width:30px;height:30px;border-radius:9px}.lxb.sm .lxi{width:18px;height:18px}
+@media (prefers-color-scheme:dark){.lxb:not(.brand){background:color-mix(in srgb,var(--ic) 22%,#151917)}}
+/* extrato em abas */
+.stabs{display:flex;width:100%;margin:0 0 18px;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5;box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
+.page .stabs button{flex:1}
+#sheet .wrap[data-tab=resumo] [data-t]:not([data-t=resumo]),#sheet .wrap[data-tab=lanc] [data-t]:not([data-t=lanc]),#sheet .wrap[data-tab=cats] [data-t]:not([data-t=cats]){display:none!important}
+.page button.linkbtn{background:none;color:var(--p-acc);min-height:0;padding:4px 0;font-size:13.5px}
+#lastCard,#topCats{margin-bottom:18px}
+.donutwrap{display:flex;justify-content:center;margin:6px 0 8px}
+.donut text{fill:var(--p-ink);font-family:Manrope,sans-serif}.donut .dl{fill:var(--p-3);font-size:12px;font-weight:600}.donut .dv{font-size:20px;font-weight:800}
+.donut circle.seg{transition:stroke-width .15s;cursor:pointer}.donut circle.seg:hover,.donut circle.seg.on{stroke-width:30}
+.page .tx{grid-template-columns:40px minmax(0,1fr) auto}
+.crow strong .lxb{margin-right:2px}
+.topcat{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.topcat b{font-weight:600}.topcat .tr{grid-column:2/4;height:6px;border-radius:9px;background:var(--lil);overflow:hidden;margin-top:-4px}.topcat .tr i{display:block;height:100%;border-radius:9px}
+/* arrastar para apagar */
+.swipe{position:relative;overflow:hidden}
+.swipe .del-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;background:var(--p-neg);color:#fff;font-weight:800;font-size:14px;gap:8px}
+.swipe .del-bg .lxi{width:20px;height:20px}
+.swipe .tx{position:relative;background:var(--p-card)!important;touch-action:pan-y;transition:transform .2s}
+.swipe .tx.drag{transition:none}
 @media print{body>*:not(#report){display:none!important}#report{display:block;color:#111;background:#fff;font:12px/1.45 Manrope,Arial,sans-serif;padding:0}
  #report h1{font-size:20px;margin:0}#report h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px;color:#333}
  #report .sub{color:#555;margin:2px 0 14px}#report table{width:100%;border-collapse:collapse}#report td,#report th{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}
@@ -493,16 +521,25 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="mswitch"><button id="mPrev" aria-label="Mês anterior">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Próximo mês">›</button></div>
   </div>
   <div class="seg" id="sConta" style="width:fit-content;margin:-4px 0 18px" hidden><button data-c="pessoal">Pessoal</button><button data-c="empresa">Empresa</button><button data-c="todas">Juntas</button></div>
-  <section class="hero">
+  <div class="seg stabs" id="sTabs" role="tablist"><button data-tab="resumo" role="tab">Resumo</button><button data-tab="lanc" role="tab">Lançamentos</button><button data-tab="cats" role="tab">Categorias</button></div>
+  <section class="hero" data-t="resumo">
    <p class="eyebrow" id="balLabel">Saldo do mês</p>
    <div class="big" id="bal"></div>
    <div class="delta" id="delta"></div>
    <button class="retro" id="retroBtn" type="button" hidden></button>
   </section>
-  <section class="kpis" id="kpis"></section>
-  <section class="meter" id="spend"></section>
-  <section class="card meicard" id="meiCard" hidden></section>
-  <div class="grid2" id="planRow">
+  <section class="kpis" id="kpis" data-t="resumo"></section>
+  <section class="meter" id="spend" data-t="resumo"></section>
+  <section class="card meicard" id="meiCard" data-t="resumo" hidden></section>
+  <section class="card" id="lastCard" data-t="resumo">
+   <div class="sec-h"><h2>Últimos lançamentos</h2><button type="button" class="linkbtn" data-go="lanc">Ver todos</button></div>
+   <div id="lastRows"></div>
+  </section>
+  <section class="card" id="topCats" data-t="resumo">
+   <div class="sec-h"><h2>Onde mais saiu</h2><button type="button" class="linkbtn" data-go="cats">Ver categorias</button></div>
+   <div id="topCatRows"></div>
+  </section>
+  <div class="grid2" id="planRow" data-t="resumo">
    <section class="card" id="recCard">
     <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
     <div id="recList"></div>
@@ -514,8 +551,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <div id="futList"></div>
    </section>
   </div>
-  <section class="insight"><div id="miniLax"></div><div><p id="moodTxt"></p><blockquote id="mquote"></blockquote></div></section>
-  <div class="grid2">
+  <section class="insight" data-t="resumo"><div id="miniLax"></div><div><p id="moodTxt"></p><blockquote id="mquote"></blockquote></div></section>
+  <div class="grid2" data-t="resumo">
    <section class="card">
     <div class="sec-h"><h2>Ritmo do mês</h2><span class="legend" id="paceLeg"></span></div>
     <p class="csub" id="paceTxt"></p>
@@ -528,14 +565,15 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <details class="tview"><summary>Ver em tabela</summary><table id="monTable"></table></details>
    </section>
   </div>
-  <section class="card">
+  <section class="card" data-t="cats">
    <div class="sec-h"><h2>Para onde foi</h2><span id="catTot"></span></div>
-   <div id="catBar"></div>
+   <div class="donutwrap"><div id="catDonut"></div></div>
+   <div id="catBar" hidden></div>
    <div id="cats"></div>
    <p class="csub" style="margin:12px 0 0">Toque numa categoria para ver os detalhes e definir um limite por mês.</p>
   </section>
-  <section class="hl" id="hl"></section>
-  <div>
+  <section class="hl" id="hl" data-t="resumo"></section>
+  <div data-t="lanc">
    <section class="card">
     <div class="sec-h"><h2>Lançamentos</h2><span id="txCount"></span></div>
     <div class="tools">
@@ -547,7 +585,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <input type="file" id="impFile" accept=".csv,.ofx,.txt,text/csv,application/x-ofx" hidden>
    </section>
   </div>
-  <p class="pnote">Toque num lançamento para editar ou dividir. Quando você corrige uma categoria, o Lax aprende. Os dados ficam só neste aparelho.</p>
+  <p class="pnote" data-t="lanc">Arraste um lançamento para a esquerda para apagar. Toque para editar ou dividir. Quando você corrige uma categoria, o Lax aprende. Os dados ficam só neste aparelho.</p>
  </div>
  <div class="toast" id="toast" hidden><span>Lançamento excluído</span><button id="undo">Desfazer</button></div>
 </main>
@@ -761,6 +799,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
 <script src="importer.js"></script>
+<script src="icons.js"></script>
 <script src="quotes.js"></script>
 <script src="laxai.js"></script>
 <script src="voice.js"></script>
@@ -771,6 +810,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 {
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
+const buzz=(ms=12)=>{try{if(load("lax.haptics",true)&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -1270,7 +1310,11 @@ paintMute();
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const mk=d=>d.slice(0,7),shiftM=(k,n)=>{const d=new Date(+k.slice(0,4),+k.slice(5)-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const money=v=>brl(Math.abs(v)).replace(/^R\$\s?/,"");
-let month=today().slice(0,7),filt="all",query="",lastMood=null,editing=null,sConta=null;
+let month=today().slice(0,7),filt="all",query="",lastMood=null,editing=null,sConta=null,sTab="resumo";
+const catCol=x=>((tree(x.tipo,contaOf(x))[x.cat])||{}).c||"#8a918c";
+const icoOf=x=>LaxIcons.forItem(x,catCol(x));
+function txHtml(x,tags=""){const inc=x.tipo=="receita";
+ return `<div class="swipe"><div class="del-bg" aria-hidden="true">${LaxIcons.svg("trash")}Apagar</div><button class="tx" data-id="${x.id}">${icoOf(x)}<span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button></div>`}
 const sumOf=(L,tp)=>L.filter(x=>x.tipo==tp).reduce((a,b)=>a+b.val,0);
 function dayLabel(d){const t=today(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
  const dt=new Date(d+"T12:00:00"),base=dt.getDate()+" de "+MES[dt.getMonth()].slice(0,3);
@@ -1319,7 +1363,7 @@ function renderViz(vis,g,r,biz){
  else{const tp=pv.length?pv[pv.length-1]:0,dif=cur[nd-1]-tp;pt=`Em ${MES[+month.slice(5)-1]} saíram <b>${brl(cur[nd-1])}</b>`+(tp?`, ${brl(Math.abs(dif))} ${dif>0?"a mais":"a menos"} que em ${MES[+pk.slice(5)-1]}.`:".")}
  $("paceTxt").innerHTML=pt;
  $("paceChart").hidden=!gastos.length&&!pv.length;$("paceLeg").hidden=$("paceChart").hidden;
- if(!$("paceChart").hidden)LaxCharts.pace($("paceChart"),{cur,prev:pv,days:nd,color:cOut,curName:MES[+month.slice(5)-1],prevName:MES[+pk.slice(5)-1],label:"Gasto acumulado dia a dia"});
+ if(!$("paceChart").hidden)LaxCharts.pace($("paceChart"),{cur,prev:pv,days:nd,color:cOut,budget:r,curName:MES[+month.slice(5)-1],prevName:MES[+pk.slice(5)-1],label:"Gasto acumulado dia a dia"});
 
  /* 3. últimos 6 meses */
  const ms=[];for(let i=5;i>=0;i--){const k=shiftM(month,-i),L=items.filter(x=>mk(x.data)==k&&inConta(x));ms.push({k,label:MESC(k),full:MES[+k.slice(5)-1]+" "+k.slice(0,4),inc:sumOf(L,"receita"),out:sumOf(L,"gasto")})}
@@ -1336,13 +1380,14 @@ function renderViz(vis,g,r,biz){
  const ks=Object.keys(by).sort((a,b)=>by[b].t-by[a].t),mx=ks.length?by[ks[0]].t:1;
  catSlot={};let n=0;for(const k of ks)catSlot[k]=k!="Outros"&&n<7?"s"+(++n):"s0";
  const parts=[],rest={name:"Outros",val:0,color:"var(--s0)",ink:"var(--s0i)"};
- for(const k of ks){if(catSlot[k]=="s0")rest.val+=by[k].t;else parts.push({name:k,val:by[k].t,color:`var(--${catSlot[k]})`,ink:catSlot[k]=="s4"?"#0b0b0b":"#fff"})}
+ const ccOf=k=>{const c0=limConta()||"pessoal",T=tree("gasto",c0)[k]||tree("gasto",c0=="pessoal"?"empresa":"pessoal")[k];return T?T.c:"#8a918c"};
+ for(const k of ks){if(catSlot[k]=="s0")rest.val+=by[k].t;else parts.push({name:k,val:by[k].t,color:ccOf(k)})}
  if(rest.val)parts.push(rest);
  $("catTot").textContent=ks.length?brl(g)+" em "+ks.length+" categoria"+(ks.length>1?"s":""):"";
- if(parts.length)LaxCharts.split($("catBar"),parts,g);else $("catBar").textContent="";
+ if(parts.length)LaxCharts.donut($("catDonut"),parts,g,biz?"custos":"saídas");else $("catDonut").textContent="";
  const lc=limConta();
  $("cats").innerHTML=ks.length?ks.map(k=>{const pc=by[k].t/g*100,lim=limOf(k),lp=lim?by[k].t/lim*100:0,st=stOf(lp);
-  return `<button class="crow" data-cat="${esc(k)}" style="--cc:var(--${catSlot[k]})" aria-label="${esc(k)}: ${brl(by[k].t)}, ${pc.toFixed(0)}% das saídas${lim?", limite "+brl(lim):""}"><strong><i class="dot" style="background:var(--${catSlot[k]})"></i>${esc(k)}</strong><span class="v">${brl(by[k].t)}</span><span class="pc">${pc.toFixed(0)}%</span><div class="tr"><i style="width:${Math.max(1.5,by[k].t/mx*100).toFixed(1)}%"></i></div>`+
+  return `<button class="crow" data-cat="${esc(k)}" style="--cc:${ccOf(k)}" aria-label="${esc(k)}: ${brl(by[k].t)}, ${pc.toFixed(0)}% das saídas${lim?", limite "+brl(lim):""}"><strong>${LaxIcons.forCat(k,ccOf(k)).replace('class="lxb"','class="lxb sm"')}${esc(k)}</strong><span class="v">${brl(by[k].t)}</span><span class="pc">${pc.toFixed(0)}%</span><div class="tr"><i style="width:${Math.max(1.5,by[k].t/mx*100).toFixed(1)}%"></i></div>`+
    (lim?`<span class="lim stat ${st}">${ICO[st]}${st=="bad"?"Passou "+brl(by[k].t-lim)+" do limite de "+brl(lim):st=="warn"?Math.round(lp)+"% do limite de "+brl(lim)+". Restam "+brl(lim-by[k].t):"Dentro do limite: restam "+brl(lim-by[k].t)+" de "+brl(lim)}</span>`:"")+
    `<small>${Object.entries(by[k].s).sort((a,b)=>b[1]-a[1]).map(([s,v])=>esc(s)+" "+brl(v)).join(" · ")}</small></button>`}).join("")
   :`<p class="empty">Sem ${wd} neste mês.</p>`;
@@ -1385,6 +1430,7 @@ function renderSheet(){
  $("sConta").hidden=!prof.biz;for(const b of $("sConta").children)b.setAttribute("aria-pressed",String(b.dataset.c==sConta));
  $("sConta").children[1].textContent=prof.bizName?prof.bizName.slice(0,16):"Empresa";
  $("sTitle").textContent="Extrato";
+ $("sheet").querySelector(".wrap").dataset.tab=sTab;for(const b of $("sTabs").children){b.setAttribute("aria-pressed",String(b.dataset.tab==sTab));b.setAttribute("aria-selected",String(b.dataset.tab==sTab))}
  $("repBtn").hidden=!prof.biz||sConta=="pessoal";meiCard();
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  $("mLabel").textContent=MES[+month.slice(5)-1]+" "+month.slice(0,4);
@@ -1412,16 +1458,39 @@ function renderSheet(){
   if(mood!="idle")setTimeout(()=>miniLax.react(mood=="good"?"celebrate":"worried"),350)}
  renderViz(vis,g,r,biz);renderPlan();
  const hasR=month<now&&items.some(x=>mk(x.data)==month&&(!prof.biz||contaOf(x)=="pessoal"));$("retroBtn").hidden=!hasR;if(hasR)$("retroBtn").textContent="Ver a retrospectiva de "+MES[+month.slice(5)-1];
+ const last=vis.slice().sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id).slice(0,4);
+ $("lastCard").hidden=!last.length;$("lastRows").innerHTML=last.map(x=>txHtml(x)).join("");
+ const gs=vis.filter(x=>x.tipo=="gasto"),byc={};for(const x of gs)byc[x.cat]=(byc[x.cat]||{t:0,x});for(const x of gs)byc[x.cat].t+=x.val;
+ const tc=Object.values(byc).sort((a,b)=>b.t-a.t).slice(0,3),tmax=tc.length?tc[0].t:1;
+ $("topCats").hidden=!tc.length;
+ $("topCatRows").innerHTML=tc.map(o=>{const c=catCol(o.x);return `<div class="topcat">${LaxIcons.forCat(o.x.cat,c).replace('class="lxb"','class="lxb sm"')}<b>${esc(o.x.cat)}</b><span>${brl(o.t)}</span><div class="tr"><i style="width:${(o.t/tmax*100).toFixed(1)}%;background:${c}"></i></div></div>`}).join("");
  const nq=norm(query.trim());
  const L=vis.filter(x=>(filt=="all"||x.tipo==filt)&&(!nq||norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")).includes(nq))).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
  $("txCount").textContent=L.length?L.length+" de "+vis.length:"";
  let h="",cur="";
  for(const x of L){if(x.data!=cur){cur=x.data;const dl=L.filter(y=>y.data==cur),net=sumOf(dl,"receita")-sumOf(dl,"gasto");h+=`<div class="day"><span>${esc(dayLabel(cur))}</span><span>${net<0?"−":"+"} ${money(net)}</span></div>`}
   const inc=x.tipo=="receita",tags=(prof.biz&&sConta=="todas"&&contaOf(x)=="empresa"?`<span class="tag biz">empresa</span>`:"")+(x.split?`<span class="tag">dividido</span>`:"")+(x.parc?`<span class="tag parc">${x.parc.i}/${x.parc.n}</span>`:"")+(x.rec&&recs.some(r=>r.id==x.rec)?`<span class="tag rec">fixa</span>`:"");
-  h+=`<button class="tx" data-id="${x.id}"><span class="av${inc?" in":""}" aria-hidden="true">${esc(initials(x.cat))}</span><span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button>`}
+  h+=txHtml(x,tags)}
  $("rows").innerHTML=h||`<p class="empty">${vis.length?"Nada encontrado com esse filtro.":"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
 
 $("retroBtn").addEventListener("click",()=>openRetro(month));
+const goTab=t=>{sTab=t;renderSheet();scrollTo({top:0,behavior:"smooth"})};
+$("sTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)goTab(b.dataset.tab)});
+$("sheet").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTab(b.dataset.go)});
+$("lastRows").addEventListener("click",e=>{const r=e.target.closest(".tx");if(!r||r.dataset.swiped)return;const it=items.find(x=>x.id==r.dataset.id);if(it)openEdit(it)});
+/* arrastar para a esquerda apaga (com desfazer) */
+function delItem(it){const P=it.link?items.filter(x=>x.link==it.link):[it];lastDel=P;
+ for(const x of P)if(x.orig&&!x.parc&&Date.now()-x.id<3*864e5)diag("apagado no extrato",x.orig,brief(x),null);
+ items=items.filter(x=>!P.includes(x));save();paintChip();renderSheet();showToast();buzz(18)}
+{let sw=null;
+ $("sheet").addEventListener("pointerdown",e=>{const t=e.target.closest(".swipe .tx");if(!t||e.button)return;sw={t,x:e.clientX,y:e.clientY,dx:0,on:false}});
+ $("sheet").addEventListener("pointermove",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<-10&&Math.abs(dx)>Math.abs(dy)){sw.on=true;sw.t.classList.add("drag");try{sw.t.setPointerCapture(e.pointerId)}catch(err){}}else return}
+  sw.dx=Math.min(0,dx);sw.t.style.transform=`translateX(${sw.dx}px)`});
+ const end=()=>{if(!sw)return;const {t,dx,on}=sw;sw=null;if(!on)return;t.classList.remove("drag");t.dataset.swiped=1;setTimeout(()=>delete t.dataset.swiped,350);
+  if(dx<-Math.min(140,t.offsetWidth*.38)){t.style.transform="translateX(-110%)";const it=items.find(x=>x.id==t.dataset.id);setTimeout(()=>it&&delItem(it),180)}
+  else t.style.transform=""};
+ $("sheet").addEventListener("pointerup",end);$("sheet").addEventListener("pointercancel",end)}
 $("mPrev").addEventListener("click",()=>{month=shiftM(month,-1);lastMood=null;renderSheet()});
 $("mNext").addEventListener("click",()=>{month=shiftM(month,1);lastMood=null;renderSheet()});
 $("sConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;sConta=b.dataset.c;renderSheet()});
@@ -1454,7 +1523,7 @@ $("eCat").addEventListener("change",e=>{editing.cat=e.target.value;editing.sub="
 $("eSub").addEventListener("change",e=>editing.sub=e.target.value);
 $("eSplitBtn").addEventListener("click",()=>{editing.splitting=!editing.splitting;fillCats()});
 $("eSplit").addEventListener("input",paintSplit);$("eVal").addEventListener("input",paintSplit);
-$("rows").addEventListener("click",e=>{const r=e.target.closest(".tx");if(!r)return;const it=items.find(x=>x.id==r.dataset.id);if(it)openEdit(it)});
+$("rows").addEventListener("click",e=>{const r=e.target.closest(".tx");if(!r||r.dataset.swiped)return;const it=items.find(x=>x.id==r.dataset.id);if(it)openEdit(it)});
 $("add").addEventListener("click",()=>{const d=month==today().slice(0,7)?today():month+"-01";openEdit({id:Date.now(),tipo:"gasto",val:0,cat:"Outros",sub:"A classificar",desc:"",data:d,orig:"",conta:prof.biz&&sConta!="todas"?sConta:"pessoal"},true)});
 $("editForm").addEventListener("submit",()=>{
  const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0");
@@ -2045,6 +2114,7 @@ function route(){
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
+for(const a of $("tabbar").children){const k={home:"tabLax",extrato:"tabSheet",metas:"tabGoal",ajustes:"tabSet"}[a.dataset.r];if(k)a.querySelector("svg").outerHTML=LaxIcons.svg(k)}
 if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.achv",achv)}else checkAch();
 chalMsgs.push(...checkChal());
 mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";

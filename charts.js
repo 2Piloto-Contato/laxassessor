@@ -51,7 +51,7 @@
     const H = 190, L = 46, R = 14, T = 16, B = 24;
     const { svg, W } = prep(box, H);
     svg.setAttribute("aria-label", o.label);
-    const max = nice(Math.max(1, ...o.cur, ...o.prev));
+    const max = nice(Math.max(1, ...o.cur, ...o.prev, o.budget || 0));
     const n = Math.max(o.days, o.prev.length);
     const X = d => L + (W - L - R) * (d - 1) / Math.max(1, n - 1), Y = v => T + (H - T - B) * (1 - v / max);
     for (let i = 0; i <= 2; i++) {   // grade discreta: 0, meio, topo
@@ -67,6 +67,10 @@
       el("path", { d: "M" + pts.map(p => p.join(",")).join("L"), class: cls, stroke: color }, svg);
       return pts;
     };
+    if (o.budget > 0) {   // ritmo ideal: o que entrou, gasto por igual até o fim do mês
+      el("path", { d: `M${X(1)},${Y(o.budget / n)}L${X(n)},${Y(o.budget)}`, class: "c-ideal" }, svg);
+      el("text", { x: X(n) - 2, y: Y(o.budget) - 6, "text-anchor": "end", class: "c-tick" }, svg).textContent = "ritmo ideal";
+    }
     line(o.prev, "c-prev", css("--c-muted") || "#9aa09c");
     const pc = line(o.cur, "c-cur", o.color);
     if (pc && pc.length) {   // ponto de hoje com o valor
@@ -85,6 +89,7 @@
       const rows = [];
       if (d <= o.cur.length) rows.push({ color: o.color, value: brl(o.cur[d - 1]), label: o.curName });
       if (d <= o.prev.length) rows.push({ color: css("--c-muted") || "#9aa09c", value: brl(o.prev[d - 1]), label: o.prevName });
+      if (o.budget > 0) rows.push({ value: brl(o.budget * d / n), label: "ritmo ideal" });
       showTip(e.clientX, e.clientY, "Até o dia " + d, rows);
     };
     hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
@@ -141,5 +146,31 @@
     box.appendChild(bar);
   }
 
-  window.LaxCharts = { pace, months, split, hideTip, compact, nice };
+  /* ---------- rosca: para onde foi, com o total no meio ---------- */
+  function donut(box, parts, total, word) {
+    box.textContent = "";
+    const S = 210, r = 78, sw = 24, C = 2 * Math.PI * r, gap = parts.length > 1 ? 3 : 0;
+    const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, class: "donut", role: "img" }, box);
+    svg.setAttribute("aria-label", parts.map(p => `${p.name} ${Math.round(p.val / total * 100)}%`).join(", "));
+    el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: "var(--lil)", "stroke-width": sw }, svg);
+    const g = el("g", { transform: `rotate(-90 ${S / 2} ${S / 2})` }, svg);
+    const tv = el("text", { x: S / 2, y: S / 2 + 2, "text-anchor": "middle", class: "dv" }, svg);
+    const tl = el("text", { x: S / 2, y: S / 2 + 22, "text-anchor": "middle", class: "dl" }, svg);
+    const tt = el("text", { x: S / 2, y: S / 2 - 22, "text-anchor": "middle", class: "dl" }, svg);
+    const reset = () => { tv.textContent = compact(total); tl.textContent = word; tt.textContent = "Total"; for (const c of g.children) c.classList.remove("on") };
+    let off = 0;
+    for (const p of parts) {
+      const len = p.val / total * C; if (len <= 0) continue;
+      const c = el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: p.color, "stroke-width": sw, class: "seg",
+        "stroke-dasharray": `${Math.max(0.5, len - gap)} ${C}`, "stroke-dashoffset": -off }, g);
+      const show = () => { reset(); c.classList.add("on"); tt.textContent = p.name.length > 18 ? p.name.slice(0, 17) + "…" : p.name; tv.textContent = compact(p.val); tl.textContent = Math.round(p.val / total * 100) + "% das " + word };
+      c.addEventListener("pointerenter", show); c.addEventListener("pointerdown", show); c.addEventListener("pointerleave", reset);
+      // animação de entrada
+      c.animate && c.animate([{ strokeDasharray: `0 ${C}` }, { strokeDasharray: `${Math.max(0.5, len - gap)} ${C}` }], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" });
+      off += len;
+    }
+    reset();
+  }
+
+  window.LaxCharts = { pace, months, split, donut, hideTip, compact, nice };
 })();
