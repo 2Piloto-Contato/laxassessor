@@ -187,8 +187,15 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121614;color:#eef2ef;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;font:600 14px Manrope,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);z-index:40}
 .toast button{background:#2a302c;color:#9ff0bd;min-height:36px;border:0;border-radius:9px;padding:0 12px;font:700 14px Manrope,sans-serif;cursor:pointer}.toast button[hidden]{display:none}
 #subDlg .subhead{text-align:center}#subDlg .sublax{width:120px;margin:0 auto -6px}#subDlg h2{margin:4px 0 6px;font:800 24px 'Baloo 2',sans-serif}
-#subDlg .subhead p{margin:0 auto;max-width:34ch;color:var(--p-2)}#subDlg .subl{margin:14px 0 6px;padding-left:20px;color:var(--p-ink);line-height:1.7}
-#subDlg .subprice{text-align:center;font:800 17px Manrope,sans-serif;color:var(--p-acc);margin:10px 0 4px}#subDlg .acts .ok{width:100%}
+#subDlg .subhead p{margin:0 auto;max-width:34ch;color:var(--p-2)}
+#subDlg .plans{display:grid;gap:8px;margin:16px 0 12px}
+#subDlg .plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p-card);color:var(--p-ink);border:2px solid var(--p-line);border-radius:14px;padding:12px 14px;min-height:0;font:inherit;box-shadow:none;cursor:pointer}
+#subDlg .plan[aria-checked=true]{border-color:var(--p-acc);background:var(--p-acc-bg)}
+#subDlg .plan .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--p-3)}#subDlg .plan[aria-checked=true] .dot{border:6px solid var(--p-acc)}
+#subDlg .plan b{display:block;font:800 16px Manrope,sans-serif}#subDlg .plan small{display:block;color:var(--p-2);font:600 13px Manrope,sans-serif}
+#subDlg .plan .pr{margin-left:auto;text-align:right}#subDlg .plan .pr b{font-size:16px}
+#subDlg .plan .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--p-acc);color:var(--p-bg);font:800 11px Manrope,sans-serif;vertical-align:2px}
+#subDlg .subtrial{text-align:center;margin:8px 0 0;font:700 14px Manrope,sans-serif;color:var(--p-2)}#subDlg .acts .ok{width:100%}
 #subDlg .subfoot{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;margin:6px 0}#subDlg .subfoot button{background:none;color:var(--p-acc);border:0;min-height:40px;padding:0 8px;font:700 14.5px Manrope,sans-serif;box-shadow:none}#subDlg .note{font-size:12.5px}
 #subInfo[hidden]{display:none}.toast{width:max-content;max-width:calc(100vw - 32px)}
 
@@ -923,12 +930,12 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 
 <dialog id="subDlg" class="sheetdlg" aria-label="Assinatura do Laxassessor">
  <div class="grab"></div>
- <div class="subhead"><div class="sublax" id="subLax"></div><h2>Laxassessor Premium</h2><p id="subMsg">Pra anotar seus gastos comigo, é só assinar. Os primeiros 7 dias são grátis.</p></div>
- <ul class="subl"><li>Anotar falando ou escrevendo, sem limite</li><li>Contas fixas, metas, limites e desafios</li><li>Modo Empresário, relatório em PDF e sincronização</li></ul>
- <p class="subprice" id="subPrice">7 dias grátis, depois assinatura mensal</p>
- <div class="acts"><button type="button" class="ok" id="subBuy">Começar 7 dias grátis</button></div>
+ <div class="subhead"><div class="sublax" id="subLax"></div><h2>Você fala. O Lax organiza.</h2><p id="subMsg">Controle seus gastos, organize suas contas e acompanhe suas metas financeiras sem precisar preencher planilhas.</p></div>
+ <div class="plans" id="subPlans" role="radiogroup" aria-label="Plano"></div>
+ <div class="acts"><button type="button" class="ok" id="subBuy">Experimente 7 dias grátis</button></div>
+ <p class="subtrial" id="subTrial">Sem cobrança durante o período de teste.</p>
  <div class="foot subfoot"><button type="button" class="q" id="subRestore">Já assinei</button><button type="button" class="q" id="subData">Salvar meus dados</button><button type="button" class="q" id="subClose">Agora não</button></div>
- <p class="note">Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste). Cancele quando quiser em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
+ <p class="note">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste); renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
 </dialog>
 <dialog id="achDlg" class="sheetdlg" aria-label="Conquista">
  <div class="grab"></div>
@@ -1148,33 +1155,45 @@ function goalByVoice(v){
 
 const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i;
 /* ---------- assinatura: só vale no app da Play Store (o site no navegador continua grátis) ----------
-   O app Android abre ?app=android; a compra e a conferência passam pelo Google Play (Digital Goods API).
+   O app Android abre ?app=android; compra e conferência passam pelo Google Play (Digital Goods API).
+   Três assinaturas no Play Console, todas com os mesmos recursos e 7 dias grátis.
+   Os preços abaixo só aparecem se o Google Play não responder; o normal é mostrar o preço que vem dele.
    Sem assinatura: dá para ver tudo e salvar o backup, mas não anotar coisas novas. */
-const Sub=(()=>{const ID="lax_premium",PLAY="https://play.google.com/billing",KEY="lax.sub";
+const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
+ const PLANS=[{id:"lax_anual",nome:"Anual",meses:12,val:149.90,quando:"por ano"},{id:"lax_trimestral",nome:"Trimestral",meses:3,val:49.90,quando:"a cada 3 meses"},{id:"lax_mensal",nome:"Mensal",meses:1,val:19.90,quando:"por mês"}];
+ const IDS=PLANS.map(p=>p.id);
  if(/[?&]app=android/.test(location.search)||document.referrer.startsWith("android-app://com.laxassessor.app"))sessionStorage.setItem("lax.twa","1");
- const S={on:sessionStorage.getItem("lax.twa")=="1",ok:false,svc:null,det:null,broken:false,checked:false};
- try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.ok&&Date.now()-c.at<5*864e5)S.ok=true}catch(e){}
- const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({ok:S.ok,at:Date.now()}))}catch(e){}};
- const money=p=>{try{return new Intl.NumberFormat("pt-BR",{style:"currency",currency:p.currency}).format(+p.value)}catch(e){return""}};
+ const S={on:sessionStorage.getItem("lax.twa")=="1",ok:false,item:null,svc:null,det:{},broken:false,checked:false,pick:"lax_anual"};
+ try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.ok&&Date.now()-c.at<5*864e5){S.ok=true;S.item=c.item||null}}catch(e){}
+ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({ok:S.ok,item:S.item,at:Date.now()}))}catch(e){}};
+ const fmt=(v,cur="BRL")=>{try{return new Intl.NumberFormat("pt-BR",{style:"currency",currency:cur}).format(v)}catch(e){return"R$ "+v.toFixed(2)}};
+ const priceOf=p=>{const d=S.det[p.id];return d&&d.price?{v:+d.price.value,c:d.price.currency}:{v:p.val,c:"BRL"}};
  S.refresh=async()=>{if(!S.on)return;
   try{if(!S.svc){if(!("getDigitalGoodsService" in window))throw new Error("sem Digital Goods");S.svc=await window.getDigitalGoodsService(PLAY)}
    if(!S.svc)throw new Error("Play indisponível");
-   const L=await S.svc.listPurchases();S.ok=L.some(p=>p.itemId==ID);S.checked=true;keep();
-   if(!S.det){const d=await S.svc.getDetails([ID]);S.det=d&&d[0]||null}
+   const L=await S.svc.listPurchases(),hit=L.find(p=>IDS.includes(p.itemId));S.ok=!!hit;S.item=hit?hit.itemId:null;S.checked=true;keep();
+   if(!Object.keys(S.det).length){const d=await S.svc.getDetails(IDS);for(const x of d||[])S.det[x.itemId]=x}
   }catch(e){console.warn("assinatura:",e);if(!S.svc)S.broken=true}
   S.paint()};
  /* sem o Google Play neste aparelho (Chrome antigo etc.) ninguém fica trancado do lado de fora */
  S.can=()=>!S.on||S.ok||S.broken||!navigator.onLine&&!S.checked;
- S.paint=()=>{const i=$("subInfo");if(!i)return;i.hidden=!S.on;if(!S.on)return;
-  i.innerHTML=S.ok?'<b>Assinatura:</b> ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+ID+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
-   :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver a assinatura</a>';
-  const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()};
-  if(S.det&&S.det.price){const pr=money(S.det.price);if(pr)$("subPrice").textContent=(S.det.freeTrialPeriod?"7 dias grátis, depois ":"")+pr+" por mês"}};
+ S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
+   if(S.on){const pl=PLANS.find(p=>p.id==S.item);
+    i.innerHTML=S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+     :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
+    const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
+  const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
+  box.innerHTML=PLANS.map(p=>{const {v,c}=priceOf(p),pm=v/p.meses,off=p.meses>1&&mens?Math.round((1-pm/mens)*100):0;
+   return '<button type="button" class="plan" role="radio" data-id="'+p.id+'" aria-checked="'+(S.pick==p.id)+'"><span class="dot"></span><span><b>'+p.nome+(off>=5?'<span class="tag">Economize '+off+'%</span>':'')+'</b><small>'+fmt(v,c)+' '+p.quando+'</small></span>'
+    +'<span class="pr"><b>'+fmt(p.meses==1?v:Math.floor(pm*100+1e-6)/100,c)+'</b><small>por mês</small></span></button>'}).join("");
+  for(const b of box.querySelectorAll(".plan"))b.onclick=()=>{S.pick=b.dataset.id;S.paint()};
+  const sel=PLANS.find(p=>p.id==S.pick),{v,c}=priceOf(sel);
+  $("subTrial").textContent="Sem cobrança durante o período de teste. Depois, "+fmt(v,c)+" "+sel.quando+".";};
  S.wall=(msg)=>{if(!$("subLax").firstChild)$("subLax").innerHTML=laxSvgMarkup("S");
-  $("subMsg").textContent=msg||"Pra anotar seus gastos comigo, é só assinar. Os primeiros 7 dias são grátis.";
+  if(msg)$("subMsg").textContent=msg;
   S.paint();if(!$("subDlg").open)$("subDlg").showModal();S.refresh()};
  S.buy=async()=>{const b=$("subBuy");b.disabled=true;
-  try{const r=new PaymentRequest([{supportedMethods:PLAY,data:{sku:ID}}],{total:{label:"Total",amount:{currency:"BRL",value:"0"}}});
+  try{const r=new PaymentRequest([{supportedMethods:PLAY,data:{sku:S.pick}}],{total:{label:"Total",amount:{currency:"BRL",value:"0"}}});
    const res=await r.show();await res.complete("success");await S.refresh();
    if(S.ok){$("subDlg").close();M().react("joy");say("Prontinho, assinatura ativa! Agora é só me contar o que você gastou.",null,"joy")}
    else toastMsg("O Google Play ainda está confirmando. Toca em “Já assinei” daqui a pouco.")}

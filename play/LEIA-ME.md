@@ -52,36 +52,44 @@ Copie o **Certificado SHA-256** da *Chave de assinatura do app* e me mande.
 Eu coloco no arquivo `.well-known/assetlinks.json`. Sem isso, o app instalado pela loja abre com uma
 barrinha de endereço em cima (funciona, mas fica com cara de navegador).
 
-## 3b. Assinatura (com 7 dias grátis)
+## 3b. Assinaturas (3 planos, todos com 7 dias grátis)
 
 Antes de tudo, o Google exige o **perfil de pagamentos (conta de comerciante)**: é o aviso azul
 "Declare seu status de comerciante" no topo do Play Console. Clique nele e preencha (nome, endereço,
 dados bancários para receber). Sem isso, a opção de criar assinaturas não aparece.
 
-Depois de enviar o `.aab` **versão 1.1.0** (ela já tem a permissão de pagamento):
+Depois de enviar o `.aab` **versão 1.1.0** (ela já tem a permissão de pagamento), crie **três assinaturas**
+em **Monetizar com o Google Play → Produtos → Assinaturas → Criar assinatura**. Os IDs têm que ser
+exatamente estes, porque é o que o app procura:
 
-1. Menu: **Monetizar com o Google Play → Produtos → Assinaturas → Criar assinatura**.
-2. **ID do produto:** `lax_premium` (tem que ser exatamente esse: é o que o app procura).
-   **Nome:** Laxassessor Premium.
-3. Dentro dela, **Adicionar plano básico**:
-   - ID: `mensal`
-   - Tipo: **Renovação automática**, período de cobrança **1 mês**
-   - Preço: o que você decidir (o Google converte para outros países)
-   - **Ativar** o plano.
-4. No plano, **Adicionar oferta**:
+| ID do produto | Nome | Plano básico (ID) | Cobrança | Preço |
+|---|---|---|---|---|
+| `lax_mensal` | Laxassessor Mensal | `mensal` | Renovação automática, 1 mês | R$ 19,90 |
+| `lax_trimestral` | Laxassessor Trimestral | `trimestral` | Renovação automática, 3 meses | R$ 49,90 |
+| `lax_anual` | Laxassessor Anual | `anual` | Renovação automática, 1 ano | R$ 149,90 |
+
+Em cada uma:
+1. Crie o plano básico da tabela, ponha o preço e **ative**.
+2. No plano, **Adicionar oferta**:
    - ID: `teste-7-dias`
-   - Elegibilidade: **Aquisição de novos clientes** → "Nunca teve esta assinatura"
+   - Elegibilidade: **Aquisição de novos clientes → "Nunca teve nenhuma assinatura"**
+     (assim ninguém ganha 7 dias grátis de novo trocando de plano)
    - Fase: **Teste sem custo financeiro**, duração **7 dias**
    - **Ativar** a oferta.
-5. Para testar sem pagar de verdade: **Configuração → Teste de licença**, adicione os e-mails dos
-   testadores. Para eles, o Google simula a cobrança (e o mês passa em minutos).
+
+O app lê o preço direto do Google Play. Se um dia você mudar o preço no Console, a tela do app muda sozinha.
+
+Para testar sem pagar de verdade: **Configuração → Teste de licença**, adicione os e-mails dos
+testadores. Para eles, o Google simula a cobrança (e o período passa em minutos).
 
 Como funciona no app:
 - Só o app da Play Store cobra. O site no navegador continua grátis.
+- A tela mostra os 3 planos, com o anual já marcado ("R$ 12,49 por mês").
 - Sem assinatura, a pessoa vê tudo e pode salvar o backup, mas não anota coisas novas.
 - O próprio app confirma cada assinatura nova junto ao Google Play (se não confirmar em 3 dias, o
   Google devolve o dinheiro). Isso acontece sozinho, ao abrir o app.
 - Se o aparelho não tiver Google Play, ninguém fica trancado do lado de fora: o app libera.
+- Trocar de plano: a pessoa cancela o atual na Play Store e assina o outro.
 
 ## 4. Página da loja (Crescer → Presença na loja → Página principal da loja)
 
@@ -92,11 +100,14 @@ Laxassessor – finanças por voz
 
 **Descrição curta** (até 80 caracteres)
 ```
-Fale o que gastou e o Lax organiza suas finanças. 7 dias grátis, sem anúncios.
+Você fala. O Lax organiza. Controle seus gastos sem planilha. 7 dias grátis.
 ```
 
 **Descrição completa**
 ```
+Você fala. O Lax organiza.
+Controle seus gastos, organize suas contas e acompanhe suas metas financeiras sem precisar preencher planilhas.
+
 Conte pro Lax o que você gastou, do seu jeito, e ele organiza tudo numa planilha bonita.
 
 "Gastei 45 no almoço e 12 no café." Pronto: dois lançamentos, com categoria, data e valor certinhos. Pode falar ou escrever.
@@ -122,8 +133,8 @@ PRIVACIDADE DE VERDADE
 
 Funciona mesmo sem internet para anotar.
 
-ASSINATURA
-O Laxassessor Premium tem 7 dias grátis para quem ainda não testou; depois, é uma assinatura mensal cobrada pelo Google Play. Cancele quando quiser em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup dos seus dados.
+EXPERIMENTE 7 DIAS GRÁTIS
+Sem cobrança durante o período de teste (para quem ainda não testou). Depois, escolha o plano: mensal (R$ 19,90), trimestral (R$ 49,90) ou anual (R$ 149,90, a partir de R$ 12,49 por mês). Todos os planos têm os mesmos recursos. A assinatura é cobrada pelo Google Play e renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup dos seus dados.
 ```
 
 **Imagens** (pasta `play/imagens/`):
