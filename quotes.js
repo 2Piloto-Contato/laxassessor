@@ -217,7 +217,7 @@
     "Combustível": "combustivel transporte carro", "App de corrida": "app_corrida transporte", "Transporte público": "transporte",
     "Estacionamento & Pedágio": "carro transporte", "Manutenção do veículo": "carro",
     "Aluguel": "aluguel moradia", "Condomínio": "moradia contas", "Energia": "energia contas moradia", "Água": "contas moradia", "Gás": "contas moradia",
-    "Internet & TV": "contas assinatura", "Manutenção da casa": "moradia reforma", "Celular": "contas", "Streaming": "assinatura lazer", "Outras assinaturas": "assinatura",
+    "Internet & TV": "contas assinatura", "Manutenção da casa": "moradia reforma", "Casa & Imóvel": "moradia", "Celular": "contas", "Streaming": "assinatura lazer", "Outras assinaturas": "assinatura",
     "Bares & Festas": "bar lazer", "Cinema & Passeios": "lazer", "Viagens": "viagem lazer", "Jogos": "jogo lazer",
     "Roupas & Calçados": "roupa compras", "Eletrônicos": "eletronico compras", "Casa & Decoração": "compras moradia", "Presentes": "presente", "Lojas online": "online compras",
     "Cabelo & Barba": "beleza", "Higiene & Cosméticos": "beleza", "Cursos": "curso educacao", "Livros & Material": "livro educacao", "Faculdade & Escola": "faculdade educacao",

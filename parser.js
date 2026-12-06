@@ -21,7 +21,8 @@ const CATS = {
   "Aluguel":"aluguel","Condomínio":"condominio",
   "Energia":"luz,energia,enel,cemig,copel","Água":"conta de agua,sabesp,agua e esgoto","Gás":"gas,botijao",
   "Internet & TV":"internet,wifi,fibra,tv a cabo",
-  "Manutenção da casa":"reforma,encanador,eletricista,material de construcao,diarista,faxina"}},
+  "Manutenção da casa":"reforma,encanador,eletricista,material de construcao,diarista,faxina",
+  "Casa & Imóvel":"apartamento,apto,casa propria,imovel,terreno,iptu,financiamento da casa,financiamento do apartamento,financiamento do apto,prestacao da casa,prestacao do apartamento,parcela da casa,parcela do apartamento,escritura,itbi"}},
  "Contas & Assinaturas":{c:"#5b6b8c",s:{
   "Celular":"plano do celular,recarga,conta do celular,conta de telefone",
   "Streaming":"netflix,spotify,disney,prime video,hbo,youtube premium,globoplay,deezer,apple music",

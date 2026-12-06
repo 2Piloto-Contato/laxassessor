@@ -117,7 +117,7 @@
     "Mercado": "cart", "Restaurante": "dish", "Delivery": "bike", "Lanches & Doces": "burger", "Padaria & Café": "coffee",
     "Suplementos": "jar", "Farmácia": "pill", "Academia & Esporte": "dumbbell", "Consultas & Exames": "steth",
     "Combustível": "fuel", "App de corrida": "pin", "Transporte público": "bus", "Estacionamento & Pedágio": "parking", "Manutenção do veículo": "wrench",
-    "Aluguel": "key", "Condomínio": "building", "Energia": "bolt", "Água": "drop", "Gás": "flame", "Internet & TV": "wifi", "Manutenção da casa": "hammer",
+    "Aluguel": "key", "Condomínio": "building", "Energia": "bolt", "Água": "drop", "Gás": "flame", "Internet & TV": "wifi", "Manutenção da casa": "hammer", "Casa & Imóvel": "home",
     "Celular": "phone", "Streaming": "play", "Outras assinaturas": "repeat",
     "Bares & Festas": "drink", "Cinema & Passeios": "ticket", "Viagens": "plane", "Jogos": "game",
     "Roupas & Calçados": "shirt", "Eletrônicos": "laptop", "Casa & Decoração": "sofa", "Presentes": "gift", "Lojas online": "box",

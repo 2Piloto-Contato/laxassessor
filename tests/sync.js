@@ -1,0 +1,30 @@
+// node tests/sync.js : testa a criptografia e a junção de dados da sincronização
+const S = require("../laxsync.js");
+let ok = 0, bad = 0;
+const t = (name, c) => { if (c) ok++; else { bad++; console.log("FALHOU:", name) } };
+(async () => {
+  const code = S.newCode();
+  t("código válido", S.valid(code) && /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(code));
+  t("código com espaço e minúscula", S.valid(code.toLowerCase().replace(/-/g, " ")));
+  t("código inválido", !S.valid("abc"));
+  t("id é hash", /^[0-9a-f]{64}$/.test(await S.idOf(code)) && (await S.idOf(code)) == (await S.idOf(code.toLowerCase())));
+  const box = await S.seal(code, { a: [1, 2, "ção"] });
+  t("pacote não mostra o texto", !JSON.stringify(box).includes("ção"));
+  t("abre de volta", JSON.stringify(await S.open(code, box)) == JSON.stringify({ a: [1, 2, "ção"] }));
+  let failed = false; try { await S.open(S.newCode(), box) } catch (e) { failed = true }
+  t("código errado não abre", failed);
+
+  const it = (id, val, data = "2026-12-01") => ({ id, val, data, desc: "x" });
+  const L = { mod: { "lax.items": 100, "lax.goals": 50 }, data: { "lax.items": JSON.stringify([it(1, 10), it(2, 20), it(3, 30)]), "lax.goals": "[\"local\"]", "lax.del": JSON.stringify([[9, 90]]) } };
+  const R = { mod: { "lax.items": 200, "lax.goals": 40 }, data: { "lax.items": JSON.stringify([it(1, 11), it(2, 20), it(4, 40), it(9, 90)]), "lax.goals": "[\"remoto\"]", "lax.del": JSON.stringify([[3, 150]]) } };
+  const M = S.merge(L, R), items = JSON.parse(M.data["lax.items"]);
+  const ids = items.map(x => x.id).sort();
+  t("soma lançamentos dos dois", ids.join() == "1,2,4");
+  t("apagado aqui não volta (9) e apagado lá some (3)", !ids.includes(9) && !ids.includes(3));
+  t("mesmo lançamento: vale o lado mais novo", items.find(x => x.id == 1).val == 11);
+  t("outras chaves: vale a mais nova", M.data["lax.goals"] == "[\"local\"]");
+  t("chave só do outro lado entra", S.merge({ mod: {}, data: {} }, { mod: { "lax.recs": 5 }, data: { "lax.recs": "[1]" } }).data["lax.recs"] == "[1]");
+  t("chave fora da lista não sincroniza", !("lax.pin" in S.merge({ mod: {}, data: { "lax.pin": "x" } }, { mod: {}, data: {} }).data));
+  console.log(ok + " ok, " + bad + " com problema");
+  process.exit(bad ? 1 : 0);
+})();

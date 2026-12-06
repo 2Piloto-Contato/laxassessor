@@ -790,5 +790,33 @@
    }
   ],
   "conta": "pessoal"
+ },
+ {
+  "f": "gastei 1.234.567 num apartamento",
+  "e": [
+   {
+    "val": 1234567,
+    "cat": "Moradia",
+    "sub": "Casa & Imóvel"
+   }
+  ]
+ },
+ {
+  "f": "paguei o iptu 900",
+  "e": [
+   {
+    "val": 900,
+    "sub": "Casa & Imóvel"
+   }
+  ]
+ },
+ {
+  "f": "paguei a prestação do apartamento 1500",
+  "e": [
+   {
+    "val": 1500,
+    "sub": "Casa & Imóvel"
+   }
+  ]
  }
 ]

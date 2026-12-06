@@ -1,0 +1,88 @@
+/* Laxassessor: sincronização entre aparelhos, criptografada no próprio aparelho.
+   - O código de sincronização (ex.: K7QM-2XPA-9RTD-H4WN) gera duas coisas diferentes:
+     o "id" (hash, é o que o servidor vê) e a chave AES-GCM (só existe nos aparelhos).
+   - O servidor guarda um pacote cifrado; sem o código não dá pra ler nada.
+   - merge(): junta o que tem aqui com o que veio de lá. Lançamentos se somam pelo id,
+     apagados ficam marcados para não voltarem; o resto vale a versão mais recente. */
+(function (root) {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O, 1/I
+  const KEYS = ["lax.items", "lax.goals", "lax.recs", "lax.limits", "lax.profile", "lax.learn", "lax.chal", "lax.achv", "lax.days", "lax.recNo", "lax.del", "lax.retroSeen"];
+  const te = new TextEncoder(), td = new TextDecoder();
+  const b64 = u => { let s = ""; const b = new Uint8Array(u); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s) };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = u => [...new Uint8Array(u)].map(b => b.toString(16).padStart(2, "0")).join("");
+
+  function newCode() {
+    const r = crypto.getRandomValues(new Uint8Array(16));
+    const s = [...r].map(b => A[b % 32]).join("");
+    return s.match(/.{4}/g).join("-");
+  }
+  const clean = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
+  const valid = c => clean(c).length == 16 && [...clean(c)].every(ch => A.includes(ch));
+  const pretty = c => clean(c).match(/.{1,4}/g).join("-");
+
+  async function idOf(code) { return hex(await crypto.subtle.digest("SHA-256", te.encode("laxassessor-id:" + clean(code)))) }
+  async function keyOf(code) {
+    const base = await crypto.subtle.importKey("raw", te.encode(clean(code)), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: te.encode("laxassessor-sync-v1"), iterations: 150000, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function pipe(bytes, Stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream("gzip"))).arrayBuffer()) }
+  async function seal(code, obj) {
+    let raw = te.encode(JSON.stringify(obj)), z = false;
+    if (typeof CompressionStream == "function") { raw = await pipe(raw, CompressionStream); z = true }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyOf(code), raw);
+    return { iv: b64(iv), ct: b64(ct), z };
+  }
+  async function open(code, box) {
+    let raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, await keyOf(code), unb64(box.ct)));
+    if (box.z) raw = await pipe(raw, DecompressionStream);
+    return JSON.parse(td.decode(raw));
+  }
+
+  async function pull(srv, code) {
+    const r = await fetch(srv + "/sync/" + await idOf(code), { cache: "no-store" });
+    if (r.status == 404) return null;
+    if (!r.ok) throw new Error("sync " + r.status);
+    const box = await r.json();
+    return box.empty ? null : open(code, box);
+  }
+  async function push(srv, code, snap) {
+    const r = await fetch(srv + "/sync/" + await idOf(code), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(await seal(code, snap)) });
+    if (!r.ok) throw new Error("sync " + r.status);
+  }
+
+  const parse = (s, d) => { try { return JSON.parse(s) ?? d } catch (e) { return d } };
+  /* L e R: {mod:{chave:ms}, data:{chave:texto}} */
+  function merge(L, R) {
+    const out = { mod: {}, data: {} };
+    const ml = L.mod || {}, mr = R.mod || {}, dl = L.data || {}, dr = R.data || {};
+    const keys = new Set([...Object.keys(dl), ...Object.keys(dr)].filter(k => KEYS.includes(k)));
+    const tomb = new Map();
+    for (const [id, t] of [...parse(dl["lax.del"], []), ...parse(dr["lax.del"], [])]) tomb.set(String(id), Math.max(t || 0, tomb.get(String(id)) || 0));
+    const del = [...tomb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4000);
+    for (const k of keys) {
+      const tl = ml[k] || 0, tr = mr[k] || 0;
+      if (k == "lax.del") continue;
+      if (k == "lax.items") {
+        const a = parse(dl[k], []), b = parse(dr[k], []), newer = tr > tl ? b : a, older = tr > tl ? a : b;
+        const m = new Map();
+        for (const x of older) m.set(String(x.id), x);
+        for (const x of newer) m.set(String(x.id), x);
+        const dead = new Set(del.map(d => d[0]));
+        const list = [...m.values()].filter(x => !dead.has(String(x.id)));
+        list.sort((x, y) => (y.data || "").localeCompare(x.data || "") || y.id - x.id);
+        out.data[k] = JSON.stringify(list);
+      } else if (dr[k] != null && (dl[k] == null || tr > tl)) out.data[k] = dr[k];
+      else out.data[k] = dl[k];
+      out.mod[k] = Math.max(tl, tr);
+    }
+    out.data["lax.del"] = JSON.stringify(del);
+    out.mod["lax.del"] = Math.max(ml["lax.del"] || 0, mr["lax.del"] || 0);
+    return out;
+  }
+
+  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, merge };
+  if (typeof module != "undefined") module.exports = api; else root.LaxSync = api;
+})(this);

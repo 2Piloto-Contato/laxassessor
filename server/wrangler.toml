@@ -15,6 +15,13 @@ name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 30, period = 60 }
 
+# Sincronização entre aparelhos (opcional). Crie o espaço com
+#   npx wrangler kv namespace create SYNC
+# e cole o id que ele mostrar abaixo, tirando o "#" das três linhas:
+# [[kv_namespaces]]
+# binding = "SYNC"
+# id = "COLE_O_ID_AQUI"
+
 # Chaves (NUNCA escreva aqui; use `npx wrangler secret put NOME`):
 #   ANTHROPIC_API_KEY     chave da API do Claude
 #   ELEVENLABS_API_KEY    chave da ElevenLabs

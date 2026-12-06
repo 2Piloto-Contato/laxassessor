@@ -1,11 +1,15 @@
 /* Servidor do Lax (Cloudflare Worker)
    POST /understand  {text, hoje, conta, categorias}  -> {items:[...]}   frase difícil -> lançamentos (Claude)
    POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
-   GET  /health                                       -> {ok, ia, voz}
+   GET  /health                                       -> {ok, ia, voz, sync}
+   GET  /sync/<id>    PUT /sync/<id>  {iv, ct, z}     -> pacote criptografado no aparelho (KV)
+   A sincronização guarda só um pacote cifrado com uma chave que nasce do código de
+   sincronização. O código nunca chega aqui (o <id> é um hash dele), então o servidor
+   não consegue ler os lançamentos de ninguém.
    As chaves ficam só aqui, como "secrets" do Worker. O app nunca vê nenhuma chave. */
 import Anthropic from "@anthropic-ai/sdk";
 
-const MAX_TEXT = 600, MAX_TTS = 400;
+const MAX_TEXT = 600, MAX_TTS = 400, MAX_SYNC = 4 * 1024 * 1024;
 
 const SCHEMA = {
   type: "object",
@@ -45,7 +49,7 @@ Regras:
 function cors(origin) {
   return {
     "access-control-allow-origin": origin,
-    "access-control-allow-methods": "POST, GET, OPTIONS",
+    "access-control-allow-methods": "POST, GET, PUT, DELETE, OPTIONS",
     "access-control-allow-headers": "content-type",
     "access-control-max-age": "86400",
     vary: "origin",
@@ -62,16 +66,18 @@ export default {
     const h = okOrigin ? cors(origin) : {};
 
     if (req.method == "OPTIONS") return new Response(null, { status: okOrigin ? 204 : 403, headers: h });
-    if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY }, 200, h);
+    if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY, sync: !!env.SYNC }, 200, h);
     if (!okOrigin) return json({ error: "origem não permitida" }, 403, h);
-    if (req.method != "POST") return json({ error: "use POST" }, 405, h);
+    const isSync = url.pathname.startsWith("/sync/");
+    if (!isSync && req.method != "POST") return json({ error: "use POST" }, 405, h);
 
     // limite por IP (binding opcional de rate limit do Cloudflare)
     if (env.LIMITER) {
       const ip = req.headers.get("cf-connecting-ip") || "x";
-      const { success } = await env.LIMITER.limit({ key: ip + url.pathname });
+      const { success } = await env.LIMITER.limit({ key: ip + (isSync ? "/sync" : url.pathname) });
       if (!success) return json({ error: "muitas chamadas, espera um pouco" }, 429, h);
     }
+    if (isSync) return await sync(req, url, env, h);
 
     let body;
     try { body = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
@@ -153,4 +159,27 @@ async function tts(body, env, h, ctx) {
   const audio = await r.arrayBuffer();
   ctx.waitUntil(cache.put(key, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
   return new Response(audio, { headers: { ...h, "content-type": "audio/mpeg", "x-cache": "miss" } });
+}
+
+async function sync(req, url, env, h) {
+  if (!env.SYNC) return json({ error: "sincronização não configurada" }, 501, h);
+  const id = url.pathname.slice(6);
+  if (!/^[0-9a-f]{64}$/.test(id)) return json({ error: "id inválido" }, 400, h);
+  const key = "s:" + id;
+  if (req.method == "GET") {
+    const v = await env.SYNC.get(key);
+    return v ? new Response(v, { headers: { ...h, "content-type": "application/json" } }) : json({ empty: true }, 200, h);
+  }
+  if (req.method == "PUT") {
+    const txt = await req.text();
+    if (txt.length > MAX_SYNC) return json({ error: "dados grandes demais" }, 413, h);
+    let b;
+    try { b = JSON.parse(txt) } catch { return json({ error: "json inválido" }, 400, h) }
+    if (!b || typeof b.iv != "string" || typeof b.ct != "string") return json({ error: "formato inválido" }, 400, h);
+    // apagado depois de 1 ano sem uso
+    await env.SYNC.put(key, JSON.stringify({ iv: b.iv, ct: b.ct, z: !!b.z }), { expirationTtl: 365 * 864e2 });
+    return json({ ok: true }, 200, h);
+  }
+  if (req.method == "DELETE") { await env.SYNC.delete(key); return json({ ok: true }, 200, h) }
+  return json({ error: "método não permitido" }, 405, h);
 }

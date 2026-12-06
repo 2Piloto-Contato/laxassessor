@@ -163,6 +163,7 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 .page .seg button,.sheetdlg .seg button{background:none;color:var(--p-2);min-height:34px;padding:0 12px;border-radius:7px;font:600 14px Manrope,sans-serif}
 .page .seg button[aria-pressed=true],.sheetdlg .seg button[aria-pressed=true]{background:var(--p-ink);color:var(--p-bg)}
 .tools .search{flex:1;min-width:140px;position:relative}
+.tools select{min-height:40px;border-radius:10px;border:1px solid var(--p-line);background:var(--p-card);color:var(--p-ink);font:600 14px Manrope,sans-serif;padding:0 8px}
 .page .tools .search input{padding:0 12px 0 34px;min-height:42px}
 .tools .search svg{position:absolute;left:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--p-3)}
 .day{display:flex;justify-content:space-between;padding:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p-3);border-bottom:1px solid var(--p-line)}
@@ -311,6 +312,22 @@ body.dark-scene .recent button+button{border-top-color:rgba(255,255,255,.1)}body
 .frow small{grid-column:2/-1;color:var(--p-3);font-size:12.5px}
 .tag.parc{background:light-dark(#efeaff,#221c3a);color:light-dark(#5a3fc0,#c3b5ff)}
 .tag.rec{background:light-dark(#e6f4ef,#12271f);color:light-dark(#0b6b4a,#7fe0bb)}
+#lock{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#fff 0,#eaf7ee 50%,#cfe9d8 100%);color:#173322;font-family:Manrope,sans-serif;padding:20px}
+html.dk #lock{background:radial-gradient(circle at 50% 30%,#1c2a22 0,#0f1512 70%);color:#e8f2ec}
+#lock[hidden]{display:none}
+.lk-box{display:grid;justify-items:center;text-align:center;gap:6px;width:min(320px,100%)}
+.lk-lax{width:96px;margin-bottom:4px}.lk-box h2{margin:0;font:800 22px "Baloo 2",sans-serif}.lk-box p{margin:0;min-height:20px;font-size:14px;opacity:.8}
+.lk-box p.err{color:#c4372b;opacity:1;font-weight:700}
+.lk-dots{display:flex;gap:14px;margin:12px 0 18px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;opacity:.55}.lk-dots i.on{background:currentColor;opacity:1}
+.lk-dots.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lk-in{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.lk-pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.lk-pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.75);color:inherit;font:700 26px Manrope,sans-serif;box-shadow:0 6px 16px -10px rgba(0,0,0,.4);cursor:pointer;min-height:0;padding:0}
+html.dk .lk-pad button{background:rgba(255,255,255,.08)}
+.lk-pad button:active{transform:scale(.94)}.lk-pad button.x{background:none;box-shadow:none;font-size:15px}
+.lk-foot{display:flex;gap:18px;margin-top:14px}.lk-foot button{background:none;border:0;color:inherit;font:700 14px Manrope,sans-serif;text-decoration:underline;opacity:.75;min-height:40px;cursor:pointer}
+.synccode{font:800 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;margin:10px 0 0!important;color:var(--p-ink)!important;user-select:all;-webkit-user-select:all}
+.recbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.recbtns .recvoice{margin-top:0!important;flex:1 1 auto}
 .bk{background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .bk p{margin:0;color:var(--p-2);font-size:14px}.bk p b{display:block;color:var(--p-ink);font-size:15px;margin-bottom:2px}
 .sheetdlg .sw{padding:12px 0 4px}
@@ -575,6 +592,17 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 </style>
 </head>
 <body>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT">
+ <div class="lk-box">
+  <img src="art/lax-640.webp" alt="" class="lk-lax">
+  <h2 id="lkT">Digite seu PIN</h2>
+  <p id="lkS"></p>
+  <div class="lk-dots" id="lkDots" aria-hidden="true"></div>
+  <input id="lkIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" class="lk-in">
+  <div class="lk-pad" id="lkPad"></div>
+  <div class="lk-foot"><button type="button" id="lkForgot">Esqueci o PIN</button><button type="button" id="lkCancel" hidden>Cancelar</button></div>
+ </div>
+</div>
 <div id="splash" aria-hidden="true"><img src="art/lax-640.webp" alt=""><b>Laxassessor</b><span>Seu dinheiro, do seu jeitinho.</span></div>
 
 <main id="home">
@@ -631,7 +659,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <section class="card" id="recCard">
     <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
     <div id="recList"></div>
-    <button type="button" class="ghost recvoice" id="recVoice">Falar várias contas fixas de uma vez</button>
+    <div class="recbtns"><button type="button" class="ghost recvoice" id="recAdd">+ Conta ou entrada fixa</button><button type="button" class="ghost recvoice" id="recVoice">Falar várias de uma vez</button></div>
    </section>
    <section class="card" id="futCard">
     <div class="sec-h"><h2>Já comprometido</h2><span>próximos meses</span></div>
@@ -666,7 +694,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <div class="sec-h"><h2>Lançamentos</h2><span id="txCount"></span></div>
     <div class="tools">
      <div class="seg" id="filt"><button aria-pressed="true" data-f="all">Todos</button><button aria-pressed="false" data-f="gasto">Saídas</button><button aria-pressed="false" data-f="receita">Entradas</button></div>
-     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar lançamentos"></div>
+     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Nome ou valor (ex.: >100)" aria-label="Buscar por nome ou valor. Use >100, <50 ou 100-200 para faixas de valor"></div>
+     <select id="per" aria-label="Período da busca"><option value="mes">No mês</option><option value="3">Últimos 3 meses</option><option value="12">Últimos 12 meses</option><option value="all">Tudo</option></select>
     </div>
     <div id="rows"></div>
     <div class="foot"><button id="add">Novo lançamento</button><button class="q" id="impBtn">Importar extrato do banco</button><button class="q" id="csv">Exportar CSV</button></div>
@@ -774,8 +803,17 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <p class="note" id="bkInfo"></p>
     <div class="foot" style="margin-top:8px"><button id="bkSave">Salvar backup</button><button class="q" id="bkLoad">Restaurar backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
    </div>
+   <div class="bk" id="syncBox">
+    <p><b>Sincronizar entre aparelhos</b>Use o mesmo código no celular e no computador (ou num celular novo) e os lançamentos aparecem nos dois. Tudo vai criptografado: nem o servidor consegue ler.</p>
+    <p class="note" id="syncInfo"></p>
+    <p class="synccode" id="syncCode" hidden></p>
+    <div class="foot" style="margin-top:8px" id="syncBtns"></div>
+   </div>
+   <div class="bk">
+    <label class="sw" style="border:0;padding:0"><span><b style="display:block;color:var(--p-ink);font-size:15px">Bloquear com PIN</b><small>Pede um PIN de 4 a 6 números ao abrir o app e quando você volta depois de 1 minuto fora</small></span><input type="checkbox" id="pinOn"></label>
+   </div>
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
-   <p class="note">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
+   <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
   </section>
  </div>
 </main>
@@ -886,6 +924,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  <div class="grab"></div>
  <form method="dialog" id="recForm">
   <h2 id="rTitle">Conta fixa</h2>
+  <div id="rTipoWrap" hidden><label>É uma</label>
+  <div class="seg" id="rTipo"><button type="button" data-t="gasto" aria-pressed="true">Conta a pagar</button><button type="button" data-t="receita" aria-pressed="false">Entrada fixa</button></div></div>
   <label for="rDesc">Nome</label><input id="rDesc" autocomplete="off" required>
   <div class="two">
    <div><label for="rVal">Valor de sempre</label><input id="rVal" class="money" inputmode="decimal" required></div>
@@ -919,6 +959,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <script src="laxsvg.js"></script>
 <script src="scenes.js"></script>
 <script src="charts.js"></script>
+<script src="laxsync.js"></script>
 <script>
 {
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -926,12 +967,19 @@ const $=id=>document.getElementById(id);
 const buzz=(ms=12)=>{try{if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&load("lax.haptics",true))navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
+/* marca quando cada dado mudou (a sincronização usa isso para saber qual versão é a mais nova) */
+function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
+ if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
 
 /* ---------- estado ---------- */
 let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null,batch=null,sayTok=0,review=null,pv=null;
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
-const save=()=>store("lax.items",items),saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
+let knownIds=new Set(items.map(x=>String(x.id)));
+/* lançamentos apagados ficam anotados, para a sincronização não trazer de volta */
+const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds].filter(i=>!now.has(i));
+ if(gone.length){const d=load("lax.del",[]),t=Date.now();for(const i of gone)d.push([i,t]);localStorage.setItem("lax.del",JSON.stringify(d.slice(-4000)))}
+ knownIds=now;store("lax.items",items)},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
 const tree=(tp,c)=>treeOf(tp,c||"pessoal");
@@ -1419,7 +1467,7 @@ function setSrv(k,val){const c=srvCfg();c[k]=val;store("lax.server",c);paintSrv(
 $("srvUrl").addEventListener("change",e=>{let u=e.target.value.trim();if(u&&!/^https?:\/\//.test(u))u="https://"+u;setSrv("url",u.replace(/\/+$/,""));if(!u){setSrv("ai",false);V.cloud=false;paintSrv()}$("srvInfo").textContent=""});
 $("srvTest").addEventListener("click",async()=>{const u=srvUrl();if(!u){$("srvInfo").textContent="Coloque o endereço primeiro.";return}
  $("srvInfo").textContent="Testando…";
- try{const r=await fetch(u+"/health"),j=await r.json();$("srvInfo").textContent="Conectado. IA: "+(j.ia?"pronta":"sem chave")+". Voz ElevenLabs: "+(j.voz?"pronta":"sem chave")+"."}
+ try{const r=await fetch(u+"/health"),j=await r.json();$("srvInfo").textContent="Conectado. IA: "+(j.ia?"pronta":"sem chave")+". Voz ElevenLabs: "+(j.voz?"pronta":"sem chave")+". Sincronização: "+(j.sync?"pronta":"não configurada")+"."}
  catch(e){$("srvInfo").textContent="Não consegui falar com o servidor. Confere o endereço e se este site está liberado nele."}});
 $("optAIParse").addEventListener("change",e=>setSrv("ai",e.target.checked));
 $("optCloud").addEventListener("change",e=>{V.cloud=e.target.checked;paintSrv();if(V.cloud)V.speak("Oi! Essa é a minha voz nova. Gostou?")});
@@ -1468,7 +1516,7 @@ $("pDas").addEventListener("change",e=>{prof.mei={...mei(),das:pn(e.target.value
 $("pMeiLim").addEventListener("change",e=>{const v=pn(e.target.value.replace(/[^\d.,]/g,"")||"0");prof.mei={...mei(),lim:v>0?v:MEI_LIM};saveProf();paintProfile()});
 $("pBiz").addEventListener("change",e=>{prof.biz=e.target.checked;if(!prof.biz)prof.conta="pessoal";saveProf();paintProfile();paintAcct()});
 $("pBizName").addEventListener("change",e=>{prof.bizName=e.target.value.trim().slice(0,40);saveProf();paintAcct()});
-$("wipe").addEventListener("click",()=>{if(!confirm("Apagar todos os lançamentos e metas deste aparelho? Não dá pra desfazer."))return;
+$("wipe").addEventListener("click",()=>{if(!confirm(load("lax.sync",null)?"Apagar todos os lançamentos e metas? A sincronização está ligada, então eles somem também dos outros aparelhos. Não dá pra desfazer.":"Apagar todos os lançamentos e metas deste aparelho? Não dá pra desfazer."))return;
  items=[];goals=[];recs=[];limits={};chal={on:[],hist:[]};saveChal();save();saveGoals();saveRecs();store("lax.limits",{});store("lax.learn",{});store("lax.recNo",[]);paintHome();paintChip();alert("Pronto, tudo apagado.")});
 paintMute();
 
@@ -1476,7 +1524,7 @@ paintMute();
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const mk=d=>d.slice(0,7),shiftM=(k,n)=>{const d=new Date(+k.slice(0,4),+k.slice(5)-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const money=v=>brl(Math.abs(v)).replace(/^R\$\s?/,"");
-let month=today().slice(0,7),filt="all",query="",lastMood=null,editing=null,sConta=null,sTab="resumo";
+let month=today().slice(0,7),filt="all",query="",per="mes",lastMood=null,editing=null,sConta=null,sTab="resumo";
 const catCol=x=>((tree(x.tipo,contaOf(x))[x.cat])||{}).c||"#8a918c";
 const icoOf=x=>LaxIcons.forItem(x,catCol(x));
 function txHtml(x,tags=""){const inc=x.tipo=="receita";
@@ -1636,14 +1684,15 @@ function renderSheet(){
  const tc=Object.values(byc).sort((a,b)=>b.t-a.t).slice(0,3),tmax=tc.length?tc[0].t:1;
  $("topCats").hidden=!tc.length;
  $("topCatRows").innerHTML=tc.map(o=>{const c=catCol(o.x);return `<div class="topcat">${LaxIcons.forCat(o.x.cat,c).replace('class="lxb"','class="lxb sm"')}<b>${esc(o.x.cat)}</b><span>${brl(o.t)}</span><div class="tr"><i style="width:${(o.t/tmax*100).toFixed(1)}%;background:${c}"></i></div></div>`}).join("");
- const nq=norm(query.trim());
- const L=vis.filter(x=>(filt=="all"||x.tipo==filt)&&(!nq||norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")).includes(nq))).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
- $("txCount").textContent=L.length?L.length+" de "+vis.length:"";
+ const qm=qMatcher(query),base=per=="mes"?vis:items.filter(x=>inConta(x)&&(per=="all"||mk(x.data)>shiftM(month,-+per))&&mk(x.data)<=month);
+ const L=base.filter(x=>(filt=="all"||x.tipo==filt)&&qm(x)).sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
+ const lt=sumOf(L,"receita")-sumOf(L,"gasto");
+ $("txCount").textContent=L.length?(L.length!=base.length||per!="mes"?L.length+" · "+(lt<0?"−":"+")+" "+money(lt):L.length+" de "+base.length):"";
  let h="",cur="";
  for(const x of L){if(x.data!=cur){cur=x.data;const dl=L.filter(y=>y.data==cur),net=sumOf(dl,"receita")-sumOf(dl,"gasto");h+=`<div class="day"><span>${esc(dayLabel(cur))}</span><span>${net<0?"−":"+"} ${money(net)}</span></div>`}
   const inc=x.tipo=="receita",tags=(prof.biz&&sConta=="todas"&&contaOf(x)=="empresa"?`<span class="tag biz">empresa</span>`:"")+(x.split?`<span class="tag">dividido</span>`:"")+(x.parc?`<span class="tag parc">${x.parc.i}/${x.parc.n}</span>`:"")+(x.rec&&recs.some(r=>r.id==x.rec)?`<span class="tag rec">fixa</span>`:"");
   h+=txHtml(x,tags)}
- $("rows").innerHTML=h||`<p class="empty">${vis.length?"Nada encontrado com esse filtro.":"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
+ $("rows").innerHTML=h||`<p class="empty">${base.length?"Nada encontrado com esse filtro."+(per=="mes"&&query?" Tente buscar em “Tudo”.":""):"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
 
 $("retroBtn").addEventListener("click",()=>openRetro(month));
 const goTab=t=>{sTab=t;renderSheet();scrollTo({top:0,behavior:"smooth"})};
@@ -1668,6 +1717,16 @@ $("mNext").addEventListener("click",()=>{month=shiftM(month,1);lastMood=null;ren
 $("sConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;sConta=b.dataset.c;renderSheet()});
 $("filt").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x==b));renderSheet()});
 $("q").addEventListener("input",e=>{query=e.target.value;renderSheet()});
+$("per").addEventListener("change",e=>{per=e.target.value;renderSheet()});
+/* busca: texto, valor exato ("35" ou "35,90"), faixa (">100", "<50", "100-200", "acima de 100", "até 50") */
+function qMatcher(q){q=norm(q.trim());if(!q)return ()=>true;
+ const num=t=>pn(t.replace(/^r\$\s*/,"")),N="(?:r\\$\\s*)?(\\d[\\d.]*(?:,\\d{1,2})?)";
+ let m;
+ if((m=q.match(new RegExp("^(?:>|>=|acima de|mais de|maior que)\\s*"+N+"$"))))return x=>x.val>=num(m[1]);
+ if((m=q.match(new RegExp("^(?:<|<=|ate|abaixo de|menos de|menor que)\\s*"+N+"$"))))return x=>x.val<=num(m[1]);
+ if((m=q.match(new RegExp("^"+N+"\\s*(?:-|a|ate)\\s*"+N+"$"))))return x=>x.val>=num(m[1])&&x.val<=num(m[2]);
+ if((m=q.match(new RegExp("^"+N+"$")))){const v=num(m[1]);return x=>Math.abs(x.val-v)<.005||(Number.isInteger(v)&&Math.floor(x.val)==v)}
+ return x=>norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")+" "+dayLabel(x.data)).includes(q)}
 
 /* editor: conta, categoria e divisão de custo */
 const other=c=>c=="empresa"?"pessoal":"empresa";
@@ -1964,9 +2023,21 @@ function renderPlan(){
 let batchAsk=false;$("recVoice").addEventListener("click",()=>{batchAsk=true;location.hash=""});
 let recEd=null;
 $("recList").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(!b)return;recEd=recs.find(r=>r.id==b.dataset.rec);if(!recEd)return;
- $("rTitle").textContent=recEd.tipo=="receita"?"Entrada fixa":"Conta fixa";$("rDesc").value=recEd.desc;$("rVal").value=recEd.val.toFixed(2).replace(".",",");$("rDay").value=recEd.day;
+ $("rTipoWrap").hidden=true;$("rDel").hidden=false;$("rTitle").textContent=recEd.tipo=="receita"?"Entrada fixa":"Conta fixa";$("rDesc").value=recEd.desc;$("rVal").value=recEd.val.toFixed(2).replace(".",",");$("rDay").value=recEd.day;
  const n=items.filter(x=>x.rec==recEd.id).length;$("rHint").textContent=(n?"Lançada "+n+" vez"+(n>1?"es":"")+". ":"")+"O Lax lembra na tela inicial 3 dias antes.";$("recDlg").showModal()});
-$("recForm").addEventListener("submit",()=>{if(!recEd)return;const v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));
+let rNewTipo="gasto";
+$("recAdd").addEventListener("click",()=>{recEd=null;rNewTipo="gasto";$("rTitle").textContent="Nova conta fixa";$("rTipoWrap").hidden=false;$("rDel").hidden=true;
+ for(const b of $("rTipo").children)b.setAttribute("aria-pressed",String(b.dataset.t=="gasto"));
+ $("rDesc").value="";$("rVal").value="";$("rDay").value=dNow();$("rDesc").placeholder="Ex.: Aluguel, Internet, Academia";
+ $("rHint").textContent="O Lax lembra na tela inicial 3 dias antes, e você confirma com um toque.";$("recDlg").showModal()});
+$("rTipo").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;rNewTipo=b.dataset.t;for(const x of $("rTipo").children)x.setAttribute("aria-pressed",String(x==b));
+ $("rTitle").textContent=rNewTipo=="receita"?"Nova entrada fixa":"Nova conta fixa";$("rDesc").placeholder=rNewTipo=="receita"?"Ex.: Salário, Aluguel que recebo, Pensão":"Ex.: Aluguel, Internet, Academia"});
+$("recForm").addEventListener("submit",e=>{if(!recEd){if(e.submitter&&e.submitter.value!="ok")return;
+  const desc=$("rDesc").value.trim(),v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));if(!desc||!(v>0))return;
+  const conta=prof.biz&&sConta=="empresa"?"empresa":"pessoal",p=parse((rNewTipo=="receita"?"recebi ":"paguei ")+desc+" "+v,prof.biz?conta:false),T=tree(rNewTipo,conta);
+  let cat=p.cat,sub=p.sub;if(p.tipo!=rNewTipo||!T[cat]){cat=Object.keys(T).find(k=>/^Outr/.test(k))||Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}
+  recs.push({id:"r"+Date.now(),desc:desc.charAt(0).toUpperCase()+desc.slice(1),val:v,cat,sub,tipo:rNewTipo,conta,day:d,...(d<dNow()?{skip:[ymNow()]}:{})});saveRecs();renderSheet();paintHome();
+  toastMsg((rNewTipo=="receita"?"Entrada fixa":"Conta fixa")+" criada: todo dia "+d+(d<dNow()?", a partir do mês que vem.":"."));return}const v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));
  if(v>0)Object.assign(recEd,{desc:$("rDesc").value.trim()||recEd.desc,val:v,day:d});saveRecs();renderSheet()});
 $("rDel").addEventListener("click",()=>{if(recEd&&confirm("Parar de repetir "+recEd.desc+"? Os lançamentos que já existem continuam no extrato.")){recs=recs.filter(r=>r!==recEd);saveRecs();renderSheet()}$("recDlg").close()});
 $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").close()});
@@ -1975,7 +2046,7 @@ $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").cl
 function paintBk(){const at=localStorage.getItem("lax.bkAt");
  $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
 $("bkSave").addEventListener("click",async()=>{
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&k!="lax.bkAt")data[k]=localStorage.getItem(k)}
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked"].includes(k))data[k]=localStorage.getItem(k)}
  const name="laxassessor-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
  let done=false;
  try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do Laxassessor"});done=true}}
@@ -1988,9 +2059,138 @@ $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
  if(!b||b.app!="laxassessor"||!b.data||typeof b.data!="object"){alert("Esse arquivo não parece um backup do Laxassessor.");return}
  let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(err){}
  if(!confirm("Restaurar o backup de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos)? Os dados atuais deste aparelho serão substituídos."))return;
- for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);
+ for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!["lax.pin","lax.sync"].includes(k))localStorage.removeItem(k);
  for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
- localStorage.setItem("lax.bkAt",b.at);location.hash="";location.reload()});
+ localStorage.setItem("lax.bkAt",b.at);localStorage.setItem("lax.syncForce","true");location.hash="";location.reload()});
+
+
+/* ================= proteção dos dados ================= */
+/* ---------- lembrete de backup (só quando não sincroniza) ---------- */
+function offerBackup(){if($("home").hidden||load("lax.sync",null)||items.length<15)return false;
+ const at=localStorage.getItem("lax.bkAt"),age=at?(Date.now()-Date.parse(at))/864e5:999,asked=load("lax.bkAsk",0);
+ const oldest=items.reduce((a,x)=>x.id<a?x.id:a,Date.now());
+ if(age<21||(Date.now()-oldest)/864e5<7||Date.now()-asked<7*864e5)return false;
+ store("lax.bkAsk",Date.now());
+ say(at?"Faz "+Math.floor(age)+" dias que você não salva um backup. Se o celular sumir, os dados vão junto. Salvo um agora?":"Você já tem "+items.length+" lançamentos e nenhum backup. Se o celular sumir, eles vão junto. Quer salvar uma cópia agora?",null,"thinking");
+ actions([{label:"Salvar backup",fn:()=>{$("bkSave").click();bubble.querySelector(".bact")?.remove()}},{label:"Sincronizar",q:1,fn:()=>{history.pushState(null,"","#ajustes");route();setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth",block:"center"}),120)}},{label:"Depois",q:1,fn:()=>bubble.querySelector(".bact")?.remove()}]);
+ return true}
+
+/* ---------- primeiro limite: o Lax sugere um teto para a categoria que mais pesa ---------- */
+function niceUp(v){const st=v<300?20:v<1000?50:100;return Math.ceil(v/st)*st}
+function offerLimit(){if($("home").hidden)return false;const c=curConta();
+ if(Object.keys(limits).some(k=>k.startsWith(c+"|"))||Date.now()-load("lax.limAsk",0)<10*864e5)return false;
+ const since=today(30),G=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c&&x.data>=since&&x.data<=today()&&!x.rec&&!x.parc);
+ if(G.length<8)return false;
+ const first=G.reduce((a,x)=>x.data<a?x.data:a,today()),span=Math.max(7,Math.round((Date.parse(today())-Date.parse(first))/864e5)+1);
+ const by={};for(const x of G)by[x.cat]=(by[x.cat]||0)+x.val;
+ const [cat,sum]=Object.entries(by).filter(([k])=>!/^Outr/.test(k)).sort((a,b)=>b[1]-a[1])[0]||[];if(!cat||sum<50)return false;
+ const lim=niceUp(sum/span*30);store("lax.limAsk",Date.now());
+ say((span>=28?"No último mês você gastou ":"Em "+span+" dias você gastou ")+brl(sum)+" com "+cat.toLowerCase()+". Quer que eu te avise quando passar de "+brl(lim).replace(",00","")+" por mês?",null,"thinking");
+ const setL=v=>{limits[c+"|"+cat]=v;store("lax.limits",limits);checkAch();bubble.querySelector(".bact")?.remove();
+  say("Combinado: "+brl(v).replace(",00","")+" por mês com "+cat.toLowerCase()+". Quando chegar perto, eu falo. Dá pra mudar no Extrato, em Categorias.",null,"proud")};
+ actions([{label:"Sim, "+brl(lim).replace(",00",""),fn:()=>setL(lim)},
+  {label:"Outro valor",q:1,fn:()=>{const v=pn((prompt("Quanto por mês com "+cat.toLowerCase()+"? (em reais)",String(lim))||"").replace(/[^\d.,]/g,""));if(v>0)setL(v)}},
+  {label:"Agora não",q:1,fn:()=>bubble.querySelector(".bact")?.remove()}]);
+ return true}
+/* ---------- à noite, se nada foi anotado hoje, o Lax pergunta (uma vez por dia) ---------- */
+function nudgeToday(){if($("home").hidden||new Date().getHours()<19||items.length<3)return false;
+ if(items.some(x=>x.data==today()&&!x.rec)||load("lax.nudged","")==today())return false;
+ store("lax.nudged",today());
+ say(pick([(prof.name?prof.name+", ":"")+"hoje ainda não tem nada anotado. Gastou alguma coisa? Pode falar tudo de uma vez.","Fechando o dia: teve algum gasto hoje? Me conta que eu anoto.","Antes de dormir: gastou alguma coisa hoje? Se não gastou nada, também vale comemorar."]),null,"thinking");
+ return true}
+
+/* ---------- sincronização criptografada ---------- */
+function syncSnap(){const data={};for(const k of LaxSync.KEYS){const v=localStorage.getItem(k);if(v!=null)data[k]=v}return {v:1,mod:load("lax.mod",{}),data}}
+function syncApply(o){for(const k of LaxSync.KEYS)if(o.data[k]!=null)localStorage.setItem(k,o.data[k]);localStorage.setItem("lax.mod",JSON.stringify(o.mod));
+ items=load("lax.items",[]);knownIds=new Set(items.map(x=>String(x.id)));goals=load("lax.goals",[]);recs=load("lax.recs",[]);limits=load("lax.limits",{});chal=load("lax.chal",{on:[],hist:[]});
+ Object.assign(prof,load("lax.profile",{}));Object.assign(achv,load("lax.achv",{}));for(const d of load("lax.days",[]))days.add(d);
+ applyTheme();applyColor(prof.color);paintChip();paintHome();
+ if(!$("sheet").hidden)renderSheet();if(!$("metas").hidden){renderGoals();renderChal();renderAch()}if(!$("ajustes").hidden)paintProfile()}
+async function syncNow(manual){const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv||syncNow.busy)return;
+ if(navigator.onLine===false){if(manual)toastMsg("Sem internet. Sincronizo quando voltar.");return}
+ syncNow.busy=true;if(!$("ajustes").hidden)$("syncInfo").textContent="Sincronizando…";
+ try{const local=syncSnap();let out=local,changed=false;
+  if(localStorage.getItem("lax.syncForce")==null){const remote=await LaxSync.pull(srv,cfg.code);
+   if(remote){out=LaxSync.merge(local,remote);out.v=1;changed=LaxSync.KEYS.some(k=>(out.data[k]??null)!==(local.data[k]??null)&&k!="lax.del")}}
+  if(changed)syncApply(out);
+  await LaxSync.push(srv,cfg.code,out);localStorage.removeItem("lax.syncForce");
+  cfg.at=new Date().toISOString();cfg.err="";store("lax.sync",cfg);
+  if(changed&&(manual||!$("home").hidden))toastMsg("Dados atualizados com os outros aparelhos.")}
+ catch(e){console.warn("sync",e);cfg.err=/sync 501/.test(e.message)?"O servidor ainda não tem a sincronização ligada (veja server/README.md).":/OperationError/.test(e.name)?"Esse código não abre os dados salvos. Confere se digitou certo.":"Não consegui sincronizar agora. Tento de novo depois.";store("lax.sync",cfg);if(manual)toastMsg(cfg.err)}
+ finally{syncNow.busy=false;if(!$("ajustes").hidden)paintSync()}}
+window.laxSyncNow=syncNow;
+function paintSync(){const cfg=load("lax.sync",null),srv=srvUrl();
+ $("dataNote").textContent=cfg?"Este aparelho sincroniza com os outros que usam o mesmo código.":"Tudo fica guardado só neste aparelho. Faça backup de vez em quando.";
+ $("syncCode").hidden=!cfg;
+ if(!srv&&!cfg){$("syncInfo").textContent="Precisa do Servidor do Lax (acima). Ele guarda só uma cópia criptografada.";$("syncBtns").innerHTML="";return}
+ if(!cfg){$("syncInfo").textContent="Desligada.";$("syncBtns").innerHTML='<button type="button" data-s="on">Ligar neste aparelho</button><button type="button" class="q" data-s="join">Já tenho um código</button>';return}
+ $("syncCode").textContent=cfg.code;
+ $("syncInfo").textContent=cfg.err||(cfg.at?"Última sincronização: "+new Date(cfg.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+". Guarde o código: ele é a única chave dos seus dados.":"Ligada. Guarde o código: ele é a única chave dos seus dados.");
+ $("syncBtns").innerHTML='<button type="button" data-s="now">Sincronizar agora</button><button type="button" class="q" data-s="copy">Copiar código</button><button type="button" class="q" data-s="off">Desligar</button>'}
+$("syncBtns").addEventListener("click",async e=>{const b=e.target.closest("[data-s]");if(!b)return;const a=b.dataset.s;
+ if(a=="on"){store("lax.sync",{code:LaxSync.newCode()});paintSync();await syncNow(true)}
+ else if(a=="join"){const c=prompt("Digite o código de sincronização do outro aparelho (16 letras e números):");if(!c)return;
+  if(!LaxSync.valid(c)){alert("Esse código não parece certo. São 16 letras e números, tipo K7QM-2XPA-9RTD-H4WN.");return}
+  const code=LaxSync.pretty(c);$("syncInfo").textContent="Procurando seus dados…";
+  let found=null;try{found=await LaxSync.pull(srvUrl(),code)}catch(err){alert(/sync 501/.test(err.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora. Tenta de novo daqui a pouco.");paintSync();return}
+  if(!found){alert("Não achei dados com esse código. Confere se digitou igual ao do outro aparelho.");paintSync();return}
+  store("lax.sync",{code});localStorage.removeItem("lax.syncForce");paintSync();await syncNow(true)}
+ else if(a=="now")syncNow(true);
+ else if(a=="copy"){const c=load("lax.sync",{}).code;try{await navigator.clipboard.writeText(c);toastMsg("Código copiado.")}catch(err){prompt("Copie o código:",c)}}
+ else if(a=="off"){if(confirm("Desligar a sincronização neste aparelho? Os dados continuam aqui e nos outros aparelhos.")){localStorage.removeItem("lax.sync");paintSync()}}});
+addEventListener("online",()=>syncNow());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")syncNow();else if(syncTouch.t){clearTimeout(syncTouch.t);syncTouch.t=0;syncNow()}});
+setTimeout(()=>syncNow(),1500);
+
+/* ---------- PIN ---------- */
+const b64u=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function pinHash(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+ return b64u(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:120000,hash:"SHA-256"},k,256))}
+const lk={mode:"",val:"",first:"",done:null,fails:0,hidAt:0};
+for(const k of ["1","2","3","4","5","6","7","8","9","A","0","B"]){const b=document.createElement("button");b.type="button";b.textContent=k;if(k=="A"||k=="B")b.className="x";$("lkPad").appendChild(b)}
+function lkPaint(){const n=lk.mode=="unlock"?(load("lax.pin",{}).n||4):6;$("lkDots").innerHTML=Array.from({length:Math.max(n,lk.val.length,4)},(_,i)=>`<i class="${i<lk.val.length?"on":""}"></i>`).join("")}
+function lkOpen(mode,done){lk.mode=mode;lk.val="";lk.done=done;$("lock").hidden=false;$("lkS").className="";
+ $("lkT").textContent=mode=="unlock"?"Digite seu PIN":mode=="new"?"Crie um PIN":"Repita o PIN";
+ $("lkS").textContent=mode=="new"?"De 4 a 6 números. Toque em OK quando terminar.":mode=="confirm"?"Para ter certeza.":prof.name?"Oi, "+prof.name+"!":"";
+ $("lkForgot").hidden=mode!="unlock";$("lkCancel").hidden=mode=="unlock"||!done;
+ const A=$("lkPad").children[9],B=$("lkPad").lastChild,un=mode=="unlock";
+ A.textContent="⌫";A.setAttribute("aria-label","Apagar");A.style.visibility=un?"hidden":"";B.textContent=un?"⌫":"OK";B.setAttribute("aria-label",un?"Apagar":"Confirmar");
+ lkPaint();if(matchMedia("(pointer:fine)").matches)$("lkIn").focus()}
+function lkClose(){$("lock").hidden=true;lk.mode="";lk.val=""}
+async function lkKey(k){if(!lk.mode)return;
+ if(k=="⌫"){lk.val=lk.val.slice(0,-1);lkPaint();return}
+ if(k=="OK"){if(lk.val.length<4){$("lkS").textContent="Use pelo menos 4 números.";$("lkS").className="err";return}return lkSubmit()}
+ if(!/^\d$/.test(k)||lk.val.length>=6)return;lk.val+=k;lkPaint();buzz(6);
+ if(lk.mode=="unlock"&&lk.val.length==(load("lax.pin",{}).n||4))lkSubmit()}
+async function lkSubmit(){const v=lk.val;
+ if(lk.mode=="new"){lk.first=v;lkOpen("confirm",lk.done);return}
+ if(lk.mode=="confirm"){if(v!=lk.first){$("lkS").textContent="Não bateu. Vamos de novo.";$("lkS").className="err";lk.first="";setTimeout(()=>lkOpen("new",lk.done),900);return}
+  const salt=b64u(crypto.getRandomValues(new Uint8Array(16)));store("lax.pin",{s:salt,h:await pinHash(v,salt),n:v.length});const d=lk.done;lkClose();d&&d(true);return}
+ const P=load("lax.pin",null);if(!P){lkClose();return}
+ if(await pinHash(v,P.s)==P.h){lk.fails=0;const d=lk.done;lkClose();d&&d(true)}
+ else{lk.fails++;lk.val="";$("lkDots").classList.remove("shake");void $("lkDots").offsetWidth;$("lkDots").classList.add("shake");buzz(60);
+  $("lkS").textContent=lk.fails>=5?"PIN errado. Espere 30 segundos.":"PIN errado.";$("lkS").className="err";lkPaint();
+  if(lk.fails>=5){$("lkPad").style.pointerEvents="none";setTimeout(()=>{$("lkPad").style.pointerEvents="";$("lkS").textContent="";lk.fails=3},30000)}}}
+$("lkPad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)lkKey(b.textContent)});
+$("lkIn").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"");e.target.value="";for(const c of d)lkKey(c)});
+$("lock").addEventListener("keydown",e=>{if(e.target==$("lkIn"))return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key=="Backspace")lkKey("⌫");else if(e.key=="Enter"&&lk.mode!="unlock")lkKey("OK")});
+$("lkIn").addEventListener("keydown",e=>{if(e.key=="Backspace"){e.preventDefault();lkKey("⌫")}else if(e.key=="Enter"&&lk.mode!="unlock"){e.preventDefault();lkKey("OK")}});
+$("lock").addEventListener("click",e=>{if(matchMedia("(pointer:fine)").matches&&!e.target.closest("button"))$("lkIn").focus()});
+$("lkCancel").addEventListener("click",()=>{const d=lk.done;lkClose();d&&d(false)});
+$("lkForgot").addEventListener("click",()=>{
+ if(!confirm("Sem o PIN não dá pra abrir os dados deste aparelho. O jeito é apagar tudo daqui e começar de novo (se você tem backup ou sincronização, dá pra recuperar depois). Apagar os dados deste aparelho?"))return;
+ for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);location.hash="";location.reload()});
+function paintPin(){$("pinOn").checked=!!load("lax.pin",null)}
+$("pinOn").addEventListener("change",e=>{const on=e.target.checked;e.target.checked=!on;
+ if(on)lkOpen("new",ok=>{paintPin();if(ok)toastMsg("PIN ligado. O Lax pede ao abrir o app.")});
+ else lkOpen("unlock",ok=>{if(ok){localStorage.removeItem("lax.pin");toastMsg("PIN desligado.")}paintPin()})});
+if(load("lax.pin",null))lkOpen("unlock",null);
+document.addEventListener("visibilitychange",()=>{if(!load("lax.pin",null))return;
+ if(document.visibilityState=="hidden")lk.hidAt=Date.now();else if(lk.hidAt&&Date.now()-lk.hidAt>60000&&!lk.mode){V.stop();lkOpen("unlock",null)}});
+
+/* ---------- funciona sem internet ---------- */
+if("serviceWorker" in navigator&&location.protocol=="https:"&&!/^(localhost|lax\.test)$/.test(location.hostname))
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e)));
 
 /* ================= conquistas: sequência de dias e prêmios para o Lax ================= */
 const achv=load("lax.achv",{});
@@ -2300,10 +2500,10 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()||offerLimit()||offerBackup()||nudgeToday()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
- if(r=="ajustes"){paintSrv();paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
+ if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);

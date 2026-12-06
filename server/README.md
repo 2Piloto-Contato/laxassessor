@@ -6,7 +6,8 @@ Um servidor pequeno, opcional, que guarda as chaves e faz duas coisas para o app
 |---|---|
 | `POST /understand` | Frase difícil → lançamentos. Usa o Claude (API da Anthropic) com saída em JSON validado. O app só chama quando o parser local fica em dúvida, e sempre mostra o cartão "Entendi assim" antes de salvar. |
 | `POST /tts` | Texto → áudio MP3 com a voz da ElevenLabs. Frases repetidas ("Anotado.") saem do cache e não gastam créditos. |
-| `GET /health` | Diz se a IA e a voz estão configuradas. |
+| `GET/PUT /sync/<id>` | Sincronização entre aparelhos. Guarda só um pacote **criptografado no aparelho**; o servidor não consegue ler nada. |
+| `GET /health` | Diz se a IA, a voz e a sincronização estão configuradas. |
 
 As chaves **nunca** vão para o site nem para o app: ficam só como *secrets* do Worker.
 
@@ -24,6 +25,14 @@ npx wrangler secret put ELEVENLABS_VOICE_ID
 npx wrangler deploy
 ```
 
+Para a sincronização entre aparelhos (opcional), crie um espaço de dados e ligue no `wrangler.toml`:
+
+```bash
+npx wrangler kv namespace create SYNC
+```
+
+Copie o `id` que aparecer, cole nas linhas `[[kv_namespaces]]` do `wrangler.toml` (tirando o `#` da frente) e rode `npx wrangler deploy` de novo.
+
 O deploy mostra o endereço (algo como `https://lax-servidor.SEU-USUARIO.workers.dev`). No app: **Ajustes › Servidor do Lax**, cole o endereço, toque em **Testar conexão** e ligue "IA para frases difíceis" e/ou "Voz ElevenLabs".
 
 Só a IA ou só a voz? Configure só a chave correspondente; a outra rota responde "não configurada" e o app segue sem ela.
@@ -34,6 +43,15 @@ Só a IA ou só a voz? Configure só a chave correspondente; a outra rota respon
 - Limite de 30 chamadas por minuto por IP (binding `LIMITER`). Ajuste em `wrangler.toml`.
 - Textos limitados (600 caracteres para a IA, 400 por pedaço de voz).
 - A origem não é uma senha: alguém fora do navegador pode imitá-la. O limite por IP e um teto de gastos na Anthropic e na ElevenLabs são a proteção real. Configure esse teto nos painéis das duas.
+
+## Como a sincronização protege os dados
+
+- No app, **Ajustes › Dados › Sincronizar** cria um código como `K7QM-2XPA-9RTD-H4WN`. O mesmo código no outro aparelho junta os dois.
+- Do código saem duas coisas: um *hash* (é o endereço do pacote no servidor) e uma chave AES-256 (só existe nos aparelhos). O código em si nunca é enviado.
+- O pacote vai cifrado (AES-GCM) e comprimido. Quem tiver acesso à Cloudflare vê só bytes embaralhados.
+- Perdeu o código? Não há como recuperar pelo servidor. Por isso o app mostra o código em Ajustes e continua oferecendo o backup em arquivo.
+- Lançamentos de dois aparelhos se somam; o que foi apagado num some no outro; para metas, limites e ajustes vale a mudança mais recente.
+- Pacotes sem uso por 1 ano são apagados sozinhos.
 
 ## Detalhes da IA
 
