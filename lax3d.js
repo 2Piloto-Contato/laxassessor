@@ -45,28 +45,36 @@ function init() {
   const rim = new THREE.DirectionalLight(0xc9fff0, 1.4); rim.position.set(2, 3, -4); scene.add(rim);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xd9ccf7, 0.6); scene.add(hemi);
 
-  /* ---------- corpo: mesmo perfil usado no Blender ---------- */
-  const prof = [[0, 0.03]];
-  for (let i = 1; i <= 6; i++) { const a = Math.PI / 2 * i / 6; prof.push([1.22 + 0.18 * Math.sin(a), 0.14 - 0.12 * Math.cos(a)]) }
-  for (let i = 1; i <= 8; i++) { const t = i / 8; prof.push([1.40 - 0.30 * t ** 0.7, 0.14 + 0.56 * t]) }
-  for (let i = 1; i <= 24; i++) { const a = Math.PI / 2 * i / 24; prof.push([1.10 * Math.max(0, Math.cos(a)) ** 0.8, 0.70 + 1.32 * Math.sin(a)]) }
+  /* ---------- corpo: gota de goma que "senta" no chão ----------
+     Embaixo: fundo quase reto com a borda arredondada (nada de saia).
+     Em cima: o mesmo domo de sempre, então chapéus, terno e rosto continuam no lugar. */
+  /* uma curva só, suave do chão ao topo (Catmull-Rom por pontos de controle) */
+  const CP = [[0, 0], [0.55, 0], [0.92, 0.03], [1.14, 0.17], [1.21, 0.42], [1.18, 0.74], [1.07, 1.12], [0.88, 1.5], [0.6, 1.82], [0.3, 1.99], [0, 2.04]];
+  const prof = [];
+  for (let i = 0; i < CP.length - 1; i++) {
+    const p0 = CP[Math.max(0, i - 1)], p1 = CP[i], p2 = CP[i + 1], p3 = CP[Math.min(CP.length - 1, i + 2)];
+    for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t;
+      prof.push([0, 1].map(j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))) }
+  }
+  prof.push([0, 2.04]); prof[0][0] = 0;
   prof[prof.length - 1][0] = 0;
   let geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 96, Math.PI, Math.PI * 2);
   geo.deleteAttribute("uv"); geo.deleteAttribute("normal"); geo = mergeVertices(geo);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), th = Math.atan2(z, x);
-    const w = Math.max(0, 1 - y / 1.0) ** 1.4;
-    const f = 1 + w * (0.09 * Math.sin(5 * th + 0.4) + 0.05 * Math.sin(9 * th + 1.3) + 0.035 * Math.sin(3 * th + 2.1));
-    pos.setXYZ(i, x * f + 0.05 * (y / 2) ** 2, y, z * f * 0.92);
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    pos.setXYZ(i, x + 0.05 * (y / 2) ** 2, y, z * 0.92);
   }
   const rest = pos.array.slice();
   geo.computeVertexNormals();
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.4);
+  /* geleia de verdade: a luz atravessa (transmission), o fundo fica mais denso e a borda brilha */
   const gel = new THREE.MeshPhysicalMaterial({
-    color: 0x0c9e44, roughness: 0.36, clearcoat: 0.3, clearcoatRoughness: 0.3,
-    sheen: 0.2, sheenColor: new THREE.Color(0xb8ffcb), sheenRoughness: 0.6,
-    emissive: 0x08752c, emissiveIntensity: 0.35, envMapIntensity: 0.45 });
+    color: 0x3fd77a, roughness: 0.1, transmission: 0.82, thickness: 1.2, ior: 1.3,
+    attenuationColor: new THREE.Color(0x13a24a), attenuationDistance: 2.6,
+    clearcoat: 0.8, clearcoatRoughness: 0.08, specularIntensity: 0.9,
+    sheen: 0.35, sheenColor: new THREE.Color(0xc9ffd9), sheenRoughness: 0.45,
+    emissive: 0x0b7a32, emissiveIntensity: 0.22, envMapIntensity: 0.9 });
   const lax = new THREE.Group(); scene.add(lax);
   const body = new THREE.Mesh(geo, gel); body.receiveShadow = true; lax.add(body);
 
@@ -78,6 +86,46 @@ function init() {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; scene.add(shadow);
+
+  const sphB = new THREE.SphereGeometry(1, 16, 12);
+  /* ---------- a moeda que boia dentro do Lax ----------
+     Dourada, com o cifrão em relevo. Gira devagar; brilha quando o mês vai bem e fica opaca quando aperta. */
+  const coinTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+    const g0 = x.createRadialGradient(100, 90, 10, 128, 128, 128); g0.addColorStop(0, "#fff3b8"); g0.addColorStop(.55, "#f5c542"); g0.addColorStop(1, "#c98d16");
+    x.fillStyle = g0; x.beginPath(); x.arc(128, 128, 128, 0, 7); x.fill();
+    x.strokeStyle = "rgba(140,90,10,.55)"; x.lineWidth = 7; x.beginPath(); x.arc(128, 128, 104, 0, 7); x.stroke();
+    x.font = "800 150px Manrope, 'Baloo 2', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillStyle = "rgba(255,250,220,.9)"; x.fillText("$", 132, 140); x.fillStyle = "#b07a10"; x.fillText("$", 128, 134);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const coinM = new THREE.MeshStandardMaterial({ color: 0xffffff, map: coinTex, emissiveMap: coinTex, metalness: 0.6, roughness: 0.28, emissive: 0xffd27a, emissiveIntensity: 0.4, envMapIntensity: 1.2,
+    transparent: true, opacity: 0.58, depthTest: false });
+  const rimM = new THREE.MeshStandardMaterial({ color: 0xe0a92a, metalness: 0.95, roughness: 0.3, emissive: 0x7a5200, emissiveIntensity: 0.15, transparent: true, opacity: 0.58, depthTest: false });
+  /* desenhada por cima da geleia (meio transparente): assim a moeda fica dourada de verdade, em qualquer cor do Lax */
+  const coin = new THREE.Group(); coin.renderOrder = 5; lax.add(coin);
+  { const R = 0.28, Hc = 0.07;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R, Hc, 48, 1, true), rimM); rim.rotation.x = Math.PI / 2; rim.renderOrder = 5; coin.add(rim);
+    for (const sd of [1, -1]) { const f = new THREE.Mesh(new THREE.CircleGeometry(R, 48), coinM); f.position.z = sd * Hc / 2; if (sd < 0) f.rotation.y = Math.PI; f.renderOrder = 6; coin.add(f) } }
+  const COIN0 = new THREE.Vector3(0.03, 0.5, 0.72);
+  coin.position.copy(COIN0);
+  const coinSt = { spin: 0, shine: 1, tShine: 1 };
+
+  /* bolhinhas de ar presas na geleia (sobem devagar e voltam) */
+  const bubM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.45, clearcoat: 1, envMapIntensity: 1.5 });
+  const bubbles = [[-0.5, 0.45, 0.62, 0.05], [0.55, 0.85, 0.55, 0.035], [-0.32, 1.45, 0.5, 0.03], [0.62, 0.32, 0.6, 0.028], [-0.7, 0.9, 0.4, 0.024]].map(([x, y, z, r], i) => {
+    const m = new THREE.Mesh(sphB, bubM); m.scale.setScalar(r); lax.add(m); return { m, p: new THREE.Vector3(x, y, z), ph: i * 1.7 } });
+
+  /* ---------- bracinhos de geleia ----------
+     Presos nas laterais; acenam, comemoram e se encolhem. Acompanham o corpo quando ele estica. */
+  const arms = [];
+  { const ag = new THREE.CapsuleGeometry(0.14, 0.26, 6, 14); ag.translate(0, -0.24, 0);
+    for (const side of [-1, 1]) {
+      const pv = new THREE.Object3D(); pv.position.set(side * 1.05 + 0.03, 0.72, 0.08); lax.add(pv);
+      const m = new THREE.Mesh(ag, gel); m.castShadow = true; pv.add(m);
+      arms.push({ pv, m, side, a: 0.95, v: 0, t: 0.95, wave: 0, a0: pv.position.clone() });
+    } }
+  const armTo = (side, ang, ms) => { for (const A of arms) if (side === 0 || A.side === side) { A.t = ang; clearTimeout(A.tm); if (ms) A.tm = setTimeout(() => { A.t = 0.95; A.wave = 0 }, ms) } };
 
   /* ---------- rosto: cada peça é um "adesivo" preso a um ponto da superfície ---------- */
   body.updateMatrixWorld();
@@ -172,8 +220,8 @@ function init() {
      onde a cabeça tem o raio da copa, e a aba desce menos que a cabeça, então nada atravessa.
      Cada vértice do chapéu passa pela mesma deformação do corpo (D), então ele acompanha
      o Lax quando ele respira, pula ou é apertado. */
-  const domeY = r => { const c = Math.min(1, r / 1.10) ** 1.25; return 0.70 + 1.32 * Math.sqrt(1 - c * c) };
-  const apexX = 0.05 * (2.02 / 2) ** 2;
+  const domeY = r => { for (let i = prof.length - 1; i > 0; i--) { const [r1, y1] = prof[i], [r0, y0] = prof[i - 1]; if (y0 < 0.7) break; if (r0 >= r && r1 <= r) return y1 + (y0 - y1) * (r - r1) / ((r0 - r1) || 1) } return 0.8 };
+  const apexX = 0.05 * (2.04 / 2) ** 2;
   const lathe = (pts, seg = 72) => {
     const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
     const P = g.attributes.position;
@@ -246,13 +294,9 @@ function init() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   })();
   function makeSuit() {
-    const pts = []; for (let i = 0; i <= 28; i++) { const y = 0.09 + (0.80 - 0.09) * i / 28; pts.push(new THREE.Vector2(bodyR(y) + 0.028, y)) }
+    const pts = []; for (let i = 0; i <= 28; i++) { const y = 0.12 + (0.80 - 0.12) * i / 28; pts.push(new THREE.Vector2(bodyR(y) + 0.028, y)) }
     const g = new THREE.LatheGeometry(pts, 96, Math.PI, Math.PI * 2), P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) {   // mesmas ondinhas da base do corpo
-      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), th = Math.atan2(z, x), w = Math.max(0, 1 - y / 1.0) ** 1.4;
-      const f = 1 + w * (0.09 * Math.sin(5 * th + 0.4) + 0.05 * Math.sin(9 * th + 1.3) + 0.035 * Math.sin(3 * th + 2.1));
-      P.setXYZ(i, x * f + 0.05 * (y / 2) ** 2, y, z * f * 0.92);
-    }
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); P.setXYZ(i, x + 0.05 * (y / 2) ** 2, y, z * 0.92) }
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: suitTex, roughness: 0.78, side: THREE.DoubleSide }));
     m.castShadow = true; return m;
@@ -260,6 +304,7 @@ function init() {
   let outfit = null, outGeo = [];
   function setOutfit(name) {
     if (outfit) { lax.remove(outfit); outfit.geometry.dispose(); outfit = null; outGeo = [] }
+    coin.visible = name !== "suit";   // de terno, a moeda vai pro bolso
     if (name === "suit") { outfit = makeSuit(); lax.add(outfit); outGeo = [{ g: outfit.geometry, r: outfit.geometry.attributes.position.array.slice() }] }
   }
   let acc = null, accGeo = [];
@@ -292,7 +337,7 @@ function init() {
     /* superfície que escorre devagar (sutil quando parado) */
     const th = Math.atan2(z, x), rr = Math.hypot(x, z) || 1, T = st.t, base = Math.max(0, 1 - y / 1.0) ** 1.4;
     const flow = 0.009 * Math.sin(1.4 * T + y * 2.2 + 2 * th) + 0.005 * Math.sin(2.1 * T - y * 4 + 3 * th)
-               + base * 0.02 * Math.sin(5 * th - 0.5 * T) + st.goo * Math.sin(6 * T + y * 5 + th);
+               + base * 0.006 * Math.sin(3 * th - 0.7 * T) + st.goo * Math.sin(6 * T + y * 5 + th);
     x += x / rr * flow; z += z / rr * flow;
     const sXZ = 1 / Math.sqrt(st.sY), lean = (y / 2.1) ** 2;
     out.set(x * sXZ + st.lx * lean, y * st.sY, z * sXZ); return out;
@@ -356,9 +401,10 @@ function init() {
     react(kind) {
       if (!g) { st.vY -= 3; return }
       g.killTweensOf(lax.position); g.killTweensOf(lax.rotation); lax.rotation.set(0, 0, 0); lax.position.set(0, 0, 0);
-      if (kind === "happy") { express("happy", 1900); hop(0.3) }
+      if (kind === "happy") { express("happy", 1900); hop(0.3); armTo(0, 1.7, 700) }
       else if (kind === "celebrate") {
         express("joy", 1500); setTimeout(() => express("love", 1300), 1500); window.laxBurst && window.laxBurst(box);
+        armTo(0, 2.6, 1700); coinSt.spin = Math.PI * 4;
         g.timeline({ onComplete: () => { lax.rotation.y = 0 } })
           .to(lax.position, { y: 0.8, duration: 0.3, ease: "power2.out" })
           .to(lax.rotation, { y: Math.PI * 2, duration: 0.6, ease: "power2.inOut" }, 0)
@@ -366,28 +412,33 @@ function init() {
           .to(lax.position, { y: 0.2, duration: 0.15, ease: "power2.out" })
           .to(lax.position, { y: 0, duration: 0.15, ease: "power2.in", onComplete: land });
       } else if (kind === "worried") {
-        express("worried", 2600);
+        express("worried", 2600); armTo(0, 0.35, 2400);
         g.fromTo(lax.position, { x: -0.04 }, { x: 0.04, duration: 0.07, repeat: 7, yoyo: true, onComplete: () => { lax.position.x = 0 } });
       } else if (kind === "confused") {
         express("confused", 2200);
         g.timeline().to(lax.rotation, { z: 0.13, duration: 0.35, ease: "back.out(2)" }).to(lax.rotation, { z: 0, duration: 0.6, delay: 1.4, ease: "elastic.out(1,.4)" });
-      } else if (kind === "surprised") { express("surprised", 1500); hop(0.18, 0.15) }
+      } else if (kind === "surprised") { express("surprised", 1500); hop(0.18, 0.15); armTo(0, 1.9, 900) }
       else if (kind === "love") { express("love", 2400); st.vY -= 2 }
-      else if (kind === "sad") { express("sad", 2800); st.vY -= 1.5 }
-      else if (kind === "thinking") express("thinking", 2500);
+      else if (kind === "sad") { express("sad", 2800); st.vY -= 1.5; armTo(0, 0.4, 2600) }
+      else if (kind === "thinking") { express("thinking", 2500); armTo(1, 2.3, 2300) }
       else if (kind === "hello") {
-        express("happy", 2000);
+        express("happy", 2000); armTo(1, 2.5, 1800); arms[1].wave = 1;
         g.timeline().to(lax.rotation, { z: 0.12, duration: 0.18 }).to(lax.rotation, { z: -0.12, duration: 0.25 }).to(lax.rotation, { z: 0.08, duration: 0.2 }).to(lax.rotation, { z: 0, duration: 0.4, ease: "elastic.out(1,.4)" });
-      } else if (kind === "proud") { express("proud", 2000); hop(0.15) }
+      } else if (kind === "proud") { express("proud", 2000); hop(0.15); armTo(0, 1.5, 1500); coinSt.spin = Math.PI * 2 }
     },
     express,
-    listen(on) { st.listening = on; target = EXPR[on ? "listening" : base] },
+    listen(on) { st.listening = on; target = EXPR[on ? "listening" : base]; armTo(-1, on ? 1.35 : 0.95) },
     /* humor do mês: a expressão de descanso do Lax */
-    setMood(m) { base = EXPR[m] ? m : "neutral"; if (!st.listening && !exprTimer) target = EXPR[base]; },
+    setMood(m) { base = EXPR[m] ? m : "neutral"; if (!st.listening && !exprTimer) target = EXPR[base];
+      coinSt.tShine = /radiant|happy|proud|joy|love/.test(base) ? 1.6 : /tense|worried|sad/.test(base) ? 0.25 : 1 },
     setScene, setOutfit, press() {}, release() {}, look() {},
+    /* pose fixa dos bracinhos (para gerar imagens): ângulo em radianos, 0.95 = descansando */
+    pose(left, right) { for (const A of arms) { const v = A.side < 0 ? left : right; if (v != null) { A.a = A.t = v; A.v = 0; clearTimeout(A.tm) } } },
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
       const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
-      gel.color.copy(c); gel.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.62));
+      gel.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.05), Math.min(0.62, hsl.l * 1.15 + 0.06));
+      gel.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.5));
+      gel.attenuationColor.setHSL(hsl.h, hsl.s, Math.max(0.15, hsl.l * 0.9));
       gel.sheenColor.setHSL(hsl.h, hsl.s * 0.7, Math.min(0.9, hsl.l + 0.45));
     }
   };
@@ -444,6 +495,26 @@ function init() {
       b.o.rotation.z = cur.tilt * -b.side;
     }
     cheekM.opacity = 0.45 + 0.4 * cur.cheek;
+
+    /* moeda: boia, gira devagar e segue o corpo quando ele estica ou é apertado */
+    coinSt.shine += (coinSt.tShine - coinSt.shine) * dt * 2;
+    const sp = coinSt.spin > 0 ? Math.min(coinSt.spin, dt * 14) : 0; coinSt.spin -= sp;
+    coinSt.ang = sp ? (coinSt.ang || 0) + sp : (coinSt.ang || 0) % (Math.PI * 2);
+    coin.rotation.y = coinSt.ang + 0.45 * Math.sin(t * 0.7);
+    coin.rotation.x = 0.12 * Math.sin(t * 0.9 + 1);
+    D(COIN0.x, COIN0.y + 0.025 * Math.sin(t * 1.3), COIN0.z, v); coin.position.copy(v);
+    coinM.emissiveIntensity = 0.12 + 0.42 * coinSt.shine; coinM.roughness = 0.5 - 0.15 * Math.min(1.4, coinSt.shine);
+    coinM.color.setScalar(0.6 + 0.3 * Math.min(1.5, coinSt.shine)); rimM.emissiveIntensity = 0.1 + 0.3 * coinSt.shine;
+    coinM.opacity = rimM.opacity = 0.42 + 0.16 * Math.min(1.5, coinSt.shine);   // mês apertado: a moeda some um pouco na geleia
+    for (const B of bubbles) { D(B.p.x, B.p.y + 0.04 * Math.sin(t * 0.6 + B.ph), B.p.z, v); B.m.position.copy(v) }
+    /* bracinhos: mola até o ângulo pedido + balanço leve + tchauzinho */
+    for (const A of arms) {
+      A.v += (-60 * (A.a - A.t) - 7 * A.v) * dt; A.a += A.v * dt;
+      const sway = 0.06 * Math.sin(t * 1.8 + A.side) + (A.wave ? 0.35 * Math.sin(t * 12) : 0);
+      A.pv.rotation.z = A.side * (A.a + sway); A.pv.rotation.y = -A.side * 0.25;
+      D(A.a0.x, A.a0.y, A.a0.z, v); A.pv.position.copy(v);
+      A.m.scale.set(1, 1 / Math.sqrt(st.sY), 1);
+    }
 
     const lift = lax.position.y;
     shadow.scale.setScalar(Math.max(0.55, 1 / (1 + lift * 0.9)) / Math.sqrt(st.sY));

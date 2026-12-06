@@ -2,7 +2,7 @@
    Usado no Lax pequeno da planilha e como reserva quando o 3D não está disponível.
    API: const lax = LaxSVG(svgElement); lax.react("happy"|"celebrate"|"worried"|"confused"); lax.press(); lax.release(); lax.look(x,y) */
 (function () {
-  const GOO2 = "M40 250 C16 250 24 212 40 196 C38 118 84 52 156 54 C226 56 266 122 260 196 C276 212 284 250 258 250 C238 250 240 242 224 242 C208 244 204 252 186 250 C168 248 168 246 150 246 C130 246 134 252 114 250 C94 248 92 244 76 244 C60 244 64 250 40 250 Z";
+  const GOO2 = "M74 250 C42 250 26 234 29 209 C33 146 72 63 150 61 C228 63 267 146 271 209 C274 234 258 250 226 250 Z";
   const SMILE = "M136 186 Q150 200 164 186", BIG = "M130 182 Q150 214 170 182",
         FROWN = "M138 196 Q150 184 162 196", FLAT = "M138 191 Q150 191 162 191";
 
@@ -15,8 +15,11 @@
  </defs>
  <ellipse class="shadow" cx="150" cy="258" rx="112" ry="14" fill="#271d3a" opacity=".13"/>
  <g class="body">
-  <path class="goo" fill="url(#${g})" d="M44 250 C20 250 26 214 40 196 C36 120 78 54 150 54 C222 54 264 120 260 196 C274 214 280 250 256 250 C236 250 236 238 222 240 C206 242 206 256 186 254 C168 252 170 242 150 242 C130 242 132 254 112 254 C92 256 92 242 76 240 C62 238 62 250 44 250 Z"/>
-  <clipPath id="clip${suffix}"><path d="M44 250 C20 250 26 214 40 196 C36 120 78 54 150 54 C222 54 264 120 260 196 C274 214 280 250 256 250 C236 250 236 238 222 240 C206 242 206 256 186 254 C168 252 170 242 150 242 C130 242 132 254 112 254 C92 256 92 242 76 240 C62 238 62 250 44 250 Z"/></clipPath>
+  <ellipse class="arm" cx="22" cy="212" rx="11" ry="22" fill="url(#${g})" transform="rotate(42 22 212)"/>
+  <ellipse class="arm" cx="278" cy="212" rx="11" ry="22" fill="url(#${g})" transform="rotate(-42 278 212)"/>
+  <path class="goo" fill="url(#${g})" d="M70 250 C40 250 28 236 30 212 C32 150 70 60 150 58 C230 60 268 150 270 212 C272 236 260 250 230 250 Z"/>
+  <clipPath id="clip${suffix}"><path d="M70 250 C40 250 28 236 30 212 C32 150 70 60 150 58 C230 60 268 150 270 212 C272 236 260 250 230 250 Z"/></clipPath>
+  <g class="coin" opacity=".75"><circle cx="150" cy="218" r="21" fill="#f5c542" stroke="#c98d16" stroke-width="3"/><text x="150" y="227" text-anchor="middle" font-size="26" font-weight="800" font-family="Manrope,sans-serif" fill="#a86f0c">$</text></g>
   <g class="suit" clip-path="url(#clip${suffix})">
    <rect x="0" y="206" width="300" height="60" fill="#1f2b47"/>
    <path d="M124 206 H176 L150 246 Z" fill="#f6f5f0"/>

@@ -1,4 +1,6 @@
-"""Laxassessor: modela e renderiza o Lax no Blender (bpy).
+"""Laxassessor: modelo ANTIGO do Lax no Blender (bpy), da primeira versão (geleia com saia).
+O Lax atual (gota de goma com moeda e bracinhos) é feito em lax3d.js, e as imagens
+(art/lax-3d.png, ícones, splash) saem dele, com blender/compose.js.
 Uso: python3 lax.py <saida_dir> [amostras]"""
 import bpy, math, sys, os
 from mathutils import Vector
