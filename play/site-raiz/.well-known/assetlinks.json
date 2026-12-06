@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.laxassessor.app",
+    "sha256_cert_fingerprints": [
+      "26:F2:F8:2A:76:6B:4D:5C:D6:B0:E8:AD:71:EA:8B:7F:E4:CE:D5:9F:39:D6:7E:D5:0E:56:84:A4:56:AB:0D:5A"
+    ]
+  }
+}]

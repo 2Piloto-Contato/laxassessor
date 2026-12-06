@@ -1,0 +1,33 @@
+plugins { id "com.android.application" }
+
+/* A chave de assinatura NUNCA fica no repositório. Para gerar a versão da loja, crie android/keystore.properties
+   (fora do git) com storeFile, storePassword, keyAlias e keyPassword. */
+def ksFile = rootProject.file("keystore.properties")
+def ks = new Properties(); if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace "com.laxassessor.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.laxassessor.app"
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+    signingConfigs {
+        if (ksFile.exists()) release {
+            storeFile file(ks.storeFile); storePassword ks.storePassword
+            keyAlias ks.keyAlias; keyPassword ks.keyPassword
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }
