@@ -103,10 +103,46 @@ function init() {
     transparent: true, opacity: 0.58, depthTest: false });
   const rimM = new THREE.MeshStandardMaterial({ color: 0xe0a92a, metalness: 0.95, roughness: 0.3, emissive: 0x7a5200, emissiveIntensity: 0.15, transparent: true, opacity: 0.58, depthTest: false });
   /* desenhada por cima da geleia (meio transparente): assim a moeda fica dourada de verdade, em qualquer cor do Lax */
-  const coin = new THREE.Group(); coin.renderOrder = 5; lax.add(coin);
-  { const R = 0.28, Hc = 0.07;
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R, Hc, 48, 1, true), rimM); rim.rotation.x = Math.PI / 2; rim.renderOrder = 5; coin.add(rim);
-    for (const sd of [1, -1]) { const f = new THREE.Mesh(new THREE.CircleGeometry(R, 48), coinM); f.position.z = sd * Hc / 2; if (sd < 0) f.rotation.y = Math.PI; f.renderOrder = 6; coin.add(f) } }
+  const makeCoin = (R, fm, rm) => {
+    const c = new THREE.Group(), Hc = R * 0.25; c.renderOrder = 5;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R, Hc, 40, 1, true), rm); rim.rotation.x = Math.PI / 2; rim.renderOrder = 5; c.add(rim);
+    for (const sd of [1, -1]) { const f = new THREE.Mesh(new THREE.CircleGeometry(R, 40), fm); f.position.z = sd * Hc / 2; if (sd < 0) f.rotation.y = Math.PI; f.renderOrder = 6; c.add(f) }
+    return c;
+  };
+  const coin = makeCoin(0.28, coinM, rimM); lax.add(coin);
+
+  /* ---------- cofrinho: moedinhas no fundo = o que sobrou no mês (0 a 10) ----------
+     Quando entra dinheiro, uma moeda cai pela cabeça e assenta no fundo; quando aperta, ela se desfaz. */
+  const PILE = [[-0.45, 0.17, 0.35], [0.42, 0.17, 0.3], [-0.05, 0.15, 0.12], [0.62, 0.2, -0.05], [-0.64, 0.21, 0.0],
+    [0.22, 0.3, 0.42], [-0.3, 0.33, 0.18], [0.46, 0.37, 0.12], [-0.12, 0.44, -0.12], [0.12, 0.25, -0.28]];
+  const pile = PILE.map(([x, y, z], i) => {
+    const fm = coinM.clone(), rm = rimM.clone(), g0 = makeCoin(0.15, fm, rm);
+    g0.rotation.set(-Math.PI / 2 + 0.35 * Math.sin(i * 2.3), 0, i * 1.1); g0.visible = false; lax.add(g0);
+    return { g: g0, fm, rm, rest: new THREE.Vector3(x, y, z), on: 0, tgt: 0, fall: 1, depth: 0.55 + 0.45 * (z + 0.3) / 0.75 };
+  });
+  let coinN = 0;
+  const setCoins = (n, anim = true) => {
+    n = Math.max(0, Math.min(PILE.length, n | 0)); let k = 0;
+    pile.forEach((c, i) => { const want = i < n ? 1 : 0;
+      if (want && !c.tgt) { c.fall = anim ? -0.18 * k++ : 1; c.on = anim ? 0 : 1 } c.tgt = want; if (!anim && !want) c.on = 0 });
+    coinN = n;
+  };
+  const bounce = x => { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375 };
+
+  /* ---------- o lápis de assessor, espetado do lado da cabeça (a ponta fica dentro da geleia) ---------- */
+  const pencil = new THREE.Group(); lax.add(pencil);
+  { const pm = (c, r = 0.5, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    const add = (geo, mat, y, flip) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; if (flip) o.rotation.x = Math.PI; o.castShadow = true; pencil.add(o); return o };
+    add(new THREE.ConeGeometry(0.02, 0.055, 12), pm(0x2b2b30, 0.4), -0.237, true);          // grafite
+    add(new THREE.ConeGeometry(0.058, 0.15, 6), pm(0xe9c89a, 0.8), -0.135, true);            // madeira
+    add(new THREE.CylinderGeometry(0.058, 0.058, 0.5, 6), pm(0xf5b301, 0.45), 0.19);          // corpo amarelo
+    add(new THREE.CylinderGeometry(0.06, 0.06, 0.075, 18), pm(0xc9ccd2, 0.25, 0.9), 0.475);   // ponteira de metal
+    add(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 18), pm(0xff8aa0, 0.85), 0.545);       // borracha
+    add(new THREE.SphereGeometry(0.055, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), pm(0xff8aa0, 0.85), 0.58); }
+  const PEN = { p: new THREE.Vector3(0.8, 1.42, 0.05), rz: -0.5, rx: -0.25 };
+  const penSt = { wig: 0 };
+
+  /* ---------- a moeda principal ---------- */
   const COIN0 = new THREE.Vector3(0.03, 0.5, 0.72);
   coin.position.copy(COIN0);
   const coinSt = { spin: 0, shine: 1, tShine: 1 };
@@ -146,6 +182,9 @@ function init() {
   const eyeM = new THREE.MeshPhysicalMaterial({ color: dark, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.25 });
   const whiteM = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const darkM = new THREE.MeshBasicMaterial({ color: dark });
+  const lidM = new THREE.MeshPhysicalMaterial({ color: 0x1f8f4c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const frameM = new THREE.MeshPhysicalMaterial({ color: 0x3a2a1c, roughness: 0.3, clearcoat: 1, metalness: 0.1 });
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, clearcoat: 1 });
   const heartM = new THREE.MeshBasicMaterial({ color: 0xff3d6e, side: THREE.DoubleSide });
   const cheekM = new THREE.MeshBasicMaterial({ color: 0xff7b98, transparent: true, opacity: 0.8 });
   const mesh = (g, m, parent, s, p) => { const o = new THREE.Mesh(g, m); if (s) o.scale.set(...s); if (p) o.position.set(...p); parent.add(o); return o };
@@ -166,13 +205,20 @@ function init() {
     const ea = anchorAt(0.40 * side + 0.03, 1.28, 0);
     const inner = new THREE.Group(); ea.add(inner);
     const ball = new THREE.Group(); inner.add(ball);
-    mesh(sph, eyeM, ball, [0.15, 0.21, 0.07]);
-    mesh(sph, whiteM, ball, [0.065, 0.065, 0.02], [0.05, 0.08, 0.06]);
-    mesh(sph, whiteM, ball, [0.03, 0.03, 0.01], [-0.05, -0.08, 0.06]);
+    const eyeO = mesh(sph, eyeM, ball, [0.15, 0.21, 0.07]);
+    const hl1 = mesh(sph, whiteM, ball, [0.065, 0.065, 0.02], [0.05, 0.08, 0.06]);
+    const hl2 = mesh(sph, whiteM, ball, [0.03, 0.03, 0.01], [-0.05, -0.08, 0.06]);
+    /* pálpebra (olhar de quem já fez as contas) e óculos redondos de assessor: estilos opcionais */
+    const lid = mesh(sph, lidM, ball, [0.17, 0.1, 0.085], [0, 0.115, 0.02]); lid.visible = false;
+    const glasses = new THREE.Group(); ea.add(glasses); glasses.visible = false;
+    mesh(new THREE.TorusGeometry(0.235, 0.024, 10, 40), frameM, glasses, null, [0, 0, 0.06]);
+    mesh(new THREE.CircleGeometry(0.235, 32), lensM, glasses, null, [0, 0, 0.065]);
+    const br = mesh(new THREE.CapsuleGeometry(0.018, 0.12, 4, 8).rotateZ(Math.PI / 2), frameM, glasses, null, [-side * 0.31, 0.04, 0.05]);
+    br.rotation.y = side * 0.25;
     const arc = mesh(arcGeo, darkM, inner); arc.visible = false;
     const heart = mesh(heartGeo, heartM, inner, [1.25, 1.25, 1], [0, 0, 0.05]); heart.visible = false;
     const half = mesh(halfGeo, darkM, inner, null, [0, -0.02, 0.03]); half.visible = false;
-    eyes.push({ inner, ball, arc, heart, half, side });
+    eyes.push({ inner, ball, arc, heart, half, side, eyeO, hl1, hl2, lid, glasses });
     const ba = anchorAt(0.40 * side + 0.03, 1.57, 0.01);
     const brow = mesh(new THREE.CapsuleGeometry(0.024, 0.15, 4, 8).rotateZ(Math.PI / 2), darkM, ba);
     brows.push({ o: brow, side });
@@ -246,7 +292,7 @@ function init() {
       g.add(new THREE.Mesh(lathe([[rc + 0.02, y0 + 0.005], [rc + 0.3, y0 - 0.045], [rc + 0.52, y0 - 0.1], [rc + 0.63, y0 - 0.085], [rc + 0.645, y0 - 0.1],
         [rc + 0.52, y0 - 0.122], [rc + 0.3, y0 - 0.07], [rc + 0.02, y0 - 0.022]]), M));
       g.add(new THREE.Mesh(lathe([[rc + 0.024, y0 + 0.01], [rc + 0.03, y0 + 0.06], [rc + 0.02, y0 + 0.115]]), std(0x23262e, 0.55)));
-      return g;
+      g.userData = { rc, y0: y0 + 0.06 }; return g;
     },
     cofre() {   // cartola preta com fita dourada fina
       const rc = 0.6, y0 = domeY(rc) + 0.02, g = new THREE.Group(), blk = std(0x17171c, 0.42);
@@ -254,7 +300,7 @@ function init() {
       g.add(new THREE.Mesh(lathe([[rc + 0.02, y0 + 0.004], [rc + 0.18, y0 + 0.004], [rc + 0.27, y0 + 0.03], [rc + 0.3, y0 + 0.07], [rc + 0.31, y0 + 0.05],
         [rc + 0.27, y0 + 0.008], [rc + 0.18, y0 - 0.018], [rc + 0.02, y0 - 0.018]]), blk));
       g.add(new THREE.Mesh(lathe([[rc + 0.022, y0 + 0.02], [rc + 0.026, y0 + 0.06], [rc + 0.02, y0 + 0.1]]), std(0xd9a93c, 0.3, 0.85)));
-      return g;
+      g.userData = { rc, y0: y0 + 0.06 }; return g;
     }
   };
   const LIGHT = {   // [céu, chão, força, luz principal, sombra]
@@ -304,7 +350,8 @@ function init() {
   let outfit = null, outGeo = [];
   function setOutfit(name) {
     if (outfit) { lax.remove(outfit); outfit.geometry.dispose(); outfit = null; outGeo = [] }
-    coin.visible = name !== "suit";   // de terno, a moeda vai pro bolso
+    coin.visible = name !== "suit";   // de terno, as moedas vão pro bolso
+    for (const c of pile) c.g.userData.hide = name === "suit";
     if (name === "suit") { outfit = makeSuit(); lax.add(outfit); outGeo = [{ g: outfit.geometry, r: outfit.geometry.attributes.position.array.slice() }] }
   }
   let acc = null, accGeo = [];
@@ -314,6 +361,10 @@ function init() {
       acc = ACC[name](); lax.add(acc); acc.traverse(o => { o.castShadow = true });
       acc.traverse(o => { if (o.geometry) accGeo.push({ g: o.geometry, r: o.geometry.attributes.position.array.slice() }) });
     }
+    /* com chapéu, o lápis vai preso na fita, do lado direito */
+    const H = acc && acc.userData.rc;
+    if (H) { const th = 0.55, r = H + 0.03; PEN.p.set(apexX + r * Math.cos(th), acc.userData.y0, r * Math.sin(th) * 0.92); PEN.rz = -0.32; PEN.rx = -0.15 }
+    else { PEN.p.set(0.8, 1.42, 0.05); PEN.rz = -0.5; PEN.rx = -0.25 }
     const L = LIGHT[name] || LIGHT.padrao;
     hemi.color.setHex(L[0]); hemi.groundColor.setHex(L[1]); hemi.intensity = L[2]; key.color.setHex(L[3]); key.intensity = L[5];
     shadow.material.opacity = L[4];
@@ -401,7 +452,7 @@ function init() {
     react(kind) {
       if (!g) { st.vY -= 3; return }
       g.killTweensOf(lax.position); g.killTweensOf(lax.rotation); lax.rotation.set(0, 0, 0); lax.position.set(0, 0, 0);
-      if (kind === "happy") { express("happy", 1900); hop(0.3); armTo(0, 1.7, 700) }
+      if (kind === "happy") { express("happy", 1900); hop(0.3); armTo(0, 1.7, 700); penSt.wig = 0.8 }
       else if (kind === "celebrate") {
         express("joy", 1500); setTimeout(() => express("love", 1300), 1500); window.laxBurst && window.laxBurst(box);
         armTo(0, 2.6, 1700); coinSt.spin = Math.PI * 4;
@@ -424,7 +475,7 @@ function init() {
       else if (kind === "hello") {
         express("happy", 2000); armTo(1, 2.5, 1800); arms[1].wave = 1;
         g.timeline().to(lax.rotation, { z: 0.12, duration: 0.18 }).to(lax.rotation, { z: -0.12, duration: 0.25 }).to(lax.rotation, { z: 0.08, duration: 0.2 }).to(lax.rotation, { z: 0, duration: 0.4, ease: "elastic.out(1,.4)" });
-      } else if (kind === "proud") { express("proud", 2000); hop(0.15); armTo(0, 1.5, 1500); coinSt.spin = Math.PI * 2 }
+      } else if (kind === "proud") { express("proud", 2000); hop(0.15); armTo(0, 1.5, 1500); coinSt.spin = Math.PI * 2; penSt.wig = 0.8 }
     },
     express,
     listen(on) { st.listening = on; target = EXPR[on ? "listening" : base]; armTo(-1, on ? 1.35 : 0.95) },
@@ -433,6 +484,15 @@ function init() {
       coinSt.tShine = /radiant|happy|proud|joy|love/.test(base) ? 1.6 : /tense|worried|sad/.test(base) ? 0.25 : 1 },
     setScene, setOutfit, press() {}, release() {}, look() {},
     /* pose fixa dos bracinhos (para gerar imagens): ângulo em radianos, 0.95 = descansando */
+    eyeStyle(k) {
+      for (const e of eyes) {
+        const dot = k === "botao";
+        e.eyeO.scale.set(...(dot ? [0.1, 0.115, 0.06] : [0.15, 0.21, 0.07]));
+        e.hl1.scale.set(...(dot ? [0.045, 0.045, 0.02] : [0.065, 0.065, 0.02])); e.hl1.position.set(...(dot ? [0.035, 0.045, 0.05] : [0.05, 0.08, 0.06]));
+        e.hl2.visible = !dot; e.lid.visible = k === "palpebra"; e.glasses.visible = k === "oculos";
+      }
+    },
+    setCoins, get coins() { return coinN }, write() { penSt.wig = 0.8 },
     pose(left, right) { for (const A of arms) { const v = A.side < 0 ? left : right; if (v != null) { A.a = A.t = v; A.v = 0; clearTimeout(A.tm) } } },
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
       const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
@@ -506,6 +566,20 @@ function init() {
     coinM.emissiveIntensity = 0.12 + 0.42 * coinSt.shine; coinM.roughness = 0.5 - 0.15 * Math.min(1.4, coinSt.shine);
     coinM.color.setScalar(0.6 + 0.3 * Math.min(1.5, coinSt.shine)); rimM.emissiveIntensity = 0.1 + 0.3 * coinSt.shine;
     coinM.opacity = rimM.opacity = 0.42 + 0.16 * Math.min(1.5, coinSt.shine);   // mês apertado: a moeda some um pouco na geleia
+    /* moedinhas do cofrinho */
+    for (const c of pile) {
+      if (c.tgt) { c.fall = Math.min(1, c.fall + dt / 0.9); c.on = Math.min(1, c.on + dt * 3) } else c.on = Math.max(0, c.on - dt * 2);
+      const show = c.on > 0.01 && c.fall >= 0 && !c.g.userData.hide; c.g.visible = show; if (!show) continue;
+      const f = c.tgt ? bounce(c.fall) : 1, y = c.tgt ? 1.75 + (c.rest.y - 1.75) * f : c.rest.y - (1 - c.on) * 0.15;
+      D(c.rest.x, y, c.rest.z, v); c.g.position.copy(v);
+      c.g.scale.setScalar(c.tgt ? 1 : 0.6 + 0.4 * c.on);
+      const op = (0.3 + 0.28 * Math.min(1.4, coinSt.shine)) * c.depth * c.on; c.fm.opacity = c.rm.opacity = op;
+      c.fm.emissiveIntensity = coinM.emissiveIntensity * 0.8;
+    }
+    /* lápis: acompanha a geleia; batuca quando o Lax anota */
+    penSt.wig = Math.max(0, penSt.wig - dt);
+    D(PEN.p.x, PEN.p.y, PEN.p.z, v); pencil.position.copy(v);
+    pencil.rotation.set(PEN.rx + (penSt.wig ? 0.18 * Math.sin(t * 34) * penSt.wig : 0), 0, PEN.rz + 0.03 * Math.sin(t * 1.3));
     for (const B of bubbles) { D(B.p.x, B.p.y + 0.04 * Math.sin(t * 0.6 + B.ph), B.p.z, v); B.m.position.copy(v) }
     /* bracinhos: mola até o ângulo pedido + balanço leve + tchauzinho */
     for (const A of arms) {

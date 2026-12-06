@@ -17,8 +17,10 @@
  <g class="body">
   <ellipse class="arm" cx="22" cy="212" rx="11" ry="22" fill="url(#${g})" transform="rotate(42 22 212)"/>
   <ellipse class="arm" cx="278" cy="212" rx="11" ry="22" fill="url(#${g})" transform="rotate(-42 278 212)"/>
+  <g class="pencil" transform="translate(206 96) rotate(32)"><rect x="-6" y="-64" width="12" height="70" rx="1.5" fill="#f5c542" stroke="#c98d16" stroke-width="1.5"/><rect x="-2" y="-64" width="4" height="70" fill="#ffd966" opacity=".7"/><rect x="-6.5" y="-72" width="13" height="9" fill="#b9c0c9" stroke="#8a929c" stroke-width="1.2"/><rect x="-6" y="-82" width="12" height="11" rx="4" fill="#f28ba6" stroke="#d0607e" stroke-width="1.2"/></g>
   <path class="goo" fill="url(#${g})" d="M70 250 C40 250 28 236 30 212 C32 150 70 60 150 58 C230 60 268 150 270 212 C272 236 260 250 230 250 Z"/>
   <clipPath id="clip${suffix}"><path d="M70 250 C40 250 28 236 30 212 C32 150 70 60 150 58 C230 60 268 150 270 212 C272 236 260 250 230 250 Z"/></clipPath>
+  <g class="pile" opacity=".7"><ellipse cx="118" cy="238" rx="11" ry="4.5" fill="#f5c542" stroke="#c98d16" stroke-width="1.5"/><ellipse cx="182" cy="240" rx="11" ry="4.5" fill="#f5c542" stroke="#c98d16" stroke-width="1.5"/><ellipse cx="170" cy="234" rx="10" ry="4" fill="#f5c542" stroke="#c98d16" stroke-width="1.5"/></g>
   <g class="coin" opacity=".75"><circle cx="150" cy="218" r="21" fill="#f5c542" stroke="#c98d16" stroke-width="3"/><text x="150" y="227" text-anchor="middle" font-size="26" font-weight="800" font-family="Manrope,sans-serif" fill="#a86f0c">$</text></g>
   <g class="suit" clip-path="url(#clip${suffix})">
    <rect x="0" y="206" width="300" height="60" fill="#1f2b47"/>
