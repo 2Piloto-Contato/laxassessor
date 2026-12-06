@@ -244,6 +244,35 @@ body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .quick button{flex:none;min-height:40px;border-radius:99px;padding:0 14px;font:700 14px Manrope,sans-serif;white-space:nowrap}
 .quick button small{font-weight:600;opacity:.65;margin-left:5px}
 .quick button:active{transform:scale(.96)}
+/* microfone */
+form.say .mic{position:relative;flex:none;width:46px;min-height:46px;padding:0;border-radius:14px;display:grid;place-items:center;background:#16a34a;color:#fff;overflow:visible}
+form.say .mic svg{width:22px;height:22px;position:relative;z-index:1}
+form.say .mic .w{position:absolute;inset:0;border-radius:14px;border:2px solid #16a34a;opacity:0}
+body.listening form.say .mic{background:#dc2626}
+body.listening form.say .mic .w{border-color:#dc2626;animation:wave 1.4s ease-out infinite}
+body.listening form.say .mic .w+.w{animation-delay:.7s}
+@keyframes wave{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+body.biz-mode form.say .mic{background:#1e3a5f}
+/* resumo rápido */
+.glance{display:flex;gap:8px;overflow-x:auto;width:100%;max-width:520px;margin:10px auto 0;padding:2px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.glance::-webkit-scrollbar{display:none}
+.glance a{flex:1 0 auto;min-width:116px;scroll-snap-align:start;display:grid;gap:1px;padding:9px 12px;border-radius:16px;text-decoration:none;color:inherit;font-family:Manrope,sans-serif;line-height:1.2}
+.glance small{font-size:11px;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
+.glance b{font-size:16px;font-weight:800;font-feature-settings:"tnum" 1;white-space:nowrap}
+.glance i{font-style:normal;font-size:11.5px;opacity:.7;white-space:nowrap}
+/* últimos lançamentos */
+.recent{width:100%;max-width:520px;margin:10px auto 0;border-radius:18px;padding:4px 12px}
+.recent button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:0;padding:7px 0;color:inherit;text-align:left;font:600 14px Manrope,sans-serif}
+.recent button+button{border-top:1px solid rgba(0,0,0,.07)}
+.recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent em{font-style:normal;font-weight:800;font-feature-settings:"tnum" 1}.recent em.in{color:#0b7a3b}
+.recent .lxb{--p-card:#fff}
+body.dark-scene .recent button+button{border-top-color:rgba(255,255,255,.1)}body.dark-scene .recent em.in{color:#7ee2a8}
+.hints button{font-weight:600}
+/* valor voando até o saldo */
+.fly{position:fixed;z-index:60;pointer-events:none;font:800 18px Manrope,sans-serif;padding:4px 10px;border-radius:99px;background:#fff;color:#b3261e;box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.fly.in{color:#0b7a3b}
+.chip.bump{animation:bump .5s ease}@keyframes bump{40%{transform:scale(1.08)}}
 .recvoice{width:100%;margin-top:12px;min-height:42px;border-radius:12px;font:800 14px Manrope,sans-serif}
 .revtag{margin:0 4px 6px;display:inline-block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff3cf;color:#6b4a00;border-radius:99px;padding:3px 9px;margin-bottom:6px}
 .rev{display:grid;gap:8px;margin-top:10px;max-height:44vh;overflow:auto;text-align:left;padding:2px}
@@ -505,10 +534,14 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <div id="laxBox" role="button" tabindex="0" aria-label="Lax. Toque para falar com ele"></div>
   <div class="bubble" id="bubble" aria-live="polite"><p>Oi, eu sou o Lax!</p></div>
  </section>
+ <div class="glance" id="glance" role="list" aria-label="Resumo rápido"></div>
  <a class="chalpill glass" id="chalPill" href="#metas" hidden></a>
  <div class="dues" id="dues" hidden></div>
+ <div class="recent glass" id="recent" hidden></div>
  <div class="quick" id="quick" role="group" aria-label="Atalhos: toque para anotar" hidden></div>
+ <div class="quick hints" id="hints" role="group" aria-label="Exemplos do que falar" hidden></div>
  <form class="say glass" id="say">
+  <button type="button" class="mic" id="micBtn" aria-label="Falar com o Lax"><span class="w"></span><span class="w"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <input id="txt" autocomplete="off" placeholder="Ou escreva aqui..." aria-label="O que você gastou ou recebeu">
   <button>Contar</button>
  </form>
@@ -1167,9 +1200,55 @@ const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
  return pick([n+" Toca em mim e me conta o que você gastou hoje. Eu anoto.",n+" Me fala um gasto do jeito que você falaria com um amigo. O resto é comigo.",n+" Gastou alguma coisa hoje? Toca em mim e me conta. Sem sermão, prometo."])};
 
 /* ---------- topo do início: conta e saldo ---------- */
+const fmtBal=b=>(b<0?"−":"")+brl(Math.abs(b));
 function paintChip(){
  const mo=today().slice(0,7),c=curConta(),L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo),b=sumOf(L,"receita")-sumOf(L,"gasto");
- $("chipL").textContent=(prof.biz?contaName(c)+" · ":"Saldo · ")+MES[+mo.slice(5)-1];$("chipV").textContent=(b<0?"−":"")+brl(Math.abs(b))}
+ $("chipL").textContent=(prof.biz?contaName(c)+" · ":"Saldo · ")+MES[+mo.slice(5)-1];
+ const key=c+mo,old=paintChip.k==key?paintChip.v:null;paintChip.k=key;paintChip.v=b;
+ if(old==null||old==b||$("home").hidden||matchMedia("(prefers-reduced-motion: reduce)").matches){$("chipV").textContent=fmtBal(b);paintGlance();return}
+ flyVal(b-old,()=>countTo($("chipV"),old,b));paintGlance()}
+/* o valor sai do balão e "cai" no saldo */
+function flyVal(d,done){
+ const f=document.createElement("div");f.className="fly"+(d>0?" in":"");f.textContent=(d>0?"+ ":"− ")+brl(Math.abs(d));document.body.appendChild(f);
+ const a=bubble.getBoundingClientRect(),c=$("chip").getBoundingClientRect(),fw=f.offsetWidth;
+ const x0=a.left+a.width/2-fw/2,y0=a.top-10,x1=c.left+c.width/2-fw/2,y1=c.top+c.height/2-14;
+ f.style.left=x0+"px";f.style.top=y0+"px";
+ const an=f.animate([{transform:"translate(0,0) scale(1)",opacity:0},{transform:"translate(0,-24px) scale(1.05)",opacity:1,offset:.25},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.55)`,opacity:.9}],{duration:900,easing:"cubic-bezier(.5,0,.3,1)"});
+ an.onfinish=()=>{f.remove();$("chip").classList.remove("bump");void $("chip").offsetWidth;$("chip").classList.add("bump");done&&done()}}
+function countTo(el,from,to){const t0=performance.now(),D=600;
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtBal(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else el.textContent=fmtBal(to)};requestAnimationFrame(step)}
+/* resumo rápido: hoje, quanto dá por dia, próxima conta */
+function paintGlance(){
+ const g=$("glance");if(!g)return;const c=curConta(),t=today(),mo=t.slice(0,7);
+ const L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo),hoje=L.filter(x=>x.data==t&&x.tipo=="gasto"),r=sumOf(L,"receita"),gs=sumOf(L,"gasto");
+ const nd=daysIn(mo),d0=+t.slice(8),left=nd-d0+1,biz=c=="empresa";
+ const cards=[];
+ cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Hoje</small><b>${brl(sumOf(hoje,"gasto"))}</b><i>${hoje.length?hoje.length+" "+(biz?"custo":"gasto")+(hoje.length>1?"s":""):"nada ainda"}</i></a>`);
+ if(r>0)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>${r-gs>=0?"Dá por dia":"Passou"}</small><b>${brl(Math.abs(r-gs)/(r-gs>=0?left:1))}</b><i>${r-gs>=0?"até o fim do mês":"do que entrou"}</i></a>`);
+ else if(gs>0)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Média por dia</small><b>${brl(gs/d0)}</b><i>neste mês</i></a>`);
+ const k=ymNow(),nx=recs.filter(x=>(!prof.biz||x.conta==c)&&!paidItem(x,k)&&!skipped(x,k)&&dueIn(x,k)>=dNow()).sort((a,b)=>a.day-b.day)[0];
+ if(nx)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Próxima conta</small><b>${esc(nx.desc.slice(0,14))}</b><i>${brl(nx.val)} · dia ${dueIn(nx,k)}</i></a>`);
+ g.hidden=!L.length&&!nx;g.innerHTML=cards.join("");
+ /* últimos lançamentos */
+ const R=items.filter(x=>contaOf(x)==c).sort((a,b)=>b.id-a.id).slice(0,3);
+ $("recent").hidden=!R.length;
+ $("recent").innerHTML=R.map(x=>`<button type="button" data-id="${x.id}">${LaxIcons.forItem(x,catCol(x)).replace(/class="lxb( brand)?"/,'class="lxb sm$1"')}<span>${esc(x.desc)} <small style="opacity:.6;font-weight:600">· ${esc(dayLabel(x.data).split(" · ")[0].toLowerCase())}</small></span><em class="${x.tipo=="receita"?"in":""}">${x.tipo=="receita"?"+":"−"} ${money(x.val)}</em></button>`).join("");
+ /* exemplos para quem está começando */
+ const H=["almoço 35","uber 18","mercado 120","recebi o salário 3 mil",prof.biz?"paguei o contador 400 da empresa":"netflix 55"];
+ $("hints").hidden=items.length>=5||!$("quick").hidden;
+ requestAnimationFrame(fitHome);
+ $("hints").innerHTML=H.map(h=>`<button type="button" class="glass" data-h="${esc(h)}">“${esc(h)}”</button>`).join("")}
+/* se não couber tudo na tela, some primeiro com os últimos lançamentos, depois com o resumo */
+function fitHome(){const h=$("home");if(h.hidden)return;const R=[...$("recent").children],G=$("glance");
+ for(const r of R)r.style.display="";$("recent").style.display="";G.style.display="";
+ const over=()=>h.scrollHeight>innerHeight+1;
+ for(let i=R.length-1;i>=0&&over();i--){if(i==0)$("recent").style.display="none";else R[i].style.display="none"}
+ if(over())G.style.display="none"}
+{let fr=0;const q=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitHome)};new ResizeObserver(q).observe($("bubble"));addEventListener("resize",q)}
+$("recent").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const it=items.find(x=>x.id==b.dataset.id);if(!it)return;
+ history.pushState(null,"","#extrato");route();setTimeout(()=>openEdit(it),80)});
+$("hints").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;$("txt").value=b.dataset.h;$("txt").focus();
+ const m=b.dataset.h.match(/\d+/);if(m){const i=b.dataset.h.indexOf(m[0]);$("txt").setSelectionRange(i,i+m[0].length)}});
 function paintAcct(){$("acctHome").hidden=true;
  const biz=curConta()=="empresa";$("bizTab").setAttribute("aria-pressed",String(biz));document.body.classList.toggle("biz-mode",biz);
  if(window.lax3d&&window.lax3d.setOutfit&&paintAcct.on!==biz){window.lax3d.setOutfit(biz?"suit":null);paintAcct.on=biz}for(const b of $("acctHome").children)b.setAttribute("aria-pressed",String(b.dataset.conta==prof.conta));
@@ -1180,7 +1259,7 @@ $("acctHome").addEventListener("click",e=>{const b=e.target.closest("[data-conta
 /* ---------- ouvir ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,live=false,lsn=null;
-const hear=on=>{box.classList.toggle("listen",on);M().listen(on)};
+const hear=on=>{box.classList.toggle("listen",on);document.body.classList.toggle("listening",!!on);M().listen(on)};
 function keyboard(msg){hear(false);say(msg);$("txt").focus()}
 /* escuta com paciência: espera até 8 s você começar, e só fecha depois de ~2,5 s de silêncio (ou quando você toca no Lax de novo) */
 const SIL_FIRST=8000,SIL_AFTER=2600,SIL_BATCH=3400,LSN_MAX=60000;
@@ -1226,6 +1305,7 @@ function listen(auto){
  S.maxT=setTimeout(()=>S.finish(),LSN_MAX);
  start()}
 box.addEventListener("click",()=>{if(window.__laxDragged){window.__laxDragged=false;return}listen()});
+$("micBtn").addEventListener("click",()=>{buzz(10);listen()});
 box.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();listen()}});
 box.addEventListener("pointerdown",()=>{if(!window.lax3d)svgLax.press()});
 addEventListener("pointerup",()=>{if(!window.lax3d)svgLax.release()});
@@ -1758,7 +1838,7 @@ function paintQuick(){
  $("quick").innerHTML=qList.map((q,i)=>`<button type="button" class="glass" data-q="${i}" aria-label="Anotar ${esc(q.x.desc)}, ${brl(q.val)}">${esc(q.x.desc)}<small>${brl(q.val).replace(",00","")}</small></button>`).join("")}
 $("quick").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=qList[+b.dataset.q];if(!q)return;
  record({tipo:"gasto",val:q.val,cat:q.x.cat,sub:q.x.sub,desc:q.x.desc,data:today(),orig:"",conta:contaOf(q.x)},{noAsk:true,change:true})});
-function paintHome(){paintDues();paintQuick();paintChalPill();paintMood()}
+function paintHome(){paintDues();paintQuick();paintChalPill();paintMood();paintGlance()}
 
 /* ---------- extrato: contas do mês e já comprometido ---------- */
 function renderPlan(){
