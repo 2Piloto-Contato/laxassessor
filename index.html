@@ -1362,7 +1362,10 @@ const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
 /* ---------- topo do início: conta e saldo ---------- */
 const fmtBal=b=>(b<0?"−":"")+brl(Math.abs(b));
 /* cofrinho do Lax: quanto das entradas do mês ainda sobrou, em moedinhas (0 a 10) */
-function coinsNow(){const mo=today().slice(0,7),c=curConta(),L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo&&x.data<=today()),r=sumOf(L,"receita"),g=sumOf(L,"gasto");
+/* moedinhas = quanto da receita do mês ainda sobra. Receitas fixas que ainda vão cair (o salário do dia 5)
+   já contam, para o Lax não começar o mês de cofrinho vazio */
+function coinsNow(){const mo=today().slice(0,7),c=curConta(),L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo&&x.data<=today());let r=sumOf(L,"receita");const g=sumOf(L,"gasto");
+ try{for(const q of recs)if(q.tipo=="receita"&&(q.conta||"pessoal")==c&&!paidItem(q,mo)&&!skipped(q,mo))r+=+q.val||0}catch(e){}
  return r>0?Math.round(Math.max(0,r-g)/r*10):0}
 function paintCoins(anim){const L3=window.lax3d;if(!L3||!L3.setCoins)return;const n=coinsNow(),prev=L3.coins;L3.setCoins(n,anim&&!$("home").hidden);
  if(anim&&n>prev&&!load("lax.coinTip",false)&&!$("home").hidden){store("lax.coinTip",true);

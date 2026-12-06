@@ -489,9 +489,33 @@ function init() {
   const v = new THREE.Vector3(), clock = new THREE.Clock(), home = document.getElementById("home");
   const resize = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() };
   new ResizeObserver(resize).observe(box); resize();
+  /* celular fraco: mede a fluidez nos primeiros segundos e vai aliviando — menos pixels e sem sombra,
+     depois sem o efeito de vidro; se ainda travar, desliga o 3D e o Lax em desenho (SVG) assume */
+  const perf = {
+    n: 0, acc: 0, last: 0, stage: localStorage.getItem("lax.keep3d") ? 9 : 0,
+    tick(t) {
+      const now = performance.now(), d = now - this.last; this.last = now;
+      if (this.stage > 2 || t < 1.5 || !d || d > 1500 || document.hidden) return;
+      this.n++; this.acc += d; if (this.acc < 2000) return;
+      const fps = this.n * 1000 / this.acc; this.n = this.acc = 0;
+      if (fps >= 40) { this.stage = 9; return }
+      if (fps < 12) return giveUp();   // travando muito: nem tenta aliviar
+      if (this.stage === 0) { renderer.setPixelRatio(1); key.castShadow = false; renderer.shadowMap.enabled = false; resize(); this.stage = 1 }
+      else if (this.stage === 1) { if (fps >= 28) { this.stage = 9; return } gel.transmission = 0; gel.transparent = true; gel.opacity = 0.9; gel.needsUpdate = true; this.stage = 2 }
+      else if (fps < 20) giveUp(); else this.stage = 9;
+    }
+  };
+  const giveUp = () => {
+    renderer.setAnimationLoop(null); renderer.domElement.remove(); renderer.dispose();
+    box.classList.remove("is3d"); delete window.lax3d;
+    try { localStorage.setItem("lax.lite", String(Date.now())) } catch (e) {}
+    console.info("Lax 3D lento neste aparelho; usando o desenho.");
+    window.dispatchEvent(new Event("lax3d-off"));
+  };
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
-    if (home.hidden) return;
+    if (home.hidden) { perf.last = 0; return }
+    perf.tick(t);
     const breath = st.listening ? 0.014 * Math.sin(t * 5) : 0.008 * Math.sin(t * 1.8);
     const T = (pressed ? st.tsY : 1) + breath;
     st.t = t; st.goo *= 0.96;
@@ -584,4 +608,7 @@ function init() {
   window.dispatchEvent(new Event("lax3d-ready"));
 }
 
-try { init() } catch (e) { console.warn("Lax 3D indisponível, usando o SVG:", e) }
+/* se o 3D já travou aqui, fica no desenho por 14 dias e depois tenta de novo (o app ou o celular podem ter melhorado) */
+const lite = +localStorage.getItem("lax.lite") || 0;
+if (Date.now() - lite < 14 * 864e5 && !localStorage.getItem("lax.keep3d")) console.info("Lax em desenho neste aparelho (3D lento).");
+else try { init() } catch (e) { console.warn("Lax 3D indisponível, usando o SVG:", e) }
