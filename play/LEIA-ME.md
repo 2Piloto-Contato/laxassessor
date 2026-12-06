@@ -31,7 +31,7 @@ para a loja quando mudar ícone, nome ou permissões do Android.
 2. Clique em **Criar nova versão**.
 3. Se pedir, aceite a **Assinatura de apps do Google Play** (é o recomendado).
 4. Envie o arquivo **`app-release.aab`**.
-5. **Nome da versão:** 1.0.0
+5. **Nome da versão:** 1.1.0 (arquivo `laxassessor-1.1.0.aab`; se você já enviou a 1.0.0, mande a 1.1.0 por cima)
 6. **Notas da versão:**
    ```
    <pt-BR>
@@ -52,6 +52,37 @@ Copie o **Certificado SHA-256** da *Chave de assinatura do app* e me mande.
 Eu coloco no arquivo `.well-known/assetlinks.json`. Sem isso, o app instalado pela loja abre com uma
 barrinha de endereço em cima (funciona, mas fica com cara de navegador).
 
+## 3b. Assinatura (com 7 dias grátis)
+
+Antes de tudo, o Google exige o **perfil de pagamentos (conta de comerciante)**: é o aviso azul
+"Declare seu status de comerciante" no topo do Play Console. Clique nele e preencha (nome, endereço,
+dados bancários para receber). Sem isso, a opção de criar assinaturas não aparece.
+
+Depois de enviar o `.aab` **versão 1.1.0** (ela já tem a permissão de pagamento):
+
+1. Menu: **Monetizar com o Google Play → Produtos → Assinaturas → Criar assinatura**.
+2. **ID do produto:** `lax_premium` (tem que ser exatamente esse: é o que o app procura).
+   **Nome:** Laxassessor Premium.
+3. Dentro dela, **Adicionar plano básico**:
+   - ID: `mensal`
+   - Tipo: **Renovação automática**, período de cobrança **1 mês**
+   - Preço: o que você decidir (o Google converte para outros países)
+   - **Ativar** o plano.
+4. No plano, **Adicionar oferta**:
+   - ID: `teste-7-dias`
+   - Elegibilidade: **Aquisição de novos clientes** → "Nunca teve esta assinatura"
+   - Fase: **Teste sem custo financeiro**, duração **7 dias**
+   - **Ativar** a oferta.
+5. Para testar sem pagar de verdade: **Configuração → Teste de licença**, adicione os e-mails dos
+   testadores. Para eles, o Google simula a cobrança (e o mês passa em minutos).
+
+Como funciona no app:
+- Só o app da Play Store cobra. O site no navegador continua grátis.
+- Sem assinatura, a pessoa vê tudo e pode salvar o backup, mas não anota coisas novas.
+- O próprio app confirma cada assinatura nova junto ao Google Play (se não confirmar em 3 dias, o
+  Google devolve o dinheiro). Isso acontece sozinho, ao abrir o app.
+- Se o aparelho não tiver Google Play, ninguém fica trancado do lado de fora: o app libera.
+
 ## 4. Página da loja (Crescer → Presença na loja → Página principal da loja)
 
 **Nome do app** (até 30 caracteres)
@@ -61,7 +92,7 @@ Laxassessor – finanças por voz
 
 **Descrição curta** (até 80 caracteres)
 ```
-Fale o que gastou e o Lax organiza suas finanças. Sem conta, sem anúncios.
+Fale o que gastou e o Lax organiza suas finanças. 7 dias grátis, sem anúncios.
 ```
 
 **Descrição completa**
@@ -90,6 +121,9 @@ PRIVACIDADE DE VERDADE
 • Bloqueio com PIN, backup em arquivo e sincronização entre aparelhos com criptografia (opcional)
 
 Funciona mesmo sem internet para anotar.
+
+ASSINATURA
+O Laxassessor Premium tem 7 dias grátis para quem ainda não testou; depois, é uma assinatura mensal cobrada pelo Google Play. Cancele quando quiser em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup dos seus dados.
 ```
 
 **Imagens** (pasta `play/imagens/`):
@@ -106,7 +140,7 @@ Funciona mesmo sem internet para anotar.
 | Política de privacidade | `https://2piloto-contato.github.io/laxassessor/privacidade.html` |
 | Acesso ao app | Todas as funcionalidades estão disponíveis sem restrições (não tem login) |
 | Anúncios | Não, o app não contém anúncios |
-| Classificação do conteúdo | Categoria **Utilitário/Produtividade**; responder **Não** a tudo (violência, sexo, linguagem, drogas, apostas, interação entre usuários, compartilhamento de localização). Sem compras. |
+| Classificação do conteúdo | Categoria **Utilitário/Produtividade**; responder **Não** a tudo (violência, sexo, linguagem, drogas, apostas, interação entre usuários, compartilhamento de localização). **Compras digitais: Sim** (assinatura). |
 | Público-alvo | **18 anos ou mais** |
 | App de notícias | Não |
 | Apps de saúde | Nenhum |

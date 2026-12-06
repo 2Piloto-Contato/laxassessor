@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Laxassessor</string>
-    <string name="launch_url">https://2piloto-contato.github.io/laxassessor/</string>
+    <string name="launch_url">https://2piloto-contato.github.io/laxassessor/?app=android</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://2piloto-contato.github.io\"}}]</string>
     <string name="share_target" translatable="false">{\"action\": \"https://2piloto-contato.github.io/laxassessor/\", \"method\": \"GET\", \"params\": {\"title\": \"title\", \"text\": \"text\", \"url\": \"url\"}}</string>
 </resources>
