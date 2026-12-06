@@ -182,9 +182,6 @@ function init() {
   const eyeM = new THREE.MeshPhysicalMaterial({ color: dark, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.25 });
   const whiteM = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const darkM = new THREE.MeshBasicMaterial({ color: dark });
-  const lidM = new THREE.MeshPhysicalMaterial({ color: 0x1f8f4c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
-  const frameM = new THREE.MeshPhysicalMaterial({ color: 0x3a2a1c, roughness: 0.3, clearcoat: 1, metalness: 0.1 });
-  const lensM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, clearcoat: 1 });
   const heartM = new THREE.MeshBasicMaterial({ color: 0xff3d6e, side: THREE.DoubleSide });
   const cheekM = new THREE.MeshBasicMaterial({ color: 0xff7b98, transparent: true, opacity: 0.8 });
   const mesh = (g, m, parent, s, p) => { const o = new THREE.Mesh(g, m); if (s) o.scale.set(...s); if (p) o.position.set(...p); parent.add(o); return o };
@@ -205,20 +202,13 @@ function init() {
     const ea = anchorAt(0.40 * side + 0.03, 1.28, 0);
     const inner = new THREE.Group(); ea.add(inner);
     const ball = new THREE.Group(); inner.add(ball);
-    const eyeO = mesh(sph, eyeM, ball, [0.15, 0.21, 0.07]);
-    const hl1 = mesh(sph, whiteM, ball, [0.065, 0.065, 0.02], [0.05, 0.08, 0.06]);
-    const hl2 = mesh(sph, whiteM, ball, [0.03, 0.03, 0.01], [-0.05, -0.08, 0.06]);
-    /* pálpebra (olhar de quem já fez as contas) e óculos redondos de assessor: estilos opcionais */
-    const lid = mesh(sph, lidM, ball, [0.17, 0.1, 0.085], [0, 0.115, 0.02]); lid.visible = false;
-    const glasses = new THREE.Group(); ea.add(glasses); glasses.visible = false;
-    mesh(new THREE.TorusGeometry(0.235, 0.024, 10, 40), frameM, glasses, null, [0, 0, 0.06]);
-    mesh(new THREE.CircleGeometry(0.235, 32), lensM, glasses, null, [0, 0, 0.065]);
-    const br = mesh(new THREE.CapsuleGeometry(0.018, 0.12, 4, 8).rotateZ(Math.PI / 2), frameM, glasses, null, [-side * 0.31, 0.04, 0.05]);
-    br.rotation.y = side * 0.25;
+    mesh(sph, eyeM, ball, [0.15, 0.21, 0.07]);
+    mesh(sph, whiteM, ball, [0.065, 0.065, 0.02], [0.05, 0.08, 0.06]);
+    mesh(sph, whiteM, ball, [0.03, 0.03, 0.01], [-0.05, -0.08, 0.06]);
     const arc = mesh(arcGeo, darkM, inner); arc.visible = false;
     const heart = mesh(heartGeo, heartM, inner, [1.25, 1.25, 1], [0, 0, 0.05]); heart.visible = false;
     const half = mesh(halfGeo, darkM, inner, null, [0, -0.02, 0.03]); half.visible = false;
-    eyes.push({ inner, ball, arc, heart, half, side, eyeO, hl1, hl2, lid, glasses });
+    eyes.push({ inner, ball, arc, heart, half, side });
     const ba = anchorAt(0.40 * side + 0.03, 1.57, 0.01);
     const brow = mesh(new THREE.CapsuleGeometry(0.024, 0.15, 4, 8).rotateZ(Math.PI / 2), darkM, ba);
     brows.push({ o: brow, side });
@@ -484,14 +474,6 @@ function init() {
       coinSt.tShine = /radiant|happy|proud|joy|love/.test(base) ? 1.6 : /tense|worried|sad/.test(base) ? 0.25 : 1 },
     setScene, setOutfit, press() {}, release() {}, look() {},
     /* pose fixa dos bracinhos (para gerar imagens): ângulo em radianos, 0.95 = descansando */
-    eyeStyle(k) {
-      for (const e of eyes) {
-        const dot = k === "botao";
-        e.eyeO.scale.set(...(dot ? [0.1, 0.115, 0.06] : [0.15, 0.21, 0.07]));
-        e.hl1.scale.set(...(dot ? [0.045, 0.045, 0.02] : [0.065, 0.065, 0.02])); e.hl1.position.set(...(dot ? [0.035, 0.045, 0.05] : [0.05, 0.08, 0.06]));
-        e.hl2.visible = !dot; e.lid.visible = k === "palpebra"; e.glasses.visible = k === "oculos";
-      }
-    },
     setCoins, get coins() { return coinN }, write() { penSt.wig = 0.8 },
     pose(left, right) { for (const A of arms) { const v = A.side < 0 ? left : right; if (v != null) { A.a = A.t = v; A.v = 0; clearTimeout(A.tm) } } },
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
