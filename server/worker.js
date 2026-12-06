@@ -1,0 +1,156 @@
+/* Servidor do Lax (Cloudflare Worker)
+   POST /understand  {text, hoje, conta, categorias}  -> {items:[...]}   frase difícil -> lançamentos (Claude)
+   POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
+   GET  /health                                       -> {ok, ia, voz}
+   As chaves ficam só aqui, como "secrets" do Worker. O app nunca vê nenhuma chave. */
+import Anthropic from "@anthropic-ai/sdk";
+
+const MAX_TEXT = 600, MAX_TTS = 400;
+
+const SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["items"],
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["tipo", "valor", "descricao", "categoria", "subcategoria", "dias_atras", "conta"],
+        properties: {
+          tipo: { type: "string", enum: ["gasto", "receita"] },
+          valor: { anyOf: [{ type: "number" }, { type: "null" }] },
+          descricao: { type: "string" },
+          categoria: { type: "string" },
+          subcategoria: { type: "string" },
+          dias_atras: { type: "integer" },
+          conta: { type: "string", enum: ["pessoal", "empresa"] },
+        },
+      },
+    },
+  },
+};
+
+const SYSTEM = `Você transforma o que a pessoa falou (transcrição de voz em português do Brasil, às vezes com erros de reconhecimento) em lançamentos de uma planilha de finanças.
+Regras:
+- Um item por gasto ou entrada de dinheiro citado. Se a frase não tem nenhum gasto nem entrada, devolva items vazio.
+- valor em reais, número com ponto decimal ("dois e cinquenta" = 2.5, "1,5 mil" = 1500, "trinta conto" = 30). Se a pessoa não disse o valor, use null. Quantidades ("2 pizzas") não são valor.
+- descricao: curta, 1 a 4 palavras, com a marca ou o lugar se houver (ex.: "iFood", "Almoço", "Conta de luz").
+- categoria e subcategoria: escolha EXATAMENTE uma das opções da lista enviada para aquela conta e aquele tipo. Na dúvida, use a categoria "Outros" e a subcategoria "A classificar" (ou "Outras receitas" para entrada).
+- dias_atras: 0 para hoje; "ontem" = 1; "anteontem" = 2; "sexta passada" e datas: conte a partir da data de hoje informada.
+- conta: "empresa" só se a pessoa disser que foi da empresa, do CNPJ, do negócio ou de cliente; senão use a conta padrão informada.
+- Corrija erros óbvios de transcrição ("ai food" = iFood, "uber" etc.), mas não invente gastos.`;
+
+function cors(origin) {
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST, GET, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    vary: "origin",
+  };
+}
+const json = (obj, status, h) => new Response(JSON.stringify(obj), { status, headers: { ...h, "content-type": "application/json; charset=utf-8" } });
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const origin = req.headers.get("origin") || "";
+    const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+    const okOrigin = allowed.includes(origin);
+    const h = okOrigin ? cors(origin) : {};
+
+    if (req.method == "OPTIONS") return new Response(null, { status: okOrigin ? 204 : 403, headers: h });
+    if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY }, 200, h);
+    if (!okOrigin) return json({ error: "origem não permitida" }, 403, h);
+    if (req.method != "POST") return json({ error: "use POST" }, 405, h);
+
+    // limite por IP (binding opcional de rate limit do Cloudflare)
+    if (env.LIMITER) {
+      const ip = req.headers.get("cf-connecting-ip") || "x";
+      const { success } = await env.LIMITER.limit({ key: ip + url.pathname });
+      if (!success) return json({ error: "muitas chamadas, espera um pouco" }, 429, h);
+    }
+
+    let body;
+    try { body = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
+
+    try {
+      if (url.pathname == "/understand") return await understand(body, env, h);
+      if (url.pathname == "/tts") return await tts(body, env, h, ctx);
+    } catch (e) {
+      console.error(e);
+      if (e instanceof Anthropic.RateLimitError) return json({ error: "IA ocupada, tenta de novo" }, 429, h);
+      if (e instanceof Anthropic.APIError) return json({ error: "erro na IA (" + e.status + ")" }, 502, h);
+      return json({ error: "erro no servidor" }, 500, h);
+    }
+    return json({ error: "não encontrado" }, 404, h);
+  },
+};
+
+async function understand(body, env, h) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "IA não configurada" }, 501, h);
+  const text = String(body.text || "").slice(0, MAX_TEXT).trim();
+  if (!text) return json({ items: [] }, 200, h);
+  const hoje = /^\d{4}-\d{2}-\d{2}$/.test(body.hoje) ? body.hoje : new Date().toISOString().slice(0, 10);
+  const conta = body.conta == "empresa" ? "empresa" : "pessoal";
+  const cats = JSON.stringify(body.categorias || {}).slice(0, 12000);
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const res = await client.beta.messages.create({
+    model: env.CLAUDE_MODEL || "claude-opus-5-5",
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+    system: SYSTEM,
+    messages: [{
+      role: "user",
+      content: `Hoje é ${hoje}. Conta padrão: ${conta}.\nCategorias permitidas por conta (conta -> tipo -> categoria -> subcategorias): ${cats}\n\nA pessoa falou: """${text}"""`,
+    }],
+  });
+
+  if (res.stop_reason == "refusal") return json({ items: [], refused: true }, 200, h);
+  if (res.stop_reason == "max_tokens") return json({ error: "resposta cortada" }, 502, h);
+  const block = res.content.find(b => b.type == "text");
+  if (!block) return json({ items: [] }, 200, h);
+  let out;
+  try { out = JSON.parse(block.text) } catch { return json({ error: "resposta inválida" }, 502, h) }
+  const items = (out.items || []).slice(0, 20).map(it => ({
+    tipo: it.tipo == "receita" ? "receita" : "gasto",
+    valor: typeof it.valor == "number" && isFinite(it.valor) && it.valor > 0 ? Math.round(it.valor * 100) / 100 : null,
+    descricao: String(it.descricao || "").slice(0, 60),
+    categoria: String(it.categoria || ""),
+    subcategoria: String(it.subcategoria || ""),
+    dias_atras: Math.max(0, Math.min(400, it.dias_atras | 0)),
+    conta: it.conta == "empresa" ? "empresa" : "pessoal",
+  }));
+  return json({ items }, 200, h);
+}
+
+async function tts(body, env, h, ctx) {
+  if (!env.ELEVENLABS_API_KEY) return json({ error: "voz não configurada" }, 501, h);
+  const text = String(body.text || "").slice(0, MAX_TTS).trim();
+  if (!text) return json({ error: "sem texto" }, 400, h);
+  const voice = /^[A-Za-z0-9]{10,40}$/.test(body.voice || "") ? body.voice : env.ELEVENLABS_VOICE_ID;
+  if (!voice) return json({ error: "sem voz definida" }, 501, h);
+  const model = env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
+
+  // a mesma frase com a mesma voz sai do cache (economiza créditos: "Anotado." se repete muito)
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(voice + "|" + model + "|" + text));
+  const key = new Request("https://lax-cache/tts/" + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join(""));
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...h, "content-type": "audio/mpeg", "x-cache": "hit" } });
+
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+    method: "POST",
+    headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: model, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35 } }),
+  });
+  if (!r.ok) { console.error("elevenlabs", r.status, await r.text()); return json({ error: "erro na voz (" + r.status + ")" }, 502, h) }
+  const audio = await r.arrayBuffer();
+  ctx.waitUntil(cache.put(key, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
+  return new Response(audio, { headers: { ...h, "content-type": "audio/mpeg", "x-cache": "miss" } });
+}

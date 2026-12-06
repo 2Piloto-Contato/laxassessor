@@ -282,6 +282,8 @@ body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .bk{background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .bk p{margin:0;color:var(--p-2);font-size:14px}.bk p b{display:block;color:var(--p-ink);font-size:15px;margin-bottom:2px}
 .sheetdlg .sw{padding:12px 0 4px}
+.sheetdlg label.sw{display:flex;text-transform:none;letter-spacing:0;font-size:15px;color:var(--p-ink);margin:10px 0 0}
+.sheetdlg .sw input{width:50px;height:30px;min-height:0;padding:0;background:var(--line);border:0}.sheetdlg .sw input:checked{background:var(--p-acc)}
 
 /* sequência e conquistas */
 .streak{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:16px 18px;margin-bottom:18px}
@@ -418,6 +420,17 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:rgba(10,14,12,.45)}
 .sheetdlg{position:fixed;inset:auto 0 0 0;width:100%;margin:0;border-radius:20px 20px 0 0;background:var(--p-card);color:var(--p-ink);font:15px/1.5 Manrope,system-ui,sans-serif;padding:8px max(5vw,20px) max(20px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 @media(min-width:760px){.sheetdlg{inset:0 0 0 auto;height:100dvh;max-height:none;width:420px;border-radius:0;padding:26px 28px}}
+@media(min-width:760px){.sheetdlg.wide{width:640px}}
+.improws{margin-top:14px;border-top:1px solid var(--p-line)}
+.improw{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-line)}
+.improw.off{opacity:.55}
+.sheetdlg .improw input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--p-acc)}
+.sheetdlg .improw .d{grid-column:2/4;display:flex;gap:8px;align-items:center;min-width:0}
+.sheetdlg .improw .d input{min-height:36px;padding:4px 8px;font-size:15px;flex:1;min-width:0}
+.improw .v{font-weight:800;white-space:nowrap}.improw .v.in{color:var(--p-acc)}
+.improw small{color:var(--p-3);font-size:12px}
+.sheetdlg .improw select{grid-column:2/4;min-height:36px;padding:4px 8px;font-size:14px}
+.improw .tag{font-size:11px;font-weight:700;background:var(--lil);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--p-2)}
 .sheetdlg .grab{width:40px;height:4px;border-radius:9px;background:var(--p-line);margin:4px auto 14px}
 @media(min-width:760px){.sheetdlg .grab{display:none}}
 .sheetdlg h2{font-size:18px;font-weight:700;margin:0 0 4px}
@@ -519,7 +532,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar lançamentos"></div>
     </div>
     <div id="rows"></div>
-    <div class="foot"><button id="add">Novo lançamento</button><button class="q" id="csv">Exportar CSV</button></div>
+    <div class="foot"><button id="add">Novo lançamento</button><button class="q" id="impBtn">Importar extrato do banco</button><button class="q" id="csv">Exportar CSV</button></div>
+    <input type="file" id="impFile" accept=".csv,.ofx,.txt,text/csv,application/x-ofx" hidden>
    </section>
   </div>
   <p class="pnote">Toque num lançamento para editar ou dividir. Quando você corrige uma categoria, o Lax aprende. Os dados ficam só neste aparelho.</p>
@@ -576,6 +590,15 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
    <label class="sw"><span>Mostrar o que ouvi antes de anotar<small>Por 2 segundos, com um botão pra corrigir se o microfone ouviu errado</small></span><input type="checkbox" id="optPreview"></label>
    <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR “Faber”), gerado no seu aparelho. No iPhone, as vozes “Aprimoradas” em Ajustes › Acessibilidade › Conteúdo Falado também soam bem.</p>
+  </section>
+  <section id="servidor">
+   <h2>Servidor do Lax</h2>
+   <p class="note" style="margin:0 0 12px">Opcional. Com o servidor ligado, o Lax usa IA para entender frases difíceis e pode falar com uma voz bem humana (ElevenLabs). As chaves ficam só no servidor.</p>
+   <label class="field">Endereço do servidor<input id="srvUrl" type="url" inputmode="url" placeholder="https://lax-servidor.seu-nome.workers.dev" autocomplete="off"></label>
+   <div class="foot" style="margin-top:4px"><button class="q" id="srvTest">Testar conexão</button></div>
+   <p class="note" id="srvInfo"></p>
+   <label class="sw"><span>IA para frases difíceis<small>Quando o Lax fica em dúvida, ele pergunta pra IA e te mostra antes de salvar</small></span><input type="checkbox" id="optAIParse"></label>
+   <label class="sw"><span>Voz ElevenLabs<small>Voz natural gerada no servidor. Sem internet, volta para a voz do aparelho</small></span><input type="checkbox" id="optCloud"></label>
   </section>
   <section id="melhorar">
    <h2>Ajudar a melhorar o Lax</h2>
@@ -645,6 +668,20 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </form>
 </dialog>
 
+<dialog id="impDlg" class="sheetdlg wide" aria-label="Importar extrato">
+ <div class="grab"></div>
+ <form method="dialog" id="impForm">
+  <h2>Importar extrato</h2>
+  <p class="csub" id="impInfo"></p>
+  <div id="impContaWrap"><label>Lançar na conta</label>
+  <div class="seg" id="impConta"><button type="button" data-c="pessoal">Pessoal</button><button type="button" data-c="empresa">Empresa</button></div></div>
+  <label class="sw"><span>É fatura de cartão<small>Na fatura as compras vêm com valor positivo</small></span><input type="checkbox" id="impCard"></label>
+  <div class="improws" id="impRows"></div>
+  <div class="acts"><button type="button" class="del" id="impCancel">Cancelar</button><button class="ok" id="impOk" value="ok">Importar</button></div>
+  <p class="hint">O que já está anotado (falado ou digitado) vem desmarcado, para não contar duas vezes.</p>
+ </form>
+</dialog>
+
 <dialog id="goalDlg" class="sheetdlg" aria-label="Meta">
  <div class="grab"></div>
  <form method="dialog" id="goalForm">
@@ -704,6 +741,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
+<script src="importer.js"></script>
 <script src="quotes.js"></script>
 <script src="laxai.js"></script>
 <script src="voice.js"></script>
@@ -848,6 +886,7 @@ function handle(v){
   const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;
   const U=understand(v,prof.biz?prof.conta:false);
   if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length)){const k=reviewSave(true);sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
+  if(U.length>1&&aiOn()&&U.some(p=>p.val==null||(p.unsure||[]).some(u=>u!="cents")))return aiTry(v,()=>reviewAdd(U,v));
   if(U.length>1||review&&U.some(p=>p.val!=null))return reviewAdd(U,v);
   if(parcelas(v))return}
  let recOpt=null;const rm=v.match(RW);
@@ -856,14 +895,40 @@ function handle(v){
  if(waiting&&p.val!=null&&(p.cat=="Outros"||p.sub=="Outras receitas"||!p.kw)){
   waiting.val=p.val;waiting.orig+=" · "+v;p=waiting;waiting=null;record(p);return}
  if(p.val==null){
+  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"&&aiOn()&&/\d|reais|real|conto|mil\b/.test(norm(v)))return aiTry(v,()=>{diag("não entendeu",v);say("Não entendi. Tenta assim: gastei 30 reais no almoço.",null,"confused",{listenAfter:true})});
   if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){diag("não entendeu",v);say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true});return}
   waiting=p;
   if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true});
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true});
   return}
  if(!p.data)p.data=today();
+ if(!waiting&&!recOpt&&aiOn()&&(p.unsure||[]).some(u=>u=="cat"||u=="multi"))return aiTry(v,()=>reviewAdd([p],v));
  if(!waiting&&((p.unsure||[]).length||dupOf(p)))return reviewAdd([{...p,...(recOpt?{recDay:recOpt.day}:{})}],v);
  waiting=null;record(p,recOpt||{})}
+/* ---------- IA para frases difíceis (pelo servidor do Lax) ---------- */
+const srvCfg=()=>load("lax.server",{url:"",ai:false}),srvUrl=()=>(srvCfg().url||"").replace(/\/+$/,"");
+const aiOn=()=>!!(srvCfg().ai&&srvUrl()&&navigator.onLine!==false);
+function catsPayload(){const o={},cs=prof.biz?["pessoal","empresa"]:["pessoal"];
+ for(const c of cs){o[c]={};for(const tp of["gasto","receita"]){const T=tree(tp,c);o[c][tp]={};for(const k in T)o[c][tp][k]=Object.keys(T[k].s)}}return o}
+function fromAI(x){
+ const conta=prof.biz?x.conta:"pessoal",T=tree(x.tipo,conta);let cat=x.categoria,sub=x.subcategoria;
+ if(!(T[cat]&&T[cat].s[sub])){const hit=Object.keys(T).find(k=>T[k].s[sub]);if(hit)cat=hit;else{cat=T.Outros?"Outros":Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}}
+ const d=new Date();d.setDate(d.getDate()-(x.dias_atras||0));const data=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ return{tipo:x.tipo,val:x.valor,cat,sub,desc:x.descricao||sub,data,conta,unsure:cat=="Outros"?["cat"]:[]}}
+let aiBusy=false;
+async function aiTry(v,fallback){
+ if(aiBusy)return fallback();aiBusy=true;
+ say(pick(["Deixa eu pensar nessa…","Hmm, peraí que eu entendo direitinho…"]),null,"thinking");
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
+ try{const r=await fetch(srvUrl()+"/understand",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,
+   body:JSON.stringify({text:v,hoje:today(),conta:curConta(),categorias:catsPayload()})});
+  if(!r.ok)throw new Error("ia "+r.status);
+  const L=((await r.json()).items||[]).map(fromAI);
+  if(!L.length)throw new Error("ia vazia");
+  diag("ia",v,"parser incerto",L.map(x=>x.desc+" "+x.val+" "+x.sub).join("; "));
+  reviewAdd(L,v)}
+ catch(e){console.warn("IA indisponível",e);fallback()}
+ finally{clearTimeout(to);aiBusy=false}}
 /* ---------- vários lançamentos de uma vez ---------- */
 function recordMany(list){
  const done=[],base=Date.now();
@@ -1123,6 +1188,15 @@ $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 $("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
+function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
+function setSrv(k,val){const c=srvCfg();c[k]=val;store("lax.server",c);paintSrv()}
+$("srvUrl").addEventListener("change",e=>{let u=e.target.value.trim();if(u&&!/^https?:\/\//.test(u))u="https://"+u;setSrv("url",u.replace(/\/+$/,""));if(!u){setSrv("ai",false);V.cloud=false;paintSrv()}$("srvInfo").textContent=""});
+$("srvTest").addEventListener("click",async()=>{const u=srvUrl();if(!u){$("srvInfo").textContent="Coloque o endereço primeiro.";return}
+ $("srvInfo").textContent="Testando…";
+ try{const r=await fetch(u+"/health"),j=await r.json();$("srvInfo").textContent="Conectado. IA: "+(j.ia?"pronta":"sem chave")+". Voz ElevenLabs: "+(j.voz?"pronta":"sem chave")+"."}
+ catch(e){$("srvInfo").textContent="Não consegui falar com o servidor. Confere o endereço e se este site está liberado nele."}});
+$("optAIParse").addEventListener("change",e=>setSrv("ai",e.target.checked));
+$("optCloud").addEventListener("change",e=>{V.cloud=e.target.checked;paintSrv();if(V.cloud)V.speak("Oi! Essa é a minha voz nova. Gostou?")});
 const AIMSG="Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.";
 function paintAI(){const st=window.LaxAI?LaxAI.state:"off";$("optAI").checked=V.ai;
  $("aiInfo").textContent=!V.ai?AIMSG:st=="ready"?"Ligada. O Lax está usando a voz de IA.":st=="loading"?"Baixando a voz...":st=="error"?"Não consegui baixar a voz agora. Confira a internet e tente de novo.":AIMSG;
@@ -1362,12 +1436,61 @@ $("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id)
  for(const x of lastDel)if(x.orig&&!x.parc&&Date.now()-x.id<3*864e5)diag("apagado no extrato",x.orig,brief(x),null);
  items=items.filter(x=>!lastDel.includes(x));save();paintChip();$("edit").close();renderSheet();showToast()});
 for(const d of ["edit","goalDlg","depDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
-let tt;function showToast(){$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$("toast").hidden=true;lastDel=null},6000)}
-$("undo").addEventListener("click",()=>{if(lastDel){items.push(...lastDel);lastDel=null;save();paintChip();renderSheet()}$("toast").hidden=true});
+let tt,undoFn=null;function showToast(){$("toast").firstElementChild.textContent="Lançamento excluído";undoFn=null;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$("toast").hidden=true;lastDel=null},6000)}
+function toastMsg(t,fn){$("toast").firstElementChild.textContent=t;lastDel=null;undoFn=fn||null;$("undo").hidden=!fn;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$("toast").hidden=true;undoFn=null;$("undo").hidden=false},8000)}
+$("undo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}else if(lastDel){items.push(...lastDel);lastDel=null;save();paintChip();renderSheet()}$("toast").hidden=true;$("undo").hidden=false});
 function csv(){
  const c=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const rows=[["Data","Conta","Tipo","Categoria","Subcategoria","Descrição","Valor"]].concat(items.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(x=>[x.data,contaName(contaOf(x)),x.tipo=="receita"?"Entrada":"Saída",x.cat,x.sub,x.desc,(x.tipo=="receita"?"":"-")+x.val.toFixed(2).replace(".",",")]));
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(c).join(";")).join("\n")],{type:"text/csv"}));a.download="laxassessor.csv";a.click()}
+
+/* ---------- importar extrato do banco (CSV/OFX) ---------- */
+let imp=null;
+const near=(a,b,days)=>Math.abs(Date.parse(a)-Date.parse(b))<=days*864e5;
+function impDup(r,conta){return items.some(y=>(y.imp&&y.imp==r.key)||(y.tipo==r.tipo&&contaOf(y)==conta&&Math.abs(y.val-r.val)<0.011&&near(y.data,r.data,2)))}
+function impRead(){
+ const out=LaxImport.read(imp.txt,{cardPositive:imp.card,conta:imp.conta});imp.card=out.flipped;imp.kind=out.kind;
+ const used=new Set();
+ imp.rows=out.rows.map(r=>{let dup=false;if(impDup(r,imp.conta)){const k=items.find(y=>!used.has(y.id)&&((y.imp&&y.imp==r.key)||(y.tipo==r.tipo&&contaOf(y)==imp.conta&&Math.abs(y.val-r.val)<0.011&&near(y.data,r.data,2))));if(k){used.add(k.id);dup=true}}
+  return{...r,dup,on:!dup&&!r.skip,sug:r.cat+"|"+r.sub}});
+ renderImp()}
+function renderImp(){
+ const R=imp.rows,on=R.filter(r=>r.on).length;
+ $("impInfo").textContent=R.length?R.length+" lançamentos no arquivo"+(R.some(r=>r.dup)?", "+R.filter(r=>r.dup).length+" já estavam anotados":"")+".":"Não achei lançamentos nesse arquivo. Ele é um CSV ou OFX do banco?";
+ $("impContaWrap").hidden=!prof.biz;for(const b of $("impConta").children)b.setAttribute("aria-pressed",String(b.dataset.c==imp.conta));
+ $("impCard").checked=!!imp.card;
+ $("impRows").innerHTML=R.map((r,i)=>{const T=tree(r.tipo,imp.conta),opts=Object.keys(T).map(c=>`<optgroup label="${esc(c)}">`+Object.keys(T[c].s).map(sb=>`<option value="${esc(c+"|"+sb)}"${c==r.cat&&sb==r.sub?" selected":""}>${esc(sb)}</option>`).join("")+"</optgroup>").join("");
+  return `<div class="improw${r.on?"":" off"}" data-i="${i}"><input type="checkbox" data-a="on"${r.on?" checked":""} aria-label="Importar ${esc(r.desc)}">
+   <span><small>${r.data.slice(8)}/${r.data.slice(5,7)}</small>${r.dup?'<span class="tag">já anotado</span>':""}${r.skip?`<span class="tag" title="${esc(r.skip)}">fatura</span>`:""}</span>
+   <span class="v${r.tipo=="receita"?" in":""}">${r.tipo=="receita"?"+ ":""}${brl(r.val)}</span>
+   <span class="d"><input data-a="desc" value="${esc(r.desc)}" aria-label="Descrição"></span>
+   <select data-a="cat" aria-label="Categoria">${opts}</select></div>`}).join("");
+ $("impOk").textContent=on?"Importar "+on:"Nada marcado";$("impOk").disabled=!on}
+function impOpen(file){
+ const rd=new FileReader();
+ rd.onload=()=>{let txt=String(rd.result||"");
+  if(/�/.test(txt)&&!imp?.latin){const r2=new FileReader();r2.onload=()=>{imp={txt:String(r2.result),conta:curConta(),card:null,name:file.name,latin:true};impRead();$("impDlg").showModal()};r2.readAsText(file,"windows-1252");return}
+  imp={txt,conta:curConta(),card:null,name:file.name};impRead();$("impDlg").showModal()};
+ rd.readAsText(file,"utf-8")}
+$("impBtn").addEventListener("click",()=>{$("impFile").value="";$("impFile").click()});
+$("impFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)impOpen(f)});
+$("impConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;imp.conta=b.dataset.c;impRead()});
+$("impCard").addEventListener("change",e=>{imp.card=e.target.checked;impRead()});
+$("impRows").addEventListener("input",e=>{const row=e.target.closest("[data-i]");if(!row)return;const r=imp.rows[+row.dataset.i],a=e.target.dataset.a;
+ if(a=="on"){r.on=e.target.checked;row.classList.toggle("off",!r.on);const on=imp.rows.filter(x=>x.on).length;$("impOk").textContent=on?"Importar "+on:"Nada marcado";$("impOk").disabled=!on}
+ if(a=="desc")r.desc=e.target.value;
+ if(a=="cat"){[r.cat,r.sub]=e.target.value.split("|");if(!r.on){r.on=true;renderImp()}}});
+$("impCancel").addEventListener("click",()=>$("impDlg").close());
+$("impForm").addEventListener("submit",e=>{
+ if(e.submitter&&e.submitter.id!="impOk")return;
+ const sel=imp.rows.filter(r=>r.on);let id=Date.now();
+ for(const r of sel){const it={id:id++,tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:(r.desc||"").trim()||r.sub,data:r.data,orig:"extrato: "+r.raw,conta:imp.conta,imp:r.key};
+  items.unshift(it);if(r.cat+"|"+r.sub!=r.sug)teach(it)}
+ save();paintChip();
+ if(sel.length){const m=sel[0].data.slice(0,7);if(sel.every(r=>r.data.slice(0,7)==m))month=m}
+ renderSheet();paintHome();checkAch();
+ const ids=new Set(sel.map((r,i)=>id-sel.length+i));
+ toastMsg(sel.length==1?"1 lançamento importado":sel.length+" lançamentos importados",()=>{items=items.filter(x=>!ids.has(x.id));save();paintChip();renderSheet();paintHome()});imp=null});
 $("csv").addEventListener("click",csv);$("csv2").addEventListener("click",csv);
 
 /* ================= metas ================= */
@@ -1840,13 +1963,18 @@ function route(){
  if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
- if(r=="ajustes"){paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
+ if(r=="ajustes"){paintSrv();paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
 if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.achv",achv)}else checkAch();
 chalMsgs.push(...checkChal());
 mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
+/* compartilhou uma notificação ou comprovante com o Lax (share target do app instalado) */
+{const q=new URLSearchParams(location.search),txt=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();
+ if(txt){history.replaceState(null,"",location.pathname);
+  const L=fromNotice(txt,curConta());diag("share",txt,L.length+" itens","");
+  if(L.length)reviewAdd(L,txt);else setTimeout(()=>handle(txt.replace(/\n+/g,". ")),900)}}
 route();
 }
 </script>

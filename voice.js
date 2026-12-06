@@ -6,7 +6,7 @@
 (function () {
   const synth = window.speechSynthesis;
   const KEY = "lax.voice";
-  const def = { mode: "natural", quotes: false, keepListening: false, pick: {}, ai: false };
+  const def = { mode: "natural", quotes: false, keepListening: false, pick: {}, ai: false, cloud: false };
   let cfg = def;
   try { cfg = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) {}
   if (cfg.mode === "animado") cfg.mode = "natural";          // modos antigos
@@ -62,6 +62,8 @@
   let speaking = false, lastBoundary = 0, token = 0, endTimer = null;
   function speak(text, opts = {}) {
     if (cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
+    const srv = server();
+    if (cfg.cloud && srv) { cloudSpeak(srv, text, opts); return true }   // voz ElevenLabs, pelo servidor do Lax
     const AI = window.LaxAI;
     if (cfg.ai && AI && AI.state === "ready") {   // voz de IA (Piper), quando baixada
       stop(); AI.speak(toSpeech(text).replace(/:\s/g, ". "), cfg.mode, opts).then(ok => { if (!ok) systemSpeak(text, opts) }); return true;
@@ -93,13 +95,54 @@
     };
     next(); return true;
   }
-  function stop() { token++; window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
+  /* ---- voz ElevenLabs: o servidor do Lax gera o áudio; a boca segue o volume real ---- */
+  const server = () => { try { return (JSON.parse(localStorage.getItem("lax.server") || "{}").url || "").replace(/\/+$/, "") } catch (e) { return "" } };
+  let actx = null, an = null, src = null, buf = null, cloudOn = false;
+  const chunks = t => { const out = []; let cur = ""; for (const s of sentences(t)) { if ((cur + " " + s).length > 380 && cur) { out.push(cur); cur = s } else cur = (cur + " " + s).trim() } if (cur) out.push(cur); return out.map(c => c.slice(0, 400)) };
+  async function getAudio(srv, text) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 7000);
+    try {
+      const r = await fetch(srv + "/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: ac.signal });
+      if (!r.ok) throw new Error("tts " + r.status);
+      return await r.arrayBuffer();
+    } finally { clearTimeout(to) }
+  }
+  async function cloudSpeak(srv, text, opts) {
+    stop(); const my = token, parts = chunks(text);
+    if (!parts.length) { opts.onEnd && opts.onEnd(); return }
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") await actx.resume();
+      if (!an) { an = actx.createAnalyser(); an.fftSize = 512; an.connect(actx.destination); buf = new Uint8Array(an.fftSize) }
+      const audios = parts.map(t => getAudio(srv, t));   // pede tudo de uma vez, toca em ordem
+      let started = false;
+      for (const a of audios) {
+        const data = await actx.decodeAudioData(await a);
+        if (my !== token) return;
+        await new Promise(res => {
+          src = actx.createBufferSource(); src.buffer = data; src.connect(an);
+          src.onended = res; cloudOn = true; src.start();
+          if (!started) { started = true; opts.onStart && opts.onStart() }
+        });
+        if (my !== token) return;
+      }
+      cloudOn = false; opts.onEnd && opts.onEnd();
+    } catch (e) {
+      cloudOn = false; if (my !== token) return;
+      console.warn("voz do servidor falhou, usando a do aparelho", e);
+      systemSpeak(text, opts);
+    }
+  }
+  const cloudLevel = () => { if (!an || !cloudOn) return 0; an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += ((v - 128) / 128) ** 2; return Math.min(1, Math.sqrt(s / buf.length) * 5) };
+
+  function stop() { token++; cloudOn = false; if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
     get mode() { return cfg.mode },
     set mode(m) { cfg.mode = m; save(); if (m === "off") stop() },
     get quotes() { return cfg.quotes }, set quotes(b) { cfg.quotes = !!b; save() },
     get ai() { return cfg.ai }, set ai(b) { cfg.ai = !!b; save() },
+    get cloud() { return cfg.cloud }, set cloud(b) { cfg.cloud = !!b; save() },
     get keepListening() { return cfg.keepListening }, set keepListening(b) { cfg.keepListening = !!b; save() },
     available: !!synth || !!window.AudioContext,
     profiles: PROFILES,
@@ -108,8 +151,9 @@
     chosen: mode => (voiceFor(mode) || {}).voiceURI || "",
     choose(mode, id) { cfg.pick[mode] = id; save() },
     toSpeech, speak, stop,
-    get speaking() { return speaking || !!(window.LaxAI && window.LaxAI.speaking) },
+    get speaking() { return speaking || cloudOn || !!(window.LaxAI && window.LaxAI.speaking) },
     mouth() {
+      if (cloudOn) return cloudLevel();
       if (window.LaxAI && window.LaxAI.speaking) return Math.min(1, window.LaxAI.level() * 1.4);
       if (!speaking) return 0;
       const now = performance.now() / 1000, fresh = now - lastBoundary < 0.4 ? 1 : 0.6;

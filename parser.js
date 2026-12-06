@@ -243,7 +243,7 @@ const hearFix=t=>{for(const [r,w] of MISHEAR)t=t.replace(r,w);return t};
 
 function learned(){try{return JSON.parse(localStorage.getItem("lax.learn")||"{}")}catch(e){return{}}}
 
-function classify(t,tipo,conta){
+function classify(t,tipo,conta,preferBrand){
  conta=conta||"pessoal";
  const L=learned();let best=null;
  for(const k in L){if(t.includes(k)&&(!best||k.length+100>best.sc)){const[c,s,tp,ct]=L[k].split("|");if(tp==tipo&&(ct||"pessoal")==conta)best={c,s,sc:k.length+100,kw:k}}}
@@ -253,7 +253,7 @@ function classify(t,tipo,conta){
   const kws=tree[c].s[s];if(!kws)continue;
   for(const kw of kws.split(",")){
    const ek=kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-   if(new RegExp("(^|[^a-z0-9])"+ek+(kw.length<=4?"(s|es)?($|[^a-z0-9])":"")).test(t)&&(!best||kw.length>best.sc||(kw.length==best.sc&&BRAND_KW.has(kw))))best={c,s,sc:kw.length,kw}}}
+   if(new RegExp("(^|[^a-z0-9])"+ek+(kw.length<=4?"(s|es)?($|[^a-z0-9])":"")).test(t)){const isB=BRAND_KW.has(kw),bB=best&&BRAND_KW.has(best.kw);if(!best||(preferBrand&&isB&&!bB)||(!(preferBrand&&!isB&&bB)&&(kw.length>best.sc||(kw.length==best.sc&&isB))))best={c,s,sc:kw.length,kw}}}}
  return best||(tipo=="receita"?(conta=="empresa"?{c:"Faturamento",s:"Outras receitas"}:{c:"Receitas",s:"Outras receitas"}):{c:"Outros",s:"A classificar"})}
 
 function describe(orig,fallback){
@@ -388,4 +388,39 @@ function understand(v,contaPadrao){
  return splitMany(v).map(x=>{let recDay=null;const rm=x.match(RW_RE);
   if(rm){recDay=+(rm[4]||rm[5])||0;x=x.replace(RW_RE," ").replace(/\s+/g," ").trim()}
   const p=parse(x,contaPadrao);if(recDay!=null)p.recDay=recDay;return p})}
-if(typeof module!="undefined")module.exports={parse,understand,splitMany,intent};
+
+/* ---------- avisos do banco compartilhados com o Lax ----------
+   "Você fez um Pix de R$ 50,00 para Maria", "Compra aprovada de R$ 32,90 em IFOOD *RESTAURANTE",
+   "Você recebeu uma transferência de R$ 100,00 de João". Cada aviso vira um lançamento. */
+const BANK_PREFIX=/^(compra (no |com )?(cartao )?(de )?(debito|credito)( via nupay)?|compra (no |com o |com )?cartao|compra|pix transf(erencia)?( enviad[ao]| recebid[ao])?|transf(erencia)? pix|ted (enviada|recebida)|doc (enviado|recebido)|compra (aprovada|realizada)|pagamento (de boleto|de conta|de titulo)( efetuado| realizado| aprovado)?|pagamento (efetuado|realizado|aprovado)|transferencia (enviada|recebida)( pelo pix)?|pix (enviado|recebido)|debito automatico|deb\.? ?aut\.?|pagto|pag\*|pg \*|ec \*)\s*[-:*]?\s*/;
+function cleanMerchant(m){
+ return m.replace(BANK_PREFIX,"").replace(/[•*]+/g," ").replace(/\d{1,2}\/\d{2}(\/\d{2,4})?/g," ").replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g," ").replace(/\s-\s.*$/,"").replace(/\b(ltda|me|eireli|s\.?a\.?|sa|epp|comercio|servicos)\b\.?/g," ").replace(/\s+/g," ").trim()}
+function titleCase(s){return s.split(" ").filter(Boolean).map((w,i)=>i&&/^(de|da|do|das|dos|e)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(" ")}
+/* descrição + categoria a partir do nome que o banco mostra */
+function fromBankText(raw,tipo,conta,origText){
+ const n=hearFix(norm(raw).replace(/\s+/g," ").trim()),m=cleanMerchant(n),pix=/(^|\s)pix(\s|$)/.test(n)||/transferencia/.test(n);
+ let cl=classify(" "+(m||n)+" ",tipo,conta,true);
+ if(!cl.kw&&/^(vivo|claro|oi)\b/.test(m))cl=classify(" conta da "+m+" ",tipo,conta,true);   // no extrato "VIVO" é a operadora
+ const brand=cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100);
+ const accents={};for(const w of String(origText||raw).toLowerCase().split(/[^\p{L}\p{N}]+/u))if(w)accents[norm(w)]=w;   // devolve os acentos: joao -> joão
+ let desc=brand?brandName(cl.kw):titleCase((m||n).replace(/[^a-z0-9 ]/gi," ").replace(/\s+/g," ").trim().slice(0,36).split(" ").map(w=>accents[w]||w).join(" "))||(tipo=="receita"?"Entrada":"Gasto");
+ if(pix&&!brand)desc="Pix · "+desc;
+ return{desc,cat:cl.c,sub:cl.s,kw:cl.kw||""}}
+function fromNotice(text,contaPadrao){
+ const out=[];
+ for(const line of String(text).split(/\n+|(?<=[.!])\s+(?=[A-ZÁÉÍÓÚ][a-zá-ú]+ (?:fez|recebeu|enviou|compra|pagou))/)){
+  const n=norm(line).replace(/\s+/g," ").trim();const vm=n.match(/r\$\s*(-?\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:[.,]\d{2})?)/);if(!vm)continue;
+  const val=Math.abs(pn(vm[1]));if(!(val>0))continue;
+  const inc=/(voce recebeu|recebeu|recebido|recebimento|credito em conta|entrou|transferencia recebida|pix recebido|deposito|estorno|reembolso|cashback)/.test(n)&&!/(voce (fez|enviou|pagou)|compra|enviado|enviada|debito)/.test(n);
+  const tipo=inc?"receita":"gasto";
+  // quem/onde: depois de "em", "no", "na", "para", "pra" ou (entrada) "de"
+  const after=n.slice(n.indexOf(vm[0])+vm[0].length)+" ";
+  const mm=after.match(inc?/\s(?:de|do|da|por)\s+(.+?)(?=\s(?:no dia|em \d|as \d|às \d|foi|via|na conta|com o cartao|cartao final|\(|$)|[.,;!])/:/\s(?:em|no|na|para|pra|com)\s+(.+?)(?=\s(?:no dia|em \d|as \d|às \d|foi|via|com o cartao|cartao final|\(|$)|[.,;!])/)
+   ||n.match(/(?:em|no|para|pra)\s+(.+?)\s+(?:no valor de|de)\s+r\$/);
+  const who=mm?mm[1].trim():"";
+  const b=fromBankText(who||n,tipo,contaPadrao||"pessoal",line);
+  if(/(^|\s)pix(\s|$)/.test(n)&&!/^pix/i.test(b.desc)&&b.cat=="Outros")b.desc="Pix · "+b.desc.replace(/^Pix · /,"");
+  const wh=whenOf(n.replace(/\d{1,2}:\d{2}/g," "));
+  out.push({orig:line.trim(),tipo,val,cat:b.cat,sub:b.sub,kw:b.kw,desc:b.desc,data:wh?wh.data:today(),conta:contaPadrao||"pessoal",unsure:b.cat=="Outros"?["cat"]:[]})}
+ return out}
+if(typeof module!="undefined")module.exports={parse,understand,splitMany,intent,fromNotice,fromBankText,classify,norm,pn,whenOf,today};
