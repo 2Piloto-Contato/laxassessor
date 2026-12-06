@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de privacidade · Laxassessor</title>
+<meta name="theme-color" content="#22a457">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#121614,#eef2ef);--mute:light-dark(#4b524e,#b3bcb6);--line:light-dark(#e7e5df,#2a312d);--acc:light-dark(#0b7a3b,#4fd68a);--bg:light-dark(#f6f5f1,#0d0f0e);--card:light-dark(#fff,#151917)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 8px}
+p,li{color:var(--mute)}b{color:var(--ink)}
+a{color:var(--acc);font-weight:600}
+.sub{margin:0 0 20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0}
+.box p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td{color:var(--mute)}
+.back{display:inline-block;margin-bottom:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./#ajustes">← Voltar para o app</a>
+<h1>Política de privacidade</h1>
+<p class="sub">Laxassessor · versão de 6 de dezembro de 2026</p>
+
+<div class="box"><p><b>Em resumo:</b> seus lançamentos ficam no seu aparelho. Não há conta, anúncio nem rastreamento. Nada sai do aparelho, a não ser quando você liga, por escolha própria, uma das funções opcionais listadas abaixo.</p></div>
+
+<h2>1. O que o app guarda</h2>
+<p>Os gastos e entradas que você fala ou digita, metas, contas fixas, limites, conquistas, seu nome (se informar), o nome da empresa (se usar o modo Empresário) e suas preferências. Tudo fica no armazenamento do navegador ou do app, <b>só neste aparelho</b>.</p>
+<p>O app não pede e-mail, telefone, CPF, localização nem acesso aos contatos. Não usa cookies de rastreamento, ferramentas de análise (analytics) nem anúncios.</p>
+
+<h2>2. O que pode sair do aparelho, e só se você ligar</h2>
+<table>
+<tr><th>Função</th><th>O que é enviado</th><th>Para onde</th></tr>
+<tr><td><b>Microfone</b></td><td>O áudio do que você fala, para virar texto.</td><td>O serviço de reconhecimento de voz do seu próprio sistema (Google no Android e no Chrome, Apple no iPhone), conforme a política de cada um. O Laxassessor recebe só o texto.</td></tr>
+<tr><td><b>IA para frases difíceis</b></td><td>Só o texto da frase que o app não entendeu sozinho, a data de hoje e a lista de categorias. Nunca o histórico.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude). Pela política da Anthropic para a API, esses dados não são usados para treinar modelos.</td></tr>
+<tr><td><b>Voz ElevenLabs</b></td><td>O texto que o Lax vai falar (ex.: “Anotado. R$ 30 no almoço.”).</td><td>O Servidor do Lax, que repassa à ElevenLabs para gerar o áudio. Frases repetidas ficam guardadas em cache no servidor.</td></tr>
+<tr><td><b>Sincronizar entre aparelhos</b></td><td>Uma cópia dos seus dados, <b>criptografada no aparelho</b> (AES-256) com uma chave que nasce do seu código de sincronização.</td><td>O Servidor do Lax (Cloudflare). O código nunca é enviado, então o servidor não consegue ler os dados. A cópia some após 1 ano sem uso, ou na hora, se você desligar a sincronização e pedir para apagar.</td></tr>
+<tr><td><b>Backup em arquivo</b></td><td>Um arquivo com seus dados.</td><td>Para onde você escolher (Drive, e-mail, WhatsApp). O app não envia sozinho.</td></tr>
+<tr><td><b>Lembrete na agenda</b></td><td>Um evento com horário e o link do app.</td><td>O app de agenda do seu aparelho ou o Google Agenda, se você escolher.</td></tr>
+</table>
+
+<h2>3. Arquivos baixados de terceiros</h2>
+<p>Para funcionar, o app baixa bibliotecas e fontes de servidores públicos (jsDelivr, cdnjs, Google Fonts) e, se você ligar a “voz de IA”, o modelo de voz Piper (Hugging Face). Esses serviços recebem o endereço IP do aparelho, como em qualquer site, mas nenhum dado seu. Depois do primeiro uso, a maior parte fica guardada no aparelho e o app funciona sem internet.</p>
+
+<h2>4. Segurança</h2>
+<ul>
+<li>Você pode exigir um PIN para abrir o app (Ajustes › Dados). O PIN fica guardado só como “hash”, nunca em texto.</li>
+<li>As chaves das APIs ficam só no servidor, nunca no app.</li>
+<li>Toda comunicação usa HTTPS.</li>
+</ul>
+
+<h2>5. Seus direitos (LGPD)</h2>
+<p>Como os dados ficam com você, você mesmo exerce os direitos da Lei Geral de Proteção de Dados (Lei 13.709/2018):</p>
+<ul>
+<li><b>Ver e levar seus dados:</b> Ajustes › Dados › Salvar backup ou Exportar planilha (CSV).</li>
+<li><b>Corrigir:</b> toque em qualquer lançamento no Extrato.</li>
+<li><b>Apagar:</b> Ajustes › Dados › Apagar tudo. Para a cópia sincronizada: Ajustes › Dados › Sincronizar › Desligar › apagar a cópia do servidor. Desinstalar o app ou limpar os dados do navegador também apaga tudo do aparelho.</li>
+</ul>
+
+<h2>6. Crianças</h2>
+<p>O app não é direcionado a menores de 13 anos e não coleta dados de propósito de crianças.</p>
+
+<h2>7. Mudanças</h2>
+<p>Se esta política mudar, a data no topo é atualizada e o app avisa na tela Sobre.</p>
+
+<h2>8. Contato</h2>
+<p>Dúvidas, pedidos ou problemas: abra um chamado em <a href="https://github.com/2Piloto-Contato/laxassessor/issues">github.com/2Piloto-Contato/laxassessor/issues</a>.</p>
+</main>
+</body>
+</html>

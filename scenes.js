@@ -19,14 +19,15 @@
   try { current = localStorage.getItem("lax.scene") || "padrao" } catch (e) {}
   if (!S[current]) current = "padrao";
 
-  function set(name) {
+  /* temp: só mostra (ex.: noite no modo escuro), sem trocar o cenário escolhido */
+  function set(name, temp) {
     if (!S[name]) name = "padrao"; current = name;
     const s = S[name], img = new Image();
     document.documentElement.style.setProperty("--scene-bg", s.bg);
     document.body.classList.toggle("dark-scene", s.dark);
     img.onload = () => { if (current === name) { el.style.backgroundImage = `url("${src(name)}")`; el.classList.add("on") } };
     el.classList.remove("on"); img.src = src(name);
-    try { localStorage.setItem("lax.scene", name) } catch (e) {}
+    if (!temp) try { localStorage.setItem("lax.scene", name) } catch (e) {}
     window.lax3d && window.lax3d.setScene(name);
     align();
   }

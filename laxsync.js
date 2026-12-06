@@ -53,6 +53,11 @@
     if (!r.ok) throw new Error("sync " + r.status);
   }
 
+  async function remove(srv, code) {
+    const r = await fetch(srv + "/sync/" + await idOf(code), { method: "DELETE" });
+    if (!r.ok) throw new Error("sync " + r.status);
+  }
+
   const parse = (s, d) => { try { return JSON.parse(s) ?? d } catch (e) { return d } };
   /* L e R: {mod:{chave:ms}, data:{chave:texto}} */
   function merge(L, R) {
@@ -83,6 +88,6 @@
     return out;
   }
 
-  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, merge };
+  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge };
   if (typeof module != "undefined") module.exports = api; else root.LaxSync = api;
 })(this);
