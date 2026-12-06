@@ -163,7 +163,7 @@ const OUT_VERB=/(^|\s)(gastei|gastar|gastando|paguei|pagar|pagando|comprei|compr
 const IN_WEAK=/(^|\s)(salario|extra|bonus|bonificacao|13o|decimo terceiro|plr|comissao|gorjeta|reembolso|restituicao|cashback|estorno|mesada|freela|dividendos?|rendimento)(\s|$)/;
 const AT_STORE=/(^|\s)(no|na|do|da|pro|pra|num|numa) (extra|oba|dia)(\s|$)/;
 const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":AT_STORE.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
-const STOP=new Set("oi ola opa lax ei entao tipo ai aí me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
+const STOP=new Set("vence vencimento vencendo uns umas cerca quase pouco oi ola opa lax ei entao tipo ai aí me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
 
 const norm=s=>s.replace(/(\d)\s*[ºo°]/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -187,16 +187,59 @@ function wordsToDigits(t){
 
 const pn=s=>/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)?+s.replace(/\./g,"").replace(",","."):+s.replace(",",".");
 
-function findAmount(t){
+/* palavra "de conteúdo": não é número, moeda, preposição nem palavra vazia */
+const isContent=w=>!!w&&/^[a-z]/.test(w)&&!STOP.has(w)&&!CURSET.has(w)&&!(w in NUM)&&!/^(de|do|da|dos|das|no|na|nos|nas|em|num|numa|com|pra|pro|para|ao|a|o|e|mil|centavos?|r\$|k)$/.test(w);
+function amountInfo(t){
+ t=" "+t.replace(/(^|\s)(?:(?:que\s+)?(?:vence|vencimento|vencendo|todo|no|ate)\s+)?dia\s+\d{1,2}(?=\s|$)/g," ")+" ";
  const re=/\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?/g;const c=[];let m;
  while(m=re.exec(t)){
-  let v=pn(m[0]),after=t.slice(re.lastIndex),tag=/r\$\s*$/.test(t.slice(0,m.index));
+  const before=t.slice(0,m.index);if(/[\w/]$/.test(before)){continue}
+  let v=pn(m[0]),after=t.slice(re.lastIndex),tag=/r\$\s*$/.test(before),cents=false;
+  if(/^[\w%/]/.test(after)&&!/^k\b/.test(after))continue;                       // 10x, 20h, 15%, 3/11
+  if(/^\s*(x|vezes|vez|parcelas?|%|por ?cento|dias|meses|anos?|horas?|minutos?|km|litros?|kg|quilos?|gramas?)\b/.test(after))continue;
+  if(/(^|\s)(ha|faz)\s*$/.test(before)&&/^\s*dias?\b/.test(after))continue;
+  const k=after.match(/^k\b/);if(k){v*=1000;tag=true;after=after.slice(1)}
   const mil=after.match(/^\s*mil\b/);if(mil){v*=1000;after=after.slice(mil[0].length);const r=after.match(/^\s*e\s+(\d{1,3})(?![\d.,])/);if(r){v+=+r[1];after=after.slice(r[0].length)}}
   const cu=after.match(new RegExp("^\\s*("+CUR+")\\b(\\s*e\\s*(\\d{1,2})(?![\\d.,])(?:\\s*centavos?)?)?"));
-  if(cu){tag=true;if(cu[3])v+=+cu[3]/100}
-  c.push({v,tag})}
- if(!c.length)return null;
- const t1=c.filter(x=>x.tag);return (t1.length?t1:c).reduce((a,b)=>b.v>a.v?b:a).v}
+  if(cu){tag=true;if(cu[3])v+=+cu[3]/100;after=after.slice(cu[0].length)}
+  else if(Number.isInteger(v)&&v<=20){const ce=after.match(/^\s*e\s+(\d{2})(?![\d.,])(?!\s*(mil|reais|real|x|vezes)\b)/);   // "dois e cinquenta" = 2,50
+   if(ce){v+=+ce[1]/100;cents=true;after=after.slice(ce[0].length);re.lastIndex+=ce[0].length}}
+  const pw=before.trim().split(/\s+/).pop()||"",nw=(after.trim().split(/\s+/)[0]||"");
+  const qty=!tag&&!cents&&Number.isInteger(v)&&v<=12&&isContent(nw)&&!isContent(pw);   // "2 pães", "1 leite"
+  c.push({v,tag,qty,cents})}
+ const money=c.filter(x=>!x.qty);
+ if(!money.length)return{v:null,n:0,qty:c.length>0,cents:false};
+ const t1=money.filter(x=>x.tag),pool=t1.length?t1:money,best=pool.reduce((a,b)=>b.v>a.v?b:a);
+ return{v:best.v,n:pool.length,qty:c.length>money.length,cents:best.cents}}
+function findAmount(t){return amountInfo(t).v}
+
+/* ---------- datas faladas: ontem, sexta passada, dia 3, há 2 dias, 3/11 ---------- */
+const WD={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6};
+const MESN={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const DATE_RE=new RegExp("(?:^|\\s)(anteontem|ontem|hoje|semana passada|(?:ha|faz) \\d{1,2} dias?|\\d{1,2} dias? atras|(?:(?:n[ao]|nest[ae]|ness[ae]|ultim[ao]|d[ao]) (?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:[- ]feira)?(?: passad[ao])?|(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:[- ]feira)? passad[ao])|(?<!(?:vence|vencimento|vencendo|todo|ate|todo mes no|todo mes|mes no) )(?:no )?dia \\d{1,2}(?: de (?:"+Object.keys(MESN).join("|")+"))?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?)(?=\\s|$)");
+function whenOf(t){
+ const m=(" "+t+" ").match(DATE_RE);if(!m)return null;const w=m[1],now=new Date();now.setHours(12,0,0,0);let d=new Date(now);
+ if(w=="hoje");else if(w=="ontem")d.setDate(d.getDate()-1);else if(w=="anteontem")d.setDate(d.getDate()-2);
+ else if(w=="semana passada")d.setDate(d.getDate()-7);
+ else if(/dias?/.test(w)&&!/^(no )?dia /.test(w))d.setDate(d.getDate()-(+w.match(/\d+/)[0]));
+ else if(/\//.test(w)){const [dd,mm,yy]=w.split("/").map(Number);d=new Date(yy?(yy<100?2000+yy:yy):now.getFullYear(),mm-1,dd,12);if(!yy&&d>now)d.setFullYear(d.getFullYear()-1)}
+ else if(/dia \d/.test(w)){const dd=+w.match(/\d+/)[0],mn=w.match(/ de (\w+)$/);
+  if(mn){d=new Date(now.getFullYear(),MESN[mn[1]]-1,dd,12);if(d>now)d.setFullYear(d.getFullYear()-1)}
+  else{d=new Date(now.getFullYear(),now.getMonth(),dd,12);if(dd>now.getDate())d=new Date(now.getFullYear(),now.getMonth()-1,dd,12)}}
+ else{const k=Object.keys(WD).find(x=>w.includes(x));let back=(now.getDay()-WD[k]+7)%7;if(!back&&/passad/.test(w))back=7;d.setDate(d.getDate()-back)}
+ if(isNaN(d)||d>now)return null;
+ return{data:isoD(d),phrase:w}}
+/* tira a data do texto original (com acentos) para não entrar na descrição */
+const ORIG_DATE=/(^|\s)((h[áa]|faz) \d{1,2} dias?|\d{1,2} dias? atr[áa]s|semana passada|((n[ao]|nest[ae]|ness[ae]|[úu]ltim[ao]|d[ao]) )?(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(-feira| feira)?( passad[ao])?|(no )?dia \d{1,2}( de [a-zç]+)?|\d{1,2}\/\d{1,2}(\/\d{2,4})?)(?=\s|[.,!?]|$)/gi;
+/* o que o microfone costuma ouvir errado */
+const MISHEAR=[[/(^|\s)(da|na|conta da|chip da|plano da|recarga da) time(?=\s|$)/g,"$1$2 tim"],[/(^|\s)(no|do|na|da) o ba(?=\s|$)/g,"$1$2 oba"],
+ [/(^|\s)(ai|i|hi) ?(food|fud|fude)(?=\s|$)/g,"$1ifood"],[/(^|\s)aifood(?=\s|$)/g,"$1ifood"],[/(^|\s)net flix(?=\s|$)/g,"$1netflix"],[/(^|\s)netflics(?=\s|$)/g,"$1netflix"],
+ [/(^|\s)spot ?(fai|fy|faio|ifai)(?=\s|$)/g,"$1spotify"],[/(^|\s)(xopi|chopi|shoppe|xope|chopee|xopee)(?=\s|$)/g,"$1shopee"],[/(^|\s)amazom(?=\s|$)/g,"$1amazon"],
+ [/(^|\s)(carrefur|carefour|carrefor|carefur|carrefoure)(?=\s|$)/g,"$1carrefour"],[/(^|\s)rapi(?=\s|$)/g,"$1rappi"],[/(^|\s)esmart ?fit(?=\s|$)/g,"$1smart fit"],
+ [/(^|\s)uber its(?=\s|$)/g,"$1uber eats"],[/(^|\s)(piques|pics|pikes)(?=\s|$)/g,"$1pix"],[/(^|\s)sabespi(?=\s|$)/g,"$1sabesp"],[/(^|\s)semig(?=\s|$)/g,"$1cemig"],
+ [/(^|\s)(eneu|enéu)(?=\s|$)/g,"$1enel"],[/(^|\s)(drogasiu|droga siu|droga sil)(?=\s|$)/g,"$1drogasil"],[/(^|\s)(asai|a sai|assai)(?=\s|$)/g,"$1assai"],[/(^|\s)(uber)(?=\s|$)/g,"$1uber"]];
+const hearFix=t=>{for(const [r,w] of MISHEAR)t=t.replace(r,w);return t};
 
 function learned(){try{return JSON.parse(localStorage.getItem("lax.learn")||"{}")}catch(e){return{}}}
 
@@ -215,7 +258,7 @@ function classify(t,tipo,conta){
 
 function describe(orig,fallback){
  let s=" "+orig.toLowerCase().replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")+" ";
- s=s.replace(/(^|\s)13\s*(º|°|o)(?=\s|$)/g," décimo terceiro ").replace(/r\$\s*/g," ").replace(/\d[\d.,]*\s*[ºª°]?/g," ").replace(new RegExp("\\s("+CUR+"|centavos?|mil|três|"+Object.keys(NUM).join("|")+")(?=\\s)","g")," ");
+ s=s.replace(/(^|\s)13\s*(º|°|o)(?=\s|$)/g," décimo terceiro ").replace(/r\$\s*/g," ").replace(/\b\d+([.,]\d+)?k\b/g," ").replace(/(^|\s)(mais ou menos|cerca de|por volta de|e pouco|e poucos|uns|umas|quase)(?=\s)/g," ").replace(/\d[\d.,]*\s*[ºª°]?/g," ").replace(new RegExp("\\s("+CUR+"|centavos?|mil|três|"+Object.keys(NUM).join("|")+")(?=\\s)","g")," ");
  s=s.replace(/\s+/g," ");
  const trim=x=>{const w=x.split(" ").filter(Boolean);while(w.length&&STOP.has(norm(w[0])))w.shift();while(w.length&&STOP.has(norm(w[w.length-1])))w.pop();return w.join(" ")};
  const first=s.trim().split(" ")[0]||"";
@@ -227,14 +270,16 @@ function describe(orig,fallback){
  d=d.slice(0,40);return d?d[0].toUpperCase()+d.slice(1):fallback}
 
 function parse(orig,contaPadrao){
- const n=norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ");
+ const n=hearFix(norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ").replace(/\s+/g," "));
  const t=wordsToDigits(n);
+ const wh=whenOf(t),tv=wh?(" "+t+" ").replace(DATE_RE," ").trim():t;
  const tipo=tipoDe(" "+t+" ");
  const conta=contaPadrao===false?"pessoal":contaDe(" "+t+" ",contaPadrao);
- const t9=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length>1?t.replace(/(^|\s)99\s?(pop|taxi|food|moto)\b/g," noventaenove$2").replace(/(^|\s)(da|de|na|uma|um) 99(?=\s|$)/g," $2 noventaenove").replace(/\b123 ?milhas\b/g,"centoevintetresmilhas"):t;
- const val=findAmount(t9);const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
- const data=/\banteontem\b/.test(t)?today(2):/\bontem\b/.test(t)?today(1):today();
- return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",desc:describe(orig.replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
+ const t9=(tv.match(/\d+(?:[.,]\d+)?/g)||[]).length>1?tv.replace(/(^|\s)99\s?(pop|taxi|food|moto)\b/g," noventaenove$2").replace(/(^|\s)(da|de|na|uma|um) 99(?=\s|$)/g," $2 noventaenove").replace(/\b123 ?milhas\b/g,"centoevintetresmilhas"):tv;
+ const ai=amountInfo(t9),val=ai.v;const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
+ const data=wh?wh.data:today();
+ const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
+ return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
 
 
 /* ---------- vários lançamentos numa frase só: "30 no almoço, 20 de uber e 15 no café" ---------- */
@@ -248,7 +293,7 @@ function moneySpans(w){
  const S=[],isN=t=>/^(r\$)?\d[\d.,]*$/.test(t);
  for(let i=0;i<w.length;){
   const t=w[i];let j=i,ok=false;
-  if(isN(t)){j=i+1;if(w[j]=="mil")j++;ok=true}
+  if(isN(t)){j=i+1;if(w[j]=="mil")j++;else if(/^\d+$/.test(t)&&+t<=20&&w[j]=="e"&&/^\d{2}$/.test(w[j+1]||"")&&!CURSET.has(w[j+2]||""))j+=2;ok=true}
   else if(t in NUM&&(!(t=="um"||t=="uma")||CURSET.has(w[i+1])||w[i+1]=="mil")||t=="mil"){
    let pl=Infinity;j=i;
    while(j<w.length){const x=w[j];
@@ -261,7 +306,8 @@ function moneySpans(w){
   let k=j;if(CURSET.has(w[k]))k++;
   if(w[k]=="e"&&w[k+2]&&/^centavos?$/.test(w[k+2]))k+=3;else if(/^centavos?$/.test(w[k]||""))k++;
   const st=i>0&&w[i-1]=="r$"?i-1:i,prev=w[st-1]||"",next=w[j]||"";
-  const notMoney=(prev=="dia"||NOT_MONEY_AFTER.test(next)||/^(99|123)$/.test(t)&&(/^(pop|taxi|food|moto|milhas)$/.test(next)||/^(da|de|na|no|uma|um)$/.test(prev)&&!CURSET.has(next)));
+  const qty=/^\d+$/.test(t)&&+t<=12&&k==j&&isContent(next)&&!isContent(prev)&&prev!="r$";
+  const notMoney=(qty||prev=="dia"||NOT_MONEY_AFTER.test(next)||/^(99|123)$/.test(t)&&(/^(pop|taxi|food|moto|milhas)$/.test(next)||/^(da|de|na|no|uma|um)$/.test(prev)&&!CURSET.has(next)));
   if(!notMoney)S.push({a:st,b:k});
   i=Math.max(k,i+1)}
  return S}
@@ -288,14 +334,15 @@ function splitBare(piece){
  if(out.length>1&&!anyContent(out[0][0],out[0][1])){out[1][0]=out[0][0];out.shift()}
  return out.map(([x,y])=>W.slice(x,y).join(" "))}
 function splitMany(orig,{carry=true}={}){
- const SEP=/(\s*;\s*|,\s+|[.!?]\s+|\s+(?:e também|e tambem|e mais|e depois|e aí|e ai|e|mais|depois|também|tambem|aí)\s+)/i;
+ const NUMW=Object.keys(NUM).concat(["três","mil"]).join("|");
+ const SEP=new RegExp("(\\s*;\\s*|,\\s+|[.!?]\\s+|\\s+(?:e também|e tambem|e mais|e depois|e aí|e ai|e|também|tambem|aí)\\s+|\\s+(?:mais|depois)\\s+(?=r\\$|\\d|(?:"+NUMW+")(?:\\s|$)))","i");
  const raw=orig.trim().split(SEP),NW=w=>w in NUM||w=="mil";
  // junta de volta o "e" que faz parte do número: "trinta e cinco", "50 reais e 30 centavos"
  const bits=[raw[0]];
  for(let i=1;i<raw.length;i+=2){
   const sep=raw[i],right=raw[i+1]||"",left=bits[bits.length-1];
   const lw=norm(left).split(/\s+/).pop(),rw=norm(right).split(/\s+/);
-  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||"")))
+  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||""))||(/^\d+$/.test(lw)&&+lw<=20&&/^\d{2}$/.test(rw[0])&&!CURSET.has(rw[1]||"")&&!/^(x|vezes|mil)$/.test(rw[1]||"")))
   if(glue||!right.trim())bits[bits.length-1]=left+sep+right;else bits.push(sep,right)}
  // pedaços sem valor grudam no próximo (ou no anterior, se for o último)
  const g=[];let pend="";
@@ -310,7 +357,7 @@ function splitMany(orig,{carry=true}={}){
   const vm=IN_STRONG.test(n)||OUT_VERB.test(n);
   if(vm){const m=n.match(IN_STRONG)||n.match(OUT_VERB);verb=m[2]}
   else if(verb&&!AT_STORE.test(n))x=verb+" "+x;
-  const wm=n.match(/\s(anteontem|ontem|hoje)\s/);if(wm)when=wm[1];else if(when&&when!="hoje")x+=" "+when;
+  const wh=whenOf(wordsToDigits(n.trim()));if(wh)when=wh.phrase;else if(when&&when!="hoje")x+=" "+when;
   const bm=n.match(BIZ_MARK)||n.match(PES_MARK);if(bm)mark=bm[2];else if(mark)x+=" "+mark;
   return x})}
 
@@ -333,3 +380,12 @@ function intent(orig){
  if(/ (tudo bem|tudo bom|como (voce |vc )?(esta|ta|vai)|beleza) /.test(t)&&words<=6)return{kind:"howareyou"};
  if(/^ (oi|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|hey|salve|oie|oii)/.test(t)&&words<=4)return{kind:"hello"};
  return null}
+
+/* ---------- entender uma fala inteira: divide, tira "todo mês dia N" e lê cada pedaço ----------
+   É o mesmo caminho usado pelo app e pelo banco de testes (tests/run.js). */
+const RW_RE=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i;
+function understand(v,contaPadrao){
+ return splitMany(v).map(x=>{let recDay=null;const rm=x.match(RW_RE);
+  if(rm){recDay=+(rm[4]||rm[5])||0;x=x.replace(RW_RE," ").replace(/\s+/g," ").trim()}
+  const p=parse(x,contaPadrao);if(recDay!=null)p.recDay=recDay;return p})}
+if(typeof module!="undefined")module.exports={parse,understand,splitMany,intent};

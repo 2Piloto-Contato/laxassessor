@@ -243,6 +243,24 @@ body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .quick button small{font-weight:600;opacity:.65;margin-left:5px}
 .quick button:active{transform:scale(.96)}
 .recvoice{width:100%;margin-top:12px;min-height:42px;border-radius:12px;font:800 14px Manrope,sans-serif}
+.revtag{margin:0 4px 6px;display:inline-block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff3cf;color:#6b4a00;border-radius:99px;padding:3px 9px;margin-bottom:6px}
+.rev{display:grid;gap:8px;margin-top:10px;max-height:44vh;overflow:auto;text-align:left;padding:2px}
+.rv{border:1px solid #dde4df;border-radius:14px;padding:8px;background:#fff;display:grid;gap:6px}
+.rv.warn{border-color:#f0c35a;background:#fffbf0}
+.rv1,.rv2{display:flex;gap:6px;align-items:center}
+.rv input,.rv select{font:700 14px Manrope,sans-serif;border:1px solid #d5ddd7;border-radius:10px;min-height:36px;padding:0 8px;background:#fff;color:#1d2b22;min-width:0}
+.rvd{flex:1}.rvv{width:92px;text-align:right;font-feature-settings:"tnum" 1}
+.rvc{flex:1}.rvdt{width:136px}
+.rvt{width:32px;height:36px;min-height:0;padding:0;border-radius:10px;font:900 18px Manrope,sans-serif;background:#e8eefb;color:#2a5bd7;flex:none}
+.rvt.receita{background:#e4f6ea;color:#11803d}
+.rvx{width:32px;height:36px;min-height:0;padding:0;border-radius:10px;background:transparent;color:#7a857e;font:700 20px Manrope,sans-serif;border:1px solid #e1e7e3;flex:none}
+.rvw{font:700 12px Manrope,sans-serif;color:#8a5a00}
+.rvr{font:700 12px Manrope,sans-serif;color:#2a5bd7}
+.pvbar{height:4px;border-radius:4px;background:#e1e7e3;margin-top:8px;overflow:hidden}
+.pvbar i{display:block;height:100%;background:#1f9d55;width:100%;animation:pv 2.3s linear forwards}
+@keyframes pv{to{width:0}}
+.diaglist{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font:600 13px Manrope,sans-serif}
+.diaglist li{background:var(--card);border-radius:10px;padding:8px 10px;border:1px solid rgba(0,0,0,.06)}
 .lhint{display:block;font:600 12.5px Manrope,sans-serif;opacity:.6;margin-top:5px}
 .batchtag{display:inline-block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#1f2a22;color:#fff;border-radius:99px;padding:3px 9px;margin-bottom:6px}
 .bact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;position:relative}
@@ -556,7 +574,15 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="pick" id="pickWrap"><span>Voz do aparelho<small>As marcadas com ★ são as mais humanas</small></span><select id="pickVoice"></select></label>
    <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
    <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
+   <label class="sw"><span>Mostrar o que ouvi antes de anotar<small>Por 2 segundos, com um botão pra corrigir se o microfone ouviu errado</small></span><input type="checkbox" id="optPreview"></label>
    <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR “Faber”), gerado no seu aparelho. No iPhone, as vozes “Aprimoradas” em Ajustes › Acessibilidade › Conteúdo Falado também soam bem.</p>
+  </section>
+  <section id="melhorar">
+   <h2>Ajudar a melhorar o Lax</h2>
+   <p class="note" style="margin:0 0 12px">Quando você corrige, tira ou apaga algo que falou pro Lax, ele guarda a frase aqui no seu aparelho (não vai pra lugar nenhum sozinha). Envie a lista pra quem cuida do app: cada frase vira um teste e o Lax aprende a não errar de novo.</p>
+   <p class="note" id="diagInfo" style="margin:0 0 10px"></p>
+   <div class="foot"><button id="diagSend">Enviar frases com problema</button><button class="q" id="diagSee">Ver</button><button class="q" id="diagClear">Apagar</button></div>
+   <ul class="diaglist" id="diagList" hidden></ul>
   </section>
   <section id="lembrete">
    <h2>Lembrete diário</h2>
@@ -693,7 +719,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- estado ---------- */
-let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null,batch=null,sayTok=0;
+let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null,batch=null,sayTok=0,review=null,pv=null;
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
 const save=()=>store("lax.items",items),saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
@@ -730,8 +756,9 @@ $("bizTab").addEventListener("click",()=>{
 
 let lastSayAt=0;
 /* fala "de fundo" (conquista, retrospectiva) espera a conversa acalmar */
-const later=(fn,n=0)=>{if($("home").hidden)return;if((batch||lsn)&&n<240)return setTimeout(()=>later(fn,n+1),2500);if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
-function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();
+const later=(fn,n=0)=>{if($("home").hidden)return;if((batch||lsn||review||pv)&&n<240)return setTimeout(()=>later(fn,n+1),2500);if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
+let sayPrefix="";
+function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();if(sayPrefix){msg=sayPrefix+msg;sayPrefix=""}
  if(kind)M().react(kind);
  const cite=q?(q.lax?"Dica do Lax":esc(q.author)+(q.source?" <small>· "+esc(q.source)+"</small>":"")):"";
  bubble.innerHTML="<p>"+esc(msg)+"</p>"+(q?"<blockquote>“"+esc(q.text)+"”<cite>"+cite+"</cite></blockquote>":"");
@@ -816,9 +843,12 @@ function handle(v){
  v=v.trim();if(!v)return;
  if(batch&&Date.now()-batch.at>15*60e3)batch=null;
  if(batch&&batchStep(v))return;
+ if(review&&reviewVoice(v))return;
  if(!waiting){const b=batchStart(v);if(b)return;
   const n=intent(v);if(n)return converse(n);if(goalByVoice(v))return;
-  const many=splitMany(v);if(many.length>1)return recordMany(many);
+  const U=understand(v,prof.biz?prof.conta:false);
+  if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length)){const k=reviewSave(true);sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
+  if(U.length>1||review&&U.some(p=>p.val!=null))return reviewAdd(U,v);
   if(parcelas(v))return}
  let recOpt=null;const rm=v.match(RW);
  if(rm){recOpt={makeRec:true,noAsk:true,day:+(rm[4]||rm[5])||0};v=v.replace(RW," ").replace(/\s+/g," ").trim()}
@@ -826,19 +856,20 @@ function handle(v){
  if(waiting&&p.val!=null&&(p.cat=="Outros"||p.sub=="Outras receitas"||!p.kw)){
   waiting.val=p.val;waiting.orig+=" · "+v;p=waiting;waiting=null;record(p);return}
  if(p.val==null){
-  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true});return}
+  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){diag("não entendeu",v);say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true});return}
   waiting=p;
   if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true});
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true});
   return}
+ if(!p.data)p.data=today();
+ if(!waiting&&((p.unsure||[]).length||dupOf(p)))return reviewAdd([{...p,...(recOpt?{recDay:recOpt.day}:{})}],v);
  waiting=null;record(p,recOpt||{})}
 /* ---------- vários lançamentos de uma vez ---------- */
 function recordMany(list){
  const done=[],base=Date.now();
- list.forEach((x,i)=>{let day=null;const rm=x.match(RW);if(rm){day=+(rm[4]||rm[5])||0;x=x.replace(RW," ").replace(/\s+/g," ").trim()}
-  const p=parse(x,prof.biz?prof.conta:false);if(p.val==null)return;
-  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data,orig:p.orig,conta:p.conta||"pessoal"};
-  items.unshift(it);if(day!=null)makeRec(it,day);done.push(it)});
+ list.forEach((p,i)=>{if(!(p.val>0))return;
+  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),orig:p.orig||"",conta:p.conta||"pessoal"};
+  items.unshift(it);if(p.recDay!=null)makeRec(it,p.recDay);done.push(it)});
  if(!done.length)return;
  save();paintChip();if(logDay())ST=streakInfo();
  const G=done.filter(x=>x.tipo=="gasto"),R=done.filter(x=>x.tipo=="receita"),tot=a=>a.reduce((s,x)=>s+x.val,0);
@@ -854,7 +885,7 @@ function recordMany(list){
   if(t>=L[k]){msg+=" Ó, "+it.cat.toLowerCase()+" passou do limite do mês.";break}}
  say(msg,null,done.some(x=>x.cat=="Outros")?"thinking":R.length&&!G.length?"celebrate":"proud",{listenAfter:true});
  actions([...chalAfterRecord(),{label:"Ver no extrato",q:1,fn:()=>{location.hash="#extrato"}},
-  {label:"Desfazer tudo",q:1,fn:()=>{const ids=new Set(done.map(x=>x.id)),rr=new Set(done.map(x=>x.rec).filter(Boolean));
+  {label:"Desfazer tudo",q:1,fn:()=>{diag("desfeito",done.map(x=>x.orig).filter((x,i,a)=>x&&a.indexOf(x)==i).join(" / "),done.map(brief),null);const ids=new Set(done.map(x=>x.id)),rr=new Set(done.map(x=>x.rec).filter(Boolean));
    items=items.filter(x=>!ids.has(x.id));if(rr.size){recs=recs.filter(r=>!rr.has(r.id));saveRecs()}save();paintChip();paintHome();
    M().react("thinking");bubble.innerHTML="<p>Pronto, desfiz os "+done.length+" lançamentos.</p>";requestAnimationFrame(LaxScenes.align)}}]);
  paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
@@ -907,7 +938,103 @@ function batchEnd(){
  say("Pronto! "+(R.length==1?"Salvei 1 conta fixa":"Salvei "+R.length+" contas fixas")+(g?", que somam "+brl(g)+" por mês":"")+". Eu te aviso quando cada uma estiver perto de vencer.",null,"proud");
  actions([{label:"Ver contas",fn:()=>{location.hash="#extrato";setTimeout(()=>$("recCard")?.scrollIntoView({behavior:"smooth",block:"start"}),400)}}]);
  if(checkAch().length)setTimeout(()=>later(announce),4200)}
-$("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";if(lsn)lsn.cancel();handle(v)});
+/* ---------- conferir antes de salvar: "Entendi assim" ---------- */
+const brief=x=>x?{desc:x.desc,val:x.val,sub:x.sub,tipo:x.tipo,data:x.data,conta:x.conta||"pessoal"}:null;
+const same=(a,b)=>JSON.stringify(brief(a))==JSON.stringify(brief(b));
+function dupOf(p){return p.val!=null&&items.some(y=>y.val==p.val&&y.tipo==p.tipo&&y.sub==p.sub&&contaOf(y)==(p.conta||"pessoal")&&y.data==(p.data||today())&&Date.now()-y.id<5*60e3)}
+function reviewAdd(list,said){
+ if(!review)review={rows:[],said:[],gone:[]};review.said.push(said);
+ for(const p of list){
+  const cur={tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),conta:p.conta||"pessoal",orig:p.orig||said,...(p.recDay!=null?{recDay:p.recDay}:{})};
+  const u=p.unsure||[],warn=[];
+  if(p.val==null)warn.push("falta o valor");
+  if(u.includes("cents"))warn.push("entendi "+brl(p.val)+", confere os centavos");
+  if(u.includes("qty"))warn.push("não contei a quantidade como valor");
+  if(u.includes("multi"))warn.push("tinha mais de um número, confere o valor");
+  if(p.cat=="Outros")warn.push("escolhe a categoria");
+  if(dupOf(cur)||review.rows.some(r=>same(r.cur,cur)))warn.push("parece repetido, você já anotou isso agora há pouco");
+  review.rows.push({p:{...cur},cur,warn,full:said})}
+ renderReview(true)}
+function rowHtml(r,i){
+ const c=r.cur,T=tree(c.tipo,c.conta);
+ const opts=Object.keys(T).map(k=>`<optgroup label="${esc(k)}">${Object.keys(T[k].s).map(sb=>`<option value="${esc(k+"|"+sb)}"${k==c.cat&&sb==c.sub?" selected":""}>${esc(sb)}</option>`).join("")}</optgroup>`).join("");
+ const fix=c.cat=="Outros"||!T[c.cat]?`<option value="" selected>Escolha a categoria</option>`:"";
+ return `<div class="rv${r.warn.length?" warn":""}" data-i="${i}">
+ <div class="rv1"><button type="button" class="rvt ${c.tipo}" data-a="tipo" aria-label="${c.tipo=="receita"?"Entrada. Toque para virar gasto":"Gasto. Toque para virar entrada"}">${c.tipo=="receita"?"+":"−"}</button>
+ <input class="rvd" data-a="desc" value="${esc(c.desc)}" aria-label="Descrição"><input class="rvv" data-a="val" inputmode="decimal" placeholder="valor" value="${c.val!=null?c.val.toFixed(2).replace(".",","):""}" aria-label="Valor">
+ <button type="button" class="rvx" data-a="rm" aria-label="Tirar este">×</button></div>
+ <div class="rv2"><select class="rvc" data-a="cat" aria-label="Categoria">${fix}${opts}</select><input type="date" class="rvdt" data-a="data" value="${c.data}" max="${today()}" aria-label="Data"></div>
+ ${r.warn.length?`<small class="rvw">${esc(r.warn.join(" · "))}</small>`:""}${c.recDay!=null?`<small class="rvr">conta fixa: todo dia ${c.recDay||+c.data.slice(8)}</small>`:""}</div>`}
+function renderReview(speak){
+ if(!review)return;const R=review.rows,n=R.length,w=R.some(r=>r.warn.length);
+ const msg=(n>1?"Entendi "+n+" lançamentos.":"Entendi assim.")+" "+(w?"Marquei o que vale conferir. Se estiver certo, toca em salvar.":"Confere e toca em salvar.");
+ if(speak)say(msg,null,w?"thinking":"happy",{listenAfter:true});else{bubble.innerHTML="<p>"+esc(msg)+"</p>"}
+ bubble.insertAdjacentHTML("afterbegin","<span class=\"revtag\">Confere antes de salvar</span>");
+ bubble.insertAdjacentHTML("beforeend","<div class=\"rev\">"+R.map(rowHtml).join("")+"</div>");
+ actions([{label:"Salvar"+(n>1?" os "+n:""),fn:reviewSave},{label:"Cancelar",q:1,fn:reviewCancel}]);
+ requestAnimationFrame(LaxScenes.align)}
+const rowOf=e=>{const el=e.target.closest(".rv");return el&&review?review.rows[+el.dataset.i]:null};
+bubble.addEventListener("input",e=>{const r=rowOf(e),a=e.target.dataset.a;if(!r)return;
+ if(a=="desc")r.cur.desc=e.target.value;
+ if(a=="val"){const v=pn(e.target.value.replace(/[^\d.,]/g,"")||"0");r.cur.val=v>0?v:null}});
+bubble.addEventListener("change",e=>{const r=rowOf(e),a=e.target.dataset.a;if(!r)return;
+ if(a=="cat"&&e.target.value){[r.cur.cat,r.cur.sub]=e.target.value.split("|");r.warn=r.warn.filter(x=>x!="escolhe a categoria");e.target.closest(".rv").classList.toggle("warn",r.warn.length>0)}
+ if(a=="data"&&e.target.value)r.cur.data=e.target.value});
+bubble.addEventListener("click",e=>{const b=e.target.closest("[data-a]");const r=rowOf(e);if(!b||!r||b.tagName!="BUTTON")return;e.stopPropagation();
+ if(b.dataset.a=="tipo"){r.cur.tipo=r.cur.tipo=="receita"?"gasto":"receita";const cl=classify(norm(r.cur.desc),r.cur.tipo,r.cur.conta);r.cur.cat=cl.c;r.cur.sub=cl.s;renderReview(false)}
+ if(b.dataset.a=="rm"){review.gone.push(r);review.rows.splice(review.rows.indexOf(r),1);if(!review.rows.length)return reviewCancel(true);renderReview(false)}});
+function reviewVoice(v){
+ if(hasAmount(v))return false;const n=norm(v).replace(/[!?.,;:]/g," ").replace(/\s+/g," ").trim().replace(/^(lax|entao|e|ah|bom)\s+/,"");
+ if(/^(sim|pode|pode salvar|pode sim|salva|salvar|salve|salva ai|confirma|confirmo|confirmar|isso|isso mesmo|ok|beleza|certo|ta certo|esta certo|correto|tudo certo|manda|grava|perfeito|exato|ta bom|ta otimo)( (lax|ai|pode|mesmo|por favor|tudo|sim|obrigad[oa]))*$/.test(n)){reviewSave();return true}
+ if(/^(nao|cancela|cancelar|apaga|esquece|deixa|deixa pra la|ta errado|errado)\b/.test(n)){reviewCancel();return true}
+ return false}
+function reviewSave(quiet){
+ if(!review)return 0;const bad=review.rows.filter(r=>!(r.cur.val>0));
+ if(bad.length){bad.forEach(r=>{if(!r.warn.includes("falta o valor"))r.warn.unshift("falta o valor")});renderReview(false);
+  bubble.querySelector("p").textContent="Falta o valor de "+bad.map(r=>r.cur.desc||"um lançamento").join(", ")+". Coloca ou tira com o ×.";return}
+ const R=review;review=null;
+ for(const r of R.rows){if(r.cur.desc.trim()=="")r.cur.desc=r.cur.sub;r.cur.desc=r.cur.desc.trim();
+  const said=r.full+(r.full!=r.cur.orig?"  [pedaço: "+r.cur.orig+"]":"");
+  if(!same(r.p,r.cur)){diag("corrigido no conferir",said,brief(r.p),brief(r.cur));
+   if(r.p.cat!=r.cur.cat||r.p.sub!=r.cur.sub||r.p.tipo!=r.cur.tipo)teach(r.cur)}}
+ for(const r of R.gone)diag("tirado no conferir",r.full+(r.full!=r.cur.orig?"  [pedaço: "+r.cur.orig+"]":""),brief(r.p),null);
+ const L=R.rows.map(r=>r.cur);
+ if(quiet===true){const base=Date.now();   // salva sem conversa: o usuário já seguiu para o próximo
+  L.forEach((c,i)=>{const it={id:base+i,tipo:c.tipo,val:c.val,cat:c.cat,sub:c.sub,desc:c.desc,data:c.data,orig:c.orig||"",conta:c.conta};items.unshift(it);if(c.recDay!=null)makeRec(it,c.recDay)});
+  save();paintChip();logDay();paintHome();checkAch();return L.length}
+ if(L.length==1){const c=L[0];record(c,c.recDay!=null?{makeRec:true,noAsk:true,day:c.recDay}:{})}else recordMany(L)}
+function reviewCancel(quiet){
+ if(!review)return;const R=review;review=null;
+ diag("cancelado no conferir",R.said.join(" / "),R.rows.concat(R.gone).map(r=>brief(r.p)),null);
+ M().react("thinking");bubble.innerHTML="<p>"+(quiet===true?"Tirei tudo. Nada foi salvo.":"Tudo bem, não salvei nada. Pode falar de novo.")+"</p>";requestAnimationFrame(LaxScenes.align)}
+
+/* ---------- frases com problema (fica só no aparelho até você enviar) ---------- */
+function diag(kind,said,before,after){
+ const L=load("lax.diag",[]);L.push({at:new Date().toISOString().slice(0,16).replace("T"," "),kind,said:String(said||"").slice(0,300),before:before||null,after:after||null});
+ while(L.length>100)L.shift();store("lax.diag",L);paintDiag()}
+const diagLine=x=>{if(!x)return"";if(Array.isArray(x))return x.map(diagLine).join("; ");return (x.tipo=="receita"?"+":"")+x.desc+" "+brl(+x.val||0)+" · "+x.sub+" · "+x.data.split("-").reverse().join("/")+(x.conta=="empresa"?" · empresa":"")};
+function diagText(){
+ const L=load("lax.diag",[]);
+ return "Laxassessor · frases com problema ("+L.length+")\n\n"+L.map((d,i)=>(i+1)+") ["+d.kind+"] “"+d.said+"”"+(d.before?"\n   o Lax entendeu: "+diagLine(d.before):"")+(d.after?"\n   o certo era:   "+diagLine(d.after):"")).join("\n\n")+"\n\n--- dados ---\n"+JSON.stringify(L)}
+function paintDiag(){if(!$("diagInfo"))return;const L=load("lax.diag",[]);
+ $("diagInfo").textContent=L.length?L.length+(L.length==1?" frase guardada.":" frases guardadas."):"Nenhuma frase com problema por enquanto.";
+ $("diagSend").disabled=$("diagClear").disabled=$("diagSee").disabled=!L.length;
+ if(!$("diagList").hidden)$("diagList").innerHTML=L.slice().reverse().map(d=>`<li><b>${esc(d.kind)}</b> · “${esc(d.said)}”${d.before?`<br><small>entendeu: ${esc(diagLine(d.before))}</small>`:""}${d.after?`<br><small>certo: ${esc(diagLine(d.after))}</small>`:""}</li>`).join("")}
+$("diagSee").addEventListener("click",()=>{$("diagList").hidden=!$("diagList").hidden;$("diagSee").textContent=$("diagList").hidden?"Ver":"Esconder";paintDiag()});
+$("diagClear").addEventListener("click",()=>{if(confirm("Apagar as frases guardadas?")){store("lax.diag",[]);paintDiag()}});
+$("diagSend").addEventListener("click",async()=>{const t=diagText();
+ try{if(navigator.share){await navigator.share({title:"Frases com problema do Lax",text:t});return}}catch(e){if(e.name=="AbortError")return}
+ try{await navigator.clipboard.writeText(t);alert("Copiei a lista. É só colar na conversa com quem cuida do app.")}catch(e){prompt("Copie o texto abaixo:",t.slice(0,4000))}});
+paintDiag();
+
+/* ---------- prévia do que foi ouvido: 2 segundos para corrigir ---------- */
+function heardPreview(t){
+ if(prof.preview===false)return handle(t);
+ const me={send(){if(pv!==me)return;pv=null;clearTimeout(me.timer);handle(t)}};pv=me;
+ bubble.innerHTML=(batch?"<span class=\"batchtag\">Contas fixas</span>":"")+"<p>“"+esc(t)+"”</p><div class=\"pvbar\"><i></i></div>";
+ actions([{label:"Corrigir",q:1,fn:()=>{if(pv!==me)return;pv=null;clearTimeout(me.timer);$("txt").value=t;$("txt").focus();bubble.innerHTML="<p>Corrige aqui embaixo e toca em Contar.</p>";requestAnimationFrame(LaxScenes.align)}},{label:"Pronto",fn:()=>me.send()}]);
+ me.timer=setTimeout(()=>me.send(),2300)}
+$("say").addEventListener("submit",e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";if(lsn)lsn.cancel();if(pv){clearTimeout(pv.timer);pv=null}handle(v)});
 
 const invite=()=>{const n=prof.name?"Oi, "+prof.name+".":"Oi, eu sou o Lax.";
  return pick([n+" Toca em mim e me conta o que você gastou hoje. Eu anoto.",n+" Me fala um gasto do jeito que você falaria com um amigo. O resto é comigo.",n+" Gastou alguma coisa hoje? Toca em mim e me conta. Sem sermão, prometo."])};
@@ -933,6 +1060,7 @@ const SIL_FIRST=8000,SIL_AFTER=2600,SIL_BATCH=3400,LSN_MAX=60000;
 const NOMIC="Não consegui ligar o microfone aqui. Pode escrever ou usar o microfone do teclado.";
 function listen(auto){
  if(live||lsn){if(auto!==true&&lsn)lsn.finish();return}
+ if(pv){if(auto!==true)pv.send();return}
  if($("home").hidden)return;
  V.stop();
  if(!SR){keyboard("Seu navegador ainda não me deixa ouvir direto. Toca no microfone do teclado que eu entendo do mesmo jeito!");return}
@@ -945,7 +1073,7 @@ function listen(auto){
  const stop=()=>{S.done=true;clearTimeout(S.timer);clearTimeout(S.maxT);live=false;if(lsn==S)lsn=null;hear(false);try{rec&&rec.abort()}catch(e){}};
  const arm=()=>{clearTimeout(S.timer);S.timer=setTimeout(S.finish,S.spoke?(batch?SIL_BATCH:SIL_AFTER):Math.max(500,SIL_FIRST-(Date.now()-S.t0)))};
  S.finish=()=>{if(S.done)return;stop();const t=text();
-  if(t)handle(t);else bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>"};
+  if(t)heardPreview(t);else bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>"};
  const fail=msg=>{if(S.done)return;stop();keyboard(msg)};
  S.cancel=()=>{if(!S.done)stop()};
  const start=()=>{let r;try{r=new SR()}catch(e){return fail(NOMIC)}
@@ -983,7 +1111,7 @@ const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]));M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
-function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;
+function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
  fillVoices();paintAI()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2;
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
@@ -994,6 +1122,7 @@ $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]
  V.mode=m;lastVoice=m;syncPrefs();paintMute();V.speak(m=="natural"?"Oi, eu sou o Lax. Me conta o que você gastou hoje, que eu anoto.":"Oi. Eu sou o Lax. Sem pressa: me conta o que você gastou hoje.")});
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
+$("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
 const AIMSG="Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.";
 function paintAI(){const st=window.LaxAI?LaxAI.state:"off";$("optAI").checked=V.ai;
  $("aiInfo").textContent=!V.ai?AIMSG:st=="ready"?"Ligada. O Lax está usando a voz de IA.":st=="loading"?"Baixando a voz...":st=="error"?"Não consegui baixar a voz agora. Confira a internet e tente de novo.":AIMSG;
@@ -1212,9 +1341,10 @@ $("add").addEventListener("click",()=>{const d=month==today().slice(0,7)?today()
 $("editForm").addEventListener("submit",()=>{
  const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0");
  const it=editing.isNew?{id:editing.id,orig:""}:items.find(x=>x.id==editing.id);if(!it||!(v>0))return;
- const moved=it.cat!=editing.cat||it.sub!=editing.sub||it.tipo!=editing.tipo||contaOf(it)!=editing.conta;
+ const moved=it.cat!=editing.cat||it.sub!=editing.sub||it.tipo!=editing.tipo||contaOf(it)!=editing.conta,was=!editing.isNew&&it.orig?brief(it):null;
  Object.assign(it,{tipo:editing.tipo,cat:editing.cat,sub:editing.sub,val:v,conta:editing.conta,desc:$("eDesc").value.trim()||editing.sub,data:$("eData").value||it.data||today()});
  if(editing.isNew)items.unshift(it);if(moved&&!editing.isNew)teach(it);
+ if(was&&!same(was,it))diag("corrigido no extrato",it.orig,was,brief(it));
  const hasRec=it.rec&&recs.find(r=>r.id==it.rec);
  if($("eRec").checked&&!hasRec&&!it.parc)makeRec(it);
  else if(!$("eRec").checked&&hasRec){recs=recs.filter(r=>r!==hasRec);saveRecs()}
@@ -1229,6 +1359,7 @@ $("editForm").addEventListener("submit",()=>{
 $("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id);if(!it){$("edit").close();return}
  const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):[it];
  lastDel=P.length>1&&confirm("Excluir também as outras "+(P.length-1)+" parcelas desta compra? (Cancelar exclui só esta)")?P:[it];
+ for(const x of lastDel)if(x.orig&&!x.parc&&Date.now()-x.id<3*864e5)diag("apagado no extrato",x.orig,brief(x),null);
  items=items.filter(x=>!lastDel.includes(x));save();paintChip();$("edit").close();renderSheet();showToast()});
 for(const d of ["edit","goalDlg","depDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
 let tt;function showToast(){$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$("toast").hidden=true;lastDel=null},6000)}
@@ -1299,6 +1430,7 @@ function actions(list){const d=document.createElement("div");d.className="bact";
  for(const a of list){const b=document.createElement("button");b.type="button";b.textContent=a.label;if(a.q)b.className="q";b.addEventListener("click",e=>{e.stopPropagation();V.stop();a.fn()});d.appendChild(b)}
  bubble.appendChild(d);requestAnimationFrame(LaxScenes.align)}
 function undo(it){
+ if(it.orig&&!it.parc)diag("desfeito",it.orig,brief(it),null);
  const g=it.parc&&it.parc.g;items=items.filter(x=>g?!(x.parc&&x.parc.g==g):x!==it);save();paintChip();paintHome();
  if($("sheet")&&!$("sheet").hidden)renderSheet();
  M().react("thinking");bubble.innerHTML="<p>"+(g?"Pronto, tirei todas as parcelas.":"Pronto, desfiz.")+"</p>";requestAnimationFrame(LaxScenes.align)}
@@ -1705,7 +1837,7 @@ function route(){
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(!batch&&!lsn)showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
  if(r=="ajustes"){paintBk();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}

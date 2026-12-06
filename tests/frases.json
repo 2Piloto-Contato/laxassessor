@@ -1,0 +1,794 @@
+[
+ {
+  "f": "gastei 30 reais no almoço",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante",
+    "desc": "Almoço",
+    "tipo": "gasto"
+   }
+  ]
+ },
+ {
+  "f": "paguei 120 de internet",
+  "e": [
+   {
+    "val": 120,
+    "sub": "Internet & TV"
+   }
+  ]
+ },
+ {
+  "f": "50 de gasolina",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Combustível",
+    "desc": "Gasolina"
+   }
+  ]
+ },
+ {
+  "f": "abasteci 150 no ipiranga",
+  "e": [
+   {
+    "val": 150,
+    "sub": "Combustível",
+    "desc": "Ipiranga"
+   }
+  ]
+ },
+ {
+  "f": "uber 23,50",
+  "e": [
+   {
+    "val": 23.5,
+    "sub": "App de corrida",
+    "desc": "Uber"
+   }
+  ]
+ },
+ {
+  "f": "comprei um tênis de 300 reais",
+  "e": [
+   {
+    "val": 300
+   }
+  ]
+ },
+ {
+  "f": "trinta e cinco no almoço",
+  "e": [
+   {
+    "val": 35,
+    "sub": "Restaurante"
+   }
+  ]
+ },
+ {
+  "f": "gastei mil e quinhentos de aluguel",
+  "e": [
+   {
+    "val": 1500,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "cento e vinte e cinco no mercado",
+  "e": [
+   {
+    "val": 125,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "gastei 50 reais e 30 centavos no mercado",
+  "e": [
+   {
+    "val": 50.3,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "R$ 1.250,90 de aluguel",
+  "e": [
+   {
+    "val": 1250.9,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "1,5 mil de aluguel",
+  "e": [
+   {
+    "val": 1500,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "gastei 2k no notebook",
+  "e": [
+   {
+    "val": 2000,
+    "sub": "Eletrônicos",
+    "desc": "Notebook"
+   }
+  ]
+ },
+ {
+  "f": "uns 50 no bar",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Bares & Festas",
+    "desc": "Bar"
+   }
+  ]
+ },
+ {
+  "f": "gastei mais ou menos 50 no mercado",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Mercado",
+    "desc": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "50 e pouco de uber",
+  "e": [
+   {
+    "val": 50,
+    "sub": "App de corrida",
+    "desc": "Uber"
+   }
+  ]
+ },
+ {
+  "f": "gastei dois e cinquenta no pão",
+  "e": [
+   {
+    "val": 2.5,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "gastei 2 e 50 no pão",
+  "e": [
+   {
+    "val": 2.5,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "oi lax gastei 30 no almoço",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante",
+    "desc": "Almoço"
+   }
+  ]
+ },
+ {
+  "f": "paguei 120 da tim",
+  "e": [
+   {
+    "val": 120,
+    "sub": "Celular",
+    "desc": "TIM"
+   }
+  ]
+ },
+ {
+  "f": "conta da vivo 89,90",
+  "e": [
+   {
+    "val": 89.9,
+    "sub": "Celular",
+    "desc": "Vivo"
+   }
+  ]
+ },
+ {
+  "f": "fiz compras no oba 180",
+  "e": [
+   {
+    "val": 180,
+    "sub": "Mercado",
+    "desc": "Oba"
+   }
+  ]
+ },
+ {
+  "f": "250 no extra",
+  "e": [
+   {
+    "val": 250,
+    "sub": "Mercado",
+    "tipo": "gasto"
+   }
+  ]
+ },
+ {
+  "f": "ifood 45",
+  "e": [
+   {
+    "val": 45,
+    "sub": "Delivery",
+    "desc": "iFood"
+   }
+  ]
+ },
+ {
+  "f": "pão de açúcar 95",
+  "e": [
+   {
+    "val": 95,
+    "sub": "Mercado",
+    "desc": "Pão de Açúcar"
+   }
+  ]
+ },
+ {
+  "f": "99 pop 18",
+  "e": [
+   {
+    "val": 18,
+    "sub": "App de corrida",
+    "desc": "99Pop"
+   }
+  ]
+ },
+ {
+  "f": "posto shell 200",
+  "e": [
+   {
+    "val": 200,
+    "sub": "Combustível",
+    "desc": "Shell"
+   }
+  ]
+ },
+ {
+  "f": "compras no carrefour 320",
+  "e": [
+   {
+    "val": 320,
+    "sub": "Mercado",
+    "desc": "Carrefour"
+   }
+  ]
+ },
+ {
+  "f": "netflix 55,90",
+  "e": [
+   {
+    "val": 55.9,
+    "desc": "Netflix"
+   }
+  ]
+ },
+ {
+  "f": "paguei 120 da time",
+  "e": [
+   {
+    "val": 120,
+    "sub": "Celular",
+    "desc": "TIM"
+   }
+  ]
+ },
+ {
+  "f": "pedi no ai food 45",
+  "e": [
+   {
+    "val": 45,
+    "sub": "Delivery",
+    "desc": "iFood"
+   }
+  ]
+ },
+ {
+  "f": "comprei na xopi 80",
+  "e": [
+   {
+    "val": 80,
+    "desc": "Shopee"
+   }
+  ]
+ },
+ {
+  "f": "recebi o salário 3 mil",
+  "e": [
+   {
+    "val": 3000,
+    "sub": "Salário",
+    "tipo": "receita"
+   }
+  ]
+ },
+ {
+  "f": "recebi um extra de 500",
+  "e": [
+   {
+    "val": 500,
+    "tipo": "receita"
+   }
+  ]
+ },
+ {
+  "f": "caiu 200 de freela",
+  "e": [
+   {
+    "val": 200,
+    "sub": "Freelas & Serviços",
+    "tipo": "receita"
+   }
+  ]
+ },
+ {
+  "f": "vendi minha bicicleta por 800",
+  "e": [
+   {
+    "val": 800,
+    "tipo": "receita"
+   }
+  ]
+ },
+ {
+  "f": "ontem gastei 40 de gasolina",
+  "e": [
+   {
+    "val": 40,
+    "sub": "Combustível",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "f": "anteontem paguei 60 no mercado",
+  "e": [
+   {
+    "val": 60,
+    "sub": "Mercado",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "f": "há 2 dias paguei 30 de uber",
+  "e": [
+   {
+    "val": 30,
+    "sub": "App de corrida",
+    "dias": 2
+   }
+  ]
+ },
+ {
+  "f": "semana passada gastei 90 de farmácia",
+  "e": [
+   {
+    "val": 90,
+    "sub": "Farmácia",
+    "dias": 7
+   }
+  ]
+ },
+ {
+  "f": "gastei 30 no almoço ontem",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante",
+    "desc": "Almoço",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "f": "comprei 2 pizzas por 80",
+  "e": [
+   {
+    "val": 80,
+    "desc": "Pizzas"
+   }
+  ]
+ },
+ {
+  "f": "comprei 2 pães e 1 leite 15",
+  "e": [
+   {
+    "val": 15
+   }
+  ]
+ },
+ {
+  "f": "comprei 2 pães",
+  "e": []
+ },
+ {
+  "f": "comprei 3 cervejas 24 e 2 salgados 12",
+  "e": [
+   {
+    "val": 24,
+    "sub": "Bares & Festas"
+   },
+   {
+    "val": 12,
+    "sub": "Lanches & Doces"
+   }
+  ]
+ },
+ {
+  "f": "pago 99 de academia todo mês no dia 7",
+  "e": [
+   {
+    "val": 99,
+    "sub": "Academia & Esporte",
+    "desc": "Academia",
+    "rec": 7
+   }
+  ]
+ },
+ {
+  "f": "pago 99 de academia todo mês no dia 7 e 100 de internet todo mês dia 10",
+  "e": [
+   {
+    "val": 99,
+    "rec": 7
+   },
+   {
+    "val": 100,
+    "sub": "Internet & TV",
+    "rec": 10
+   }
+  ]
+ },
+ {
+  "f": "luz 200 vence dia 15",
+  "e": [
+   {
+    "val": 200,
+    "sub": "Energia",
+    "desc": "Luz"
+   }
+  ]
+ },
+ {
+  "f": "gastei 30 no almoço, 20 de uber e 15 no café",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante"
+   },
+   {
+    "val": 20,
+    "sub": "App de corrida"
+   },
+   {
+    "val": 15,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "ontem paguei 120 da tim e 89,90 da vivo",
+  "e": [
+   {
+    "val": 120,
+    "sub": "Celular",
+    "desc": "TIM",
+    "dias": 1
+   },
+   {
+    "val": 89.9,
+    "sub": "Celular",
+    "desc": "Vivo",
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "f": "recebi 500 do salário e 200 de freela",
+  "e": [
+   {
+    "val": 500,
+    "sub": "Salário",
+    "tipo": "receita"
+   },
+   {
+    "val": 200,
+    "tipo": "receita"
+   }
+  ]
+ },
+ {
+  "f": "250 no carrefour, 40 de ifood e 18 de 99 pop",
+  "e": [
+   {
+    "val": 250,
+    "sub": "Mercado"
+   },
+   {
+    "val": 40,
+    "sub": "Delivery"
+   },
+   {
+    "val": 18,
+    "sub": "App de corrida"
+   }
+  ]
+ },
+ {
+  "f": "recebi 300 e gastei 50 no bar",
+  "e": [
+   {
+    "val": 300,
+    "tipo": "receita"
+   },
+   {
+    "val": 50,
+    "sub": "Bares & Festas",
+    "tipo": "gasto"
+   }
+  ]
+ },
+ {
+  "f": "gastei 30 no almoço mais 20 de uber",
+  "e": [
+   {
+    "val": 30
+   },
+   {
+    "val": 20
+   }
+  ]
+ },
+ {
+  "f": "almoço 30 e café 10",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante"
+   },
+   {
+    "val": 10,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "comprei pão e leite 15 e queijo 20",
+  "e": [
+   {
+    "val": 15
+   },
+   {
+    "val": 20,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "sexta passada gastei 30 no almoço e 20 de uber",
+  "e": [
+   {
+    "val": 30
+   },
+   {
+    "val": 20
+   }
+  ]
+ },
+ {
+  "f": "Gastei 50 no mercado. 30 na farmácia.",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Mercado"
+   },
+   {
+    "val": 30,
+    "sub": "Farmácia"
+   }
+  ]
+ },
+ {
+  "f": "gastei 30 no almoço 20 no uber 15 no café",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante",
+    "desc": "Almoço"
+   },
+   {
+    "val": 20,
+    "sub": "App de corrida",
+    "desc": "Uber"
+   },
+   {
+    "val": 15,
+    "sub": "Padaria & Café",
+    "desc": "Café"
+   }
+  ]
+ },
+ {
+  "f": "almoço 30 uber 20 café 15",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante"
+   },
+   {
+    "val": 20,
+    "sub": "App de corrida"
+   },
+   {
+    "val": 15,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "Mercado 250 reais farmácia 40 reais padaria 12",
+  "e": [
+   {
+    "val": 250,
+    "sub": "Mercado"
+   },
+   {
+    "val": 40,
+    "sub": "Farmácia"
+   },
+   {
+    "val": 12,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "paguei 120 da tim 89 da vivo 200 de luz",
+  "e": [
+   {
+    "val": 120,
+    "sub": "Celular"
+   },
+   {
+    "val": 89,
+    "sub": "Celular"
+   },
+   {
+    "val": 200,
+    "sub": "Energia"
+   }
+  ]
+ },
+ {
+  "f": "trinta no almoço vinte no uber",
+  "e": [
+   {
+    "val": 30
+   },
+   {
+    "val": 20
+   }
+  ]
+ },
+ {
+  "f": "R$ 30 no almoço R$ 20 no Uber",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Restaurante"
+   },
+   {
+    "val": 20,
+    "sub": "App de corrida"
+   }
+  ]
+ },
+ {
+  "f": "recebi 3000 de salário 500 de freela",
+  "e": [
+   {
+    "val": 3000,
+    "sub": "Salário"
+   },
+   {
+    "val": 500
+   }
+  ]
+ },
+ {
+  "f": "ontem gastei 40 de gasolina 25 no estacionamento",
+  "e": [
+   {
+    "val": 40,
+    "dias": 1
+   },
+   {
+    "val": 25,
+    "dias": 1
+   }
+  ]
+ },
+ {
+  "f": "18 da 99 pop 40 de ifood",
+  "e": [
+   {
+    "val": 18,
+    "sub": "App de corrida"
+   },
+   {
+    "val": 40,
+    "sub": "Delivery"
+   }
+  ]
+ },
+ {
+  "f": "1500 de aluguel dia 5 100 de internet dia 10",
+  "e": [
+   {
+    "val": 1500,
+    "sub": "Aluguel"
+   },
+   {
+    "val": 100,
+    "sub": "Internet & TV"
+   }
+  ]
+ },
+ {
+  "f": "gastei mil e quinhentos de aluguel",
+  "e": [
+   {
+    "val": 1500
+   }
+  ]
+ },
+ {
+  "f": "comprei uma tv em 10x de 200",
+  "e": [
+   {
+    "val": 200,
+    "sub": "Eletrônicos"
+   }
+  ]
+ },
+ {
+  "f": "paguei o contador 450 da empresa",
+  "e": [
+   {
+    "val": 450,
+    "conta": "empresa"
+   }
+  ],
+  "conta": "pessoal"
+ },
+ {
+  "f": "gastei 30 no almoço da empresa e 20 de uber",
+  "e": [
+   {
+    "val": 30,
+    "conta": "empresa"
+   },
+   {
+    "val": 20,
+    "conta": "empresa"
+   }
+  ],
+  "conta": "pessoal"
+ }
+]

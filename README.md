@@ -26,3 +26,15 @@ Por enquanto os dados ficam salvos só no navegador do aparelho.
 
 A opção "Voz de IA, mais humana" usa o [Piper](https://github.com/rhasspy/piper) (licença MIT) com a voz pt-BR "Faber",
 rodando no próprio aparelho via ONNX Runtime Web. Na primeira vez baixa ~80 MB (modelo do Hugging Face + motor), que ficam em cache.
+
+## Testes do entendimento de fala
+
+O arquivo `tests/frases.json` guarda frases reais e o que o Lax deve entender de cada uma (valor, categoria, descrição, data, conta).
+Para rodar:
+
+```
+node tests/run.js        # mostra só o que falhou
+node tests/run.js -v     # mostra tudo
+```
+
+As frases que o app guarda em Ajustes › "Ajudar a melhorar o Lax" (correções, itens tirados ou apagados) viram novos casos aqui.
