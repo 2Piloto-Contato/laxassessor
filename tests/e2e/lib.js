@@ -12,7 +12,7 @@ function playwright() {
 }
 
 async function newApp(browser, opt = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opt.dark ? "dark" : "light" });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opt.dark ? "dark" : "light", ...(opt.touch ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.route("https://lax.test/**", r => {
     const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: "" });

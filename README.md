@@ -53,6 +53,7 @@ As frases que o app guarda em Ajustes › "Ajudar a melhorar o Lax" (correções
 npm i -D playwright && npx playwright install chromium   # uma vez só
 node tests/e2e/telas.js        # todos (uns 2 minutos)
 node tests/e2e/telas.js pin    # só os que têm "pin" no nome
+node tests/e2e/toque.js         # celular com toque: teclado só ao tocar no campo, janela fecha arrastando
 node mobile/build-web.js && node tests/e2e/app-nativo.js   # o app nativo (Capacitor) com um Android simulado
 ```
 
