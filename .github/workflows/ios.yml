@@ -111,8 +111,11 @@ jobs:
           BUILD=$(( 100 + GITHUB_RUN_NUMBER ))
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD \
-            "${AUTH[@]}" archive | tail -40
+            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION=$BUILD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -40
+          # o arquivo sai sem assinatura (assim não precisa de iPhone cadastrado para perfil de desenvolvimento);
+          # a assinatura de distribuição da App Store é feita na exportação, pela própria Apple (cloud signing)
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -125,7 +128,10 @@ jobs:
           </dict></plist>
           EOF
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" | tail -40
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" 2>&1 | tee "$RUNNER_TEMP/export.log" | tail -60 || {
+            if grep -qi "cloud\|certificate\|permission\|not allowed\|forbidden" "$RUNNER_TEMP/export.log"; then
+              echo "::error::A Apple recusou criar o certificado de distribuição com esta chave. Em App Store Connect › Usuários e acesso › Integrações, a chave da API precisa da função Admin (ou de acesso a certificados de distribuição gerenciados na nuvem)."; fi
+            exit 1; }
           echo "Enviado: versão $(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/LAX.xcarchive/Info.plist") ($BUILD). Em alguns minutos aparece no TestFlight." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apagar a chave
