@@ -1297,6 +1297,12 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 #ajustes .set .links a{justify-content:flex-start;gap:12px;color:var(--p-ink)}.set .links a::after{margin-left:auto}
 #ajustes .set .links .si{width:32px;height:32px}
 #ajustes .set .about{background:linear-gradient(170deg,color-mix(in srgb,var(--g2,#59677a) 12%,var(--p-card)),var(--p-card) 60%)}
+
+/* PIN: tela inicial sem números */
+body.pinlk #glance,body.pinlk #dues,body.pinlk #recent{display:none!important}
+body.pinlk #chipV{font-size:0!important;letter-spacing:0}
+body.pinlk #chipV::after{content:"R$ ••••";font-size:17px;letter-spacing:.04em}
+body.pinlk #chipL::after{content:" · toque para ver"}
 </style>
 </head>
 <body>
@@ -1734,7 +1740,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
     <div class="foot" style="margin-top:8px" id="syncBtns"></div>
    </div>
    <div class="bk bkpin">
-    <label class="sw"><span>Bloquear com PIN<small>Pede um PIN de 4 a 6 números ao abrir o app e quando você volta depois de 1 minuto fora</small></span><input type="checkbox" id="pinOn"></label>
+    <label class="sw"><span>Proteger com PIN<small>Conversar com o Lax e anotar gastos continua livre. Ver o saldo, o extrato, as outras telas e perguntar sobre o seu dinheiro pede um PIN de 4 a 6 números. Depois de 1 minuto fora do app, pede de novo.</small></span><input type="checkbox" id="pinOn"></label>
    </div>
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
    <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
@@ -2011,7 +2017,7 @@ function say(msg,q,kind,{listenAfter=false}={}){lastSayAt=Date.now();if(sayPrefi
 function reply(it){
  const v=brl(it.val),s=it.sub,sl=s.toLowerCase(),mo=it.data.slice(0,7);
  const same=items.filter(x=>x.sub==s&&x.tipo==it.tipo&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==mo),tot=same.reduce((a,b)=>a+b.val,0);
- const extra=same.length>=2&&Math.random()<.7?" "+pick(["Com esse, "+sl+" já soma "+brl(tot)+" no mês.","No mês, "+sl+" já dá "+brl(tot)+".","É a "+same.length+"ª vez esse mês, "+brl(tot)+" no total."]):"";
+ const extra=!pinLocked()&&same.length>=2&&Math.random()<.7?" "+pick(["Com esse, "+sl+" já soma "+brl(tot)+" no mês.","No mês, "+sl+" já dá "+brl(tot)+".","É a "+same.length+"ª vez esse mês, "+brl(tot)+" no total."]):"";
  if(contaOf(it)=="empresa"){
   if(it.tipo=="receita")return pick(["Entrou "+v+" na empresa, em "+sl+". Anotado.",v+" de "+sl+" pra empresa. Bom movimento."])+extra;
   if(it.cat=="Outros")return "Anotei "+v+" na empresa, mas não sei a categoria. Depois você me ensina no extrato?";
@@ -2034,15 +2040,15 @@ function record(p,opt={}){
  const moved=prof.biz&&it.conta!=prof.conta?" Coloquei na conta "+(it.conta=="empresa"?"da empresa":"pessoal")+".":"";
  let lw="";if(it.tipo=="gasto"){const ym=it.data.slice(0,7),L=load("lax.limits",{});
   for(const nm of [it.sub,it.cat]){const lim=L[contaOf(it)+"|"+nm];if(!lim)continue;const t=limSpent(contaOf(it),nm,ym),pc=t/lim*100,lb=nm.toLowerCase();
-   if(pc>=100){lw=" Ó, com isso "+lb+" passou do limite do mês em "+brl(t-lim)+".";break}
-   if(pc>=80){lw=" Já foi "+Math.round(pc)+"% do limite de "+lb+". Restam "+brl(lim-t)+"."+paceTxt(lim-t,ym);break}}}
+   if(pc>=100){lw=pinLocked()?" Ó, com isso "+lb+" passou do limite do mês.":" Ó, com isso "+lb+" passou do limite do mês em "+brl(t-lim)+".";break}
+   if(pc>=80){lw=pinLocked()?" Já tá perto do limite de "+lb+".":" Já foi "+Math.round(pc)+"% do limite de "+lb+". Restam "+brl(lim-t)+"."+paceTxt(lim-t,ym);break}}}
  if(prof.biz&&it.tipo=="receita"&&contaOf(it)=="empresa"&&mei().on){const M=mei(),y=meiYear(it.data.slice(0,4)),b=y-it.val;
   if(y>=M.lim&&b<M.lim)lw+=" Atenção: com isso o faturamento do ano passou do limite do MEI ("+brl(M.lim)+"). Fale com o contador.";
   else if(y>=M.lim*.8&&b<M.lim*.8)lw+=" Já foi "+Math.round(y/M.lim*100)+"% do limite do MEI no ano.";}
  let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
   if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
- let ow="";if(it.onde&&it.tipo=="gasto"&&norm(it.onde)!=norm(it.desc)){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
+ let ow="";if(!pinLocked()&&it.onde&&it.tipo=="gasto"&&norm(it.onde)!=norm(it.desc)){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
   if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
  say(reply(it)+moved+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
  afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
@@ -2060,7 +2066,7 @@ function paceTxt(rest,ym){const n=daysLeft(ym);if(n<2||rest<=0)return "";const p
 const andL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
 function catOfName(name,conta){const T=tree("gasto",conta);for(const c in T)if(c==name||T[c].s[name]!=null)return c;return name}
 
-function converse(n){
+function converse(n){if(pinLocked())return needPin(()=>converse(n),()=>say("Tudo bem. Sem o PIN eu só anoto. Pra ver seus números é só me perguntar de novo.",null,"happy"));
  const k=n.kind,c0=curConta(),onB=prof.biz&&c0=="empresa"?" na empresa":"";
  const sum=(tp,f=()=>true)=>items.filter(x=>x.tipo==tp&&contaOf(x)==c0&&inPeriod(x.data,n.period)&&f(x)).reduce((a,b)=>a+b.val,0);
  if(k=="spent"){
@@ -3408,13 +3414,13 @@ setTimeout(()=>syncNow(),1500);
 const b64u=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 async function pinHash(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
  return b64u(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:120000,hash:"SHA-256"},k,256))}
-const lk={mode:"",val:"",first:"",done:null,fails:0,hidAt:0};
+var pinOk=false;const lk={mode:"",val:"",first:"",done:null,fails:0,hidAt:0,cc:false};
 for(const k of ["1","2","3","4","5","6","7","8","9","A","0","B"]){const b=document.createElement("button");b.type="button";b.textContent=k;if(k=="A"||k=="B")b.className="x";$("lkPad").appendChild(b)}
 function lkPaint(){const n=lk.mode=="unlock"?(load("lax.pin",{}).n||4):6;$("lkDots").innerHTML=Array.from({length:Math.max(n,lk.val.length,4)},(_,i)=>`<i class="${i<lk.val.length?"on":""}"></i>`).join("")}
-function lkOpen(mode,done){lk.mode=mode;lk.val="";lk.done=done;$("lock").hidden=false;$("lkS").className="";
+function lkOpen(mode,done,canCancel){lk.mode=mode;lk.cc=!!canCancel;lk.val="";lk.done=done;$("lock").hidden=false;$("lkS").className="";
  $("lkT").textContent=mode=="unlock"?"Digite seu PIN":mode=="new"?"Crie um PIN":"Repita o PIN";
- $("lkS").textContent=mode=="new"?"De 4 a 6 números. Toque em OK quando terminar.":mode=="confirm"?"Para ter certeza.":prof.name?"Oi, "+prof.name+"!":"";
- $("lkForgot").hidden=mode!="unlock";$("lkCancel").hidden=mode=="unlock"||!done;
+ $("lkS").textContent=mode=="new"?"De 4 a 6 números. Toque em OK quando terminar.":mode=="confirm"?"Para ter certeza.":lk.cc?"Para ver seus números e mexer no app.":prof.name?"Oi, "+prof.name+"!":"";
+ $("lkForgot").hidden=mode!="unlock";$("lkCancel").hidden=!done||(mode=="unlock"&&!lk.cc);
  const A=$("lkPad").children[9],B=$("lkPad").lastChild,un=mode=="unlock";
  A.textContent="⌫";A.setAttribute("aria-label","Apagar");A.style.visibility=un?"hidden":"";B.textContent=un?"⌫":"OK";B.setAttribute("aria-label",un?"Apagar":"Confirmar");
  lkPaint();if(matchMedia("(pointer:fine)").matches)$("lkIn").focus()}
@@ -3427,9 +3433,9 @@ async function lkKey(k){if(!lk.mode)return;
 async function lkSubmit(){const v=lk.val;
  if(lk.mode=="new"){lk.first=v;lkOpen("confirm",lk.done);return}
  if(lk.mode=="confirm"){if(v!=lk.first){$("lkS").textContent="Não bateu. Vamos de novo.";$("lkS").className="err";lk.first="";setTimeout(()=>lkOpen("new",lk.done),900);return}
-  const salt=b64u(crypto.getRandomValues(new Uint8Array(16)));store("lax.pin",{s:salt,h:await pinHash(v,salt),n:v.length});const d=lk.done;lkClose();d&&d(true);return}
+  const salt=b64u(crypto.getRandomValues(new Uint8Array(16)));store("lax.pin",{s:salt,h:await pinHash(v,salt),n:v.length});pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true);return}
  const P=load("lax.pin",null);if(!P){lkClose();return}
- if(await pinHash(v,P.s)==P.h){lk.fails=0;const d=lk.done;lkClose();d&&d(true)}
+ if(await pinHash(v,P.s)==P.h){lk.fails=0;pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}
  else{lk.fails++;lk.val="";$("lkDots").classList.remove("shake");void $("lkDots").offsetWidth;$("lkDots").classList.add("shake");buzz(60);
   $("lkS").textContent=lk.fails>=5?"PIN errado. Espere 30 segundos.":"PIN errado.";$("lkS").className="err";lkPaint();
   if(lk.fails>=5){$("lkPad").style.pointerEvents="none";setTimeout(()=>{$("lkPad").style.pointerEvents="";$("lkS").textContent="";lk.fails=3},30000)}}}
@@ -3444,11 +3450,16 @@ $("lkForgot").addEventListener("click",()=>{
  for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);location.hash="";location.reload()});
 function paintPin(){$("pinOn").checked=!!load("lax.pin",null)}
 $("pinOn").addEventListener("change",e=>{const on=e.target.checked;e.target.checked=!on;
- if(on)lkOpen("new",ok=>{paintPin();if(ok)toastMsg("PIN ligado. O Lax pede ao abrir o app.")});
- else lkOpen("unlock",ok=>{if(ok){localStorage.removeItem("lax.pin");toastMsg("PIN desligado.")}paintPin()})});
-if(load("lax.pin",null))lkOpen("unlock",null);
+ if(on)lkOpen("new",ok=>{paintPin();if(ok)toastMsg("PIN ligado. Conversar e anotar continua livre; ver saldo e as outras telas pede o PIN.")});
+ else lkOpen("unlock",ok=>{if(ok){localStorage.removeItem("lax.pin");toastMsg("PIN desligado.")}paintPin();paintLockUI()},true)});
+/* com PIN ligado: a tela inicial e a conversa ficam livres (dá pra anotar sem PIN);
+   saldo, resumo, perguntas sobre o dinheiro e as outras telas pedem o PIN */
+function pinLocked(){return!!load("lax.pin",null)&&!pinOk}
+function paintLockUI(){document.body.classList.toggle("pinlk",pinLocked())}
+function needPin(fn,no){if(!pinLocked())return fn();if(lk.mode)return;lkOpen("unlock",ok=>{ok?fn():no&&no()},true)}
+paintLockUI();
 document.addEventListener("visibilitychange",()=>{if(!load("lax.pin",null))return;
- if(document.visibilityState=="hidden")lk.hidAt=Date.now();else if(lk.hidAt&&Date.now()-lk.hidAt>60000&&!lk.mode){V.stop();lkOpen("unlock",null)}});
+ if(document.visibilityState=="hidden")lk.hidAt=Date.now();else if(lk.hidAt&&Date.now()-lk.hidAt>60000&&pinOk){pinOk=false;paintLockUI();if(!lk.mode)route()}});
 
 document.body.appendChild($("toast"));
 const APP_VER="1.4 · dezembro de 2026";$("appVer").textContent="Versão "+APP_VER+(navigator.serviceWorker?.controller?" · funciona sem internet":"");
@@ -4240,6 +4251,7 @@ function bizVoice(v){const n=norm(v);
 
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa"].includes(r))r="home";
+ if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
  $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";$("assin").hidden=r!="assin";$("comparar").hidden=r!="comparar";$("empresa").hidden=r!="empresa";
  const tr=r=="ajustes"?"mais":r=="assin"||r=="comparar"?"extrato":r;
  document.body.classList.toggle("on-page",r!="home");document.body.classList.toggle("biz-mode",curConta()=="empresa");
