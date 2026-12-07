@@ -4,7 +4,7 @@
    - Imagens (cenários, ícones): do cache, que é mais rápido.
    - Bibliotecas e fontes de CDN: ficam no cache depois da primeira vez.
    O servidor do Lax (IA e voz) e o modelo de voz nunca passam por aqui. */
-const V = "lax-v27";
+const V = "lax-v28";
 const CORE = ["./", "index.html", "manifest.json", "parser.js", "importer.js", "icons.js", "quotes.js", "laxai.js", "voice.js",
   "laxsvg.js", "scenes.js", "charts.js", "laxsync.js", "lax3d.js", "icon-192.png", "icon-512.png", "art/abertura.webp", "art/scenes/padrao.webp", "privacidade.html"];
 const CDN = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];

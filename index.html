@@ -1220,6 +1220,39 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 .page button.asfix{background:#ff2f68;color:#fff;border:0}
 .asTipc{background:linear-gradient(150deg,color-mix(in srgb,#ff2f68 9%,var(--p-card)),var(--p-card) 60%)}
 .asTipc .cpti{background:linear-gradient(145deg,#ff2f68,#ff8a4c)}
+
+/* empresa v2 */
+.emtop{grid-template-columns:auto minmax(0,1fr) auto!important;display:grid;align-items:center;gap:12px}
+.emlogo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#1d2a4a,#3f67b0);box-shadow:0 8px 18px -10px rgba(29,42,74,.8)}.emlogo svg,.emlogo .lxi{width:24px;height:24px}
+#empSale{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(140deg,#0c9e57,#2fbf71);color:#fff;border:0;box-shadow:0 10px 20px -12px rgba(12,158,87,.9)}
+.emhero::after{background:rgba(255,255,255,.07);right:-70px;top:-90px;width:230px;height:230px}
+.emhero::before{content:"";position:absolute;left:-40px;bottom:-80px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.emring{position:absolute;right:16px;top:16px;width:72px;height:72px;z-index:2}
+.emring svg{width:100%;height:100%;transform:rotate(-90deg)}.emring circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:7}
+.emring circle.v{stroke:#3fd68a;stroke-linecap:round}.emring circle.v.neg{stroke:#ff8a7a}
+.emring span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.emring b{font:800 16px Manrope,sans-serif}.emring small{font:700 9.5px Manrope,sans-serif;opacity:.8;margin-top:2px}
+.emh-t{padding-right:84px}
+.emtr{font-style:normal;font-weight:800;padding:1px 7px;border-radius:99px;margin-right:2px}.emtr.up{background:rgba(63,214,138,.25);color:#b9ffd8}.emtr.dn{background:rgba(255,138,122,.25);color:#ffd2cb}
+.emh-k small{display:flex;align-items:center;gap:5px}.emh-k small i{width:7px;height:7px;border-radius:50%;background:var(--k);flex:none}
+.emacts span{background:var(--tc);color:#fff;box-shadow:0 6px 14px -8px var(--tc)}
+.emsum{gap:10px}
+.emsum>.emsc{position:relative;overflow:hidden;gap:3px;padding:12px 14px 14px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 10%,var(--p-card)),var(--p-card) 70%)}
+.emsi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--sc);color:#fff;margin-bottom:6px}.emsi svg,.emsi .lxi{width:17px;height:17px}
+.emsum .emsc b{font-size:19px}
+.emsp{display:block;height:5px;border-radius:99px;background:var(--p-line);margin-top:6px;overflow:hidden}.emsp i{display:block;height:100%;background:var(--sc);border-radius:99px}
+.emr.emrk{grid-template-columns:auto auto minmax(0,1fr) auto}
+.emrk>.rk{grid-row:1/3;font:800 12px Manrope,sans-serif;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lil);color:var(--p-2)}
+.emrk>.rk.r0{background:linear-gradient(145deg,#f7c948,#e59f00);color:#4a3300}.emrk>.rk.r1{background:linear-gradient(145deg,#e3e7ee,#aeb6c4);color:#333}.emrk>.rk.r2{background:linear-gradient(145deg,#f0b48a,#c97a45);color:#3c1f0a}
+.emrk>.emav{grid-column:2}.emrk>.emt{grid-column:3}.emrk>.emv{grid-column:3}
+.embar{display:block;height:5px;border-radius:99px;background:var(--p-line);margin-top:6px;overflow:hidden}.embar i{display:block;height:100%;border-radius:99px;background:var(--c-in)}.embar.p i{background:#7c4ddb}
+.prc{background:linear-gradient(170deg,color-mix(in srgb,#7c4ddb 6%,var(--p-card)),var(--p-card) 55%)}
+.prtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.prtags i{font:700 11px/1.6 Manrope,sans-serif;font-style:normal;padding:0 7px;border-radius:99px;background:var(--lil);color:var(--p-2)}
+.prtags i.mg{background:#dcf5e5;color:#0b7a3b}.prtags i.lw{background:#fff1cf;color:#8a5d00}
+.dk .prtags i.mg{background:#173a26;color:#8fe3b0}.dk .prtags i.lw{background:#3a2f12;color:#ffd98a}
+.emnote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 0;padding:14px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,#2f4c86 10%,var(--p-card)),var(--p-card) 65%);border:1px solid var(--p-line)}
+#emNoteI{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#1d2a4a,#3f67b0)}#emNoteI svg,#emNoteI .lxi{width:20px;height:20px}
+.emnote p{margin:0;font-size:13px;color:var(--p-2);line-height:1.45}.emnote p b{display:block;color:var(--p-ink);font-size:14px}
 </style>
 </head>
 <body>
@@ -1531,7 +1564,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 
 <main id="empresa" class="page" hidden>
  <div class="wrap emp" data-et="resumo">
-  <div class="ptop"><h1 class="ptitle"><span id="empName">Empresa</span><small id="empSub">Sua empresa num lugar só</small></h1><button type="button" id="empSale">Registrar venda</button></div>
+  <div class="ptop emtop"><span class="emlogo" id="empLogo" aria-hidden="true"></span><h1 class="ptitle"><span id="empName">Empresa</span><small id="empSub">Sua empresa num lugar só</small></h1><button type="button" id="empSale"><span class="asplus" aria-hidden="true">+</span>Venda</button></div>
   <section class="emhero" id="emHero"></section>
   <div class="etabs" id="eTabs" role="tablist"><button type="button" role="tab" data-et="resumo">Resumo</button><button type="button" role="tab" data-et="equipe">Equipe<em id="etN1"></em></button><button type="button" role="tab" data-et="clientes">Clientes<em id="etN2"></em></button><button type="button" role="tab" data-et="fornec">Fornecedores<em id="etN3"></em></button><button type="button" role="tab" data-et="produtos">Produtos<em id="etN4"></em></button></div>
   <div data-ep="resumo">
@@ -1545,7 +1578,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
   <div data-ep="clientes" hidden><div class="emsum" id="clSum"></div><div id="clRecv"></div><div id="clList"></div></div>
   <div data-ep="fornec" hidden><div class="emsum" id="spSum"></div><div id="spPay"></div><div id="spList"></div></div>
   <div data-ep="produtos" hidden><div class="emsum" id="prSum"></div><div id="prList" class="prgrid"></div></div>
-  <p class="note emnote">Também dá pra falar: “cadastrar funcionária Maria”, “novo cliente Padaria Central”, “nova cobrança”.</p>
+  <div class="emnote"><span id="emNoteI" aria-hidden="true"></span><p><b>Também dá pra falar</b>“cadastrar funcionária Maria”, “novo cliente Padaria Central”, “nova cobrança”.</p></div>
  </div>
 </main>
 
@@ -4086,14 +4119,16 @@ function paintETabs(){$("empresa").querySelector(".emp").dataset.et=eTab;for(con
 $("eTabs").addEventListener("click",e=>{const b=e.target.closest("[data-et]");if(!b)return;eTab=b.dataset.et;buzz(6);history.replaceState(null,"","#empresa"+(eTab=="resumo"?"":"/"+eTab));paintETabs();b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})});
 const addCard=(k,t,d)=>`<button type="button" class="emadd" data-new="${k}">${LaxIcons.svg("plus")}<span><b>${t}</b><small>${d}</small></span></button>`;
 const rowBtn=(cls,attr,txt)=>`<button type="button" class="emgo ${cls}" ${attr}>${txt}</button>`;
+function SC(ic,c,l,v,f){return `<div class="emsc" style="--sc:${c}"><span class="emsi">${ic=="check"?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':LaxIcons.svg(ic)}</span><small>${esc(l)}</small><b>${v}</b>${f!=null?`<span class="emsp"><i style="width:${Math.round(f*100)}%"></i></span>`:""}</div>`}
 function renderEmpresa(){const ym=ymNow(),I=empItems(ym),fat=I.filter(x=>x.tipo=="receita").reduce((a,x)=>a+x.val,0),cus=I.filter(x=>x.tipo=="gasto").reduce((a,x)=>a+x.val,0),lucro=fat-cus,mg=fat?Math.round(lucro/fat*100):0;
  const pI=empItems(shiftM(ym,-1)),pf=pI.filter(x=>x.tipo=="receita").reduce((a,x)=>a+x.val,0);
  const R=openRecv(),P=openPay(),aR=R.reduce((a,r)=>a+(+r.val),0),aP=P.reduce((a,r)=>a+(+r.val),0),folha=BZ.team.reduce((a,m)=>a+(+m.val||0),0);
- $("empName").textContent=prof.bizName||"Empresa";$("empSub").textContent=cap(MES[+ym.slice(5)-1])+(mei().on?" · MEI":"")+" · "+BZ.team.length+(BZ.team.length==1?" pessoa na equipe":" pessoas na equipe");
+ $("empName").textContent=prof.bizName||"Empresa";$("empSub").textContent=cap(MES[+ym.slice(5)-1])+(mei().on?" · MEI":"")+(BZ.team.length?" · "+BZ.team.length+" na equipe":"");
  const mx=Math.max(fat,cus,1);
- $("emHero").innerHTML=`<div class="emh-t"><small>${lucro>=0?"Lucro do mês":"Prejuízo do mês"}</small><b>${brl(Math.abs(lucro))}</b><span>${fat?"Margem de "+mg+"%":"Sem vendas anotadas ainda"}${pf&&fat?" · faturamento "+(fat>=pf?"▲ ":"▼ ")+Math.abs(Math.round((fat/pf-1)*100))+"% vs mês passado":""}</span></div>
+ const RC=2*Math.PI*26,mgc=Math.max(0,Math.min(100,mg));
+ $("emHero").innerHTML=`${fat?`<div class="emring" title="Margem"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle class="v${lucro<0?" neg":""}" cx="32" cy="32" r="26" stroke-dasharray="${(RC*mgc/100).toFixed(1)} ${RC.toFixed(1)}"/></svg><span><b>${mg}%</b><small>margem</small></span></div>`:""}<div class="emh-t"><small>${lucro>=0?"Lucro do mês":"Prejuízo do mês"}</small><b>${brl(Math.abs(lucro))}</b><span>${!fat?"Sem vendas anotadas ainda":pf?`<em class="emtr ${fat>=pf?"up":"dn"}">${fat>=pf?"▲":"▼"} ${Math.abs(Math.round((fat/pf-1)*100))}%</em> faturamento vs mês passado`:"Primeiro mês com vendas"}</span></div>
   <div class="emh-bars"><div><span>Faturamento</span><i style="width:${(fat/mx*100).toFixed(1)}%"></i><b>${brl(fat)}</b></div><div class="c"><span>Custos</span><i style="width:${(cus/mx*100).toFixed(1)}%"></i><b>${brl(cus)}</b></div></div>
-  <div class="emh-k"><button type="button" data-go="clientes"><small>A receber</small><b>${brl(aR)}</b></button><button type="button" data-go="fornec"><small>A pagar</small><b>${brl(aP)}</b></button><button type="button" data-go="equipe"><small>Folha</small><b>${brl(folha)}</b></button></div>`;
+  <div class="emh-k"><button type="button" data-go="clientes"><small><i style="--k:#3fd68a"></i>A receber</small><b>${brl(aR)}</b></button><button type="button" data-go="fornec"><small><i style="--k:#ffb36b"></i>A pagar</small><b>${brl(aP)}</b></button><button type="button" data-go="equipe"><small><i style="--k:#9ec2ff"></i>Folha</small><b>${brl(folha)}</b></button></div>`;
  /* atenção */
  const A=[],d0=dNow();
  for(const r of R)if(!r.due||dueSt(r.due)||Math.round((new Date(r.due+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5)<=7)A.push({o:r.due||"9",h:`<div class="emr ${dueSt(r.due)}">${avatar(cliName(r.cli)||r.desc)}<span class="emt"><b>${esc(cliName(r.cli)||r.desc)}</b><small>${cliName(r.cli)?esc(r.desc)+" · ":""}${dueTxt(r.due)}</small></span><span class="emv in">${brl(+r.val)}</span>${rowBtn("ok",`data-recv="${r.id}"`,"Recebi")}</div>`});
@@ -4108,30 +4143,30 @@ function renderEmpresa(){const ym=ymNow(),I=empItems(ym),fat=I.filter(x=>x.tipo=
  const from=shiftM(ym,-2),RI=items.filter(x=>contaOf(x)=="empresa"&&x.tipo=="receita"&&x.data.slice(0,7)>=from),bc={},bp={};
  for(const x of RI){if(x.cli)bc[x.cli]=(bc[x.cli]||0)+x.val;if(x.prod)(bp[x.prod]=bp[x.prod]||{v:0,q:0}),bp[x.prod].v+=x.val,bp[x.prod].q+=x.qty||1}
  const TC=Object.entries(bc).filter(([k])=>cliName(k)).sort((a,b)=>b[1]-a[1]).slice(0,3),TP=Object.entries(bp).filter(([k])=>BZ.prod.some(p=>p.id==k)).sort((a,b)=>b[1].v-a[1].v).slice(0,3);
- $("emTop").innerHTML=(TC.length?`<div class="lph"><h2>Melhores clientes</h2><span>3 meses</span></div><div class="emlist">${TC.map(([k,v],i)=>`<div class="emr">${avatar(cliName(k))}<span class="emt"><b>${esc(cliName(k))}</b><small>${i==0?"Quem mais comprou":"Cliente fiel"}</small></span><span class="emv in">${brl(v)}</span></div>`).join("")}</div>`:"")
-  +(TP.length?`<div class="lph"><h2>Mais vendidos</h2><span>3 meses</span></div><div class="emlist">${TP.map(([k,o])=>{const p=BZ.prod.find(x=>x.id==k);return `<div class="emr"><span class="emav ic" style="--av:#7c4ddb">${LaxIcons.svg(p.kind=="Serviço"?"briefcase":"tag")}</span><span class="emt"><b>${esc(p.name)}</b><small>${o.q} ${p.kind=="Serviço"?(o.q>1?"atendimentos":"atendimento"):(o.q>1?"vendidos":"vendido")}</small></span><span class="emv in">${brl(o.v)}</span></div>`}).join("")}</div>`:"");
+ $("emTop").innerHTML=(TC.length?`<div class="lph"><h2>Melhores clientes</h2><span>3 meses</span></div><div class="emlist">${TC.map(([k,v],i)=>`<div class="emr emrk"><em class="rk r${i}">${i+1}º</em>${avatar(cliName(k))}<span class="emt"><b>${esc(cliName(k))}</b><small>${i==0?"Quem mais comprou":"Cliente fiel"}</small><span class="embar"><i style="width:${(v/TC[0][1]*100).toFixed(0)}%"></i></span></span><span class="emv in">${brl(v)}</span></div>`).join("")}</div>`:"")
+  +(TP.length?`<div class="lph"><h2>Mais vendidos</h2><span>3 meses</span></div><div class="emlist">${TP.map(([k,o],i)=>{const p=BZ.prod.find(x=>x.id==k);return `<div class="emr emrk"><em class="rk r${i}">${i+1}º</em><span class="emav ic" style="--av:#7c4ddb">${LaxIcons.svg(p.kind=="Serviço"?"briefcase":"tag")}</span><span class="emt"><b>${esc(p.name)}</b><small>${o.q} ${p.kind=="Serviço"?(o.q>1?"atendimentos":"atendimento"):(o.q>1?"vendidos":"vendido")}</small><span class="embar p"><i style="width:${(o.v/TP[0][1].v*100).toFixed(0)}%"></i></span></span><span class="emv in">${brl(o.v)}</span></div>`}).join("")}</div>`:"");
  /* equipe */
  const pagos=BZ.team.filter(m=>teamPaid(m,ym)).length;
- $("eqSum").innerHTML=`<div><small>Folha por mês</small><b>${brl(folha)}</b></div><div><small>Pagos em ${MES[+ym.slice(5)-1]}</small><b>${pagos} de ${BZ.team.length}</b></div>`;
+ $("eqSum").innerHTML=SC("people","#2f6fe0","Folha por mês",brl(folha))+SC("check","#0c9e57","Pagos em "+MES[+ym.slice(5)-1],pagos+" de "+BZ.team.length,BZ.team.length?pagos/BZ.team.length:0);
  $("eqList").innerHTML=BZ.team.slice().sort((a,b)=>(+a.day||5)-(+b.day||5)).map(m=>{const pd=teamPaid(m,ym);return `<div class="emr${pd?" done":""}"><button type="button" class="emmain" data-edit="team:${m.id}">${avatar(m.name)}<span class="emt"><b class="emnm"><span>${esc(m.name)}</span><i class="ctag">${esc(m.tipo||"CLT")}</i></b><small>${esc(m.role||"Sem função")} · paga dia ${m.day||5}</small></span><span class="emv">${brl(+m.val)}</span></button>${pd?`<span class="empaid">${ICO.ok}Pago</span>`:rowBtn("",`data-payt="${m.id}"`,"Pagar")}</div>`}).join("")+addCard("team","Cadastrar colaborador","Funcionário, PJ, freelancer ou estagiário");
  /* clientes */
  const recM=I.filter(x=>x.tipo=="receita").reduce((a,x)=>a+x.val,0);
- $("clSum").innerHTML=`<div><small>A receber</small><b>${brl(aR)}</b></div><div><small>Recebido em ${MES[+ym.slice(5)-1]}</small><b>${brl(recM)}</b></div>`;
+ $("clSum").innerHTML=SC("in","#0f8a9e","A receber",brl(aR))+SC("coins","#0c9e57","Recebido em "+MES[+ym.slice(5)-1],brl(recM),aR+recM?recM/(aR+recM):0);
  $("clRecv").innerHTML=`<div class="lph"><h2>Cobranças em aberto</h2><button type="button" class="emlink" data-new="recv">+ Nova cobrança</button></div><div class="emlist">${R.length?R.slice().sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:1).map(r=>{const c=BZ.cli.find(x=>x.id==r.cli),wa=c&&c.phone?waLink(c.phone,`Olá, ${c.name}! Passando para lembrar do pagamento de ${brl(+r.val)} referente a ${r.desc}${r.due?", com vencimento em "+new Date(r.due+"T12:00:00").toLocaleDateString("pt-BR"):""}. Obrigado!`):"";
    return `<div class="emr ${dueSt(r.due)}"><button type="button" class="emmain" data-edit="recv:${r.id}">${avatar(c?c.name:r.desc)}<span class="emt"><b>${esc(c?c.name:r.desc)}</b><small>${c?esc(r.desc)+" · ":""}${dueTxt(r.due)}</small></span><span class="emv in">${brl(+r.val)}</span></button>${wa?`<a class="emwa" href="${wa}" target="_blank" rel="noopener" aria-label="Cobrar no WhatsApp">${LaxIcons.svg("phone")}</a>`:""}${rowBtn("ok",`data-recv="${r.id}"`,"Recebi")}</div>`}).join(""):`<p class="emempty">Nenhuma cobrança em aberto.</p>`}</div>`
   +`<div class="lph"><h2>Clientes</h2><span>${BZ.cli.length||""}</span></div><div class="emlist">${BZ.cli.map(c=>{const tot=RI.filter(x=>x.cli==c.id).reduce((a,x)=>a+x.val,0),ab=R.filter(r=>r.cli==c.id).reduce((a,r)=>a+(+r.val),0);
    return `<div class="emr"><button type="button" class="emmain" data-edit="cli:${c.id}">${avatar(c.name)}<span class="emt"><b>${esc(c.name)}</b><small>${tot?"Pagou "+brl(tot)+" em 3 meses":"Ainda sem pagamentos"}${ab?" · deve "+brl(ab):""}</small></span></button>${rowBtn("q",`data-new="recv" data-cli="${c.id}"`,"Cobrar")}</div>`}).join("")}${addCard("cli","Cadastrar cliente","Nome e WhatsApp pra cobrar com um toque")}</div>`;
  /* fornecedores */
  const pagoF=I.filter(x=>x.tipo=="gasto"&&x.sup).reduce((a,x)=>a+x.val,0);
- $("spSum").innerHTML=`<div><small>A pagar</small><b>${brl(aP)}</b></div><div><small>Pago a fornecedores em ${MES[+ym.slice(5)-1]}</small><b>${brl(pagoF)}</b></div>`;
+ $("spSum").innerHTML=SC("receipt","#d9822b","A pagar",brl(aP))+SC("truck","#6b5a4a","Pago em "+MES[+ym.slice(5)-1],brl(pagoF));
  $("spPay").innerHTML=`<div class="lph"><h2>Contas a pagar</h2><button type="button" class="emlink" data-new="pay">+ Nova conta</button></div><div class="emlist">${P.length?P.slice().sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:1).map(r=>`<div class="emr ${dueSt(r.due)}"><button type="button" class="emmain" data-edit="pay:${r.id}"><span class="emav ic" style="--av:#d9822b">${LaxIcons.svg("receipt")}</span><span class="emt"><b>${esc(supName(r.sup)||r.desc)}</b><small>${supName(r.sup)?esc(r.desc)+" · ":""}${dueTxt(r.due)}</small></span><span class="emv">${brl(+r.val)}</span></button>${rowBtn("",`data-pay="${r.id}"`,"Paguei")}</div>`).join(""):`<p class="emempty">Nenhuma conta em aberto.</p>`}</div>`
   +`<div class="lph"><h2>Fornecedores</h2><span>${BZ.sup.length||""}</span></div><div class="emlist">${BZ.sup.map(s=>{const t=items.filter(x=>x.sup==s.id&&x.data.slice(0,7)>=from).reduce((a,x)=>a+x.val,0);
    return `<div class="emr"><button type="button" class="emmain" data-edit="sup:${s.id}">${avatar(s.name)}<span class="emt"><b>${esc(s.name)}</b><small>${esc(s.sub||"Fornecedores & Estoque")}${t?" · "+brl(t)+" em 3 meses":""}</small></span></button>${rowBtn("q",`data-new="pay" data-sup="${s.id}"`,"Conta")}</div>`}).join("")}${addCard("sup","Cadastrar fornecedor","De quem você compra mercadoria ou serviço")}</div>`;
  /* produtos */
  const vend=I.filter(x=>x.tipo=="receita"&&x.prod);
- $("prSum").innerHTML=`<div><small>Vendas de produtos em ${MES[+ym.slice(5)-1]}</small><b>${brl(vend.reduce((a,x)=>a+x.val,0))}</b></div><div><small>Itens vendidos</small><b>${vend.reduce((a,x)=>a+(x.qty||1),0)}</b></div>`;
+ $("prSum").innerHTML=SC("cart","#7c4ddb","Vendas em "+MES[+ym.slice(5)-1],brl(vend.reduce((a,x)=>a+x.val,0)))+SC("box","#e0508f","Itens vendidos",vend.reduce((a,x)=>a+(x.qty||1),0));
  $("prList").innerHTML=BZ.prod.map(p=>{const mg=p.cost&&p.price?Math.round((p.price-p.cost)/p.price*100):null,low=p.kind!="Serviço"&&p.stock!==""&&p.stock!=null&&p.stock<=3;
-  return `<div class="prc${low?" low":""}"><button type="button" class="emmain" data-edit="prod:${p.id}"><span class="emav ic" style="--av:${p.kind=="Serviço"?"#0f8a9e":"#7c4ddb"}">${LaxIcons.svg(p.kind=="Serviço"?"briefcase":"tag")}</span><b>${esc(p.name)}</b><span class="prp">${brl(+p.price)}</span><small>${mg!=null?"Margem "+mg+"%":p.kind||"Produto"}${p.kind!="Serviço"&&p.stock!==""&&p.stock!=null?" · "+p.stock+" em estoque":""}</small></button><button type="button" class="emgo ok" data-new="sale" data-prod="${p.id}">Vender</button></div>`}).join("")+addCard("prod","Cadastrar produto","Ou serviço, com preço e custo");
+  return `<div class="prc${low?" low":""}"><button type="button" class="emmain" data-edit="prod:${p.id}"><span class="emav ic" style="--av:${p.kind=="Serviço"?"#0f8a9e":"#7c4ddb"}">${LaxIcons.svg(p.kind=="Serviço"?"briefcase":"tag")}</span><b>${esc(p.name)}</b><span class="prp">${brl(+p.price)}</span><span class="prtags">${mg!=null?`<i class="mg">margem ${mg}%</i>`:`<i>${esc(p.kind||"Produto")}</i>`}${p.kind!="Serviço"&&p.stock!==""&&p.stock!=null?`<i class="${low?"lw":"st"}">${p.stock} em estoque</i>`:""}</span></button><button type="button" class="emgo ok" data-new="sale" data-prod="${p.id}">Vender</button></div>`}).join("")+addCard("prod","Cadastrar produto","Ou serviço, com preço e custo");
  paintETabs()}
 $("empresa").addEventListener("click",e=>{const t=e.target;let b;
  if(b=t.closest("[data-go]"))return(eTab=b.dataset.go,history.replaceState(null,"","#empresa/"+eTab),paintETabs(),scrollTo({top:$("eTabs").offsetTop-10,behavior:"smooth"}));
@@ -4141,7 +4176,7 @@ $("empresa").addEventListener("click",e=>{const t=e.target;let b;
  if(b=t.closest("[data-edit]")){const [k,id]=b.dataset.edit.split(":"),o=BZ[BK[k].list].find(x=>x.id==id);if(o)openBiz(k,o);return}
  if(b=t.closest("[data-new]")){const k=b.dataset.new;buzz(8);if(k=="pdf"){nav("#extrato");setTimeout(()=>$("repBtn").click(),300);return}
   openBiz(k,null,b.dataset.cli?{cli:b.dataset.cli}:b.dataset.sup?{sup:b.dataset.sup}:b.dataset.prod?{prod:b.dataset.prod}:null)}});
-$("empSale").addEventListener("click",()=>openBiz("sale"));
+$("empSale").addEventListener("click",()=>openBiz("sale"));$("empLogo").innerHTML=LaxIcons.svg("briefcase");$("emNoteI").innerHTML=LaxIcons.svg("mic");
 {const I={resumo:"chart",equipe:"people",clientes:"person",fornec:"truck",produtos:"tag"};for(const b of $("eTabs").children)b.insertAdjacentHTML("afterbegin",LaxIcons.svg(I[b.dataset.et]))}
 /* voz: "cadastrar funcionária Maria", "novo cliente Padaria Central", "nova cobrança" */
 function bizVoice(v){const n=norm(v);
