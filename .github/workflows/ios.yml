@@ -31,6 +31,8 @@ jobs:
   ios:
     runs-on: macos-26
     timeout-minutes: 60
+    # os secrets podem estar no repositório ou no ambiente "Secrets" (Settings › Environments)
+    environment: Secrets
     steps:
       - uses: actions/checkout@v5
 
@@ -71,7 +73,7 @@ jobs:
           # diz qual secret falta (só o nome, nunca o valor)
           miss=""; [ -z "$KEY_ID" ] && miss="$miss APPSTORE_KEY_ID"; [ -z "$ISSUER" ] && miss="$miss APPSTORE_ISSUER_ID"
           [ -z "$P8" ] && miss="$miss APPSTORE_KEY_P8"; [ -z "$TEAM" ] && miss="$miss APPLE_TEAM_ID"
-          if [ -n "$miss" ]; then echo "::error::Faltam estes secrets do repositório (Settings > Secrets and variables > Actions > Repository secrets):$miss"; exit 1; fi
+          if [ -n "$miss" ]; then echo "::error::Faltam estes secrets (Settings > Secrets and variables > Actions > Repository secrets, ou no ambiente Secrets):$miss"; exit 1; fi
           case "$P8" in *"BEGIN PRIVATE KEY"*"END PRIVATE KEY"*) ;; *) echo "::error::APPSTORE_KEY_P8 precisa do texto inteiro do arquivo .p8, com as linhas BEGIN e END"; exit 1;; esac
           echo "Secrets encontrados."
           mkdir -p "$RUNNER_TEMP/asc"
