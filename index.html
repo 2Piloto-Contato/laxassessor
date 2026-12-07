@@ -910,6 +910,46 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .splitbox input[type=range]{min-height:0;padding:0;border:0;background:none;accent-color:var(--p-acc)}
 .splitrow{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:6px}
 .splitrow b{display:block;font-size:17px}
+/* ajustes */
+.shero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:18px;border-radius:22px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 14px 30px -16px var(--h1);margin:4px 0 22px;position:relative;overflow:hidden}
+.shero::after{content:"";position:absolute;right:-50px;top:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.shero[hidden]{display:none}.shero .shi{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.shero .shi .lxi,.shero .shi svg{width:30px;height:30px;color:#fff}
+.shero h1{font:800 24px/1.15 Manrope,sans-serif;margin:0;letter-spacing:-.01em}.shero p{margin:3px 0 0;font:600 13.5px/1.35 Manrope,sans-serif;opacity:.92}
+.shero em{display:inline-block;font:700 12px Manrope,sans-serif;font-style:normal;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;margin:8px 6px 0 0}
+.set section{border-bottom:0;padding:0 0 6px;margin-bottom:18px}
+.set h2{margin:0 4px 8px}.set h3.sub{font:700 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--p-3);margin:18px 4px 8px}
+.scard{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:2px 14px;margin:0 0 12px;box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
+.scard>*{margin:0!important;padding:12px 0!important}.set .scard>*+*:not([hidden]){border-top:1px solid var(--p-line)}
+.scard>#pMeiBox{padding:0!important}.scard>#pMeiBox>*{padding:12px 0}.scard>#pMeiBox>*+*{border-top:1px solid var(--p-line)}
+.scard>.aibar{padding:0!important;border:0!important;margin:0 0 10px!important}
+.set label.sw,.set label.pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border:0}
+.set label.sw>span:not(.si),.set label.pick>span:not(.si){font:700 15px/1.25 Manrope,sans-serif}.set .sw small,.set .pick small{font-size:12.5px;font-weight:500;line-height:1.35;margin-top:2px}
+.set .si{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--lil);color:var(--lx3,var(--p-acc));flex:none}
+.set .si svg,.set .si .lxi{width:20px;height:20px}.dk .set .si{background:rgba(255,255,255,.08);color:var(--lx2,#2fbf71)}
+.set label.pick select{max-width:42vw}
+.set label.field{font-size:13px;color:var(--p-3)}
+.thpick,.fspick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.page .thpick button,.page .fspick button{display:grid;justify-items:center;gap:3px;background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line);border-radius:18px;padding:10px 6px 12px;min-height:0;font-weight:700;text-align:center;transition:transform .15s,box-shadow .2s;white-space:normal}
+.page .thpick button:active,.page .fspick button:active{transform:scale(.97)}
+.page .thpick button[aria-pressed=true],.page .fspick button[aria-pressed=true]{border-color:var(--p-acc);box-shadow:inset 0 0 0 1.5px var(--p-acc),0 10px 22px -16px var(--p-acc)}
+.thpick b,.fspick b{font:800 13.5px Manrope,sans-serif}.thpick small{font:600 11px/1.2 Manrope,sans-serif;color:var(--p-3)}
+.thm{width:100%;max-width:92px;aspect-ratio:1.25;border-radius:12px;display:grid;grid-template-rows:auto 1fr;gap:5px;padding:8px;box-sizing:border-box;margin-bottom:4px;border:1px solid rgba(127,127,127,.2)}
+.thm span{display:block;border-radius:6px}.thm span:first-child{height:7px;width:60%;border-radius:4px}
+.thm.light{background:#f4f3ef}.thm.light span{background:#fff;box-shadow:0 0 0 1px #e3e1da}.thm.light span:first-child{background:#1c1d1f;box-shadow:none}
+.thm.dark{background:#111314}.thm.dark span{background:#24282a}.thm.dark span:first-child{background:#e9eaea}
+.thm.auto{background:linear-gradient(115deg,#f4f3ef 50%,#111314 50%)}.thm.auto span{background:linear-gradient(115deg,#fff 50%,#24282a 50%)}.thm.auto span:first-child{background:#2fbf71}
+.fspick i{font-weight:800;font-family:Manrope,sans-serif;font-style:normal;line-height:1;height:34px;display:grid;place-items:center;color:var(--p-ink)}
+.set .opt{border-radius:16px;padding:12px 14px;background:var(--p-card);border-color:var(--p-line)}
+.set .opt>input{order:9;margin-left:2px}.set .opt>button{order:8}
+.set .bk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;border-radius:18px;padding:14px;box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
+.set .bk>.si{grid-row:1/9}.set .bk>*:not(.si){grid-column:2}
+.set .bk p b{display:block;font:800 15.5px Manrope,sans-serif;color:var(--p-ink);margin-bottom:3px}.set .bk>p:first-of-type{margin:0;color:var(--p-2);font-size:13.5px;line-height:1.45}
+.set .bkpin{display:block;padding:12px 14px}.set .bkpin label.sw{padding:0}
+.set .about{flex-direction:column;text-align:center;gap:8px;background:var(--p-card);border:1px solid var(--p-line);border-radius:20px;padding:20px 16px}
+.set .about img{width:76px;height:76px;border-radius:22px;box-shadow:0 12px 24px -12px rgba(0,0,0,.45)}
+.set .links{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:0 14px;gap:0}
+.set .links a{display:flex;justify-content:space-between;align-items:center}.set .links a::after{content:"›";font-size:20px;color:var(--p-3)}.set .links a:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -1232,7 +1272,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <main id="ajustes" class="page" hidden>
  <div class="wrap set">
   <button type="button" class="backbtn" id="setBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mais</button>
-  <div class="ptop"><h1 class="ptitle" id="setTitle">Ajustes</h1></div>
+  <div class="ptop" id="setTop"><h1 class="ptitle" id="setTitle">Ajustes</h1></div>
+  <div class="shero" id="setHero" hidden></div>
   <section data-g="perfil">
    <h2>Você</h2>
    <label class="field">Como o Lax te chama<input id="pName" autocomplete="given-name" placeholder="Seu nome"></label>
@@ -1248,22 +1289,22 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section data-g="visual">
    <h2>Aparência</h2>
-   <div class="seg" id="pTheme" style="width:fit-content"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
-   <label class="sw" style="margin-top:8px"><span>Lax de noite no modo escuro<small>Quando o app está escuro, o Lax vai para o cenário Noite</small></span><input type="checkbox" id="pNight"></label>
+   <div class="thpick" id="pTheme" role="group" aria-label="Tema"><button type="button" data-th="auto"><i class="thm auto"><span></span><span></span></i><b>Automático</b><small>Segue o celular</small></button><button type="button" data-th="light"><i class="thm light"><span></span><span></span></i><b>Claro</b><small>Fundo claro</small></button><button type="button" data-th="dark"><i class="thm dark"><span></span><span></span></i><b>Escuro</b><small>Descansa a vista</small></button></div>
+   <label class="sw"><span>Lax de noite no modo escuro<small>Quando o app está escuro, o Lax vai para o cenário Noite</small></span><input type="checkbox" id="pNight"></label>
    <label class="sw"><span>Lax em 3D<small>O Lax de gelatina, que dá pra puxar. Se o celular travar ou esquentar, desligue e ele vira desenho.</small></span><input type="checkbox" id="pLax3d"></label>
-   <p class="note" style="margin:14px 0 6px">Tamanho do texto</p>
-   <div class="seg" id="pFs" style="width:fit-content"><button type="button" data-fs="1">Normal</button><button type="button" data-fs="1.12">Grande</button><button type="button" data-fs="1.25">Maior</button></div>
-   <label class="sw" style="margin-top:8px"><span>Contraste alto<small>Textos mais escuros e linhas mais marcadas, para ler melhor no sol ou com a vista cansada</small></span><input type="checkbox" id="pHc"></label>
+   <h3 class="sub">Tamanho do texto</h3>
+   <div class="fspick" id="pFs" role="group" aria-label="Tamanho do texto"><button type="button" data-fs="1"><i style="font-size:17px">Aa</i><b>Normal</b></button><button type="button" data-fs="1.12"><i style="font-size:22px">Aa</i><b>Grande</b></button><button type="button" data-fs="1.25"><i style="font-size:27px">Aa</i><b>Maior</b></button></div>
+   <label class="sw"><span>Contraste alto<small>Textos mais escuros e linhas mais marcadas, para ler melhor no sol ou com a vista cansada</small></span><input type="checkbox" id="pHc"></label>
    <label class="sw"><span>Vibrar ao anotar<small>Um toque leve no celular quando o Lax salva ou você ganha uma conquista</small></span><input type="checkbox" id="pHap"></label>
   </section>
   <section data-g="visual">
    <h2>O Lax</h2>
    <div class="colors" id="colors" role="group" aria-label="Cor do Lax"></div>
    <p class="colors-name" id="colorName"></p>
-   <h2 style="margin-top:22px">Cenário</h2>
+   <h2>Cenário</h2>
    <div class="scenes" id="scenes"></div>
    <p class="colors-name" id="sceneName"></p>
-   <h2 style="margin-top:22px">Ícone do app</h2>
+   <h2>Ícone do app</h2>
    <div class="scenes appicons" id="appIcons"></div>
    <p class="colors-name" id="iconName"></p>
   </section>
@@ -1274,7 +1315,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <label class="opt"><input type="radio" name="voice" value="tranquila"><span><b>Tranquila</b><small>Calma, pausada, sem pressa</small></span><button type="button" data-try="tranquila">Ouvir</button></label>
     <label class="opt"><input type="radio" name="voice" value="off"><span><b>Sem voz</b><small>O Lax só escreve no balão</small></span></label>
    </div>
-   <label class="sw" style="margin-top:8px"><span>Voz de IA, mais humana<small id="aiInfo">Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.</small></span><input type="checkbox" id="optAI"></label>
+   <label class="sw"><span>Voz de IA, mais humana<small id="aiInfo">Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.</small></span><input type="checkbox" id="optAI"></label>
    <div class="aibar" id="aiBar" hidden><i></i></div>
    <label class="pick" id="pickWrap"><span>Voz do aparelho<small>As marcadas com ★ são as mais humanas</small></span><select id="pickVoice"></select></label>
    <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
@@ -1310,19 +1351,19 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section data-g="dados">
    <h2>Dados</h2>
-   <div class="bk">
+   <div class="bk" data-ic="download">
     <p><b>Backup</b>Salve um arquivo com tudo (lançamentos, metas, contas fixas, limites e ajustes) e guarde no Drive, no e-mail ou no WhatsApp. Se trocar de celular, é só restaurar.</p>
     <p class="note" id="bkInfo"></p>
     <div class="foot" style="margin-top:8px"><button id="bkSave">Salvar backup</button><button class="q" id="bkLoad">Restaurar backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
    </div>
-   <div class="bk" id="syncBox">
+   <div class="bk" id="syncBox" data-ic="sync">
     <p><b>Sincronizar entre aparelhos</b>Use o mesmo código no celular e no computador (ou num celular novo) e os lançamentos aparecem nos dois. Tudo vai criptografado: nem o servidor consegue ler.</p>
     <p class="note" id="syncInfo"></p>
     <p class="synccode" id="syncCode" hidden></p>
     <div class="foot" style="margin-top:8px" id="syncBtns"></div>
    </div>
-   <div class="bk">
-    <label class="sw" style="border:0;padding:0"><span><b style="display:block;color:var(--p-ink);font-size:15px">Bloquear com PIN</b><small>Pede um PIN de 4 a 6 números ao abrir o app e quando você volta depois de 1 minuto fora</small></span><input type="checkbox" id="pinOn"></label>
+   <div class="bk bkpin">
+    <label class="sw"><span>Bloquear com PIN<small>Pede um PIN de 4 a 6 números ao abrir o app e quando você volta depois de 1 minuto fora</small></span><input type="checkbox" id="pinOn"></label>
    </div>
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
    <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
@@ -3580,6 +3621,26 @@ function setGroup(g){const ok=!!(g&&SETN[g]),S=[...$("ajustes").querySelectorAll
  $("setTitle").textContent=ok?SETN[g]:"Ajustes";
  for(const x of S){const h=x.querySelector("h2");if(h)h.hidden=ok&&(S.filter(y=>y.dataset.g==g).length==1||norm(h.textContent)==norm(SETN[g]))}}
 $("setBack").addEventListener("click",()=>nav("#mais"));
+const SETC={perfil:["#3f7cf4","#6aa4ff"],visual:["#a052e8","#e07bd0"],voz:["#0c9e57","#3fc9b0"],lembrete:["#f08a24","#f6b545"],dados:["#1f8a8a","#3bb7a6"],ia:["#3949ab","#7b6cf0"],melhorar:["#e0457b","#f58aa0"],sobre:["#2b3440","#59677a"]};
+function setStat(g){try{
+ if(g=="perfil")return prof.name?["Olá, "+esc(prof.name),prof.biz?"Pessoal + empresa":"Só pessoal"]:["Diga como o Lax te chama"];
+ if(g=="visual")return[{auto:"Tema automático",light:"Tema claro",dark:"Tema escuro"}[prof.theme||"auto"],esc($("colorName").textContent.split("·")[0].trim()||"")].filter(Boolean);
+ if(g=="voz"){const v=document.querySelector("input[name=voice]:checked");return[v?{natural:"Voz natural",tranquila:"Voz tranquila",off:"Sem voz"}[v.value]:"",$("optKeep").checked?"Conversa contínua":""].filter(Boolean)}
+ if(g=="lembrete"){const r=load("lax.remind",null);return[r?"Lembrete às "+r.time:"Nenhum lembrete ainda"]}
+ if(g=="dados")return[$("pinOn").checked?"PIN ligado":"Sem PIN","Tudo neste aparelho"];
+ if(g=="ia")return[$("srvUrl").value?"Servidor configurado":"Servidor desligado"];
+ if(g=="sobre")return[esc($("appVer").textContent||"")].filter(Boolean);
+}catch(e){}return[]}
+function paintSetHero(g){const o=SETS.find(x=>x.g==g),h=$("setHero");h.hidden=!o;$("setTop").hidden=!!o;if(!o)return;const [c1,c2]=SETC[g]||SETC.sobre;
+ h.style.setProperty("--h1",c1);h.style.setProperty("--h2",c2);
+ h.innerHTML=`<span class="shi">${LaxIcons.svg(o.ic)}</span><div><h1>${o.t}</h1><p>${o.d}</p>${setStat(g).map(t=>`<em>${t}</em>`).join("")}</div>`}
+{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",pickVoice:"wave"};
+ for(const l of $("ajustes").querySelectorAll("label.sw,label.pick")){const i=l.querySelector("input,select"),k=i&&IC[i.id];if(k)l.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(k)}</span>`)}
+ for(const b of $("ajustes").querySelectorAll(".bk[data-ic]"))b.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(b.dataset.ic)}</span>`);
+ for(const v of $("ajustes").querySelectorAll(".opt")){const x=v.querySelector("input").value;v.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(x=="off"?"minus":x=="tranquila"?"moon":"wave")}</span>`)}
+ const M=x=>x.matches("label.sw,label.pick,label.field,.two,#pMeiBox,.aibar");
+ for(const sec of $("ajustes").querySelectorAll("section[data-g]")){let run=null;
+  for(const el of [...sec.children]){if(M(el)){if(!run){run=document.createElement("div");run.className="scard";el.before(run)}run.append(el)}else run=null}}}
 {const el=$("pLax3d"),lt=+localStorage.getItem("lax.lite2")||0;el.checked=!localStorage.getItem("lax.no3d")&&!(Date.now()-lt<7*864e5&&!localStorage.getItem("lax.keep3d"));
  el.addEventListener("change",()=>{if(el.checked){localStorage.removeItem("lax.no3d");localStorage.removeItem("lax.lite2")}else localStorage.setItem("lax.no3d","1");
   toastMsg(el.checked?"Lax em 3D ligado. Abrindo de novo…":"Lax em desenho. Abrindo de novo…");setTimeout(()=>location.reload(),900)})}
@@ -3623,7 +3684,7 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  if(r=="comparar")renderComp();
  if(r=="mais")renderMais();
  if(r=="ajustes")setGroup(g);
- if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs()}}
+ if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
