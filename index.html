@@ -1308,6 +1308,23 @@ body.pinlk #chipL::after{content:" · toque para ver"}
 .revbox summary{font:700 14.5px Manrope,sans-serif;cursor:pointer;color:var(--p-2)}
 .revbox form{display:flex;gap:8px;margin:10px 0 6px}.revbox input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}
 .revbox small{color:var(--p-3);font-size:12px}
+
+/* previsão do fim do mês */
+.glance a.gfc b{white-space:nowrap}.glance a.gfc.up b{color:#0b8a46}.glance a.gfc.dn b{color:#d23a2e}
+body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.dn b{color:#ff9d92}
+.fccard{padding:16px!important}
+.fch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:10px}
+.fci{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#3f6ad8,#6aa4ff)}.fci svg,.fci .lxi{width:21px;height:21px}
+.fch h2{margin:0;font-size:16.5px}.fch p{margin:0;color:var(--p-3);font-size:12.5px;font-weight:600}
+.fch em{font-style:normal;display:grid;justify-items:end;font:700 12px Manrope,sans-serif;padding:6px 12px;border-radius:14px}
+.fch em b{font:800 18px Manrope,sans-serif}
+.fch em.up{background:#dcf5e5;color:#0b7a3b}.fch em.dn{background:#ffe1e1;color:#b42318}
+.dk .fch em.up{background:#173a26;color:#8fe3b0}.dk .fch em.dn{background:#3d1a1a;color:#ffaaa0}
+.fcr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--p-line);font-size:14px}
+.fcr span{min-width:0}.fcr small{display:block;color:var(--p-3);font-size:12px;font-weight:600}
+.fcr b{font:800 14.5px Manrope,sans-serif;white-space:nowrap}.fcr.in b{color:var(--c-in)}.fcr.out b{color:var(--p-2)}
+.fcr.tot{border-top:2px solid var(--p-ink);font-weight:800}.fcr.tot.up b{color:var(--c-in)}.fcr.tot.dn b{color:var(--c-bad)}
+.fcn{margin:8px 0 0;font-size:13px;color:var(--p-2)}
 </style>
 </head>
 <body>
@@ -1406,6 +1423,7 @@ body.pinlk #chipL::after{content:" · toque para ver"}
   </section>
   <section class="kpis" id="kpis" data-t="resumo"></section>
   <section class="meter" id="spend" data-t="resumo"></section>
+  <section class="card fccard" id="fcCard" data-t="resumo" hidden></section>
   <div class="feat2" id="featRow" data-t="resumo">
    <button type="button" class="feat fx" data-feat="contas"><span class="fi"></span><span class="ft"><b>Contas fixas</b><small id="fxTxt"></small></span><em id="fxNum"></em></button>
    <button type="button" class="feat fs" data-feat="assin"><span class="fi"></span><span class="ft"><b>Assinaturas</b><small id="fsTxt"></small></span><em id="fsNum"></em></button>
@@ -2204,6 +2222,8 @@ const gate=()=>{if(Sub.can())return true;Sub.wall();return false};
 function handle(v){
  v=v.trim();if(!v)return;
  if(!waiting&&!batch&&!review&&/^(quero |me )?(compar(ar|a|e)|comparativo)\b/.test(norm(v))){say("Abri o comparativo. Escolha os meses ou um período.",null,"happy");setTimeout(()=>nav("#comparar"),700);return}
+ if(!waiting&&!batch&&!review&&/(quanto (vai|vou|deve) (sobrar|ficar|ter|faltar)|previs[aã]o|(fim|final) do m[eê]s|(terminar|fechar|acabar) o m[eê]s|vai sobrar|vai faltar)/.test(norm(v)))return needPin(()=>{const F=forecast(curConta());
+  say(!F.ok?"Ainda não tenho lançamentos deste mês pra prever. Me conta seus gastos e entradas que eu calculo.":fcLine(F)+(F.fxOut?" Já contei "+brl(F.fxOut)+" de contas fixas que faltam.":"")+" Gastos do dia a dia: uns "+brl(F.perDay)+" por dia.",null,F.proj>=0?"happy":"worried",{listenAfter:true})});
  {const q=!waiting&&!batch&&!review&&intent(v);if(q&&q.kind!="setLimit")return converse(q)}
  if(!gate())return;
  if(batch&&Date.now()-batch.at>15*60e3)batch=null;
@@ -2459,13 +2479,26 @@ function flyVal(d,done){
 function countTo(el,from,to){const t0=performance.now(),D=600;
  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtBal(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else{el.textContent=fmtBal(to);fitNums()}};requestAnimationFrame(step)}
 /* resumo rápido: hoje, quanto dá por dia, próxima conta */
+/* previsão do fim do mês: saldo de hoje + entradas fixas que ainda vão cair − contas fixas que faltam pagar
+   − gastos do dia a dia no ritmo do mês (nos primeiros dias, usa a média dos 2 meses anteriores) */
+function forecast(cs){cs=[].concat(cs);const t=today(),mo=t.slice(0,7),d0=+t.slice(8),nd=daysIn(mo),left=nd-d0,inC=x=>cs.includes(contaOf(x));
+ const L=items.filter(x=>inC(x)&&x.data.slice(0,7)==mo),saldo=sumOf(L,"receita")-sumOf(L,"gasto");
+ const R=recs.filter(r=>cs.includes(r.conta||"pessoal")&&!paidItem(r,mo)&&!skipped(r,mo)&&dueIn(r,mo)>=d0);
+ const fxIn=R.filter(r=>r.tipo=="receita").reduce((a,r)=>a+(+r.val),0),fxOut=R.filter(r=>r.tipo!="receita").reduce((a,r)=>a+(+r.val),0);
+ const varOf=k=>items.filter(x=>inC(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);
+ let perDay=varOf(mo)/Math.max(d0,1),base="mes";
+ if(d0<7){const p1=shiftM(mo,-1),p2=shiftM(mo,-2),h=varOf(p1)+varOf(p2),dd=(varOf(p1)?daysIn(p1):0)+(varOf(p2)?daysIn(p2):0);if(dd){perDay=h/dd;base="hist"}}
+ const vr=perDay*left,proj=saldo+fxIn-fxOut-vr;
+ return{ok:L.length>0||R.length>0,saldo,fxIn,fxOut,perDay,vr,left,proj,base,nIn:R.filter(r=>r.tipo=="receita").length,nOut:R.filter(r=>r.tipo!="receita").length}}
+function fcLine(f){return f.proj>=0?"No ritmo de hoje, você termina o mês com uns "+brl(Math.round(f.proj))+" sobrando.":"No ritmo de hoje, o mês fecha uns "+brl(Math.round(-f.proj))+" no vermelho."}
 function paintGlance(){
  const g=$("glance");if(!g)return;const c=curConta(),t=today(),mo=t.slice(0,7);
  const L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo),hoje=L.filter(x=>x.data==t&&x.tipo=="gasto"),r=sumOf(L,"receita"),gs=sumOf(L,"gasto");
  const nd=daysIn(mo),d0=+t.slice(8),left=nd-d0+1,biz=c=="empresa";
  const cards=[];
  cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Hoje</small><b>${brl(sumOf(hoje,"gasto"))}</b><i>${hoje.length?hoje.length+" "+(biz?"custo":"gasto")+(hoje.length>1?"s":""):"nada ainda"}</i></a>`);
- if(r>0)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>${r-gs>=0?"Dá por dia":"Passou"}</small><b>${brl(Math.abs(r-gs)/(r-gs>=0?left:1))}</b><i>${r-gs>=0?"até o fim do mês":"do que entrou"}</i></a>`);
+ const F=forecast(c);
+ if(F.ok&&(r>0||F.fxIn>0))cards.push(`<a class="glass gfc ${F.proj>=0?"up":"dn"}" role="listitem" href="#extrato"><small>Fim do mês</small><b>${F.proj>=0?"+":"−"} ${brl(Math.abs(Math.round(F.proj))).replace(/,00$/,"")}</b><i>${F.proj>=0?"deve sobrar":"deve faltar"}</i></a>`);
  else if(gs>0)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Média por dia</small><b>${brl(gs/d0)}</b><i>neste mês</i></a>`);
  const k=ymNow(),nx=recs.filter(x=>(!prof.biz||x.conta==c)&&!paidItem(x,k)&&!skipped(x,k)&&dueIn(x,k)>=dNow()).sort((a,b)=>a.day-b.day)[0];
  if(nx)cards.push(`<a class="glass" role="listitem" href="#extrato"><small>Próxima conta</small><b>${esc(nx.desc.slice(0,14))}</b><i>${brl(nx.val)} · dia ${dueIn(nx,k)}</i></a>`);
@@ -2812,6 +2845,14 @@ function renderSheet(){
  $("repBtn").hidden=!prof.biz||sConta=="pessoal";meiCard();
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  $("mLabel").textContent=MES[+month.slice(5)-1]+" "+month.slice(0,4);
+ {const F=month==now?forecast(sConta=="todas"?["pessoal","empresa"]:sConta):null,fc=$("fcCard");fc.hidden=!F||!F.ok||F.left<1;
+  if(!fc.hidden){const row=(l,v,cl,sm)=>`<div class="fcr ${cl}"><span>${l}${sm?`<small>${sm}</small>`:""}</span><b>${v<0?"−":"+"} ${brl(Math.abs(v))}</b></div>`;
+   fc.innerHTML=`<div class="fch"><span class="fci">${LaxIcons.svg("calendar")}</span><div><h2>Previsão do fim do mês</h2><p>${F.left} ${F.left>1?"dias":"dia"} pela frente</p></div><em class="${F.proj>=0?"up":"dn"}">${F.proj>=0?"sobra":"falta"}<b>${brl(Math.abs(F.proj))}</b></em></div>`
+    +row("Saldo até hoje",F.saldo,"")+(F.fxIn?row("Entradas fixas que ainda vão cair",F.fxIn,"in",F.nIn+(F.nIn>1?" entradas":" entrada")):"")
+    +(F.fxOut?row("Contas fixas que faltam pagar",-F.fxOut,"out",F.nOut+(F.nOut>1?" contas":" conta")):"")
+    +row("Gastos do dia a dia",-F.vr,"out",brl(F.perDay)+" por dia × "+F.left+(F.base=="hist"?" (média dos últimos meses)":""))
+    +`<div class="fcr tot ${F.proj>=0?"up":"dn"}"><span>Previsão</span><b>${F.proj<0?"−":""} ${brl(Math.abs(F.proj))}</b></div>`
+    +`<p class="fcn">${F.proj>=0?"Se quiser guardar uma parte, dá pra mandar pra uma meta agora.":"Pra virar o jogo, segurar uns "+brl(Math.ceil(-F.proj/Math.max(F.left,1)))+" por dia já resolve."}</p>`}}
  const lastM=items.reduce((a,x)=>mk(x.data)>a?mk(x.data):a,now);
  $("mPrev").disabled=month<=first&&month<=now;$("mNext").disabled=month>=lastM;
  const vis=items.filter(x=>mk(x.data)==month&&inConta(x)),prev=items.filter(x=>mk(x.data)==shiftM(month,-1)&&inConta(x));
