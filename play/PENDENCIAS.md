@@ -2,9 +2,16 @@
 
 Quando perguntarem "o que falta para terminar a Play Store?", responder com esta lista.
 
-## Depende do Thiago (no Play Console)
+## Situação em 07/12/2026 (fim do dia)
 
-1. **Classificação do conteúdo.** O questionário pede para aceitar os termos da IARC, e esse clique foi bloqueado para a IA. Abrir o questionário e marcar o aceite. Depois a IA responde o resto (compras digitais = Sim).
+Já feito pela outra IA:
+- Questionário de classificação respondido e salvo. Resultado: Brasil 14 anos (o ClassInd subiu a idade por causa das compras no app), EUA Livre, Europa PEGI 3, Alemanha USK todas as idades, resto do mundo 3 anos.
+- Categoria do app: Finanças.
+- Nome, descrição curta e descrição completa preenchidos.
+- Nada foi enviado para revisão.
+
+Falta para tudo ficar verde:
+1. **E-mail de contato da loja** (Configurações da loja). Aparece publicamente no Google Play. O Thiago decide qual e-mail usar.
 2. **Imagens.** Do painel do Chrome, a IA só consegue enviar arquivos anexados no chat. Imagens novas prontas em `play/imagens/` (07/12/2026, visual atual, com texto de venda): `icone-512.png`, `destaque-1024x500.png`, 8 capturas de celular em `celular/`, 8 de tablet 7" em `tablet-7/` e 8 de tablet 10" em `tablet-10/`. Anexar no chat da outra IA, ou enviar direto no Play Console (Presença na loja → Página principal). Se já tiver enviado as 4 capturas antigas, apagar e trocar pelas novas, na ordem 1 a 8.
 3. **Nome do app.** Ficou "LAX – Assistente Financeiro". **Está certo**: é o nome escolhido. "Laxassessor – finanças por voz" era o nome antigo do roteiro. Não trocar.
 4. **Detalhes do login (antigo "Acesso ao app").**
