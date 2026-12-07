@@ -39,7 +39,7 @@ body.on-page .scene{display:none}
 
 /* ---- menu inferior ---- */
 .tabbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100% - 24px));z-index:30;
- display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:24px;
+ display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:24px;
  background:rgba(255,255,255,.84);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
  box-shadow:0 14px 34px -14px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.05);font-family:Manrope,system-ui,sans-serif}
 .tabbar a{display:grid;justify-items:center;gap:1px;padding:8px 0 6px;border-radius:18px;color:#69716c;font-size:11.5px;font-weight:700;text-decoration:none;letter-spacing:.01em;transition:background .2s,color .2s}
@@ -203,6 +203,67 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 .orow .ob{height:8px;border-radius:9px;background:var(--lil);overflow:hidden}.orow .ob i{display:block;height:100%;border-radius:9px;background:var(--p-bar)}
 .orow .ov{text-align:right;font:800 15px Manrope,sans-serif;font-variant-numeric:tabular-nums}#ondeWrap[hidden]{display:none}
 label small.opt{font-weight:500;opacity:.7}
+/* ---------- atalhos da tela inicial ---------- */
+.hacts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:520px;margin:12px auto 0;padding:6px;border-radius:20px}
+.hacts button{display:grid;justify-items:center;gap:4px;min-height:0;padding:7px 2px 6px;border-radius:14px;background:none;color:var(--ink,#1d2420);font:700 12.5px Manrope,sans-serif;position:relative;box-shadow:none}
+.hacts button:active{background:rgba(0,0,0,.06)}
+.hacts .hi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px}.hacts .hi .lxi{width:22px;height:22px}
+.hacts .hi.out{background:#ffe7e2;color:#d2452f}.hacts .hi.in{background:#dcf5e5;color:#118a46}.hacts .hi.lim{background:#fff1cf;color:#b07800}.hacts .hi.ask{background:#e3ecff;color:#2f62d9}
+.hacts em{position:absolute;top:2px;left:calc(50% + 8px);font:800 10.5px/1 Manrope,sans-serif;font-style:normal;padding:3px 5px;border-radius:99px;background:var(--c-ok);color:#fff}
+.hacts em.warn{background:#e09a00}.hacts em.bad{background:var(--c-bad)}.hacts em[hidden]{display:none}
+body.dark-scene .hacts button{color:#eef2ef}body.dark-scene .hacts .hi{filter:saturate(.9) brightness(.92)}
+/* ---------- páginas Limites e Mais ---------- */
+.grp{font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--p-3);margin:8px 2px 10px}
+.grp~.grp{margin-top:26px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.page button.tile{display:grid;justify-items:start;align-content:start;gap:3px;min-height:112px;padding:14px;border-radius:18px;background:var(--p-card);border:1px solid var(--p-line);color:var(--p-ink);text-align:left;white-space:normal;font:inherit;box-shadow:none}
+.tile:active{transform:scale(.98)}
+.tile .ti{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--tc) 14%,var(--p-card));color:var(--tc);margin-bottom:6px}
+.tile b{font:800 15px Manrope,sans-serif;letter-spacing:-.01em}.tile small{font-size:12.5px;color:var(--p-3);font-weight:600;line-height:1.3}
+.setlist{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;overflow:hidden}
+.setrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 14px;color:var(--p-ink);text-decoration:none;border-bottom:1px solid var(--p-line)}
+.setrow:last-child{border-bottom:0}.setrow:active{background:var(--lil)}
+.setrow .si{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--lil);color:var(--p-2)}
+.setrow .st b{display:block;font:700 15.5px Manrope,sans-serif}.setrow .st small{display:block;color:var(--p-3);font-size:12.5px;font-weight:600;margin-top:1px}
+.setrow>.lxi{color:var(--p-3);width:18px;height:18px}
+.page button.backbtn{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 12px 0 6px;margin:2px 0 4px -4px;border-radius:12px;background:none;color:var(--p-bar);font:700 15px Manrope,sans-serif;box-shadow:none}
+.backbtn svg{width:22px;height:22px}
+#ajustes section[hidden],#ajustes section>h2[hidden]{display:none!important}
+.lphero{padding:16px}
+.lpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lpstats>div{display:grid;gap:2px;padding:12px 10px;border-radius:14px;background:var(--lil);text-align:center}
+.lpstats b{font:800 26px/1 Manrope,sans-serif}.lpstats span{font-size:12px;font-weight:700;color:var(--p-3)}
+.lpstats .ok b{color:var(--c-ok)}.lpstats .warn b{color:#c98a00}.lpstats .bad b{color:var(--c-bad)}
+.lpmsg{margin:12px 2px 0;font-weight:600;color:var(--p-2);font-size:14.5px}
+.lpempty{text-align:center;padding:10px 6px 6px}.lpempty h2{margin:10px 0 6px}.lpempty p{color:var(--p-2);margin:0 auto 16px;max-width:340px}
+.lpbig{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#fff1cf;color:#b07800}.lpbig .lxi{width:36px;height:36px}
+#lpAlerts .limalert{margin:12px 0 0}
+.page button.lpr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:14px 2px;font-weight:400;font-size:15px;background:none;border:0;border-bottom:1px solid var(--p-line);color:var(--p-ink);text-align:left;font:inherit;min-height:0;border-radius:0;white-space:normal;box-shadow:none;cursor:pointer}
+.page button.lpr:last-child{border-bottom:0}
+.lpn{min-width:0}.lpn b{display:block;font:700 16px Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lpn small{display:block;color:var(--p-3);font-size:12.5px;font-weight:600}
+.lpp{font:800 17px Manrope,sans-serif;color:var(--c-ok)}.lpr.warn .lpp{color:#c98a00}.lpr.bad .lpp{color:var(--c-bad)}
+.lpb{grid-column:1/-1;position:relative;height:10px;border-radius:9px;background:var(--lil);overflow:hidden;margin-top:6px}
+.lpb i{display:block;height:100%;border-radius:9px;background:var(--c-ok)}.lpr.warn .lpb i{background:#f0a400}.lpr.bad .lpb i{background:var(--c-bad)}
+.lpb u{position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--p-card);opacity:.9}
+.lpfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13.5px;color:var(--p-2)}.lpf{margin-left:auto;text-align:right}
+.lps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-line)}.lps:last-child{border-bottom:0}
+.lps button{min-height:38px;padding:0 14px;font-size:14px}
+.lphow h2{font-size:18px;margin:0}.lphow ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.lphow li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;column-gap:10px;color:var(--p-2);font-size:14px}
+.lphow li::before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lil);color:var(--p-bar);font:800 14px Manrope,sans-serif}
+.lphow li b{color:var(--p-ink);font-size:15px}
+.lpk{padding:10px 0;border-bottom:1px solid var(--p-line)}.lpk:last-child{border-bottom:0}
+.lpkc{display:flex;align-items:center;gap:10px;width:100%;min-height:0;padding:4px 0;background:none;color:var(--p-ink);font:inherit;box-shadow:none;text-align:left}
+.lpkc b{font:700 15.5px Manrope,sans-serif;flex:1}.lpkc small{color:var(--p-3);font-weight:600;font-size:12.5px}
+.lpks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px 40px}
+.lpks button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--lil);color:var(--p-ink);font:600 13.5px Manrope,sans-serif;box-shadow:none}
+.lpks button.on{background:var(--p-bar);color:#fff}
+#limPickList{max-height:58vh;overflow:auto;margin:6px 0 4px}
+.asklist{display:grid;gap:8px;margin:12px 0 6px}
+.asklist button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;background:var(--lil);color:var(--p-ink);font:700 15px Manrope,sans-serif;text-align:left;white-space:normal;box-shadow:none}
+.asklist button .lxi{color:#2f62d9;flex:none}
+
 .limalert{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;margin:0 0 6px;font-weight:700;font-size:14.5px;background:#fff4d6;color:#7a5200;border:1px solid #f1d58a}
 .limalert.bad{background:#ffe5e1;color:#8c2414;border-color:#f3b4a9}.limalert svg{width:18px;height:18px;flex:none}.limalert.warn svg{color:#c98a00}.limalert.bad svg{color:var(--c-bad)}.limalert[hidden]{display:none}
 .dk .limalert{background:#3a2f12;color:#ffd98a;border-color:#5c4a1a}.dk .limalert.bad{background:#3d1d18;color:#ffb3a6;border-color:#6b2c22}
@@ -562,13 +623,15 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .dk .page .lxb:not(.brand),.dk .sheetdlg .lxb:not(.brand){background:color-mix(in srgb,var(--ic) 22%,#151917)}
 #home.tight #laxBox{width:min(230px,60vw)}#home.tight2 .bubble blockquote{display:none}#home.tight3 #laxBox{width:min(160px,44vw)}
 .page .seg button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh b{white-space:nowrap}
-.stabs button{flex:1}
+.stabs button{flex:1}.page .stabs button{padding:0 4px;font-size:13.5px}
+#home.tight4 .hacts{padding:4px;margin-top:8px}#home.tight4 .hacts button{grid-auto-flow:column;gap:6px;padding:6px 2px;font-size:12px}#home.tight4 .hacts .hi{width:28px;height:28px;border-radius:9px}#home.tight4 .hacts .hi .lxi{width:18px;height:18px}#home.tight4 .hacts em{top:-4px;left:auto;right:2px}
 @media(max-width:380px){.page .stabs button{padding:0 6px;font-size:13px}.crow{grid-template-columns:minmax(0,1fr) auto}.crow .pc{display:none}}
 #home{color-scheme:light}body.dark-scene #home{color-scheme:dark}
 /* extrato em abas */
 .stabs{display:flex;width:100%;margin:0 0 18px;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5;box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
 .page .stabs button{flex:1}
-#sheet .wrap[data-tab=resumo] [data-t]:not([data-t=resumo]),#sheet .wrap[data-tab=lanc] [data-t]:not([data-t=lanc]),#sheet .wrap[data-tab=cats] [data-t]:not([data-t=cats]){display:none!important}
+#sheet .wrap[data-tab=resumo] [data-t]:not([data-t=resumo]),#sheet .wrap[data-tab=lanc] [data-t]:not([data-t=lanc]),#sheet .wrap[data-tab=cats] [data-t]:not([data-t=cats]),#sheet .wrap[data-tab=contas] [data-t]:not([data-t=contas]){display:none!important}
+#sheet .wrap[data-tab=contas] #planRow{grid-template-columns:1fr}
 /* computador: duas colunas no Extrato */
 @media(min-width:1100px){
  #sheet .wrap{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:28px;align-items:start;grid-auto-flow:row dense}
@@ -662,9 +725,15 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  <div class="recent glass" id="recent" hidden></div>
  <div class="quick" id="quick" role="group" aria-label="Atalhos: toque para anotar" hidden></div>
  <div class="quick hints" id="hints" role="group" aria-label="Exemplos do que falar" hidden></div>
+ <div class="hacts glass" id="hActs" role="group" aria-label="Atalhos">
+  <button type="button" data-a="gasto"><span class="hi out"></span>Gasto</button>
+  <button type="button" data-a="entrada"><span class="hi in"></span>Entrada</button>
+  <button type="button" data-a="limites"><span class="hi lim"></span>Limites<em id="hLimB" hidden></em></button>
+  <button type="button" data-a="ask"><span class="hi ask"></span>Perguntar</button>
+ </div>
  <form class="say glass" id="say">
   <button type="button" class="mic" id="micBtn" aria-label="Falar com o Lax"><span class="w"></span><span class="w"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <input id="txt" autocomplete="off" placeholder="Ou escreva aqui..." aria-label="O que você gastou ou recebeu">
+  <input id="txt" autocomplete="off" placeholder="Ex.: almoço 35" aria-label="O que você gastou ou recebeu">
   <button>Contar</button>
  </form>
 </main>
@@ -676,7 +745,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="mswitch"><button id="mPrev" aria-label="Mês anterior">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Próximo mês">›</button></div>
   </div>
   <div class="seg" id="sConta" style="width:fit-content;margin:-4px 0 18px" hidden><button data-c="pessoal">Pessoal</button><button data-c="empresa">Empresa</button><button data-c="todas">Juntas</button></div>
-  <div class="seg stabs" id="sTabs" role="tablist"><button data-tab="resumo" role="tab">Resumo</button><button data-tab="lanc" role="tab">Lançamentos</button><button data-tab="cats" role="tab">Categorias</button></div>
+  <div class="seg stabs" id="sTabs" role="tablist"><button data-tab="resumo" role="tab">Resumo</button><button data-tab="lanc" role="tab">Lista</button><button data-tab="cats" role="tab">Categorias</button><button data-tab="contas" role="tab">Contas</button></div>
   <section class="hero" data-t="resumo">
    <p class="eyebrow" id="balLabel">Saldo do mês</p>
    <div class="big" id="bal"></div>
@@ -688,7 +757,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <section class="meter" id="spend" data-t="resumo"></section>
   <section class="card meicard" id="meiCard" data-t="resumo" hidden></section>
   <section class="card" id="limCard" data-t="resumo" hidden>
-   <div class="sec-h"><h2>Limites do mês</h2><span id="limTot"></span></div>
+   <div class="sec-h"><h2>Limites do mês</h2><a class="linkbtn" href="#limites">Ver limites</a></div>
    <div id="limAlert" class="limalert" hidden></div>
    <div id="limRows"></div>
   </section>
@@ -700,7 +769,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="sec-h"><h2>Onde mais saiu</h2><button type="button" class="linkbtn" data-go="cats">Ver categorias</button></div>
    <div id="topCatRows"></div>
   </section>
-  <div class="grid2" id="planRow" data-t="resumo">
+  <div class="grid2" id="planRow" data-t="contas">
    <section class="card" id="recCard">
     <div class="sec-h"><h2>Contas do mês</h2><span id="recTot"></span></div>
     <div id="recList"></div>
@@ -773,10 +842,48 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </div>
 </main>
 
+<main id="limites" class="page" hidden>
+ <div class="wrap">
+  <div class="ptop"><h1 class="ptitle">Limites<small id="lpSub">Quanto você se permite gastar por mês</small></h1><button type="button" id="lpNew">Novo limite</button></div>
+  <section class="card lphero" id="lpHero"></section>
+  <div id="lpAlerts"></div>
+  <section class="card" id="lpCard">
+   <div class="sec-h"><h2>Seus limites</h2><span id="lpCount"></span></div>
+   <div id="lpRows"></div>
+  </section>
+  <section class="card" id="lpSugCard" hidden>
+   <div class="sec-h"><h2>Sugestões do Lax</h2></div>
+   <p class="csub" style="margin:0 0 6px">Onde você mais gasta e ainda não tem limite. O valor sugerido é a sua média com uma folga de 10%.</p>
+   <div id="lpSug"></div>
+  </section>
+  <section class="card lphow">
+   <h2>Como funciona</h2>
+   <ol>
+    <li><b>Escolha um teto por mês</b>Para uma categoria inteira (Alimentação) ou só uma parte dela (Delivery, Mercado).</li>
+    <li><b>O Lax avisa antes</b>Quando passar de 80%, ele avisa na hora em que você anota.</li>
+    <li><b>Ele faz a conta por você</b>Mostra quanto ainda dá para gastar por dia até o mês fechar.</li>
+   </ol>
+   <p class="note" style="margin:10px 0 0">Também dá pra falar: <b>“limite de 300 para delivery”</b>.</p>
+  </section>
+ </div>
+</main>
+
+<main id="mais" class="page" hidden>
+ <div class="wrap">
+  <div class="ptop"><h1 class="ptitle">Mais<small>Ferramentas e ajustes do app</small></h1></div>
+  <h2 class="grp">Ferramentas</h2>
+  <div class="tiles" id="tools"></div>
+  <h2 class="grp">Configurações</h2>
+  <div class="setlist" id="setList"></div>
+  <p class="note" style="text-align:center;margin:22px 0 0" id="maisVer"></p>
+ </div>
+</main>
+
 <main id="ajustes" class="page" hidden>
  <div class="wrap set">
-  <div class="ptop"><h1 class="ptitle">Ajustes</h1></div>
-  <section>
+  <button type="button" class="backbtn" id="setBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mais</button>
+  <div class="ptop"><h1 class="ptitle" id="setTitle">Ajustes</h1></div>
+  <section data-g="perfil">
    <h2>Você</h2>
    <label class="field">Como o Lax te chama<input id="pName" autocomplete="given-name" placeholder="Seu nome"></label>
    <label class="sw"><span>Também tenho empresa<small>Separa os gastos e o faturamento da empresa dos pessoais, e deixa dividir custos entre os dois.</small></span><input type="checkbox" id="pBiz"></label>
@@ -789,7 +896,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     </div>
    </div>
   </section>
-  <section>
+  <section data-g="visual">
    <h2>Aparência</h2>
    <div class="seg" id="pTheme" style="width:fit-content"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
    <label class="sw" style="margin-top:8px"><span>Lax de noite no modo escuro<small>Quando o app está escuro, o Lax vai para o cenário Noite</small></span><input type="checkbox" id="pNight"></label>
@@ -798,7 +905,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="sw" style="margin-top:8px"><span>Contraste alto<small>Textos mais escuros e linhas mais marcadas, para ler melhor no sol ou com a vista cansada</small></span><input type="checkbox" id="pHc"></label>
    <label class="sw"><span>Vibrar ao anotar<small>Um toque leve no celular quando o Lax salva ou você ganha uma conquista</small></span><input type="checkbox" id="pHap"></label>
   </section>
-  <section>
+  <section data-g="visual">
    <h2>O Lax</h2>
    <div class="colors" id="colors" role="group" aria-label="Cor do Lax"></div>
    <p class="colors-name" id="colorName"></p>
@@ -806,7 +913,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="scenes" id="scenes"></div>
    <p class="colors-name" id="sceneName"></p>
   </section>
-  <section>
+  <section data-g="voz">
    <h2>Voz</h2>
    <div class="opts" id="voiceOpts">
     <label class="opt"><input type="radio" name="voice" value="natural"><span><b>Natural</b><small>Ritmo de conversa</small></span><button type="button" data-try="natural">Ouvir</button></label>
@@ -821,7 +928,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="sw"><span>Mostrar o que ouvi antes de anotar<small>Por 2 segundos, com um botão pra corrigir se o microfone ouviu errado</small></span><input type="checkbox" id="optPreview"></label>
    <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR “Faber”), gerado no seu aparelho. No iPhone, as vozes “Aprimoradas” em Ajustes › Acessibilidade › Conteúdo Falado também soam bem.</p>
   </section>
-  <section id="servidor">
+  <section id="servidor" data-g="ia">
    <h2>Servidor do Lax</h2>
    <p class="note" style="margin:0 0 12px">Opcional. Com o servidor ligado, o Lax usa IA para entender frases difíceis e pode falar com uma voz bem humana (ElevenLabs). As chaves ficam só no servidor.</p>
    <label class="field">Endereço do servidor<input id="srvUrl" type="url" inputmode="url" placeholder="https://lax-servidor.seu-nome.workers.dev" autocomplete="off"></label>
@@ -830,14 +937,14 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <label class="sw"><span>IA para frases difíceis<small>Quando o Lax fica em dúvida, ele pergunta pra IA e te mostra antes de salvar</small></span><input type="checkbox" id="optAIParse"></label>
    <label class="sw"><span>Voz ElevenLabs<small>Voz natural gerada no servidor. Sem internet, volta para a voz do aparelho</small></span><input type="checkbox" id="optCloud"></label>
   </section>
-  <section id="melhorar">
+  <section id="melhorar" data-g="melhorar">
    <h2>Ajudar a melhorar o Lax</h2>
    <p class="note" style="margin:0 0 12px">Quando você corrige, tira ou apaga algo que falou pro Lax, ele guarda a frase aqui no seu aparelho (não vai pra lugar nenhum sozinha). Envie a lista pra quem cuida do app: cada frase vira um teste e o Lax aprende a não errar de novo.</p>
    <p class="note" id="diagInfo" style="margin:0 0 10px"></p>
    <div class="foot"><button id="diagSend">Enviar frases com problema</button><button class="q" id="diagSee">Ver</button><button class="q" id="diagClear">Apagar</button></div>
    <ul class="diaglist" id="diagList" hidden></ul>
   </section>
-  <section id="lembrete">
+  <section id="lembrete" data-g="lembrete">
    <h2>Lembrete diário</h2>
    <p class="note" style="margin:0 0 12px">O Lax coloca um lembrete na agenda do seu celular, com alarme e o link do app. Funciona no iPhone e no Android, sem precisar de conta.</p>
    <div class="two">
@@ -847,7 +954,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="foot" style="margin-top:6px"><button id="rIcs">Adicionar à agenda</button><button class="q" id="rGoogle">Google Agenda</button></div>
    <p class="note" id="rInfo"></p>
   </section>
-  <section>
+  <section data-g="dados">
    <h2>Dados</h2>
    <div class="bk">
     <p><b>Backup</b>Salve um arquivo com tudo (lançamentos, metas, contas fixas, limites e ajustes) e guarde no Drive, no e-mail ou no WhatsApp. Se trocar de celular, é só restaurar.</p>
@@ -866,7 +973,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
    <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
   </section>
-  <section id="sobre">
+  <section id="sobre" data-g="sobre">
    <h2>Sobre</h2>
    <div class="about">
     <img src="icon-192.png" alt="" width="56" height="56">
@@ -886,8 +993,9 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 <nav class="tabbar" id="tabbar" aria-label="Menu">
  <a href="#" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5c-4 0-6.6 3.1-6.6 7.4v5.2c0 1.1-.8 1.9-1.5 2.4 1 .7 2.1.4 2.9-.3.7.8 1.8.9 2.6.2.8.8 2 .8 2.7 0 .8.7 1.9.7 2.7 0 .8.6 1.9.6 2.6-.2.8.7 1.9 1 2.9.3-.7-.5-1.5-1.3-1.5-2.4v-5.2c0-4.3-2.7-7.4-6.8-7.4z"/><circle cx="9.6" cy="10.6" r=".9" fill="currentColor"/><circle cx="14.4" cy="10.6" r=".9" fill="currentColor"/></svg>Lax</a>
  <a href="#extrato" data-r="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>Extrato</a>
- <a href="#metas" data-r="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Metas</a>
- <a href="#ajustes" data-r="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Ajustes</a>
+ <a href="#limites" data-r="limites"><svg></svg>Limites</a>
+ <a href="#metas" data-r="metas"><svg></svg>Metas</a>
+ <a href="#mais" data-r="mais"><svg></svg>Mais</a>
 </nav>
 
 <dialog id="edit" class="sheetdlg" aria-label="Editar lançamento">
@@ -903,8 +1011,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <div class="seg" id="eTipo"><button type="button" data-t="gasto">Saída</button><button type="button" data-t="receita">Entrada</button></div>
   <label for="eDesc">Descrição</label>
   <input id="eDesc" autocomplete="off">
-  <label for="eOnde">Onde ou com quem <small class="opt">(opcional)</small></label>
-  <input id="eOnde" list="ondeList" autocomplete="off" placeholder="Ex.: Débora, Renner, padaria do Zé"><datalist id="ondeList"></datalist>
+  <label for="eOnde">Onde ou com quem</label>
+  <input id="eOnde" list="ondeList" autocomplete="off" placeholder="Opcional. Ex.: Débora, Renner"><datalist id="ondeList"></datalist>
   <div class="two">
    <div><label for="eCat">Categoria</label><select id="eCat"></select></div>
    <div><label for="eSub">Subcategoria</label><select id="eSub"></select></div>
@@ -1024,6 +1132,26 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </form>
 </dialog>
 
+<dialog id="askDlg" class="sheetdlg" aria-label="Perguntar ao Lax">
+ <div class="grab"></div>
+ <form method="dialog">
+  <h2>Pergunte ao Lax</h2>
+  <p class="csub">Toque numa pergunta. Você também pode falar ou escrever do seu jeito.</p>
+  <div class="asklist" id="askList"></div>
+  <div class="acts"><button class="ok" value="x">Fechar</button></div>
+ </form>
+</dialog>
+
+<dialog id="limPick" class="sheetdlg" aria-label="Novo limite">
+ <div class="grab"></div>
+ <form method="dialog">
+  <h2>Novo limite</h2>
+  <p class="csub">Escolha uma categoria inteira ou só uma parte dela.</p>
+  <div id="limPickList"></div>
+  <div class="acts"><button class="del" value="x">Cancelar</button></div>
+ </form>
+</dialog>
+
 <div id="report" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
@@ -1084,7 +1212,7 @@ $("bizTab").addEventListener("click",()=>{
  waiting=null;if(batch)batch=null;if(lsn)lsn.cancel();paintAcct();paintHome();
  if(toBiz){M().react("proud");
   say((first?"Prontinho, coloquei o terno! ":"Modo empresário. ")+"Aqui eu cuido só das contas "+(prof.bizName?"da "+prof.bizName:"da empresa")+": tudo o que você me falar agora vai pra empresa, separado do pessoal. Pra voltar, toca na aba de novo.",null,"proud");
-  if(!prof.bizName)actions([{label:"Dar nome à empresa",q:1,fn:()=>{location.hash="#ajustes";setTimeout(()=>{$("pBizName")?.focus()},450)}}])}
+  if(!prof.bizName)actions([{label:"Dar nome à empresa",q:1,fn:()=>{location.hash="#ajustes/perfil";setTimeout(()=>{$("pBizName")?.focus()},450)}}])}
  else say("De volta pro pessoal. Tirei o terno.",null,"hello");
  requestAnimationFrame(LaxScenes.align)});
 
@@ -1519,7 +1647,7 @@ function paintCoins(anim){const L3=window.lax3d;if(!L3||!L3.setCoins)return;cons
  if(anim&&n>prev&&!load("lax.coinTip",false)&&!$("home").hidden){store("lax.coinTip",true);
   setTimeout(()=>{const p=bubble.querySelector("p");if(p)p.textContent+=" Viu a moedinha caindo em mim? Cada uma é um pedaço do que sobrou do mês. Quanto mais sobra, mais cheio eu fico."},1300)}}
 addEventListener("lax3d-ready",()=>paintCoins(false));
-function paintChip(){paintCoins(true);
+function paintChip(){paintCoins(true);paintActs();
  const mo=today().slice(0,7),c=curConta(),L=items.filter(x=>contaOf(x)==c&&x.data.slice(0,7)==mo),b=sumOf(L,"receita")-sumOf(L,"gasto");
  $("chipL").textContent=(prof.biz?contaName(c)+" · ":"Saldo · ")+MES[+mo.slice(5)-1];
  const key=c+mo,old=paintChip.k==key?paintChip.v:null;paintChip.k=key;paintChip.v=b;
@@ -1559,11 +1687,12 @@ function paintGlance(){
  $("hints").innerHTML=H.map(h=>`<button type="button" class="glass" data-h="${esc(h)}">“${esc(h)}”</button>`).join("")}
 /* se não couber tudo na tela, some primeiro com os últimos lançamentos, depois com o resumo */
 function fitHome(){const h=$("home");if(h.hidden)return;const R=[...$("recent").children],G=$("glance");
- h.classList.remove("tight","tight2","tight3");for(const r of R)r.style.display="";$("recent").style.display="";G.style.display="";
+ h.classList.remove("tight","tight2","tight3","tight4");for(const r of R)r.style.display="";$("recent").style.display="";G.style.display="";$("quick").style.display="";$("hints").style.display="";
  const over=()=>h.scrollHeight>innerHeight+1;
  for(let i=R.length-1;i>=0&&over();i--){if(i==0)$("recent").style.display="none";else R[i].style.display="none"}
  if(over())G.style.display="none";if(over())h.classList.add("tight");if(over())h.classList.add("tight2");if(over())h.classList.add("tight3");
- $("txt").placeholder=innerWidth<360?"Escreva...":"Ou escreva aqui...";fitNums()}
+ if(over())h.classList.add("tight4");if(over()){$("quick").style.display="none";$("hints").style.display="none"}
+ $("txt").placeholder="Ex.: almoço 35";fitNums()}
 function fitNums(){for(const el of document.querySelectorAll(".hero .big,.kpis span,.gsum span,#chipV")){el.style.fontSize="";if(!el.offsetParent)continue;
  let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n++<14){f*=.92;el.style.fontSize=f+"px"}}}
 function pct(n){return !isFinite(n)?"—":n>999?"> 999%":n<-999?"< −999%":Math.round(n).toString().replace("-","−")+"%"}
@@ -1808,8 +1937,7 @@ function renderViz(vis,g,r,biz){
  {const lc=limConta(),LL=lc?limList(lc,month):[];$("limCard").hidden=!LL.length;
   const w=LL.find(l=>l.pc>=80);$("limAlert").hidden=!w;$("limAlert").className="limalert"+(w?" "+stOf(w.pc):"");
   $("limAlert").innerHTML=w?ICO[stOf(w.pc)]+"<span>"+esc(w.name)+(w.pc>=100?" passou "+brl(w.t-w.lim)+" do limite":" está em "+Math.round(w.pc)+"% do limite. Restam "+brl(w.lim-w.t))+"</span>":"";
-  $("limTot").textContent=LL.length?LL.length+(LL.length>1?" limites":" limite"):"";
-  $("limRows").innerHTML=LL.map(l=>{const st=stOf(l.pc),cat=catOfName(l.name,lc);
+  $("limRows").innerHTML=LL.slice(0,3).map(l=>{const st=stOf(l.pc),cat=catOfName(l.name,lc);
    return `<button type="button" class="lrow ${st}" data-lim="${esc(l.name)}" aria-label="${esc(l.name)}: ${brl(l.t)} de ${brl(l.lim)}"><span class="ln">${LaxIcons.forCat(cat,ccOf(cat)).replace('class="lxb"','class="lxb sm"')}<b>${esc(l.name)}</b></span><span class="lp">${Math.round(l.pc)}%</span><span class="lb"><i style="width:${Math.min(100,l.pc).toFixed(1)}%"></i></span><small>${brl(l.t)} de ${brl(l.lim)}${l.t<l.lim?" · restam "+brl(l.lim-l.t):""}</small></button>`}).join("")}
 
  /* 5. destaques */
@@ -1841,8 +1969,8 @@ function openLim(name){limCat=name;
  $("lVal").value=limOf(limCat)?limOf(limCat).toFixed(2).replace(".",","):"";
  $("limDlg").showModal()}
 $("limForm").addEventListener("submit",()=>{const lc=limConta();if(!lc||!limCat)return;const v=pn($("lVal").value.replace(/[^\d.,]/g,"")||"0");
- if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);checkAch();renderSheet()});
-$("lList").addEventListener("click",()=>{$("limDlg").close();query=limCat;$("q").value=limCat;filt="gasto";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="gasto"));renderSheet();$("rows").scrollIntoView({behavior:"smooth",block:"start"})});
+ if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);checkAch();renderSheet();if(!$("limites").hidden)renderLimits();paintActs()});
+$("lList").addEventListener("click",()=>{$("limDlg").close();if($("sheet").hidden){history.pushState(null,"","#extrato");route()}sTab="lanc";query=limCat;$("q").value=limCat;filt="gasto";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="gasto"));renderSheet();$("rows").scrollIntoView({behavior:"smooth",block:"start"})});
 $("limDlg").addEventListener("click",e=>{if(e.target==$("limDlg"))$("limDlg").close()});
 let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$("sheet").hidden)renderSheet()},150)});
 /* tema: automático (do sistema), claro ou escuro */
@@ -2288,7 +2416,7 @@ function offerBackup(){if($("home").hidden||load("lax.sync",null)||items.length<
  if(age<21||(Date.now()-oldest)/864e5<7||Date.now()-asked<7*864e5)return false;
  store("lax.bkAsk",Date.now());
  say(at?"Faz "+Math.floor(age)+" dias que você não salva um backup. Se o celular sumir, os dados vão junto. Salvo um agora?":"Você já tem "+items.length+" lançamentos e nenhum backup. Se o celular sumir, eles vão junto. Quer salvar uma cópia agora?",null,"thinking");
- actions([{label:"Salvar backup",fn:()=>{$("bkSave").click();bubble.querySelector(".bact")?.remove()}},{label:"Sincronizar",q:1,fn:()=>{history.pushState(null,"","#ajustes");route();setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth",block:"center"}),120)}},{label:"Depois",q:1,fn:()=>bubble.querySelector(".bact")?.remove()}]);
+ actions([{label:"Salvar backup",fn:()=>{$("bkSave").click();bubble.querySelector(".bact")?.remove()}},{label:"Sincronizar",q:1,fn:()=>{history.pushState(null,"","#ajustes/dados");route();setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth",block:"center"}),120)}},{label:"Depois",q:1,fn:()=>bubble.querySelector(".bact")?.remove()}]);
  return true}
 
 /* ---------- primeiro limite: o Lax sugere um teto para a categoria que mais pesa ---------- */
@@ -2691,6 +2819,111 @@ function moodLine(){const n=prof.name?", "+prof.name:"";
  if(mood=="radiant")return pick(["Oi"+n+"! Que mês bom, tô até brilhando. Me conta o de hoje?","Oi"+n+". As contas tão em ordem e eu tô radiante. Gastou algo hoje?"]);
  return null}
 
+
+/* ================= tela de Limites ================= */
+let homeQ=null;
+const nav=h=>{history.pushState(null,"",h);route()};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+function limIcon(name,conta){const T=tree("gasto",conta),cat=catOfName(name,conta),col=T[cat]?T[cat].c:"#8a918c";
+ return name==cat?LaxIcons.forCat(cat,col):LaxIcons.forItem({sub:name,cat,desc:""},col)}
+function limRow(l,conta,ym){const st=stOf(l.pc),cat=catOfName(l.name,conta),rest=l.lim-l.t,n=daysLeft(ym);
+ return `<button type="button" class="lpr ${st}" data-lim="${esc(l.name)}" aria-label="${esc(l.name)}: ${brl(l.t)} de ${brl(l.lim)}">
+  ${limIcon(l.name,conta)}<span class="lpn"><b>${esc(l.name)}</b><small>${cat!=l.name?esc(cat)+" · ":""}limite de ${brl(l.lim)}</small></span>
+  <span class="lpp">${Math.round(l.pc)}%</span>
+  <span class="lpb"><i style="width:${Math.min(100,l.pc).toFixed(1)}%"></i><u></u></span>
+  <span class="lpfoot"><span class="lpv"><b>${brl(l.t)}</b> gastos</span>
+  <span class="lpf">${rest>0?"Restam <b>"+brl(rest)+"</b>"+(n>1?" · "+brl(Math.floor(rest/n*100)/100)+"/dia":""):"Passou <b>"+brl(-rest)+"</b>"}</span></span></button>`}
+function renderLimits(){
+ const c=curConta(),ym=today().slice(0,7),n=daysLeft(ym),LL=limList(c,ym);sConta=c;
+ $("lpSub").textContent=(prof.biz?contaName(c)+" · ":"")+cap(MES[+ym.slice(5)-1])+" · faltam "+n+(n>1?" dias":" dia");
+ const ok=LL.filter(l=>l.pc<80).length,wr=LL.filter(l=>l.pc>=80&&l.pc<100).length,bd=LL.filter(l=>l.pc>=100).length;
+ $("lpHero").innerHTML=LL.length?`<div class="lpstats"><div class="ok"><b>${ok}</b><span>no controle</span></div><div class="warn"><b>${wr}</b><span>perto do limite</span></div><div class="bad"><b>${bd}</b><span>${bd==1?"estourado":"estourados"}</span></div></div>
+   <p class="lpmsg">${bd?"Algum limite já passou. Segura um pouco nessas categorias até o mês virar.":wr?"Tem limite chegando perto. O Lax mostra quanto ainda dá por dia.":"Tudo dentro do combinado. Continua assim!"}</p>`
+  :`<div class="lpempty"><span class="lpbig">${LaxIcons.svg("tabLim")}</span><h2>Nenhum limite ainda</h2><p>Limite é um teto de gasto por mês. Você escolhe o valor, e o Lax avisa quando estiver chegando perto.</p><button type="button" id="lpFirst">Criar meu primeiro limite</button></div>`;
+ $("lpFirst")?.addEventListener("click",openLimPick);
+ $("lpAlerts").innerHTML=LL.filter(l=>l.pc>=80).map(l=>`<div class="limalert ${stOf(l.pc)}">${ICO[stOf(l.pc)]}<span>${esc(l.name)} ${l.pc>=100?"passou "+brl(l.t-l.lim)+" do limite":"está em "+Math.round(l.pc)+"% do limite. Restam "+brl(l.lim-l.t)}</span></div>`).join("");
+ $("lpCard").hidden=!LL.length;$("lpCount").textContent=LL.length+(LL.length>1?" limites":" limite");
+ $("lpRows").innerHTML=LL.map(l=>limRow(l,c,ym)).join("");
+ const S=limSugs(c,ym);$("lpSugCard").hidden=!S.length;
+ $("lpSug").innerHTML=S.map(o=>`<div class="lps">${limIcon(o.name,c)}<span class="lpn"><b>${esc(o.name)}</b><small>média de ${brl(o.avg)} por mês</small></span><button type="button" data-sug="${esc(o.name)}" data-v="${o.val}">Criar ${brl(o.val).replace(",00","")}</button></div>`).join("")}
+function limSugs(c,ym){const L=load("lax.limits",{}),has=n=>L[c+"|"+n]>0,by={};
+ for(const x of items)if(x.tipo=="gasto"&&contaOf(x)==c&&!FIXC.test(x.cat)&&x.cat!="Outros"){const k=x.data.slice(0,7);if(k>ym||k<shiftM(ym,-3))continue;(by[x.sub]=by[x.sub]||{cat:x.cat,m:{}}).m[k]=(by[x.sub].m[k]||0)+x.val}
+ return Object.entries(by).filter(([sb,o])=>!has(sb)&&!has(o.cat)).map(([sb,o])=>{const past=[1,2,3].map(i=>o.m[shiftM(ym,-i)]||0).filter(v=>v>0),avg=past.length?past.reduce((a,v)=>a+v,0)/past.length:o.m[ym]||0;
+  return{name:sb,avg,val:Math.max(50,Math.ceil(avg*1.1/50)*50)}}).filter(o=>o.avg>=30).sort((a,b)=>b.avg-a.avg).slice(0,3)}
+$("lpRows").addEventListener("click",e=>{const b=e.target.closest("[data-lim]");if(b)openLim(b.dataset.lim)});
+$("lpSug").addEventListener("click",e=>{const b=e.target.closest("[data-sug]");if(!b)return;limits[curConta()+"|"+b.dataset.sug]=+b.dataset.v;store("lax.limits",limits);checkAch();buzz(12);renderLimits();paintActs()});
+$("lpNew").addEventListener("click",openLimPick);
+function openLimPick(){const c=curConta(),T=tree("gasto",c),L=load("lax.limits",{});sConta=c;
+ $("limPickList").innerHTML=Object.keys(T).filter(k=>k!="Outros").map(k=>`<div class="lpk"><button type="button" class="lpkc" data-n="${esc(k)}">${LaxIcons.forCat(k,T[k].c).replace('class="lxb"','class="lxb sm"')}<b>${esc(k)}</b><small>${L[c+"|"+k]?"limite "+brl(L[c+"|"+k]):"tudo"}</small></button><div class="lpks">${Object.keys(T[k].s).map(sb=>`<button type="button" data-n="${esc(sb)}"${L[c+"|"+sb]?' class="on"':""}>${esc(sb)}</button>`).join("")}</div></div>`).join("");
+ $("limPick").showModal()}
+$("limPickList").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;$("limPick").close();openLim(b.dataset.n)});
+$("limPick").addEventListener("click",e=>{if(e.target==$("limPick"))$("limPick").close()});
+
+/* ================= atalhos da tela inicial ================= */
+function paintActs(){const b=$("hLimB");if(!b)return;const L=limList(curConta(),today().slice(0,7)),w=L[0];
+ b.hidden=!w;if(w){b.textContent=Math.round(w.pc)+"%";b.className=stOf(w.pc)}}
+function newManual(tipo){if(!gate())return;const c=curConta(),cl=classify(" ",tipo,c);
+ openEdit({id:Date.now(),tipo,val:0,cat:cl.c,sub:cl.s,desc:"",data:today(),orig:"",conta:c},true)}
+{const IC={out:"minus",in:"plus",lim:"tabLim",ask:"ask"};for(const k in IC)$("hActs").querySelector(".hi."+k).innerHTML=LaxIcons.svg(IC[k])}
+$("hActs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;buzz(8);const a=b.dataset.a;
+ if(a=="gasto")newManual("gasto");else if(a=="entrada")newManual("receita");else if(a=="limites")nav("#limites");else openAsk()});
+
+/* ================= perguntar ao Lax ================= */
+function openAsk(){const c=curConta(),mo=today().slice(0,7),g=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c&&x.data.slice(0,7)==mo);
+ const top=(f)=>{const o={};for(const x of g){const k=f(x);if(k)o[k]=(o[k]||0)+x.val}return Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0]};
+ const ts=top(x=>FIXC.test(x.cat)?null:x.sub),to=top(x=>x.onde&&norm(x.onde)!=norm(x.desc)?x.onde:null);
+ const Q=["Quanto gastei este mês?","Me dá um resumo da semana","Como foi o mês?","Como estão meus limites?",ts?"Quanto gastei com "+ts.toLowerCase()+"?":null,to?"Quanto gastei com "+to+"?":null,"Quais são minhas assinaturas?","Onde mais gastei este mês?","Quanto recebi este mês?","Qual é o meu saldo?"].filter(Boolean);
+ $("askList").innerHTML=Q.map(q=>`<button type="button" data-q="${esc(q)}">${LaxIcons.svg("ask")}<span>${esc(q)}</span></button>`).join("");$("askDlg").showModal()}
+$("askList").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;$("askDlg").close();
+ if($("home").hidden){homeQ=b.dataset.q;history.pushState(null,"",location.pathname);route()}else handle(b.dataset.q)});
+$("askDlg").addEventListener("click",e=>{if(e.target==$("askDlg"))$("askDlg").close()});
+
+/* ================= Mais: ferramentas e ajustes ================= */
+const TOOLS=[
+ {k:"limites",ic:"tabLim",t:"Limites",d:"Teto de gasto por mês",c:"#c98a00"},
+ {k:"contas",ic:"repeat",t:"Contas fixas",d:"Aluguel, internet, salário",c:"#8a5cf6"},
+ {k:"ask",ic:"ask",t:"Perguntar ao Lax",d:"Resumo, assinaturas, limites",c:"#2f62d9"},
+ {k:"lugares",ic:"pin",t:"Lugares e pessoas",d:"Onde o dinheiro vai",c:"#e84fa0"},
+ {k:"metas",ic:"tabGoal",t:"Metas e desafios",d:"Juntar dinheiro e conquistas",c:"#0aac23"},
+ {k:"import",ic:"upload",t:"Importar extrato",d:"Arquivo do seu banco",c:"#14a37f"},
+ {k:"retro",ic:"sparkle",t:"Retrospectiva",d:"Como foi o mês",c:"#ff6b3d"},
+ {k:"csv",ic:"download",t:"Planilha (CSV)",d:"Abrir no Excel ou Sheets",c:"#118a46"},
+ {k:"backup",ic:"shield",t:"Backup",d:"Salvar e sincronizar",c:"#3d7bff"},
+ {k:"remind",ic:"bell",t:"Lembrete diário",d:"Pra não esquecer de anotar",c:"#ff8a3d"},
+ {k:"pdf",ic:"receipt",t:"Relatório PDF",d:"Para o contador",biz:1,c:"#5b6b8c"}];
+const SETS=[
+ {g:"perfil",ic:"person",t:"Você e empresa",d:"Seu nome, modo empresário e MEI"},
+ {g:"visual",ic:"palette",t:"Aparência",d:"Tema, tamanho do texto, cor e cenário do Lax"},
+ {g:"voz",ic:"wave",t:"Voz e conversa",d:"Como o Lax fala e escuta"},
+ {g:"lembrete",ic:"bell",t:"Lembrete diário",d:"Alarme na agenda do celular"},
+ {g:"dados",ic:"shield",t:"Dados e segurança",d:"Backup, sincronizar, PIN e exportar"},
+ {g:"ia",ic:"globe",t:"Servidor e IA",d:"Opcional: IA para frases difíceis"},
+ {g:"melhorar",ic:"megaphone",t:"Ajudar a melhorar",d:"Envie as frases que o Lax errou"},
+ {g:"sobre",ic:"info",t:"Sobre e privacidade",d:"Versão, assinatura e política"}];
+function renderMais(){
+ $("tools").innerHTML=TOOLS.filter(t=>!t.biz||prof.biz).map(t=>`<button type="button" class="tile" data-k="${t.k}" style="--tc:${t.c}"><span class="ti">${LaxIcons.svg(t.ic)}</span><b>${t.t}</b><small>${t.d}</small></button>`).join("");
+ $("setList").innerHTML=SETS.map(o=>`<a class="setrow" href="#ajustes/${o.g}"><span class="si">${LaxIcons.svg(o.ic)}</span><span class="st"><b>${o.t}</b><small>${o.d}</small></span>${LaxIcons.svg("chev")}</a>`).join("");
+ $("maisVer").textContent="LAX – Assistente Financeiro · "+($("appVer").textContent||"")}
+$("tools").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;buzz(8);const k=b.dataset.k;
+ if(k=="limites")nav("#limites");
+ else if(k=="metas")nav("#metas");
+ else if(k=="contas"){nav("#extrato");goTab("contas")}
+ else if(k=="lugares"){nav("#extrato");goTab("cats");setTimeout(()=>{const w=$("ondeWrap");if(!w.hidden)w.scrollIntoView({behavior:"smooth",block:"start"})},350)}
+ else if(k=="ask")openAsk();
+ else if(k=="import")$("impBtn").click();
+ else if(k=="csv")$("csv").click();
+ else if(k=="pdf"){nav("#extrato");$("repBtn").click()}
+ else if(k=="backup")nav("#ajustes/dados");
+ else if(k=="remind")nav("#ajustes/lembrete");
+ else if(k=="retro"){const pk=shiftM(ymNow(),-1),k2=items.some(x=>x.data.slice(0,7)==pk)?pk:ymNow();
+  if(!items.some(x=>x.data.slice(0,7)==k2))alert("Ainda não tenho lançamentos para montar a retrospectiva. Anote alguns gastos e volte aqui.");else openRetro(k2)}});
+const SETN=Object.fromEntries(SETS.map(o=>[o.g,o.t]));
+function setGroup(g){const ok=!!(g&&SETN[g]),S=[...$("ajustes").querySelectorAll("section[data-g]")];
+ for(const x of S)x.hidden=ok&&x.dataset.g!=g;
+ $("setTitle").textContent=ok?SETN[g]:"Ajustes";
+ for(const x of S){const h=x.querySelector("h2");if(h)h.hidden=ok&&(S.filter(y=>y.dataset.g==g).length==1||norm(h.textContent)==norm(SETN[g]))}}
+$("setBack").addEventListener("click",()=>nav("#mais"));
+
 /* ================= lembrete diário pela agenda do celular ================= */
 const APP_URL=location.origin+location.pathname;
 const RTXT={sum:"Anotar os gastos do dia com o Lax",desc:"Leva 10 segundos: abre o Lax e conta o que você gastou hoje. "};
@@ -2712,23 +2945,27 @@ $("rGoogle").addEventListener("click",()=>{const r=remindParts();let tz="";try{t
  open(u,"_blank","noopener");saveRemind(r,"google")});
 /* no 3º dia seguido, o Lax oferece o lembrete (uma vez só) */
 function offerRemind(){if(load("lax.remind",null)||load("lax.remindAsk",false))return null;store("lax.remindAsk",true);
- return {label:"Me lembra todo dia",fn:()=>{history.pushState(null,"","#ajustes");route();setTimeout(()=>$("lembrete").scrollIntoView({behavior:"smooth",block:"start"}),100)}}}
+ return {label:"Me lembra todo dia",fn:()=>{history.pushState(null,"","#ajustes/lembrete");route();setTimeout(()=>$("lembrete").scrollIntoView({behavior:"smooth",block:"start"}),100)}}}
 
 /* ---------- navegação pelo menu inferior ---------- */
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
- let r=location.hash.slice(1)||"home";if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes"].includes(r))r="home";
- $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";
+ let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais"].includes(r))r="home";
+ $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";
+ const tr=r=="ajustes"?"mais":r;
  document.body.classList.toggle("on-page",r!="home");
- for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==r),a.dataset.r==r&&a.setAttribute("aria-current","page");
+ for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==tr),a.dataset.r==tr&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()||offerLimit()||offerBackup()||nudgeToday()},600);requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(homeQ){const q=homeQ;homeQ=null;handle(q)}else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()||offerLimit()||offerBackup()||nudgeToday()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
+ if(r=="limites")renderLimits();
+ if(r=="mais")renderMais();
+ if(r=="ajustes")setGroup(g);
  if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
-for(const a of $("tabbar").children){const k={home:"tabLax",extrato:"tabSheet",metas:"tabGoal",ajustes:"tabSet"}[a.dataset.r];if(k)a.querySelector("svg").outerHTML=LaxIcons.svg(k)}
+for(const a of $("tabbar").children){const k={home:"tabLax",extrato:"tabSheet",limites:"tabLim",metas:"tabGoal",mais:"tabMore"}[a.dataset.r];if(k)a.querySelector("svg").outerHTML=LaxIcons.svg(k)}
 if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.achv",achv)}else checkAch();
 chalMsgs.push(...checkChal());
 mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
