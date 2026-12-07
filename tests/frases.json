@@ -883,5 +883,139 @@
     "sub": "Roupas & Calçados"
    }
   ]
+ },
+ {
+  "f": "Comprei 5 pães por 9 reais",
+  "e": [
+   {
+    "val": 9,
+    "sub": "Padaria & Café",
+    "desc": "Pães"
+   }
+  ]
+ },
+ {
+  "f": "comprei 6 pãezinhos por 4,50",
+  "e": [
+   {
+    "val": 4.5,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "comprei 2 litros de leite por 12",
+  "e": [
+   {
+    "val": 12,
+    "sub": "Mercado",
+    "desc": "Leite"
+   }
+  ]
+ },
+ {
+  "f": "comprei 3 kg de arroz por 25",
+  "e": [
+   {
+    "val": 25,
+    "sub": "Mercado",
+    "desc": "Arroz"
+   }
+  ]
+ },
+ {
+  "f": "comprei uma dúzia de ovos por 14",
+  "e": [
+   {
+    "val": 14,
+    "sub": "Mercado",
+    "desc": "Ovos"
+   }
+  ]
+ },
+ {
+  "f": "comprei 4 limões por 6",
+  "e": [
+   {
+    "val": 6,
+    "sub": "Mercado",
+    "desc": "Limões"
+   }
+  ]
+ },
+ {
+  "f": "comprei 3 pastéis por 18",
+  "e": [
+   {
+    "val": 18,
+    "sub": "Lanches & Doces",
+    "desc": "Pastéis"
+   }
+  ]
+ },
+ {
+  "f": "comprei picanha 89",
+  "e": [
+   {
+    "val": 89,
+    "sub": "Mercado",
+    "desc": "Picanha"
+   }
+  ]
+ },
+ {
+  "f": "comprei mussarela e peito de peru 32",
+  "e": [
+   {
+    "val": 32,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "paguei a água 80",
+  "e": [
+   {
+    "val": 80,
+    "sub": "Água"
+   }
+  ]
+ },
+ {
+  "f": "comprei um fardo de água 18",
+  "e": [
+   {
+    "val": 18,
+    "sub": "Mercado",
+    "desc": "Água"
+   }
+  ]
+ },
+ {
+  "f": "paguei 40 na farmácia de repelente",
+  "e": [
+   {
+    "val": 40,
+    "sub": "Farmácia"
+   }
+  ]
+ },
+ {
+  "f": "comprei sabão em pó 25",
+  "e": [
+   {
+    "val": 25,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "comprei 2 empadas por 14",
+  "e": [
+   {
+    "val": 14,
+    "sub": "Lanches & Doces"
+   }
+  ]
  }
 ]

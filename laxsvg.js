@@ -50,17 +50,25 @@
   const css = (h, s, l) => `hsl(${(h + 360) % 360} ${Math.round(s * 100)}% ${Math.round(Math.max(0, Math.min(1, l)) * 100)}%)`;
   window.laxShades = hex => { const [h, s, l] = hsl(hex); return [css(h, s * 0.8, l + 0.3), css(h, s, l + 0.07), css(h, s, l - 0.12)] };
   window.laxPaint = hex => { const sh = window.laxShades(hex); document.querySelectorAll("radialGradient.gelg").forEach(gr => gr.querySelectorAll("stop").forEach((st, i) => st.setAttribute("stop-color", sh[i]))) };
+  /* confete: só transform/opacity pelo navegador (roda no compositor, não disputa com o 3D);
+     uma camada só, montada de uma vez, e removida no fim */
   window.laxBurst = function (el) {
-    const g = window.gsap; if (!g || !el) return;
-    const cols = ["#ff6461", "#f2b705", "#38c7a3", "#8a5cf6", "#ff8fa3", "#3d7bff"];
-    for (let i = 0; i < 16; i++) {
-      const d = document.createElement("i"); d.className = "confetti";
-      d.style.background = cols[i % cols.length]; el.appendChild(d);
-      const a = Math.PI * 2 * i / 16 + Math.random() * .3, r = 110 + Math.random() * 70;
-      g.fromTo(d, { x: 0, y: 0, scale: .4, opacity: 1, rotation: 0 },
-        { x: Math.cos(a) * r, y: Math.sin(a) * r - 40, scale: 1, rotation: 360 * Math.random(), opacity: 0,
-          duration: 1.1 + Math.random() * .4, ease: "power2.out", onComplete: () => d.remove() });
-    }
+    if (!el || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.querySelector(".confwrap")) return;
+    const cols = ["#ff6461", "#f2b705", "#38c7a3", "#8a5cf6", "#ff8fa3", "#3d7bff"], N = 12;
+    const w = document.createElement("div"); w.className = "confwrap";
+    let html = ""; for (let i = 0; i < N; i++) html += `<i class="confetti" style="background:${cols[i % cols.length]}"></i>`;
+    w.innerHTML = html; el.appendChild(w);
+    let left = N; const done = () => { if (--left <= 0) w.remove() };
+    [...w.children].forEach((d, i) => {
+      const a = Math.PI * 2 * i / N + Math.random() * .3, r = 110 + Math.random() * 70, rot = Math.round(360 * Math.random());
+      const x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r - 40);
+      const an = d.animate([{ transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${x}px,${y}px) scale(1) rotate(${rot}deg)`, opacity: 0 }],
+        { duration: 1100 + Math.random() * 400, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
+      an.onfinish = done; an.oncancel = done;
+    });
+    setTimeout(() => w.remove(), 2000);
   };
 
   window.LaxSVG = function (svg) {

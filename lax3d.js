@@ -67,6 +67,21 @@ function init() {
   }
   const rest = pos.array.slice();
   geo.computeVertexNormals();
+  /* normais refeitas a cada quadro direto nos arrays (bem mais leve que o computeVertexNormals do three,
+     que cria vetores por triângulo): é isso que deixa a geleia mexendo sem pesar no celular */
+  const fastNormals = g => {
+    const I = g.index, N = g.attributes.normal; if (!I || !N) { g.computeVertexNormals(); return }
+    const ix = I.array, p = g.attributes.position.array, n = N.array; n.fill(0);
+    for (let f = 0; f < ix.length; f += 3) {
+      const a = ix[f] * 3, b = ix[f + 1] * 3, c = ix[f + 2] * 3;
+      const bx = p[b], by = p[b + 1], bz = p[b + 2];
+      const cbx = p[c] - bx, cby = p[c + 1] - by, cbz = p[c + 2] - bz, abx = p[a] - bx, aby = p[a + 1] - by, abz = p[a + 2] - bz;
+      const nx = cby * abz - cbz * aby, ny = cbz * abx - cbx * abz, nz = cbx * aby - cby * abx;
+      n[a] += nx; n[a + 1] += ny; n[a + 2] += nz; n[b] += nx; n[b + 1] += ny; n[b + 2] += nz; n[c] += nx; n[c + 1] += ny; n[c + 2] += nz;
+    }
+    for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l }
+    N.needsUpdate = true;
+  };
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.4);
   /* geleia de verdade: a luz atravessa (transmission), o fundo fica mais denso e a borda brilha */
   const gel = new THREE.MeshPhysicalMaterial({
@@ -224,7 +239,7 @@ function init() {
   const tongue = mesh(new THREE.BufferGeometry(), tongueM, ma, null, [0, 0, 0.003]);
   let lastKey = "";
   function buildMouth(w, curve, open, round, asym) {
-    const key = [w, curve, open, round, asym].map(v => v.toFixed(3)).join();
+    const key = [w * 400, curve * 100, open * 100, round * 100, asym * 200].map(Math.round).join();
     if (key === lastKey) return; lastKey = key;
     const N = 20, top = [], bot = [];
     const rx = 0.055 + open * 0.025, ry = 0.025 + open * 0.07, cy = -0.035 * open;
@@ -370,6 +385,22 @@ function init() {
   };
 
   const pokes = [];
+  /* mesma conta do D() para o corpo sem toques, com as partes fixas de cada vértice guardadas */
+  let PRE = null;
+  const bodyFast = () => {
+    const pa = pos.array, n = pa.length / 3;
+    if (!PRE) { PRE = new Float32Array(n * 7);
+      for (let j = 0; j < n; j++) { const x = rest[j * 3], y = rest[j * 3 + 1], z = rest[j * 3 + 2], th = Math.atan2(z, x), rr = Math.hypot(x, z) || 1;
+        PRE.set([y * 2.2 + 2 * th, -y * 4 + 3 * th, 3 * th, y * 5 + th, 0.006 * Math.max(0, 1 - y / 1.0) ** 1.4, 1 / rr, (y / 2.1) ** 2], j * 7) } }
+    const T = st.t, a1 = 1.4 * T, a2 = 2.1 * T, a3 = -0.7 * T, a4 = 6 * T, goo = st.goo, sXZ = 1 / Math.sqrt(st.sY), sY = st.sY, lx = st.lx;
+    for (let j = 0, i = 0, q = 0; j < n; j++, i += 3, q += 7) {
+      const x = rest[i], y = rest[i + 1], z = rest[i + 2];
+      let flow = 0.009 * Math.sin(a1 + PRE[q]) + 0.005 * Math.sin(a2 + PRE[q + 1]) + PRE[q + 4] * Math.sin(a3 + PRE[q + 2]);
+      if (goo > 1e-4) flow += goo * Math.sin(a4 + PRE[q + 3]);
+      const k = 1 + flow * PRE[q + 5];
+      pa[i] = x * k * sXZ + lx * PRE[q + 6]; pa[i + 1] = y * sY; pa[i + 2] = z * k * sXZ;
+    }
+  };
   const D = (x, y, z, out) => {
     for (const k of pokes) {
       const dx = x - k.c.x, dy = y - k.c.y, dz = z - k.c.z, w = Math.exp(-(dx * dx + dy * dy + dz * dz) / 0.35);
@@ -540,13 +571,14 @@ function init() {
     st.lookX += (lx + cur.lookX - st.lookX) * 0.1; st.lookY += (ly + cur.lookY - st.lookY) * 0.1;
     if (st.listening && !g?.isTweening(lax.rotation)) lax.rotation.z = 0.02 * Math.sin(t * 3);
 
-    for (let i = 0; i < pos.count; i++) { D(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2], v); pos.setXYZ(i, v.x, v.y, v.z) }
-    pos.needsUpdate = true; geo.computeVertexNormals();
+    if (pokes.length) { const pa = pos.array; for (let i = 0; i < pa.length; i += 3) { D(rest[i], rest[i + 1], rest[i + 2], v); pa[i] = v.x; pa[i + 1] = v.y; pa[i + 2] = v.z } }
+    else bodyFast();
+    pos.needsUpdate = true; fastNormals(geo);
     for (const a of anchors) { D(a.a.x, a.a.y, a.a.z, v); v.sub(a.a); a.o.position.copy(a.b).add(v) }
     for (const h of accGeo.concat(outGeo)) {
       const P = h.g.attributes.position, r = h.r;
-      for (let i = 0; i < P.count; i++) { D(r[i * 3], r[i * 3 + 1], r[i * 3 + 2], v); P.setXYZ(i, v.x, v.y, v.z) }
-      P.needsUpdate = true; h.g.computeVertexNormals();
+      const pa = P.array; for (let i = 0; i < pa.length; i += 3) { D(r[i], r[i + 1], r[i + 2], v); pa[i] = v.x; pa[i + 1] = v.y; pa[i + 2] = v.z }
+      P.needsUpdate = true; fastNormals(h.g);
     }
 
     const mode = st.squint < 0.5 ? "arc" : target.eyes;

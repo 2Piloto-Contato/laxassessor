@@ -83,7 +83,8 @@ body.dark-scene .acct button[aria-pressed=true]{background:#eef3ff;color:#121614
 #laxBox::before,#laxBox::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid var(--lx2);opacity:0;pointer-events:none}
 #laxBox.listen::before{animation:wave 1.6s ease-out infinite}#laxBox.listen::after{animation:wave 1.6s .8s ease-out infinite}
 #laxBox:focus:not(:focus-visible){outline:none}
-.confetti{position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:3px;margin:-5px;pointer-events:none;z-index:3}
+.confwrap{position:absolute;inset:0;pointer-events:none;z-index:3;contain:strict}
+.confetti{position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:3px;margin:-5px;pointer-events:none;z-index:3;will-change:transform,opacity}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#04302b 0,#021a1c 42%,#000b11 78%);color:#e8fff4;animation:spOut .6s 11s forwards;transition:opacity .6s,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;animation:none}
 #splash .sprain{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
@@ -2308,7 +2309,7 @@ function reply(it){
 function record(p,opt={}){
  const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
  if(p.rec)it.rec=p.rec;
- items.unshift(it);save();paintChip();
+ items.unshift(it);save();
  if(opt.makeRec)makeRec(it,opt.day);
  const kind=it.tipo=="receita"||it.sub=="Investimentos"?"celebrate":it.cat=="Outros"?"confused":it.val>=500?"worried":it.val<=30?"happy":pick(["happy","proud"]);
  const moved=prof.biz&&it.conta!=prof.conta?" Coloquei na conta "+(it.conta=="empresa"?"da empresa":"pessoal")+".":"";
@@ -2325,7 +2326,10 @@ function record(p,opt={}){
  let ow="";if(!pinLocked()&&it.onde&&it.tipo=="gasto"&&norm(it.onde)!=norm(it.desc)){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
   if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
  say(reply(it)+moved+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
- afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
+ afterRecord(it,opt);
+ /* o resto fica para o próximo quadro: assim o balão e a comemoração aparecem na hora, sem engasgo */
+ const tail=()=>{paintChip();paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)};
+ if(document.hidden||$("home").hidden)tail();else requestAnimationFrame(()=>setTimeout(tail,30))}
 
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
@@ -2814,14 +2818,15 @@ function paintGlance(){
  const H=["almoço 35","uber 18","mercado 120","recebi o salário 3 mil",prof.biz?"paguei o contador 400 da empresa":"netflix 55"];
  const vet=items.length>=5;if(vet)H.splice(0,H.length,"Quanto gastei este mês?","Resumo da semana","Meus limites");
  $("hints").hidden=!$("quick").hidden;$("hints").classList.toggle("ask",vet);
- requestAnimationFrame(fitHome);
+ fitSoon();
  $("hints").innerHTML=H.map(h=>`<button type="button" class="glass" data-h="${esc(h)}">“${esc(h)}”</button>`).join("")}
 /* se não couber tudo na tela, some primeiro com os últimos lançamentos, depois com o resumo */
 /* tela inicial limpa: no máximo uma linha entre o Lax e os atalhos.
    Prioridade: conta a vencer > atalhos frequentes > desafio > exemplos (só para quem está começando) */
 function oneRow(){$("recent").classList.add("off");$("glance").classList.add("off");let used=false;for(const id of ["dues","quick","chalPill","hints"]){const el=$(id);if(!el)continue;
   const want=!el.hidden&&(id!="hints"||items.length<3);el.classList.toggle("off",used||!want);if(want&&!used)used=true}}
-function fitHome(){const h=$("home");if(h.hidden)return;oneRow();const R=[...$("recent").children],G=$("glance");
+let fitFr=0;function fitSoon(){cancelAnimationFrame(fitFr);fitFr=requestAnimationFrame(fitHome)}
+function fitHome(){fitFr=0;const h=$("home");if(h.hidden)return;oneRow();const R=[...$("recent").children],G=$("glance");
  h.classList.remove("tight","tight2","tight3","tight4");for(const r of R)r.style.display="";$("recent").style.display="";G.style.display="";$("quick").style.display="";$("hints").style.display="";
  const over=()=>h.scrollHeight>innerHeight+1;
  if(!G.hidden&&G.innerHTML){G.classList.remove("off");if(over())G.classList.add("off")}
@@ -2832,7 +2837,7 @@ function fitHome(){const h=$("home");if(h.hidden)return;oneRow();const R=[...$("
 function fitNums(){for(const el of document.querySelectorAll(".hero .big,.kpis span,.gsum span,#chipV")){el.style.fontSize="";if(!el.offsetParent)continue;
  let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n++<14){f*=.92;el.style.fontSize=f+"px"}}}
 function pct(n){return !isFinite(n)?"—":n>999?"> 999%":n<-999?"< −999%":Math.round(n).toString().replace("-","−")+"%"}
-{let fr=0;const q=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitHome)};new ResizeObserver(q).observe($("bubble"));addEventListener("resize",q)}
+new ResizeObserver(()=>fitSoon()).observe($("bubble"));addEventListener("resize",()=>fitSoon());
 $("recent").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const it=items.find(x=>x.id==b.dataset.id);if(!it)return;
  history.pushState(null,"","#extrato");route();setTimeout(()=>openEdit(it),80)});
 $("hints").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;if($("hints").classList.contains("ask"))return handle(b.dataset.h);$("txt").value=b.dataset.h;$("txt").focus();

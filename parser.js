@@ -1,11 +1,11 @@
 /* Laxassessor: o "cérebro" que entende frases de gastos e receitas em português. */
 const CATS = {
  "Alimentação":{c:"#ff8a3d",s:{
-  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue,queijo,presunto,mortadela,verdura,legume,fruta,carne,frango,ovos,arroz,feijao,leite,cafe em po,detergente,sabao,biscoito,bolacha,macarrao,oleo de cozinha,oleo de soja,azeite,acucar,farinha,manteiga,margarina,iogurte,requeijao,frios,peixe,batata,tomate,cebola,alho,banana,maca,laranja,ovo,papel higienico,papel toalha,amaciante,agua sanitaria,desinfetante,esponja,produto de limpeza,fralda,lenco umedecido,leite em po,agua mineral,galao de agua,quitanda,mercearia,emporio",
+  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue,queijo,presunto,mortadela,verdura,legume,fruta,carne,frango,ovos,arroz,feijao,leite,cafe em po,detergente,sabao,biscoito,bolacha,macarrao,oleo de cozinha,oleo de soja,azeite,acucar,farinha,manteiga,margarina,iogurte,requeijao,frios,peixe,batata,tomate,cebola,alho,banana,maca,laranja,ovo,papel higienico,papel toalha,amaciante,agua sanitaria,desinfetante,esponja,produto de limpeza,fralda,lenco umedecido,leite em po,agua mineral,galao de agua,quitanda,mercearia,emporio,abacaxi,manga,mamao,melancia,melao,uva,morango,pera,limao,abacate,kiwi,goiaba,maracuja,tangerina,mexerica,bergamota,ponkan,ameixa,coco,caqui,pessego,acerola,caju,jaca,pitaya,framboesa,mirtilo,amora,carambola,figo,nectarina,lima,cereja,frutas,alface,rucula,agriao,couve,repolho,brocolis,couve flor,espinafre,cenoura,beterraba,abobora,abobrinha,berinjela,pepino,pimentao,chuchu,quiabo,jilo,mandioca,aipim,macaxeira,inhame,batata doce,batata inglesa,milho verde,espiga de milho,ervilha,vagem,cheiro verde,salsinha,cebolinha,coentro,manjericao,hortela,gengibre,cogumelo,champignon,palmito,rabanete,salada,verduras,legumes,picanha,alcatra,contra file,contrafile,maminha,fraldinha,patinho,acem,musculo,costela,cupim,lagarto,coxao mole,coxao duro,file mignon,carne moida,carne de panela,bife,linguica,salsicha,bacon,calabresa,peito de frango,file de frango,coxa de frango,sobrecoxa,asa de frango,coracao de frango,frango inteiro,figado,carne de porco,lombo,pernil,bisteca,costelinha,panceta,tilapia,salmao,sardinha,atum,camarao,bacalhau,merluza,pescada,carne seca,charque,frango congelado,hamburguer congelado,nuggets,empanado,almondega,mussarela,muçarela,mucarela,parmesao,ricota,provolone,queijo minas,queijo prato,queijo coalho,cream cheese,creme de leite,leite condensado,nata,coalhada,kefir,peito de peru,salame,blanquet,danone,danoninho,yakult,leite fermentado,leite de caixinha,leite integral,leite desnatado,sal,tempero,sazon,caldo knorr,extrato de tomate,molho de tomate,maionese,ketchup,mostarda,vinagre,aveia,granola,cereal,sucrilhos,farofa,fuba,polvilho,amido de milho,maisena,fermento,gelatina,achocolatado,nescau,toddy,cha mate,cha verde,cha de camomila,saquinho de cha,cafe pilao,cafe melitta,filtro de papel,lentilha,grao de bico,milho de pipoca,pipoca de microondas,miojo,macarrao instantaneo,lamen,sardinha em lata,atum em lata,milho em lata,ervilha em lata,enlatado,enlatados,congelado,congelados,lasanha congelada,pizza congelada,pao de alho,azeitona,mel,geleia,doce de leite,goiabada,creme de avela,nutella,amendoim,castanha,castanhas,nozes,uva passa,granulado,leite de coco,coco ralado,trigo,farinha de trigo,farinha de mandioca,tapioca em goma,goma de tapioca,arroz integral,feijao preto,feijao carioca,acucar mascavo,adocante,oleo,banha,garrafa de agua,agua com gas,suco de caixinha,suco em po,tang,refrigerante de 2 litros,energetico,isotonico,gatorade,agua de coco,sabao em po,sabao liquido,lava loucas,detergente de louca,alvejante,multiuso,saco de lixo,vassoura,rodo,pano de chao,pano de prato,flanela,lustra moveis,limpa vidro,cloro,palha de aco,bombril,inseticida,vela,fosforo,isqueiro,pilha,pilhas,papel aluminio,filme plastico,guardanapo,copo descartavel,prato descartavel,saco de pao,carvao,comprei agua,comprei uma agua,fardo de agua",
   "Restaurante":"restaurante,almoco,almocei,jantar,jantei,rodizio,churrascaria,self service,marmita,prato feito,sushi,temaki,comida japonesa,comida arabe,churrasco,buffet,bistro,lanchonete,cantina,a la carte,almoco executivo",
   "Delivery":"ifood,delivery,pedi comida,rappi",
-  "Lanches & Doces":"lanche,hamburguer,burger,pizza,pastel,salgado,coxinha,cachorro quente,acai,sorvete,doce,chocolate,mcdonald,esfiha,bolo,brigadeiro,picole,cookie,donut,rosquinha,salgadinho,batata frita,hot dog,tapioca,crepe,churros,refrigerante,refri,suco,milkshake,bombom,trufa,pipoca,sanduiche,misto quente,cachorro-quente,kebab,doceria,confeitaria,lanchonete",
-  "Padaria & Café":"padaria,pao,cafe,cafeteria,starbucks,cappuccino,pao de queijo,croissant,expresso,cafezinho,bolo de pote"}},
+  "Lanches & Doces":"lanche,hamburguer,burger,pizza,pastel,salgado,coxinha,cachorro quente,acai,sorvete,doce,chocolate,mcdonald,esfiha,bolo,brigadeiro,picole,cookie,donut,rosquinha,salgadinho,batata frita,hot dog,tapioca,crepe,churros,refrigerante,refri,suco,milkshake,bombom,trufa,pipoca,sanduiche,misto quente,cachorro-quente,kebab,doceria,confeitaria,lanchonete,empada,empadinha,quibe,kibe,risole,enroladinho de salsicha,bolinha de queijo,pao de batata,joelho,americano,x tudo,x salada,x burguer,x bacon,beirute,sanduba,wrap,misto,cuscuz,pamonha,bolinho de chuva,pudim,mousse,torta,bala,chiclete,pirulito,paçoca,pacoca,pe de moleque,cocada,cajuzinho,beijinho,quindim,sonho de valsa,kitkat,barra de chocolate,ovo de pascoa,panetone,chocotone,biscoito recheado,bolacha recheada,salgadinho de pacote,doritos,ruffles,cheetos,amendoim japones,frappe,vitamina de frutas,caldo de cana,acaí,cachorrao,espetinho,pastelaria",
+  "Padaria & Café":"padaria,pao,cafe,cafeteria,starbucks,cappuccino,pao de queijo,croissant,expresso,cafezinho,bolo de pote,pao frances,paozinho,pao de forma,pao doce,pao integral,pao de leite,pao de hot dog,pao de hamburguer,pao sovado,pao caseiro,sonho,rosca,bisnaga,bisnaguinha,baguete,broa,torrada,biscoito de polvilho,cuca,misto quente,pingado,cafe com leite,pao na chapa,rosquinha de padaria,folhado,enroladinho,pao com manteiga,leite com cafe,padoca"}},
  "Saúde":{c:"#14a37f",s:{
   "Suplementos":"whey,wey,uei,proteina,barrinha,creatina,suplement,pre treino,bcaa,colageno",
   "Farmácia":"farmacia,remedio,drogaria,drogasil,droga raia,medicamento,vitamina,dipirona,paracetamol,ibuprofeno,dorflex,antibiotico,pomada,curativo,band aid,anticoncepcional,termometro,xarope,colirio,soro fisiologico,teste de gravidez,preservativo,camisinha,pague menos,panvel,pacheco",
@@ -19,7 +19,7 @@ const CATS = {
   "Manutenção do veículo":"mecanico,oficina,pneu,troca de oleo,revisao,lava jato,lavagem do carro,ipva,seguro do carro,funilaria,alinhamento,balanceamento,bateria do carro,licenciamento,multa de transito,despachante,autoeletrica,auto eletrica,borracharia,calibragem,freio,embreagem,amortecedor,palheta,lavagem,polimento,seguro auto,seguro da moto,manutencao do carro,manutencao da moto,peca do carro"}},
  "Moradia":{c:"#8a5cf6",s:{
   "Aluguel":"aluguel","Condomínio":"condominio",
-  "Energia":"luz,energia,enel,cemig,copel,conta de luz,coelba,celpe,cosern,equatorial,energisa,neoenergia,cpfl,edp,elektro,conta da light","Água":"conta de agua,sabesp,agua e esgoto,copasa,sanepar,cedae,embasa,compesa,caesb,corsan,saae","Gás":"gas,botijao,comgas,naturgy,ultragaz,liquigas,supergasbras,gas de cozinha",
+  "Energia":"luz,energia,enel,cemig,copel,conta de luz,coelba,celpe,cosern,equatorial,energisa,neoenergia,cpfl,edp,elektro,conta da light","Água":"conta de agua,sabesp,agua e esgoto,copasa,sanepar,cedae,embasa,compesa,caesb,corsan,saae,paguei a agua,paguei agua,conta da agua,agua de casa","Gás":"gas,botijao,comgas,naturgy,ultragaz,liquigas,supergasbras,gas de cozinha",
   "Internet & TV":"internet,wifi,fibra,tv a cabo,vivo fibra,claro net,net,sky,oi fibra,starlink,roteador",
   "Manutenção da casa":"reforma,encanador,eletricista,material de construcao,diarista,faxina,pintor,pedreiro,chaveiro,dedetizacao,jardineiro,piscineiro,tinta de parede,cimento,piso,azulejo,torneira,chuveiro,lampada,fechadura,conserto,marido de aluguel,vidraceiro,marceneiro,gesseiro,telhado,leroy merlin,telhanorte,c&c",
   "Casa & Imóvel":"apartamento,apto,casa propria,imovel,terreno,iptu,financiamento da casa,financiamento do apartamento,financiamento do apto,prestacao da casa,prestacao do apartamento,parcela da casa,parcela do apartamento,escritura,itbi"}},
@@ -211,7 +211,7 @@ function amountInfo(t){
  const money=c.filter(x=>!x.qty);
  if(!money.length)return{v:null,n:0,qty:c.length>0,cents:false};
  const t1=money.filter(x=>x.tag),pool=t1.length?t1:money,best=pool.reduce((a,b)=>b.v>a.v?b:a);
- return{v:best.v,n:pool.length,qty:c.length>money.length,cents:best.cents}}
+ return{v:best.v,n:pool.length,qty:c.length>money.length,cents:best.cents,tag:best.tag}}
 function findAmount(t){return amountInfo(t).v}
 
 /* ---------- datas faladas: ontem, sexta passada, dia 3, há 2 dias, 3/11 ---------- */
@@ -244,8 +244,22 @@ const hearFix=t=>{for(const [r,w] of MISHEAR)t=t.replace(r,w);return t};
 
 function learned(){try{return JSON.parse(localStorage.getItem("lax.learn")||"{}")}catch(e){return{}}}
 
+/* "pães" -> "pao", "pãezinhos" -> "pao", "limões" -> "limao", "pastéis" -> "pastel", "coxinhas" -> "coxinha" */
+function singular(w){
+ if(w.length<4)return w;
+ let x=w.replace(/(ae|ao)(zinh|zinhos|zinhas|zinho|zinha)$/,"ao").replace(/(zinhos|zinhas|zinho|zinha)$/,"");
+ if(x!=w)return x.length>=3?x:w;
+ if(/aes$/.test(w))return w.slice(0,-3)+"ao";
+ if(/oes$/.test(w))return w.slice(0,-3)+"ao";
+ if(/ais$/.test(w))return w.slice(0,-3)+"al";
+ if(/eis$/.test(w))return w.slice(0,-3)+"el";
+ if(/ns$/.test(w))return w.slice(0,-2)+"m";
+ if(/(r|z)es$/.test(w))return w.slice(0,-2);
+ if(/[aeiou]s$/.test(w)&&!/(us|is)$/.test(w))return w.slice(0,-1);
+ return w}
 function classify(t,tipo,conta,preferBrand){
  conta=conta||"pessoal";
+ {const sg=t.split(" ").map(singular).join(" ");if(sg!=t)t=t+" , "+sg}
  const L=learned();let best=null;
  for(const k in L){if(t.includes(k)&&(!best||k.length+100>best.sc)){const[c,s,tp,ct]=L[k].split("|");if(tp==tipo&&(ct||"pessoal")==conta)best={c,s,sc:k.length+100,kw:k}}}
  if(best)return best;
@@ -261,6 +275,7 @@ function describe(orig,fallback){
  let s=" "+orig.toLowerCase().replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ")+" ";
  s=s.replace(/(^|\s)13\s*(º|°|o)(?=\s|$)/g," décimo terceiro ").replace(/r\$\s*/g," ").replace(/\b\d+([.,]\d+)?k\b/g," ").replace(/(^|\s)(mais ou menos|cerca de|por volta de|e pouco|e poucos|uns|umas|quase)(?=\s)/g," ").replace(/\d[\d.,]*\s*[ºª°]?/g," ").replace(new RegExp("\\s("+CUR+"|centavos?|mil|três|"+Object.keys(NUM).join("|")+")(?=\\s)","g")," ");
  s=s.replace(/\s+/g," ");
+ s=s.replace(/(^|\s)(meia\s+)?(litros?|l|ml|kg|kgs|quilos?|kilos?|gramas?|g|gr|d[uú]zias?|pacotes?|pacotinhos?|caixas?|caixinhas?|latas?|latinhas?|garrafas?|garrafinhas?|unidades?|un|bandejas?|potes?|potinhos?|sacos?|saquinhos?|fardos?|pe[cç]as?|fatias?|ma[cç]os?|cachos?|p[eé]s?|tabletes?|vidros?|sach[eê]s?)\s+(de|do|da)\s+/g," ");
  const trim=x=>{const w=x.split(" ").filter(Boolean);while(w.length&&STOP.has(norm(w[0])))w.shift();while(w.length&&STOP.has(norm(w[w.length-1])))w.pop();return w.join(" ")};
  const first=s.trim().split(" ")[0]||"";
  const PREP=/\s(?:em|no|na|nos|nas|num|numa|com|ao|à|pro|pra|para|de|do|da)\s/;
@@ -298,7 +313,7 @@ function parse(orig,contaPadrao){
  const t9=(tv.match(/\d+(?:[.,]\d+)?/g)||[]).length>1?tv.replace(/(^|\s)99\s?(pop|taxi|food|moto)\b/g," noventaenove$2").replace(/(^|\s)(da|de|na|uma|um) 99(?=\s|$)/g," $2 noventaenove").replace(/\b123 ?milhas\b/g,"centoevintetresmilhas"):tv;
  const ai=amountInfo(t9),val=ai.v;const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=wh?wh.data:today();
- const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
+ const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null&&!ai.tag)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
  return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",onde:ondeOf(orig,cl),unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
 
 

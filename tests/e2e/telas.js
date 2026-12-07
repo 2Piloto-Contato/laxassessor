@@ -40,6 +40,23 @@ test("anotar um gasto por texto entra no extrato", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  const v0 = await page.textContent("#chipV");
+  await page.fill("#txt", "recebi 3000 de salário"); await page.press("#txt", "Enter");
+  /* o confete é montado de uma vez e removido sozinho (no teste o Lax é o desenho, então chamamos direto) */
+  await page.evaluate(() => window.laxBurst(document.getElementById("laxBox")));
+  assert.equal(await page.locator("#laxBox .confwrap .confetti").count(), 12, "deveria ter 12 confetes");
+  await page.waitForTimeout(2600);
+  assert.equal(await page.locator("#laxBox .confwrap").count(), 0, "o confete deveria ter sumido");
+  assert.notEqual(await page.textContent("#chipV"), v0, "o saldo deveria ter mudado");
+  await page.fill("#txt", "Comprei 5 pães por 9 reais"); await page.press("#txt", "Enter"); await page.waitForTimeout(900);
+  const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L[0].val, 9); assert.equal(L[0].sub, "Padaria & Café"); assert.equal(L[0].desc, "Pães");
+  assert.deepEqual(errors, []);
+});
+
 test("perguntar quanto gastou responde com valor", async b => {
   const { page, errors } = await newApp(b);
   await open(page);
