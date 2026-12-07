@@ -104,6 +104,7 @@
     tabSheet: '<rect class="f" x="4" y="3.5" width="16" height="17" rx="2.5"/><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/>',
     tabGoal: '<circle class="f" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/>',
     tabSet: '<circle class="f" cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.4 2.8-.6.6 2.8 2.4 1.6-1.3 2.5 1.3 2.5-2.4 1.6-.6 2.8-2.8-.6-1.6 2.4-1.6-2.4-2.8.6-.6-2.8L4 15.5l1.3-2.5L4 10.5 6.4 9 7 6.2l2.8.6z"/><circle cx="12" cy="12" r="3"/>',
+    compare: '<rect class="f" x="4" y="9" width="5" height="11" rx="1.5"/><rect x="4" y="9" width="5" height="11" rx="1.5"/><rect x="15" y="4" width="5" height="16" rx="1.5"/><path d="M10.5 6.5h3M12 5l1.5 1.5L12 8"/>',
     tabLim: '<path class="f" d="M3.5 16a8.5 8.5 0 0 1 17 0z"/><path d="M3.5 16a8.5 8.5 0 0 1 17 0M12 16l4-5M6.5 12.2l1 .7M12 7.5v1.3M17.5 12.2l-1 .7M3.5 19.5h17"/>',
     tabMore: '<rect class="f" x="4" y="4" width="6.5" height="6.5" rx="2"/><rect class="f" x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
     minus: '<circle class="f" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
