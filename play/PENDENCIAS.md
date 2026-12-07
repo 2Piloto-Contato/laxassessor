@@ -19,3 +19,6 @@ Quando perguntarem "o que falta para terminar a Play Store?", responder com esta
 - Pedir ao Claude (sessão do repositório) para criar um **código de acesso para revisão**: em Ajustes → Sobre, um campo "Código de acesso" libera o app sem assinatura naquele aparelho.
 - No Play Console, colocar a instrução: "Abra Ajustes → Sobre → Código de acesso e digite XXXX. Não é preciso login."
 - Depois responder Público-alvo (18+) e Segurança dos dados.
+
+## Versão do app para enviar
+- Envie o **LAX-1.2.0.aab** (versão 1.2.0, código 4). Ele já tem o ícone novo, a abertura escura e a troca para o ícone "Chuva de moedas". Se já tiver enviado uma versão antiga, essa substitui sem problema.
