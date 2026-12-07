@@ -1090,6 +1090,45 @@ form.say button:not(.mic){border-radius:18px;padding:0 18px}
 body.dark-scene .glance a:first-child small{color:#ffb38a}body.dark-scene .glance a:nth-child(2) small{color:#7ff0b0}body.dark-scene .glance a:nth-child(3) small{color:#a9c2ff}
 .glance small{opacity:1}
 .recent{border-radius:20px}
+
+/* extrato (novo visual) */
+.hero{position:relative;overflow:hidden;border:0;border-radius:24px;padding:18px 18px 12px;margin-bottom:14px;color:#fff;background:linear-gradient(145deg,#0c9e57 0%,#17b294 65%,#3fc9b0 100%);box-shadow:0 16px 32px -18px rgba(12,158,87,.6)}
+.hero.neg{background:linear-gradient(145deg,#c2334a,#e0605a 70%,#f08a6b);box-shadow:0 16px 32px -18px rgba(194,51,74,.6)}
+body.biz-mode .hero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67b0)}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.hero .eyebrow{color:rgba(255,255,255,.85)}
+.hero .big,.hero .big small{color:#fff}.hero .big small{opacity:.8}.hero .big.scrub{color:rgba(255,255,255,.8)}
+.hero .delta{color:rgba(255,255,255,.92)}.hero .delta b,.hero .delta b.neg{background:rgba(255,255,255,.22);color:#fff}
+.hero .c-line{stroke:#fff!important}.hero .c-dot{fill:#fff!important}.hero stop{stop-color:#fff!important}
+.hero .c-tick{fill:rgba(255,255,255,.75)!important}.hero .c-zero{stroke:rgba(255,255,255,.5)!important}.hero .c-cross{stroke:rgba(255,255,255,.6)!important}
+.hero .c-tip,.hero text{fill:rgba(255,255,255,.9)}
+.hero .retro{position:relative;z-index:1;background:rgba(255,255,255,.2);color:#fff;border:0}
+.kpis{gap:10px;border:0;margin-bottom:14px}
+.kpis>div,.kpis>div+div{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px!important;border:1px solid var(--p-line)!important;border-radius:18px;background:var(--p-card)}
+.kpis .ki{grid-row:1/3}.kpis .eyebrow{font-size:10.5px}.kpis span{font-size:18px;margin-top:0}
+.ki{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--kc) 14%,var(--p-card));color:var(--kc)}
+.ki svg,.ki .lxi{width:20px;height:20px}
+.dk .ki{background:color-mix(in srgb,var(--kc) 24%,var(--p-card));color:color-mix(in srgb,var(--kc) 60%,#fff)}
+.kpis [data-kf]:hover{background:var(--p-card)}
+.meter{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.hl{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.hl>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start;margin-top:10px}
+.hl>div .ki{grid-row:1/4}.hl>div>*:not(.ki){grid-column:2}
+[data-t=lanc]>.card{background:none;border:0;box-shadow:none;padding:0}
+[data-t=lanc]>.card>.sec-h{margin:0 4px 10px}
+[data-t=lanc] .tools{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:10px;margin-bottom:6px}
+#rows{display:grid;gap:10px;margin-top:10px}
+.dgrp{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:0 14px;overflow:hidden;box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
+.dgrp .day{padding:12px 0 8px;border-bottom:1px solid var(--p-line)}.dgrp .day .in{color:var(--p-acc)}
+.dgrp .swipe:last-child .tx{border-bottom:0}
+.dgrp .swipe .tx{background:var(--p-card)}
+[data-t=lanc] .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+[data-t=lanc] .foot button{min-height:44px;border-radius:14px;padding:0 6px;font-size:13px;white-space:normal;line-height:1.15}
+.page #cats button.crow,.page #cats button.crow:hover{grid-template-columns:minmax(0,1fr) auto 44px;background:var(--p-card);border:1px solid var(--p-line)!important;border-radius:18px;padding:12px 14px 12px 16px;margin-top:10px;position:relative;overflow:hidden;align-items:center}
+#cats .crow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.crow .tr{height:9px;border-radius:9px}.crow .tr i{border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 65%,#fff),var(--cc))}
+.crow .lim{grid-column:1/-1;white-space:normal;line-height:1.35}
+#whereCard,#calCard,#lastCard,#limCard{border-radius:20px}
 </style>
 </head>
 <body>
@@ -2431,6 +2470,7 @@ const money=v=>brl(Math.abs(v)).replace(/^R\$\s?/,"");
 let month=today().slice(0,7),filt="all",query="",per="mes",lastMood=null,editing=null,sConta=null,sTab="resumo";
 const catCol=x=>((tree(x.tipo,contaOf(x))[x.cat])||{}).c||"#8a918c";
 const icoOf=x=>LaxIcons.forItem(x,catCol(x));
+const KI=(ic,c)=>`<i class="ki" style="--kc:${c}">${LaxIcons.svg(ic)}</i>`;
 function txHtml(x,tags=""){const inc=x.tipo=="receita";
  return `<div class="swipe"><div class="del-bg" aria-hidden="true">${LaxIcons.svg("trash")}Apagar</div><button class="tx" data-id="${x.id}">${icoOf(x)}<span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}${x.onde&&norm(x.onde)!=norm(x.desc)?" · "+esc(x.onde):""}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button></div>`}
 const sumOf=(L,tp)=>L.filter(x=>x.tipo==tp).reduce((a,b)=>a+b.val,0);
@@ -2528,14 +2568,14 @@ function renderViz(vis,g,r,biz){
  /* 5. destaques */
  const hl=[];
  if(gastos.length){const big=gastos.slice().sort((a,b)=>b.val-a.val)[0];
-  hl.push(`<div><p class="eyebrow">Maior ${biz?"custo":"gasto"}</p><b>${brl(big.val)}</b><small>${esc(big.desc)} · ${esc(dayLabel(big.data).split(" · ")[1])}</small></div>`);
+  hl.push(`<div>${KI("flame","#e0573b")}<p class="eyebrow">Maior ${biz?"custo":"gasto"}</p><b>${brl(big.val)}</b><small>${esc(big.desc)} · ${esc(dayLabel(big.data).split(" · ")[1])}</small></div>`);
   const w=new Array(7).fill(0),wn=new Array(7).fill(0);for(const x of gastos){const d=new Date(x.data+"T12:00:00").getDay();w[d]+=x.val;wn[d]++}
   const wi=w.indexOf(Math.max(...w));
-  hl.push(`<div><p class="eyebrow">Dia que mais pesa</p><b>${WDP[wi]}</b><small>${brl(w[wi])} em ${wn[wi]} lançamento${wn[wi]>1?"s":""} neste mês</small></div>`);
+  hl.push(`<div>${KI("calendar","#2f62d9")}<p class="eyebrow">Dia que mais pesa</p><b>${WDP[wi]}</b><small>${brl(w[wi])} em ${wn[wi]} lançamento${wn[wi]>1?"s":""} neste mês</small></div>`);
   if(biz){const rc=vis.filter(x=>x.tipo=="receita"&&x.cat=="Faturamento");
-   hl.push(rc.length?`<div><p class="eyebrow">Venda média</p><b>${brl(sumOf(rc,"receita")/rc.length)}</b><small>${rc.length} entrada${rc.length>1?"s":""} de faturamento</small></div>`:`<div><p class="eyebrow">Impostos</p><b>${brl(gastos.filter(x=>x.cat=="Impostos").reduce((a,x)=>a+x.val,0))}</b><small>Anote as vendas para ver a venda média</small></div>`)}
+   hl.push(rc.length?`<div>${KI("store","#0c9e57")}<p class="eyebrow">Venda média</p><b>${brl(sumOf(rc,"receita")/rc.length)}</b><small>${rc.length} entrada${rc.length>1?"s":""} de faturamento</small></div>`:`<div>${KI("gov","#7c4ddb")}<p class="eyebrow">Impostos</p><b>${brl(gastos.filter(x=>x.cat=="Impostos").reduce((a,x)=>a+x.val,0))}</b><small>Anote as vendas para ver a venda média</small></div>`)}
   else{const fx=gastos.filter(x=>x.cat=="Moradia"||x.cat=="Contas & Assinaturas").reduce((a,x)=>a+x.val,0);
-   hl.push(`<div><p class="eyebrow">Contas fixas</p><b>${brl(fx)}</b><small>${g?Math.round(fx/g*100):0}% das saídas são moradia, contas e assinaturas</small></div>`)}}
+   hl.push(`<div>${KI("repeat","#7b4dff")}<p class="eyebrow">Contas fixas</p><b>${brl(fx)}</b><small>${g?Math.round(fx/g*100):0}% das saídas são moradia, contas e assinaturas</small></div>`)}}
  $("hl").innerHTML=hl.join("");$("hl").hidden=!hl.length}
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -2589,13 +2629,13 @@ function renderSheet(){
  const g=sumOf(vis,"gasto"),r=sumOf(vis,"receita"),b=r-g,pg=sumOf(prev,"gasto");
  const biz=prof.biz&&sConta=="empresa";
  $("balLabel").textContent=(biz?"Resultado de ":"Saldo de ")+MES[+month.slice(5)-1];
- $("bal").innerHTML=`<small>R$</small>${b<0?"−":""}${money(b)}`;
+ $("bal").innerHTML=`<small>R$</small>${b<0?"−":""}${money(b)}`;$("bal").closest(".hero").classList.toggle("neg",b<0);
  if(prev.length&&pg>0){const d=(g-pg)/pg*100;$("delta").innerHTML=`<b class="${d>0?"neg":""}">${d>0?"▲":"▼"} ${Math.abs(d).toFixed(0)}%</b> ${biz?"custos":"gastos"} vs. ${MES[+shiftM(month,-1).slice(5)-1]}`}
  else $("delta").innerHTML=vis.length?`${vis.length} lançamento${vis.length>1?"s":""} neste mês`:"Nenhum lançamento ainda";
  const days=month==now?+today().slice(8):new Date(+month.slice(0,4),+month.slice(5),0).getDate();
  $("kpis").innerHTML=biz
-  ?`<div data-kf="receita" role="button" tabindex="0"><p class="eyebrow">Faturamento</p><span class="pos">${brl(r)}</span></div><div data-kf="gasto" role="button" tabindex="0"><p class="eyebrow">Custos</p><span>${brl(g)}</span></div><div><p class="eyebrow">Margem</p><span>${r>0?pct(b/r*100):"—"}</span></div><div><p class="eyebrow">Impostos</p><span>${brl(vis.filter(x=>x.tipo=="gasto"&&x.cat=="Impostos").reduce((a,x)=>a+x.val,0))}</span></div>`
-  :`<div data-kf="receita" role="button" tabindex="0"><p class="eyebrow">Entradas</p><span class="pos">${brl(r)}</span></div><div data-kf="gasto" role="button" tabindex="0"><p class="eyebrow">Saídas</p><span>${brl(g)}</span></div><div><p class="eyebrow">Média/dia</p><span>${brl(g/days)}</span></div><div><p class="eyebrow">Poupado</p><span>${r>0?Math.max(0,b/r*100).toFixed(0)+"%":"—"}</span></div>`;
+  ?`<div data-kf="receita" role="button" tabindex="0">${KI("in","#0c9e57")}<p class="eyebrow">Faturamento</p><span class="pos">${brl(r)}</span></div><div data-kf="gasto" role="button" tabindex="0">${KI("cart","#e0573b")}<p class="eyebrow">Custos</p><span>${brl(g)}</span></div><div>${KI("percent","#2f62d9")}<p class="eyebrow">Margem</p><span>${r>0?pct(b/r*100):"—"}</span></div><div>${KI("gov","#7c4ddb")}<p class="eyebrow">Impostos</p><span>${brl(vis.filter(x=>x.tipo=="gasto"&&x.cat=="Impostos").reduce((a,x)=>a+x.val,0))}</span></div>`
+  :`<div data-kf="receita" role="button" tabindex="0">${KI("in","#0c9e57")}<p class="eyebrow">Entradas</p><span class="pos">${brl(r)}</span></div><div data-kf="gasto" role="button" tabindex="0">${KI("cart","#e0573b")}<p class="eyebrow">Saídas</p><span>${brl(g)}</span></div><div>${KI("calendar","#2f62d9")}<p class="eyebrow">Média/dia</p><span>${brl(g/days)}</span></div><div>${KI("piggy","#d9822b")}<p class="eyebrow">Poupado</p><span>${r>0?Math.max(0,b/r*100).toFixed(0)+"%":"—"}</span></div>`;
  const mood=!vis.length?"idle":b>=0?"good":"bad";
  const bySum={};for(const x of vis)if(x.tipo=="gasto")bySum[x.cat]=(bySum[x.cat]||0)+x.val;const ks0=Object.keys(bySum).sort((a,b)=>bySum[b]-bySum[a])[0];
  $("moodTxt").textContent=mood=="idle"?"Nada anotado neste mês ainda. Conta um gasto pro Lax e ele aparece aqui."
@@ -2615,9 +2655,10 @@ function renderSheet(){
  const lt=sumOf(L,"receita")-sumOf(L,"gasto");
  $("txCount").textContent=L.length?(L.length!=base.length||per!="mes"?L.length+" · "+(lt<0?"−":"+")+" "+money(lt):L.length+" de "+base.length):"";
  let h="",cur="";
- for(const x of L){if(x.data!=cur){cur=x.data;const dl=L.filter(y=>y.data==cur),net=sumOf(dl,"receita")-sumOf(dl,"gasto");h+=`<div class="day"><span>${esc(dayLabel(cur))}</span><span>${net<0?"−":"+"} ${money(net)}</span></div>`}
+ for(const x of L){if(x.data!=cur){if(cur)h+=`</div>`;cur=x.data;const dl=L.filter(y=>y.data==cur),net=sumOf(dl,"receita")-sumOf(dl,"gasto");h+=`<div class="dgrp"><div class="day"><span>${esc(dayLabel(cur))}</span><span class="${net<0?"":"in"}">${net<0?"−":"+"} ${money(net)}</span></div>`}
   const inc=x.tipo=="receita",tags=(prof.biz&&sConta=="todas"&&contaOf(x)=="empresa"?`<span class="tag biz">empresa</span>`:"")+(x.split?`<span class="tag">dividido</span>`:"")+(x.parc?`<span class="tag parc">${x.parc.i}/${x.parc.n}</span>`:"")+(x.rec&&recs.some(r=>r.id==x.rec)?`<span class="tag rec">fixa</span>`:"");
   h+=txHtml(x,tags)}
+ if(h)h+=`</div>`;
  $("rows").innerHTML=h||`<p class="empty">${base.length?"Nada encontrado com esse filtro."+(per=="mes"&&query?" Tente buscar em “Tudo”.":""):"Nenhum lançamento em "+MES[+month.slice(5)-1]+". Conte um gasto pro Lax ou adicione aqui."}</p>`}
 
 /* ---------- resumo interativo: saldo dia a dia, para onde foi, calendário ---------- */
