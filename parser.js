@@ -382,13 +382,30 @@ function splitMany(orig,{carry=true}={}){
   return x})}
 
 
+/* para onde vai um limite falado: nome de categoria ("compras") ou subcategoria ("delivery", "mercado") */
+function limTarget(what){
+ if(!what)return{name:null};const w=norm(what).replace(/s$/,"");
+ for(const c in CATS){if(norm(c).replace(/s$/,"")==w)return{name:c,cat:c};
+  for(const sb in CATS[c].s)if(norm(sb).replace(/s$/,"")==w)return{name:sb,cat:c}}
+ const cl=classify(" "+wordsToDigits(norm(what))+" ","gasto");
+ return cl.c=="Outros"?{name:null}:{name:cl.s,cat:cl.c}}
+
 /* ---------- conversa: perguntas e papo que não são lançamentos ---------- */
 function intent(orig){
  const t=" "+norm(orig).replace(/[!?.,;:]/g," ").replace(/\s+/g," ").trim()+" ";
  const words=t.trim().split(" ").length;
  const period=/ hoje /.test(t)?"hoje":/ ontem /.test(t)?"ontem":/ semana /.test(t)?"semana":/ ano /.test(t)?"ano":"mes";
- const catIn=()=>{const c=classify(wordsToDigits(t.replace(/quanto|gastei|gasto|eu|ja|esse|este|mes|semana|hoje|ontem|ano|com|no|na|em/g," ")),"gasto");return c.c=="Outros"?null:c};
- if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn()};
+ const catIn=()=>{for(const k in CATS){const w=norm(k).replace(/s$/,"");if(t.includes(" "+w+" ")||t.includes(" "+w+"s "))return{c:k,s:k,kw:w}}
+  const c=classify(wordsToDigits(t.replace(/quanto|gastei|gasto|eu|ja|esse|este|mes|semana|hoje|ontem|ano|com|no|na|em/g," ")),"gasto");return c.c=="Outros"?null:c};
+ // limite pela voz: "limite de 300 para delivery", "coloca um limite de 500 no mercado"
+ {const t2=" "+norm(orig).replace(/[!?;:]/g," ").replace(/[.,](\s|$)/g," ").replace(/\s+/g," ").trim()+" ",lm=t2.match(/ (?:coloca(?:r)?|bota(?:r)?|define|definir|quero|cria(?:r)?|muda(?:r)?|mude|troca(?:r)?|um|o|meu)?\s*(?:um |o |meu )?limite (?:de |em |pra |para )?(?:(?:gasto )?(?:com |de |do |da |no |na |pra |para |em )?(.+?) (?:de |em |pra |para )?)?(?:r\$ ?)?(\d[\d.,]*)(?: mil)?(?: reais| real| conto)?(?: (?:pra|para|em|no|na|com|de|do|da) (.+?))?(?: por mes| no mes| ao mes)? $/);
+  if(lm){const raw=lm[2].replace(/\.(?=\d{3}\b)/g,"").replace(",","."),val=parseFloat(raw)*(/ mil( |$)/.test(t2.slice(t2.indexOf(lm[2])))?1000:1);
+   const what=(lm[3]||lm[1]||"").replace(/^(a |o |as |os )/,"").trim();
+   if(val>0)return{kind:"setLimit",val,...limTarget(what),what}}}
+ if(/ (resumo|como (foi|ta|esta|anda) (a |o |minha |meu )?(semana|mes))/.test(t))return{kind:"summary",period:/ mes /.test(t)?"mes":"semana"};
+ if(/ assinatura/.test(t)&&!/\d/.test(t))return{kind:"subs"};
+ if(/ (meus limites|os limites|como (estao|tao|anda|andam) (os )?(meus )?limites|quanto (ainda )?(posso|da pra) gastar|quanto (falta|resta) (pro|para o|do) limite)/.test(t))return{kind:"limits",cat:catIn()};
+ if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn(),t};
  if(/ quanto (eu )?(ja )?(recebi|ganhei|entrou|caiu) /.test(t))return{kind:"earned",period};
  if(/ (meu saldo|qual (e |o )?(o )?saldo|quanto (me )?sobrou|como (estao|tao|anda|andam) (as )?(minhas )?(contas|financas)) /.test(t))return{kind:"balance",period};
  if(/ (maior gasto|onde (eu )?mais gastei|com (o )?que (eu )?mais gastei|no que (eu )?mais gastei) /.test(t))return{kind:"biggest",period};

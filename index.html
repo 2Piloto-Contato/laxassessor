@@ -202,7 +202,15 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 .orow .on b{display:block;font:700 15px Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orow .on small{color:var(--p-3);font-size:12.5px}
 .orow .ob{height:8px;border-radius:9px;background:var(--lil);overflow:hidden}.orow .ob i{display:block;height:100%;border-radius:9px;background:var(--p-bar)}
 .orow .ov{text-align:right;font:800 15px Manrope,sans-serif;font-variant-numeric:tabular-nums}#ondeWrap[hidden]{display:none}
-label small.opt{font-weight:500;opacity:.7}.toast{width:max-content;max-width:calc(100vw - 32px)}
+label small.opt{font-weight:500;opacity:.7}
+.limalert{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;margin:0 0 6px;font-weight:700;font-size:14.5px;background:#fff4d6;color:#7a5200;border:1px solid #f1d58a}
+.limalert.bad{background:#ffe5e1;color:#8c2414;border-color:#f3b4a9}.limalert svg{width:18px;height:18px;flex:none}.limalert.warn svg{color:#c98a00}.limalert.bad svg{color:var(--c-bad)}.limalert[hidden]{display:none}
+.dk .limalert{background:#3a2f12;color:#ffd98a;border-color:#5c4a1a}.dk .limalert.bad{background:#3d1d18;color:#ffb3a6;border-color:#6b2c22}
+#limRows .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid var(--p-line);color:var(--p-ink);text-align:left;font:inherit;min-height:0;border-radius:0;white-space:normal;cursor:pointer}
+#limRows .lrow:last-child{border-bottom:0}#limRows .ln{display:flex;align-items:center;gap:9px;min-width:0}#limRows .ln b{font:700 15.5px Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#limRows .lp{font:800 15px Manrope,sans-serif;color:var(--c-ok)}#limRows .warn .lp{color:#c98a00}#limRows .bad .lp{color:var(--c-bad)}
+#limRows .lb{grid-column:1/-1;height:9px;border-radius:9px;background:var(--lil);overflow:hidden}#limRows .lb i{display:block;height:100%;border-radius:9px;background:var(--c-ok)}
+#limRows .warn .lb i{background:#f0a400}#limRows .bad .lb i{background:var(--c-bad)}#limRows small{grid-column:1/-1;color:var(--p-3);font-size:13px;font-weight:600}.toast{width:max-content;max-width:calc(100vw - 32px)}
 
 /* gráficos: paleta categórica validada (claro/escuro), entradas verde x saídas azul */
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s0:#a3a8a5;
@@ -679,6 +687,11 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <section class="kpis" id="kpis" data-t="resumo"></section>
   <section class="meter" id="spend" data-t="resumo"></section>
   <section class="card meicard" id="meiCard" data-t="resumo" hidden></section>
+  <section class="card" id="limCard" data-t="resumo" hidden>
+   <div class="sec-h"><h2>Limites do mês</h2><span id="limTot"></span></div>
+   <div id="limAlert" class="limalert" hidden></div>
+   <div id="limRows"></div>
+  </section>
   <section class="card" id="lastCard" data-t="resumo">
    <div class="sec-h"><h2>Últimos lançamentos</h2><button type="button" class="linkbtn" data-go="lanc">Ver todos</button></div>
    <div id="lastRows"></div>
@@ -718,7 +731,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div class="donutwrap"><div id="catDonut"></div></div>
    <div id="catBar" hidden></div>
    <div id="cats"></div>
-   <p class="csub" style="margin:12px 0 0">Toque numa categoria para ver os detalhes e definir um limite por mês.</p>
+   <p class="csub" style="margin:12px 0 0">Toque numa categoria para ver os detalhes e definir um limite por mês. Ou fale: “limite de 300 para delivery”.</p>
    <div id="ondeWrap" hidden><div class="sec-h" style="margin-top:22px"><h2>Onde você mais gastou</h2><span id="ondeTot"></span></div><div id="ondes"></div>
    <p class="csub" style="margin:10px 0 0">Lojas e pessoas que você cita, como “da Débora” ou “na Renner”. Toque para ver os lançamentos.</p></div>
   </section>
@@ -1114,16 +1127,17 @@ function record(p,opt={}){
  if(opt.makeRec)makeRec(it,opt.day);
  const kind=it.tipo=="receita"||it.sub=="Investimentos"?"celebrate":it.cat=="Outros"?"confused":it.val>=500?"worried":it.val<=30?"happy":pick(["happy","proud"]);
  const moved=prof.biz&&it.conta!=prof.conta?" Coloquei na conta "+(it.conta=="empresa"?"da empresa":"pessoal")+".":"";
- let lw="";const lim=it.tipo=="gasto"&&(load("lax.limits",{})[contaOf(it)+"|"+it.cat]||0);
- if(lim){const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0),pc=t/lim*100;
-  lw=pc>=100?" Ó, com isso "+it.cat.toLowerCase()+" passou do limite do mês em "+brl(t-lim)+".":pc>=80?" Já foi "+Math.round(pc)+"% do limite de "+it.cat.toLowerCase()+". Restam "+brl(lim-t)+".":""}
+ let lw="";if(it.tipo=="gasto"){const ym=it.data.slice(0,7),L=load("lax.limits",{});
+  for(const nm of [it.sub,it.cat]){const lim=L[contaOf(it)+"|"+nm];if(!lim)continue;const t=limSpent(contaOf(it),nm,ym),pc=t/lim*100,lb=nm.toLowerCase();
+   if(pc>=100){lw=" Ó, com isso "+lb+" passou do limite do mês em "+brl(t-lim)+".";break}
+   if(pc>=80){lw=" Já foi "+Math.round(pc)+"% do limite de "+lb+". Restam "+brl(lim-t)+"."+paceTxt(lim-t,ym);break}}}
  if(prof.biz&&it.tipo=="receita"&&contaOf(it)=="empresa"&&mei().on){const M=mei(),y=meiYear(it.data.slice(0,4)),b=y-it.val;
   if(y>=M.lim&&b<M.lim)lw+=" Atenção: com isso o faturamento do ano passou do limite do MEI ("+brl(M.lim)+"). Fale com o contador.";
   else if(y>=M.lim*.8&&b<M.lim*.8)lw+=" Já foi "+Math.round(y/M.lim*100)+"% do limite do MEI no ano.";}
  let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
   if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
- let ow="";if(it.onde&&it.tipo=="gasto"){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
+ let ow="";if(it.onde&&it.tipo=="gasto"&&norm(it.onde)!=norm(it.desc)){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
   if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
  say(reply(it)+moved+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
  afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
@@ -1132,11 +1146,59 @@ function record(p,opt={}){
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
  if(p=="semana")return(Date.parse(t)-Date.parse(d))/864e5<7;if(p=="ano")return d.slice(0,4)==t.slice(0,4);return d.slice(0,7)==t.slice(0,7)};
 const PER={hoje:"hoje",ontem:"ontem",semana:"nos últimos sete dias",ano:"este ano",mes:"este mês"};
+/* ---------- limites: valem para uma categoria ("Alimentação") ou subcategoria ("Delivery") ---------- */
+function limHit(x,name){return x.cat==name||x.sub==name}
+function limSpent(conta,name,ym){return items.filter(x=>x.tipo=="gasto"&&contaOf(x)==conta&&limHit(x,name)&&x.data.slice(0,7)==ym).reduce((a,x)=>a+x.val,0)}
+function limList(conta,ym){const L=load("lax.limits",{});return Object.entries(L).filter(([k,v])=>v>0&&k.startsWith(conta+"|")).map(([k,lim])=>{const name=k.slice(conta.length+1),t=limSpent(conta,name,ym);return{name,lim,t,pc:t/lim*100}}).sort((a,b)=>b.pc-a.pc)}
+function daysLeft(ym){if(ym!=today().slice(0,7))return 0;const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1}
+function paceTxt(rest,ym){const n=daysLeft(ym);if(n<2||rest<=0)return "";const pd=rest/n;return " Faltam "+n+" dias pro mês fechar: dá pra gastar uns "+brl(pd>=10?Math.floor(pd):Math.floor(pd*100)/100)+" por dia."}
+const andL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+function catOfName(name,conta){const T=tree("gasto",conta);for(const c in T)if(c==name||T[c].s[name]!=null)return c;return name}
+
 function converse(n){
  const k=n.kind,c0=curConta(),onB=prof.biz&&c0=="empresa"?" na empresa":"";
  const sum=(tp,f=()=>true)=>items.filter(x=>x.tipo==tp&&contaOf(x)==c0&&inPeriod(x.data,n.period)&&f(x)).reduce((a,b)=>a+b.val,0);
- if(k=="spent"){const c=n.cat&&n.cat.c,v=sum("gasto",x=>!c||x.cat==c);
-  return say(v?"Você gastou "+brl(v)+(c?" com "+c.toLowerCase():"")+onB+" "+PER[n.period]+".":"Nada gasto"+(c?" com "+c.toLowerCase():"")+onB+" "+PER[n.period]+". Pelo menos nada que você tenha me contado.",null,v?"thinking":"proud",{listenAfter:true})}
+ if(k=="spent"){
+  /* por lugar ou pessoa: "quanto gastei com a Débora?" */
+  const pl=n.t&&[...new Set(items.map(x=>x.onde).filter(Boolean))].sort((a,b)=>b.length-a.length).find(o=>n.t.includes(" "+norm(o)+" "));
+  if(pl){const L=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c0&&inPeriod(x.data,n.period)&&x.onde&&norm(x.onde)==norm(pl)),v=L.reduce((a,x)=>a+x.val,0);
+   return say(v?"Com "+pl+" foram "+brl(v)+" "+PER[n.period]+", em "+L.length+(L.length>1?" vezes.":" vez."):"Nada com "+pl+onB+" "+PER[n.period]+".",null,"thinking",{listenAfter:true})}
+  /* subcategoria ("restaurantes") ou categoria inteira ("alimentação") */
+  const nm=n.cat?(n.t&&n.t.includes(" "+norm(n.cat.c).slice(0,6))?n.cat.c:n.cat.s):null,v=sum("gasto",x=>!nm||limHit(x,nm));
+  let ex="";if(nm&&n.period=="mes"){const L=load("lax.limits",{}),ym=today().slice(0,7),ln=L[c0+"|"+nm]?nm:L[c0+"|"+n.cat.c]?n.cat.c:null;
+   if(ln){const lim=L[c0+"|"+ln],t=limSpent(c0,ln,ym),pc=Math.round(t/lim*100);
+    ex=(ln==nm?" Isso é "+pc+"% do seu limite de "+brl(lim)+".":" Somando tudo de "+ln.toLowerCase()+", já foi "+pc+"% do limite de "+brl(lim)+".")+(t<lim?paceTxt(lim-t,ym):" Passou "+brl(t-lim)+" do limite.")}
+   else if(v>0)ex=" Quer um limite? É só falar: limite de "+brl(Math.ceil(v*1.3/50)*50).replace(",00","")+" para "+nm.toLowerCase()+"."}
+  return say(v?"Você gastou "+brl(v)+(nm?" com "+nm.toLowerCase():"")+onB+" "+PER[n.period]+"."+ex:"Nada gasto"+(nm?" com "+nm.toLowerCase():"")+onB+" "+PER[n.period]+". Pelo menos nada que você tenha me contado.",null,v?"thinking":"proud",{listenAfter:true})}
+ if(k=="setLimit"){let name=n.name;const T=tree("gasto",c0);
+  if(name&&!T[name]&&!Object.values(T).some(c=>c.s[name]!=null))name=null;
+  if(!name&&n.what){const w=norm(n.what).replace(/s$/,"");for(const c in T){if(norm(c).replace(/s$/,"")==w)name=c;for(const sb in T[c].s)if(norm(sb).replace(/s$/,"")==w)name=sb}}
+  if(!name)return say("Limite de "+brl(n.val)+" para quê? Fala assim: limite de "+brl(n.val).replace(",00","")+" para mercado.",null,"confused",{listenAfter:true});
+  limits[c0+"|"+name]=n.val;store("lax.limits",limits);checkAch();
+  const t=limSpent(c0,name,today().slice(0,7));
+  return say("Pronto: limite de "+brl(n.val)+" por mês para "+name.toLowerCase()+onB+"."+(t?" Este mês já foi "+brl(t)+" ("+Math.round(t/n.val*100)+"%).":"")+(t<n.val*.8?" Te aviso quando chegar em 80%.":t<n.val?paceTxt(n.val-t,today().slice(0,7)):" Já passou do limite."),null,"proud",{listenAfter:true})}
+ if(k=="limits"){const ym=today().slice(0,7);let L=limList(c0,ym);
+  if(n.cat){const f=L.filter(l=>l.name==n.cat.s||l.name==n.cat.c);
+   if(!f.length)return say("Você ainda não tem limite para "+n.cat.s.toLowerCase()+". Quer criar? É só falar: limite de 300 para "+n.cat.s.toLowerCase()+".",null,"thinking",{listenAfter:true});L=f}
+  if(!L.length)return say("Você ainda não tem limites. Fala assim: limite de 300 para delivery. Eu aviso quando chegar perto.",null,"thinking",{listenAfter:true});
+  const tx=L.slice(0,5).map(l=>l.name+": "+(l.t>=l.lim?"passou "+brl(l.t-l.lim)+" do limite de "+brl(l.lim):"restam "+brl(l.lim-l.t)+" de "+brl(l.lim))).join(". ");
+  return say(tx+"."+(L.length==1&&L[0].t<L[0].lim?paceTxt(L[0].lim-L[0].t,ym):""),null,L.some(l=>l.pc>=100)?"worried":"thinking",{listenAfter:true})}
+ if(k=="summary"){const per=n.period,G=items.filter(x=>contaOf(x)==c0&&inPeriod(x.data,per)),g=G.filter(x=>x.tipo=="gasto"),out=g.reduce((a,x)=>a+x.val,0),inc=G.filter(x=>x.tipo=="receita").reduce((a,x)=>a+x.val,0);
+  if(!G.length)return say("Não tenho nada anotado"+onB+" "+PER[per]+". Me conta o primeiro gasto?",null,"thinking",{listenAfter:true});
+  const by={};for(const x of g)by[x.sub]=(by[x.sub]||0)+x.val;const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const bo={};for(const x of g)if(x.onde)bo[x.onde]=(bo[x.onde]||0)+x.val;const to=Object.entries(bo).sort((a,b)=>b[1]-a[1])[0];
+  let prev="";if(per=="semana"){const pw=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c0&&dayDiff(x.data,today())>=7&&dayDiff(x.data,today())<14).reduce((a,x)=>a+x.val,0);
+   if(pw&&Math.abs(out-pw)>=1)prev=out>pw?" Foi "+brl(out-pw)+" a mais que na semana anterior.":" Foi "+brl(pw-out)+" a menos que na semana anterior. Boa!"}
+  const lw=limList(c0,today().slice(0,7)).filter(l=>l.pc>=80);
+  return say((per=="semana"?"Nos últimos sete dias":"Este mês")+onB+(g.length?" saíram "+brl(out)+" em "+g.length+(g.length>1?" lançamentos":" lançamento"):" não saiu nada")+(inc?" e entraram "+brl(inc):"")+"."+
+   (top.length?" O que mais pesou: "+andL(top.map(([s,v])=>s.toLowerCase()+" ("+brl(v)+")"))+".":"")+(to?" Onde mais gastou: "+to[0]+", "+brl(to[1])+".":"")+prev+
+   (lw.length?" Atenção: "+andL(lw.map(l=>l.name.toLowerCase()+" "+(l.pc>=100?"passou do limite":"está em "+Math.round(l.pc)+"% do limite")))+".":""),null,lw.some(l=>l.pc>=100)?"worried":"thinking",{listenAfter:true})}
+ if(k=="subs"){const SUB=/^(Streaming|Outras assinaturas)$/,R=recs.filter(r=>r.tipo=="gasto"&&(r.conta||"pessoal")==c0&&(SUB.test(r.sub)||r.cat=="Contas & Assinaturas")),seen=new Set(R.map(r=>norm(r.desc)));
+  const I=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c0&&SUB.test(x.sub)&&dayDiff(x.data,today())<=40).sort((a,b)=>b.id-a.id).filter(x=>{const q=norm(x.desc);if(seen.has(q))return false;seen.add(q);return true});
+  const A=[...R.map(r=>({d:r.desc,v:r.val})),...I.map(x=>({d:x.desc,v:x.val}))];
+  if(!A.length)return say("Não achei assinatura"+onB+". Quando pagar uma, me conta assim: netflix 55 todo mês dia 10.",null,"thinking",{listenAfter:true});
+  const tot=A.reduce((a,x)=>a+x.v,0);
+  return say("Achei "+A.length+(A.length>1?" assinaturas":" assinatura")+": "+andL(A.slice(0,8).map(x=>x.d+" ("+brl(x.v)+")"))+". Dá "+brl(tot)+" por mês"+(A.length>1?", ou "+brl(tot*12)+" por ano. Tem alguma que você não usa mais?":"."),null,"thinking",{listenAfter:true})}
  if(k=="earned"){const v=sum("receita");return say(v?"Entrou "+brl(v)+onB+" "+PER[n.period]+".":"Não tenho nenhuma entrada anotada"+onB+" "+PER[n.period]+".",null,v?"happy":"thinking",{listenAfter:true})}
  if(k=="balance"){const r=sum("receita"),g=sum("gasto"),b=r-g;
   return say(!r&&!g?"Ainda não tenho nada anotado"+onB+" "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Sobrou "+brl(b)+onB+" "+PER[n.period]+". Entrou "+brl(r)+" e saiu "+brl(g)+".":"Saiu "+brl(-b)+" a mais do que entrou"+onB+" "+PER[n.period]+". Quer ver no extrato onde pesou mais?",
@@ -1218,7 +1280,9 @@ $("subClose").addEventListener("click",()=>$("subDlg").close());
 Sub.refresh();
 const gate=()=>{if(Sub.can())return true;Sub.wall();return false};
 function handle(v){
- v=v.trim();if(!v)return;if(!gate())return;
+ v=v.trim();if(!v)return;
+ {const q=!waiting&&!batch&&!review&&intent(v);if(q&&q.kind!="setLimit")return converse(q)}
+ if(!gate())return;
  if(batch&&Date.now()-batch.at>15*60e3)batch=null;
  if(batch&&batchStep(v))return;
  if(review&&reviewVoice(v))return;
@@ -1285,9 +1349,8 @@ function recordMany(list){
  if(R.length)msg+=(msg?" E ":"Anotei ")+(R.length>1?R.length+" entradas: ":"uma entrada: ")+and(R.map(one))+".";
  if(done.some(x=>x.cat=="Outros"))msg+=" O que ficou sem categoria você me ensina no extrato.";
  const L=load("lax.limits",{}),seen=new Set();
- for(const it of G){const k=contaOf(it)+"|"+it.cat;if(seen.has(k)||!L[k])continue;seen.add(k);
-  const t=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==contaOf(it)&&x.cat==it.cat&&x.data.slice(0,7)==it.data.slice(0,7)).reduce((a,x)=>a+x.val,0);
-  if(t>=L[k]){msg+=" Ó, "+it.cat.toLowerCase()+" passou do limite do mês.";break}}
+ out:for(const it of G)for(const nm of [it.sub,it.cat]){const k=contaOf(it)+"|"+nm;if(seen.has(k)||!L[k])continue;seen.add(k);
+  if(limSpent(contaOf(it),nm,it.data.slice(0,7))>=L[k]){msg+=" Ó, "+nm.toLowerCase()+" passou do limite do mês.";break out}}
  say(msg,null,done.some(x=>x.cat=="Outros")?"thinking":R.length&&!G.length?"celebrate":"proud",{listenAfter:true});
  actions([...chalAfterRecord(),{label:"Ver no extrato",q:1,fn:()=>{location.hash="#extrato"}},
   {label:"Desfazer tudo",q:1,fn:()=>{diag("desfeito",done.map(x=>x.orig).filter((x,i,a)=>x&&a.indexOf(x)==i).join(" / "),done.map(brief),null);const ids=new Set(done.map(x=>x.id)),rr=new Set(done.map(x=>x.rec).filter(Boolean));
@@ -1490,7 +1553,8 @@ function paintGlance(){
  $("recent").innerHTML=R.map(x=>`<button type="button" data-id="${x.id}">${LaxIcons.forItem(x,catCol(x)).replace(/class="lxb( brand)?"/,'class="lxb sm$1"')}<span>${esc(x.desc)} <small style="opacity:.6;font-weight:600">· ${esc(dayLabel(x.data).split(" · ")[0].toLowerCase())}</small></span><em class="${x.tipo=="receita"?"in":""}">${x.tipo=="receita"?"+":"−"} ${money(x.val)}</em></button>`).join("");
  /* exemplos para quem está começando */
  const H=["almoço 35","uber 18","mercado 120","recebi o salário 3 mil",prof.biz?"paguei o contador 400 da empresa":"netflix 55"];
- $("hints").hidden=items.length>=5||!$("quick").hidden;
+ const vet=items.length>=5;if(vet)H.splice(0,H.length,"Quanto gastei este mês?","Resumo da semana","Meus limites");
+ $("hints").hidden=!$("quick").hidden;$("hints").classList.toggle("ask",vet);
  requestAnimationFrame(fitHome);
  $("hints").innerHTML=H.map(h=>`<button type="button" class="glass" data-h="${esc(h)}">“${esc(h)}”</button>`).join("")}
 /* se não couber tudo na tela, some primeiro com os últimos lançamentos, depois com o resumo */
@@ -1506,7 +1570,7 @@ function pct(n){return !isFinite(n)?"—":n>999?"> 999%":n<-999?"< −999%":Math
 {let fr=0;const q=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitHome)};new ResizeObserver(q).observe($("bubble"));addEventListener("resize",q)}
 $("recent").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const it=items.find(x=>x.id==b.dataset.id);if(!it)return;
  history.pushState(null,"","#extrato");route();setTimeout(()=>openEdit(it),80)});
-$("hints").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;$("txt").value=b.dataset.h;$("txt").focus();
+$("hints").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;if($("hints").classList.contains("ask"))return handle(b.dataset.h);$("txt").value=b.dataset.h;$("txt").focus();
  const m=b.dataset.h.match(/\d+/);if(m){const i=b.dataset.h.indexOf(m[0]);$("txt").setSelectionRange(i,i+m[0].length)}});
 function paintAcct(){$("acctHome").hidden=true;
  const biz=curConta()=="empresa";$("bizTab").setAttribute("aria-pressed",String(biz));document.body.classList.toggle("biz-mode",biz);
@@ -1740,6 +1804,14 @@ function renderViz(vis,g,r,biz){
   $("ondes").innerHTML=L.map(o=>`<button type="button" class="orow" data-onde="${esc(o.n)}"><span class="on"><b>${esc(o.n)}</b><small>${o.c} ${o.c>1?"vezes":"vez"}</small></span><span class="ob"><i style="width:${Math.max(4,o.t/mx*100)}%"></i></span><span class="ov">${brl(o.t)}</span></button>`).join("");
   for(const b of $("ondes").querySelectorAll(".orow"))b.onclick=()=>{query=b.dataset.onde;$("q").value=query;filt="all";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="all"));goTab("lanc")}}
 
+ /* 4c. limites do mês (categoria ou subcategoria) */
+ {const lc=limConta(),LL=lc?limList(lc,month):[];$("limCard").hidden=!LL.length;
+  const w=LL.find(l=>l.pc>=80);$("limAlert").hidden=!w;$("limAlert").className="limalert"+(w?" "+stOf(w.pc):"");
+  $("limAlert").innerHTML=w?ICO[stOf(w.pc)]+"<span>"+esc(w.name)+(w.pc>=100?" passou "+brl(w.t-w.lim)+" do limite":" está em "+Math.round(w.pc)+"% do limite. Restam "+brl(w.lim-w.t))+"</span>":"";
+  $("limTot").textContent=LL.length?LL.length+(LL.length>1?" limites":" limite"):"";
+  $("limRows").innerHTML=LL.map(l=>{const st=stOf(l.pc),cat=catOfName(l.name,lc);
+   return `<button type="button" class="lrow ${st}" data-lim="${esc(l.name)}" aria-label="${esc(l.name)}: ${brl(l.t)} de ${brl(l.lim)}"><span class="ln">${LaxIcons.forCat(cat,ccOf(cat)).replace('class="lxb"','class="lxb sm"')}<b>${esc(l.name)}</b></span><span class="lp">${Math.round(l.pc)}%</span><span class="lb"><i style="width:${Math.min(100,l.pc).toFixed(1)}%"></i></span><small>${brl(l.t)} de ${brl(l.lim)}${l.t<l.lim?" · restam "+brl(l.lim-l.t):""}</small></button>`}).join("")}
+
  /* 5. destaques */
  const hl=[];
  if(gastos.length){const big=gastos.slice().sort((a,b)=>b.val-a.val)[0];
@@ -1756,8 +1828,10 @@ const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(
 
 /* detalhe da categoria + limite */
 let limCat=null;
-$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;limCat=b.dataset.cat;
- const L=items.filter(x=>x.tipo=="gasto"&&x.cat==limCat&&inConta(x)),cur=L.filter(x=>mk(x.data)==month),t=cur.reduce((a,x)=>a+x.val,0);
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)openLim(b.dataset.cat)});
+$("limRows").addEventListener("click",e=>{const b=e.target.closest("[data-lim]");if(b)openLim(b.dataset.lim)});
+function openLim(name){limCat=name;
+ const L=items.filter(x=>x.tipo=="gasto"&&limHit(x,limCat)&&inConta(x)),cur=L.filter(x=>mk(x.data)==month),t=cur.reduce((a,x)=>a+x.val,0);
  const m3=[1,2,3].map(i=>L.filter(x=>mk(x.data)==shiftM(month,-i)).reduce((a,x)=>a+x.val,0)),had=m3.filter(v=>v>0),avg=had.length?had.reduce((a,v)=>a+v,0)/had.length:0;
  $("lTitle").textContent=limCat;
  $("lInfo").innerHTML=`<b>${brl(t)}</b> em ${MES[+month.slice(5)-1]}`+(avg?` · média de ${brl(avg)} nos meses anteriores`:"");
@@ -1765,7 +1839,7 @@ $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if
  $("lSubs").innerHTML=Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="crow" style="--cc:var(--${catSlot[limCat]||"s0"})"><strong>${esc(s)}</strong><span class="v">${brl(v)}</span><span class="pc">${(v/t*100).toFixed(0)}%</span><div class="tr"><i style="width:${(v/sm*100).toFixed(1)}%"></i></div></div>`).join("");
  const lc=limConta();$("lVal").parentElement.querySelector("label[for=lVal]").hidden=$("lVal").hidden=!lc;
  $("lVal").value=limOf(limCat)?limOf(limCat).toFixed(2).replace(".",","):"";
- $("limDlg").showModal()});
+ $("limDlg").showModal()}
 $("limForm").addEventListener("submit",()=>{const lc=limConta();if(!lc||!limCat)return;const v=pn($("lVal").value.replace(/[^\d.,]/g,"")||"0");
  if(v>0)limits[lc+"|"+limCat]=v;else delete limits[lc+"|"+limCat];store("lax.limits",limits);checkAch();renderSheet()});
 $("lList").addEventListener("click",()=>{$("limDlg").close();query=limCat;$("q").value=limCat;filt="gasto";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="gasto"));renderSheet();$("rows").scrollIntoView({behavior:"smooth",block:"start"})});
@@ -2365,7 +2439,7 @@ const ACH_ICON={
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5"/>'};
 function azulOk(){return pastMonths().some(k=>{const L=items.filter(x=>x.data.slice(0,7)==k&&contaOf(x)=="pessoal");return L.length>=3&&sumOf(L,"receita")>sumOf(L,"gasto")})}
 function limOk(){const L=Object.entries(limits);if(!L.length)return false;
- return pastMonths().some(k=>{let any=false;for(const [key,lim] of L){const [c,cat]=key.split("|"),t=items.filter(x=>x.tipo=="gasto"&&x.cat==cat&&contaOf(x)==c&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);if(t>0)any=true;if(t>lim)return false}return any})}
+ return pastMonths().some(k=>{let any=false;for(const [key,lim] of L){const [c,cat]=key.split("|"),t=items.filter(x=>x.tipo=="gasto"&&limHit(x,cat)&&contaOf(x)==c&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);if(t>0)any=true;if(t>lim)return false}return any})}
 function fixasOk(){const G=recs.filter(r=>r.tipo=="gasto");if(!G.length)return false;
  return [ymNow(),shiftM(ymNow(),-1)].some(k=>G.every(r=>paidItem(r,k)||skipped(r,k))&&G.some(r=>paidItem(r,k)))}
 let ST={cur:0,best:0};
@@ -2595,7 +2669,7 @@ function calcMood(){
  const st=streakInfo(),any=items.some(x=>x.data<=today());
  let last=null;for(const d of st.S)if(d<=today()&&(!last||d>last))last=d;
  if(any&&last&&dayDiff(last,today())>=3)return "sleepy";
- const overLim=Object.entries(limits).some(([key,lim])=>{const [ct,cat]=key.split("|");return ct==c&&L.filter(x=>x.tipo=="gasto"&&x.cat==cat).reduce((a,x)=>a+x.val,0)>lim});
+ const overLim=Object.entries(limits).some(([key,lim])=>{const [ct,cat]=key.split("|");return ct==c&&L.filter(x=>x.tipo=="gasto"&&limHit(x,cat)).reduce((a,x)=>a+x.val,0)>lim});
  const late=recs.some(r=>r.tipo=="gasto"&&r.conta==c&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)<dNow());
  if((inc>0&&out>=inc*.9)||(inc==0&&out>0&&dNow()>=10)||overLim||late)return "tense";
  if((inc>0&&out<=inc*.7&&L.length>=3)||st.cur>=7)return "radiant";
