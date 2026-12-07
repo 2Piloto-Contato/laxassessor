@@ -55,7 +55,7 @@ Só a IA ou só a voz? Configure só a chave correspondente; a outra rota respon
 
 ## Detalhes da IA
 
-- Modelo: `claude-opus-5-5` (troque em `CLAUDE_MODEL`), com `effort: "low"`, que basta para frases curtas e responde rápido.
+- Modelo: `claude-haiku-5-5` (troque em `CLAUDE_MODEL`), com `effort: "low"`. É o modelo feito para extrair e classificar, rápido e barato (centavos por assinante por mês). Para voltar ao Opus, use `claude-opus-5-5`.
 - Saída com JSON Schema: o modelo só pode responder no formato que o app entende.
 - Fallback do lado da Anthropic ligado (`fallbacks: "default"`): se o modelo recusar uma frase por engano, a própria API tenta outro modelo na mesma chamada.
 - Se a IA falhar ou demorar mais de 9 s, o app usa o que o parser local entendeu.

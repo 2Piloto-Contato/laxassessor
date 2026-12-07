@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # Sites e apps que podem chamar o servidor (separados por vírgula)
 ALLOWED_ORIGINS = "https://2piloto-contato.github.io,capacitor://localhost,https://localhost,http://localhost:8080"
-CLAUDE_MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-haiku-5-5"
 ELEVENLABS_MODEL = "eleven_multilingual_v2"
 
 # Limite de chamadas por pessoa (IP): 30 por minuto

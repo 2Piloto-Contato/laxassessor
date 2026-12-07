@@ -104,11 +104,14 @@ async function understand(body, env, h) {
   const cats = JSON.stringify(body.categorias || {}).slice(0, 12000);
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  /* Haiku 5.5: feito para extrair e classificar, e muito mais barato. Ele não tem modelo reserva no servidor
+     (o parâmetro fallbacks dá erro nele); os outros modelos continuam com a reserva. */
+  const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
+  const reserva = /haiku/.test(model) ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
   const res = await client.beta.messages.create({
-    model: env.CLAUDE_MODEL || "claude-opus-5-5",
+    model,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...reserva,
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     system: SYSTEM,
     messages: [{
