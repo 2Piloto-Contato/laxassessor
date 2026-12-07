@@ -65,8 +65,15 @@ jobs:
         env:
           P8: ${{ secrets.APPSTORE_KEY_P8 }}
           KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if [ -z "$P8" ] || [ -z "$KEY_ID" ]; then echo "::error::Faltam os secrets APPSTORE_KEY_ID / APPSTORE_KEY_P8 / APPSTORE_ISSUER_ID / APPLE_TEAM_ID"; exit 1; fi
+          # diz qual secret falta (só o nome, nunca o valor)
+          miss=""; [ -z "$KEY_ID" ] && miss="$miss APPSTORE_KEY_ID"; [ -z "$ISSUER" ] && miss="$miss APPSTORE_ISSUER_ID"
+          [ -z "$P8" ] && miss="$miss APPSTORE_KEY_P8"; [ -z "$TEAM" ] && miss="$miss APPLE_TEAM_ID"
+          if [ -n "$miss" ]; then echo "::error::Faltam estes secrets do repositório (Settings > Secrets and variables > Actions > Repository secrets):$miss"; exit 1; fi
+          case "$P8" in *"BEGIN PRIVATE KEY"*"END PRIVATE KEY"*) ;; *) echo "::error::APPSTORE_KEY_P8 precisa do texto inteiro do arquivo .p8, com as linhas BEGIN e END"; exit 1;; esac
+          echo "Secrets encontrados."
           mkdir -p "$RUNNER_TEMP/asc"
           printf '%s\n' "$P8" > "$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"
 
