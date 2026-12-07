@@ -67,16 +67,19 @@
       el("path", { d: "M" + pts.map(p => p.join(",")).join("L"), class: cls, stroke: color }, svg);
       return pts;
     };
+    let idealY = null;
     if (o.budget > 0) {   // ritmo ideal: o que entrou, gasto por igual até o fim do mês
       el("path", { d: `M${X(1)},${Y(o.budget / n)}L${X(n)},${Y(o.budget)}`, class: "c-ideal" }, svg);
-      el("text", { x: X(n) - 2, y: Y(o.budget) - 6, "text-anchor": "end", class: "c-tick" }, svg).textContent = "ritmo ideal";
+      idealY = Y(o.budget) - 6;
+      el("text", { x: X(n) - 2, y: idealY, "text-anchor": "end", class: "c-tick" }, svg).textContent = "ritmo ideal";
     }
     line(o.prev, "c-prev", css("--c-muted") || "#9aa09c");
     const pc = line(o.cur, "c-cur", o.color);
     if (pc && pc.length) {   // ponto de hoje com o valor
       const [x, y] = pc[pc.length - 1];
       el("circle", { cx: x, cy: y, r: 5, fill: o.color, class: "c-dot" }, svg);
-      const t = el("text", { x: x > W - 90 ? x - 10 : x + 10, y: y - 10, "text-anchor": x > W - 90 ? "end" : "start", class: "c-val" }, svg);
+      const clash = idealY != null && x > W - 150 && Math.abs(y - 10 - idealY) < 16;   // não escreve em cima do "ritmo ideal"
+      const t = el("text", { x: x > W - 90 ? x - 10 : x + 10, y: clash ? y + 20 : y - 10, "text-anchor": x > W - 90 ? "end" : "start", class: "c-val" }, svg);
       t.textContent = compact(o.cur[o.cur.length - 1]);
     }
     // camada de hover: linha vertical + leitura das duas séries
@@ -146,31 +149,107 @@
     box.appendChild(bar);
   }
 
-  /* ---------- rosca: para onde foi, com o total no meio ---------- */
-  function donut(box, parts, total, word) {
+  /* ---------- rosca: para onde foi, com o total no meio ----------
+     opt = {size, onPick(name|null)}: tocar numa fatia seleciona (as outras apagam); tocar de novo tira a seleção.
+     Devolve select(name) para a lista ao lado comandar a mesma seleção. */
+  function donut(box, parts, total, word, opt = {}) {
     box.textContent = "";
-    const S = 210, r = 78, sw = 24, C = 2 * Math.PI * r, gap = parts.length > 1 ? 3 : 0;
+    const S = opt.size || 210, r = S * .37, sw = S * .115, C = 2 * Math.PI * r, gap = parts.length > 1 ? 3 : 0;
     const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, class: "donut", role: "img" }, box);
     svg.setAttribute("aria-label", parts.map(p => `${p.name} ${Math.round(p.val / total * 100)}%`).join(", "));
     el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: "var(--lil)", "stroke-width": sw }, svg);
     const g = el("g", { transform: `rotate(-90 ${S / 2} ${S / 2})` }, svg);
-    const tv = el("text", { x: S / 2, y: S / 2 + 2, "text-anchor": "middle", class: "dv" }, svg);
-    const tl = el("text", { x: S / 2, y: S / 2 + 22, "text-anchor": "middle", class: "dl" }, svg);
-    const tt = el("text", { x: S / 2, y: S / 2 - 22, "text-anchor": "middle", class: "dl" }, svg);
-    const reset = () => { tv.textContent = compact(total); tl.textContent = word; tt.textContent = "Total"; for (const c of g.children) c.classList.remove("on") };
+    const k = S / 210;
+    const tv = el("text", { x: S / 2, y: S / 2 + 2 * k + 4, "text-anchor": "middle", class: "dv" }, svg);
+    const tl = el("text", { x: S / 2, y: S / 2 + 24 * k, "text-anchor": "middle", class: "dl" }, svg);
+    const tt = el("text", { x: S / 2, y: S / 2 - 20 * k, "text-anchor": "middle", class: "dl" }, svg);
+    let picked = null; const segs = {};
+    const label = (p) => { tt.textContent = p.name.length > 16 ? p.name.slice(0, 15) + "…" : p.name; tv.textContent = compact(p.val); tl.textContent = Math.round(p.val / total * 100) + "%" };
+    const paint = (hover) => {
+      const on = hover || picked;
+      for (const n in segs) { segs[n].c.classList.toggle("on", n == on); segs[n].c.classList.toggle("dim", !!on && n != on) }
+      if (on && segs[on]) label(segs[on].p); else { tv.textContent = compact(total); tl.textContent = word; tt.textContent = "Total" }
+    };
+    const select = (name, silent) => { picked = name && name != picked ? name : null; paint(); if (!silent && opt.onPick) opt.onPick(picked) };
     let off = 0;
     for (const p of parts) {
       const len = p.val / total * C; if (len <= 0) continue;
-      const c = el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: p.color, "stroke-width": sw, class: "seg",
+      const c = el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: p.color, "stroke-width": sw, class: "seg", tabindex: 0, role: "button",
+        "aria-label": `${p.name}: ${brl(p.val)}, ${Math.round(p.val / total * 100)}%`,
         "stroke-dasharray": `${Math.max(0.5, len - gap)} ${C}`, "stroke-dashoffset": -off }, g);
-      const show = () => { reset(); c.classList.add("on"); tt.textContent = p.name.length > 18 ? p.name.slice(0, 17) + "…" : p.name; tv.textContent = compact(p.val); tl.textContent = Math.round(p.val / total * 100) + "% das " + word };
-      c.addEventListener("pointerenter", show); c.addEventListener("pointerdown", show); c.addEventListener("pointerleave", reset);
-      // animação de entrada
+      segs[p.name] = { c, p };
+      c.addEventListener("pointerenter", e => { if (e.pointerType == "mouse") paint(p.name) });
+      c.addEventListener("pointerleave", e => { if (e.pointerType == "mouse") paint() });
+      c.addEventListener("click", () => select(p.name));
+      c.addEventListener("keydown", e => { if (e.key == "Enter" || e.key == " ") { e.preventDefault(); select(p.name) } });
       c.animate && c.animate([{ strokeDasharray: `0 ${C}` }, { strokeDasharray: `${Math.max(0.5, len - gap)} ${C}` }], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" });
       off += len;
     }
-    reset();
+    paint();
+    return select;
   }
 
-  window.LaxCharts = { pace, months, split, donut, hideTip, compact, nice };
+  /* ---------- saldo dia a dia (o "caminho" do saldo no mês), arrastável ----------
+     o = {net:[saldo acumulado em cada dia até hoje], days, color, bad, onScrub(dia|null, valor)} */
+  function flow(box, o) {
+    const H = 96, L = 4, R = 4, T = 10, B = 18;
+    const { svg, W } = prep(box, H);
+    svg.setAttribute("aria-label", "Saldo acumulado dia a dia");
+    svg.classList.add("flow");
+    const n = o.days, v = o.net, lo = Math.min(0, ...v), hi = Math.max(1, ...v), pad = (hi - lo) * .12 || 1;
+    const X = d => L + (W - L - R) * (d - 1) / Math.max(1, n - 1), Y = x => T + (H - T - B) * (1 - (x - lo + pad * (lo < 0 ? 1 : 0)) / (hi - lo + pad * (lo < 0 ? 2 : 1)));
+    const id = "fg" + Math.random().toString(36).slice(2, 7);
+    const defs = el("defs", {}, svg), gr = el("linearGradient", { id, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el("stop", { offset: "0", "stop-color": o.color, "stop-opacity": ".28" }, gr); el("stop", { offset: "1", "stop-color": o.color, "stop-opacity": "0" }, gr);
+    if (lo < 0) el("line", { x1: L, x2: W - R, y1: Y(0), y2: Y(0), class: "c-zero" }, svg);
+    if (v.length) {
+      const pts = v.map((x, i) => [X(i + 1), Y(x)]);
+      const line = "M" + pts.map(p => p.map(q => q.toFixed(1)).join(",")).join("L");
+      el("path", { d: line + `L${pts[pts.length - 1][0].toFixed(1)},${Y(lo < 0 ? lo : 0)}L${pts[0][0].toFixed(1)},${Y(lo < 0 ? lo : 0)}Z`, fill: `url(#${id})` }, svg);
+      const pl = el("path", { d: line, class: "c-line", stroke: o.color }, svg);
+      if (pl.getTotalLength && pl.animate) { const len = pl.getTotalLength(); pl.animate([{ strokeDasharray: `0 ${len}` }, { strokeDasharray: `${len} ${len}` }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }) }
+      const last = pts[pts.length - 1];
+      el("circle", { cx: last[0], cy: last[1], r: 4.5, fill: o.color, class: "c-dot" }, svg);
+    }
+    for (const d of [1, Math.round(n / 2), n]) el("text", { x: X(d), y: H - 4, "text-anchor": d == 1 ? "start" : d == n ? "end" : "middle", class: "c-tick" }, svg).textContent = "dia " + d;
+    if (!v.length) return;
+    const cross = el("g", { visibility: "hidden" }, svg);
+    const cl = el("line", { y1: T - 4, y2: H - B, class: "c-cross" }, cross), cd = el("circle", { r: 5.5, fill: o.color, class: "c-dot" }, cross);
+    const hit = el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent", style: "touch-action:pan-y;cursor:ew-resize" }, svg);
+    const at = e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width; return Math.max(1, Math.min(v.length, Math.round(1 + (x - L) / (W - L - R) * (n - 1)))) };
+    let last = 0;
+    const move = e => { const d = at(e); if (d == last) return; last = d; const x = X(d), y = Y(v[d - 1]);
+      cross.setAttribute("visibility", "visible"); cl.setAttribute("x1", x); cl.setAttribute("x2", x); cd.setAttribute("cx", x); cd.setAttribute("cy", y);
+      o.onScrub && o.onScrub(d, v[d - 1]) };
+    const leave = () => { last = 0; cross.setAttribute("visibility", "hidden"); o.onScrub && o.onScrub(null) };
+    hit.addEventListener("pointerdown", e => { try { hit.setPointerCapture(e.pointerId) } catch (er) {} move(e) });
+    hit.addEventListener("pointermove", e => { if (e.pointerType == "mouse" || e.buttons) move(e) });
+    hit.addEventListener("pointerup", e => { if (e.pointerType != "mouse") setTimeout(leave, 1600) });
+    hit.addEventListener("pointerleave", e => { if (e.pointerType == "mouse") leave() });
+    hit.addEventListener("pointercancel", leave);
+  }
+
+  /* ---------- calendário de gastos: cada dia pintado pela intensidade (um tom só, claro → escuro) ----------
+     o = {k:"AAAA-MM", vals:[gasto por dia], cnt:[nº de lançamentos], today:dia|0, sel:dia|0, onPick(dia)} */
+  function calendar(box, o) {
+    box.textContent = "";
+    const y = +o.k.slice(0, 4), m = +o.k.slice(5) - 1, nd = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1).getDay();
+    const max = Math.max(1, ...o.vals), step = v => v <= 0 ? 0 : Math.min(4, 1 + Math.floor(v / max * 3.999));
+    const grid = document.createElement("div"); grid.className = "cal"; grid.setAttribute("role", "grid");
+    for (const w of ["D", "S", "T", "Q", "Q", "S", "S"]) { const h = document.createElement("span"); h.className = "cal-h"; h.textContent = w; grid.appendChild(h) }
+    for (let i = 0; i < first; i++) grid.appendChild(document.createElement("i"));
+    for (let d = 1; d <= nd; d++) {
+      const b = document.createElement("button"); b.type = "button"; const v = o.vals[d - 1] || 0, fut = o.today && d > o.today;
+      b.className = "cal-d s" + step(v) + (d == o.today ? " today" : "") + (d == o.sel ? " sel" : "") + (fut ? " fut" : "");
+      b.dataset.d = d; b.disabled = fut;
+      b.setAttribute("aria-label", `Dia ${d}: ${v ? brl(v) + " em " + o.cnt[d - 1] + " gasto" + (o.cnt[d - 1] > 1 ? "s" : "") : "sem gastos"}`);
+      b.innerHTML = `<b>${d}</b>${v ? `<small>${compact(v)}</small>` : ""}`;
+      b.style.animationDelay = (d * 12) + "ms";
+      grid.appendChild(b);
+    }
+    grid.addEventListener("click", e => { const b = e.target.closest(".cal-d"); if (b && o.onPick) o.onPick(+b.dataset.d) });
+    box.appendChild(grid);
+  }
+
+  window.LaxCharts = { pace, months, split, donut, flow, calendar, hideTip, compact, nice };
 })();
