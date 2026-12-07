@@ -204,13 +204,15 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 .orow .ov{text-align:right;font:800 15px Manrope,sans-serif;font-variant-numeric:tabular-nums}#ondeWrap[hidden]{display:none}
 label small.opt{font-weight:500;opacity:.7}
 /* ---------- atalhos da tela inicial ---------- */
-.hacts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:520px;margin:12px auto 0;padding:6px;border-radius:20px}
-.hacts button{display:grid;justify-items:center;gap:4px;min-height:0;padding:7px 2px 6px;border-radius:14px;background:none;color:var(--ink,#1d2420);font:700 12.5px Manrope,sans-serif;position:relative;box-shadow:none}
+#home .off{display:none!important}
+.hacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:520px;margin:10px auto 0;padding:0;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hacts button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 4px;border-radius:99px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink,#1d2420);font:700 12.5px Manrope,sans-serif;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+body.dark-scene .hacts button{background:rgba(20,24,30,.55);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .hacts button:active{background:rgba(0,0,0,.06)}
-.hacts .hi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px}.hacts .hi .lxi{width:22px;height:22px}
+.hacts .hi{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;flex:none}.hacts .hi .lxi{width:17px;height:17px}
 .hacts .hi.out{background:#ffe7e2;color:#d2452f}.hacts .hi.in{background:#dcf5e5;color:#118a46}.hacts .hi.lim{background:#fff1cf;color:#b07800}.hacts .hi.ask{background:#e3ecff;color:#2f62d9}
-.hacts em{position:absolute;top:2px;left:calc(50% + 8px);font:800 10.5px/1 Manrope,sans-serif;font-style:normal;padding:3px 5px;border-radius:99px;background:var(--c-ok);color:#fff}
-.hacts em.warn{background:#e09a00}.hacts em.bad{background:var(--c-bad)}.hacts em[hidden]{display:none}
+.tabbar a{position:relative}.tabbar a em{position:absolute;top:2px;left:calc(50% + 6px);font:800 10.5px/1 Manrope,sans-serif;font-style:normal;padding:3px 5px;border-radius:99px;background:var(--c-ok);color:#fff}
+.tabbar a em.warn{background:#e09a00}.tabbar a em.bad{background:var(--c-bad)}.tabbar a em[hidden]{display:none}
 body.dark-scene .hacts button{color:#eef2ef}body.dark-scene .hacts .hi{filter:saturate(.9) brightness(.92)}
 /* ---------- páginas Limites e Mais ---------- */
 .grp{font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--p-3);margin:8px 2px 10px}
@@ -329,6 +331,7 @@ body.dark-scene .hacts button{color:#eef2ef}body.dark-scene .hacts .hi{filter:sa
 .due .dt{flex:1;min-width:0}.due .dt b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due .dt small{font-size:12.5px;opacity:.75}
 .due.late .dt small{color:#b3261e;opacity:1;font-weight:700}body.dark-scene .due.late .dt small{color:#ff9a90}
 .due button{min-height:38px;border-radius:11px;padding:0 13px;font:800 13.5px Manrope,sans-serif;background:#121614;color:#fff;flex:none}
+.due button.more{background:rgba(0,0,0,.08);color:inherit;padding:0 10px}body.dark-scene .due button.more{background:rgba(255,255,255,.14);color:#fff}
 .due button.x{background:transparent;color:inherit;padding:0 8px;opacity:.6;font-size:18px}
 body.dark-scene .due button:not(.x){background:#eef3ff;color:#121614}
 .quick{display:flex;gap:8px;overflow-x:auto;width:100%;max-width:520px;margin:12px auto 0;padding:2px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -624,7 +627,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 #home.tight #laxBox{width:min(230px,60vw)}#home.tight2 .bubble blockquote{display:none}#home.tight3 #laxBox{width:min(160px,44vw)}
 .page .seg button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh b{white-space:nowrap}
 .stabs button{flex:1}.page .stabs button{padding:0 4px;font-size:13.5px}
-#home.tight4 .hacts{padding:4px;margin-top:8px}#home.tight4 .hacts button{grid-auto-flow:column;gap:6px;padding:6px 2px;font-size:12px}#home.tight4 .hacts .hi{width:28px;height:28px;border-radius:9px}#home.tight4 .hacts .hi .lxi{width:18px;height:18px}#home.tight4 .hacts em{top:-4px;left:auto;right:2px}
+#home.tight4 .hacts{margin-top:6px}#home.tight4 .hacts button{min-height:36px}
 @media(max-width:380px){.page .stabs button{padding:0 6px;font-size:13px}.crow{grid-template-columns:minmax(0,1fr) auto}.crow .pc{display:none}}
 #home{color-scheme:light}body.dark-scene #home{color-scheme:dark}
 /* extrato em abas */
@@ -725,10 +728,9 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  <div class="recent glass" id="recent" hidden></div>
  <div class="quick" id="quick" role="group" aria-label="Atalhos: toque para anotar" hidden></div>
  <div class="quick hints" id="hints" role="group" aria-label="Exemplos do que falar" hidden></div>
- <div class="hacts glass" id="hActs" role="group" aria-label="Atalhos">
+ <div class="hacts" id="hActs" role="group" aria-label="Atalhos">
   <button type="button" data-a="gasto"><span class="hi out"></span>Gasto</button>
   <button type="button" data-a="entrada"><span class="hi in"></span>Entrada</button>
-  <button type="button" data-a="limites"><span class="hi lim"></span>Limites<em id="hLimB" hidden></em></button>
   <button type="button" data-a="ask"><span class="hi ask"></span>Perguntar</button>
  </div>
  <form class="say glass" id="say">
@@ -1686,7 +1688,11 @@ function paintGlance(){
  requestAnimationFrame(fitHome);
  $("hints").innerHTML=H.map(h=>`<button type="button" class="glass" data-h="${esc(h)}">“${esc(h)}”</button>`).join("")}
 /* se não couber tudo na tela, some primeiro com os últimos lançamentos, depois com o resumo */
-function fitHome(){const h=$("home");if(h.hidden)return;const R=[...$("recent").children],G=$("glance");
+/* tela inicial limpa: no máximo uma linha entre o Lax e os atalhos.
+   Prioridade: conta a vencer > atalhos frequentes > desafio > exemplos (só para quem está começando) */
+function oneRow(){$("recent").classList.add("off");$("glance").classList.add("off");let used=false;for(const id of ["dues","quick","chalPill","hints"]){const el=$(id);if(!el)continue;
+  const want=!el.hidden&&(id!="hints"||items.length<3);el.classList.toggle("off",used||!want);if(want&&!used)used=true}}
+function fitHome(){const h=$("home");if(h.hidden)return;oneRow();const R=[...$("recent").children],G=$("glance");
  h.classList.remove("tight","tight2","tight3","tight4");for(const r of R)r.style.display="";$("recent").style.display="";G.style.display="";$("quick").style.display="";$("hints").style.display="";
  const over=()=>h.scrollHeight>innerHeight+1;
  for(let i=R.length-1;i>=0&&over();i--){if(i==0)$("recent").style.display="none";else R[i].style.display="none"}
@@ -2321,9 +2327,8 @@ function paintDues(){
  const k=ymNow(),c=curConta();
  const L=recs.filter(r=>(!prof.biz||r.conta==c)&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)-dNow()<=3).sort((a,b)=>a.day-b.day);
  $("dues").hidden=!L.length;
- $("dues").innerHTML=L.slice(0,2).map(r=>`<div class="due glass${dueIn(r,k)<dNow()?" late":""}"><div class="dt"><b>${esc(r.desc)} · ${brl(r.val)}</b><small>${dueText(r,k)}</small></div><button type="button" data-pay="${r.id}">${r.tipo=="receita"?"Recebi":"Paguei"}</button><button type="button" class="x" data-skip="${r.id}" aria-label="Pular ${esc(r.desc)} este mês" title="Pular este mês">×</button></div>`).join("")+
-  (L.length>2?`<a class="due glass" href="#extrato" style="justify-content:center;text-decoration:none;color:inherit;font-weight:700">e mais ${L.length-2} no extrato</a>`:"")}
-$("dues").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=recs.find(x=>x.id==(b.dataset.pay||b.dataset.skip));if(!r)return;
+ const r=L[0];$("dues").innerHTML=r?`<div class="due glass${dueIn(r,k)<dNow()?" late":""}"><div class="dt"><b>${esc(r.desc)} · ${brl(r.val)}</b><small>${dueText(r,k)}</small></div>${L.length>1?`<button type="button" class="more" data-more="1" aria-label="Ver as outras contas">+${L.length-1}</button>`:""}<button type="button" data-pay="${r.id}">${r.tipo=="receita"?"Recebi":"Paguei"}</button></div>`:"";oneRow()}
+$("dues").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.more){nav("#extrato");goTab("contas");return}const r=recs.find(x=>x.id==(b.dataset.pay||b.dataset.skip));if(!r)return;
  if(b.dataset.skip){r.skip=(r.skip||[]).concat(ymNow());saveRecs();paintDues();bubble.innerHTML="<p>Ok, "+esc(r.desc.toLowerCase())+" fica fora deste mês.</p>";return}
  record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true})});
 
@@ -2339,7 +2344,7 @@ function paintQuick(){
  $("quick").innerHTML=qList.map((q,i)=>`<button type="button" class="glass" data-q="${i}" aria-label="Anotar ${esc(q.x.desc)}, ${brl(q.val)}">${esc(q.x.desc)}<small>${brl(q.val).replace(",00","")}</small></button>`).join("")}
 $("quick").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=qList[+b.dataset.q];if(!q)return;
  record({tipo:"gasto",val:q.val,cat:q.x.cat,sub:q.x.sub,desc:q.x.desc,data:today(),orig:"",conta:contaOf(q.x)},{noAsk:true,change:true})});
-function paintHome(){paintDues();paintQuick();paintChalPill();paintMood();paintGlance()}
+function paintHome(){paintDues();paintQuick();paintChalPill();paintMood();paintGlance();oneRow()}
 
 /* ---------- extrato: contas do mês e já comprometido ---------- */
 function renderPlan(){
@@ -2860,11 +2865,11 @@ $("limPickList").addEventListener("click",e=>{const b=e.target.closest("[data-n]
 $("limPick").addEventListener("click",e=>{if(e.target==$("limPick"))$("limPick").close()});
 
 /* ================= atalhos da tela inicial ================= */
-function paintActs(){const b=$("hLimB");if(!b)return;const L=limList(curConta(),today().slice(0,7)),w=L[0];
- b.hidden=!w;if(w){b.textContent=Math.round(w.pc)+"%";b.className=stOf(w.pc)}}
+function paintActs(){const a=$("tabbar").querySelector("[data-r=limites]");if(!a)return;let b=a.querySelector("em");if(!b){b=document.createElement("em");a.appendChild(b)}
+ const w=limList(curConta(),today().slice(0,7))[0],show=w&&w.pc>=80;b.hidden=!show;if(show){b.textContent=Math.round(w.pc)+"%";b.className=stOf(w.pc)}}
 function newManual(tipo){if(!gate())return;const c=curConta(),cl=classify(" ",tipo,c);
  openEdit({id:Date.now(),tipo,val:0,cat:cl.c,sub:cl.s,desc:"",data:today(),orig:"",conta:c},true)}
-{const IC={out:"minus",in:"plus",lim:"tabLim",ask:"ask"};for(const k in IC)$("hActs").querySelector(".hi."+k).innerHTML=LaxIcons.svg(IC[k])}
+{const IC={out:"minus",in:"plus",ask:"ask"};for(const k in IC)$("hActs").querySelector(".hi."+k).innerHTML=LaxIcons.svg(IC[k])}
 $("hActs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;buzz(8);const a=b.dataset.a;
  if(a=="gasto")newManual("gasto");else if(a=="entrada")newManual("receita");else if(a=="limites")nav("#limites");else openAsk()});
 
