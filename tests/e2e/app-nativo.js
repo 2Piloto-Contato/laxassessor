@@ -88,7 +88,7 @@ test("voz: ouve pelo reconhecimento do celular e anota", async b => {
 });
 
 test("assinatura: preço da Play, compra e libera", async b => {
-  const A = await app(b, { seed: false, owned: false });
+  const A = await app(b, { seed: false, owned: false, init: () => localStorage.setItem("lax.free0", String(Date.now() - 8 * 864e5)) });
   for (let i = 0; i < 6; i++) { await A.page.fill("#txt", "almoço " + (20 + i)); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(600); if (i < 5) await A.closeDialogs() }
   assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), true, "tela de planos no 6º lançamento");
   assert.match(await A.page.textContent("#subPlans"), /139,90/, "preço que veio da Google Play");
@@ -100,7 +100,7 @@ test("assinatura: preço da Play, compra e libera", async b => {
 });
 
 test("iPhone: assinatura pela App Store, Restaurar compras e sem botão de código", async b => {
-  const A = await app(b, { seed: false, owned: false, platform: "ios", restorable: true });
+  const A = await app(b, { seed: false, owned: false, init: () => localStorage.setItem("lax.free0", String(Date.now() - 8 * 864e5)), platform: "ios", restorable: true });
   for (let i = 0; i < 6; i++) { await A.page.fill("#txt", "almoço " + (20 + i)); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(600); if (i < 5) await A.closeDialogs() }
   assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), true);
   assert.equal(await A.page.textContent("#subRestore"), "Restaurar compras");

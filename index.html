@@ -2019,10 +2019,10 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="grab"></div>
  <div class="subhead"><div class="sublax" id="subLax"></div><h2>Você fala. O Lax organiza.</h2><p id="subMsg">Controle seus gastos, organize suas contas e acompanhe suas metas financeiras sem precisar preencher planilhas.</p></div>
  <div class="plans" id="subPlans" role="radiogroup" aria-label="Plano"></div>
- <div class="acts"><button type="button" class="ok" id="subBuy">Experimente 7 dias grátis</button></div>
- <p class="subtrial" id="subTrial">Sem cobrança durante o período de teste.</p>
+ <div class="acts"><button type="button" class="ok" id="subBuy">Assinar</button></div>
+ <p class="subtrial" id="subTrial"></p>
  <div class="foot subfoot"><button type="button" class="q" id="subRestore">Já assinei</button><button type="button" class="q" id="subCode">Tenho um código</button><button type="button" class="q" id="subData">Salvar meus dados</button><button type="button" class="q" id="subClose">Agora não</button></div>
- <p class="note" id="subNote">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste); renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
+ <p class="note" id="subNote">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play ao confirmar a assinatura; renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
  <p class="note sublinks"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html">Política de privacidade</a></p>
 </dialog>
 <dialog id="achDlg" class="sheetdlg" aria-label="Conquista">
@@ -2436,7 +2436,8 @@ function goalByVoice(v){
 const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade|mensal)\b(\s+(no\s+)?dia\s+(\d{1,2}))?|\btodo dia (\d{1,2})\b/i;
 /* ---------- assinatura: só vale no app da Play Store (o site no navegador continua grátis) ----------
    O app Android abre ?app=android; compra e conferência passam pelo Google Play (Digital Goods API).
-   Três assinaturas no Play Console, todas com os mesmos recursos e 7 dias grátis.
+   Três assinaturas no Play Console (e na App Store), todas com os mesmos recursos.
+   Os primeiros 7 dias de uso são livres, sem cartão e sem assinatura; a loja não dá outro teste grátis depois.
    Os preços abaixo só aparecem se o Google Play não responder; o normal é mostrar o preço que vem dele.
    Sem assinatura: dá para ver tudo e salvar o backup, mas não anotar coisas novas. */
 const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
@@ -2471,6 +2472,7 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
     i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até 31/03/2027. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="'+(APPLE?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions?sku="+(S.item||"")+"&package=com.laxassessor.app")+'" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+     :S.freeLeft()?'<b>Período grátis:</b> '+(S.freeLeft()==1?"último dia":"faltam "+S.freeLeft()+" dias")+' (até '+new Date(S.freeEnd()).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'). Depois, é só assinar para continuar anotando. <a href="#" id="subOpen">Ver os planos</a>'
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
   const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
@@ -2479,9 +2481,15 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
     +'<span class="pr"><b>'+fmt(p.meses==1?v:Math.floor(pm*100+1e-6)/100,c)+'</b><small>por mês</small></span></button>'}).join("");
   for(const b of box.querySelectorAll(".plan"))b.onclick=()=>{S.pick=b.dataset.id;S.paint()};
   const sel=PLANS.find(p=>p.id==S.pick),{v,c}=priceOf(sel);
-  $("subTrial").textContent="Sem cobrança durante o período de teste. Depois, "+fmt(v,c)+" "+sel.quando+".";};
+  const fl=S.freeLeft();
+  $("subTrial").textContent=(fl?"Você ainda tem "+(fl==1?"1 dia":fl+" dias")+" grátis. Se assinar agora, a ":"A ")+"cobrança é de "+fmt(v,c)+" "+sel.quando+", a partir de hoje. Cancele quando quiser.";};
  S.apple=APPLE;S.loja=LOJA;
- if(APPLE){$("subNote").textContent="Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra (depois dos 7 dias grátis, para quem ainda não fez o teste). A assinatura renova sozinha, pelo mesmo valor e período, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Cancele quando quiser em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.";
+ /* 7 dias livres contados do primeiro uso deste app (sem cartão). Depois, só com assinatura. */
+ const FREE_DAYS=7,F0="lax.free0";let free0=+localStorage.getItem(F0)||0;
+ if(S.on&&!free0){free0=Date.now();try{localStorage.setItem(F0,String(free0))}catch(e){}}
+ S.freeEnd=()=>free0?free0+FREE_DAYS*864e5:0;
+ S.freeLeft=()=>{const e=S.freeEnd();return e>Date.now()?Math.ceil((e-Date.now())/864e5):0};
+ if(APPLE){$("subNote").textContent="Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra. A assinatura renova sozinha, pelo mesmo valor e período, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Cancele quando quiser em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.";
   $("subRestore").textContent="Restaurar compras";$("subCode").hidden=true;const rb=$("revForm").closest("details");if(rb)rb.hidden=true}
  S.wall=(msg)=>{if(!$("subLax").firstChild)$("subLax").innerHTML=laxSvgMarkup("S");
   if(msg)$("subMsg").textContent=msg;
@@ -2506,11 +2514,13 @@ $("subData").addEventListener("click",()=>{$("subDlg").close();$("bkSave").click
 $("subClose").addEventListener("click",()=>$("subDlg").close());
 Sub.refresh();
 /* as primeiras anotações são livres: a pessoa vê o Lax funcionando antes de conhecer os planos */
-const FREE_N=5;
-const gate=()=>{if(Sub.can())return true;const n=items.length;if(n<FREE_N)return true;
+const gate=()=>{if(Sub.can()||Sub.freeLeft())return true;const n=items.length;
  const mo=items.filter(x=>x.tipo=="gasto"&&x.data.slice(0,7)==ymNow()),tot=mo.reduce((a,x)=>a+x.val,0),top={};for(const x of mo)top[x.cat]=(top[x.cat]||0)+x.val;
  const c=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
- Sub.wall(n<=40&&mo.length?"Você já anotou "+n+" lançamentos"+(c?" e descobriu que "+c[0].toLowerCase()+" é onde mais sai dinheiro ("+brl(c[1])+")":"")+". Continue organizando tudo falando, com 7 dias grátis.":null);return false};
+ Sub.wall("Seus 7 dias grátis terminaram."+(n&&mo.length?" Você já anotou "+n+" lançamentos"+(c?" e descobriu que "+c[0].toLowerCase()+" é onde mais sai dinheiro ("+brl(c[1])+")":"")+".":"")+" Assine para continuar organizando tudo falando.");return false};
+/* último dia grátis: avisa uma vez, sem bloquear nada */
+setTimeout(()=>{if(!Sub.on||Sub.can()||Sub.freeLeft()!=1||load("lax.freeWarn",0))return;store("lax.freeWarn",1);
+ (window.laxAfterSplash||(f=>f()))(()=>setTimeout(()=>toastMsg("Hoje é seu último dia grátis no LAX. Para continuar anotando depois, veja os planos em Ajustes."),1500))},2500);
 function handle(v){
  v=v.trim();if(!v)return;
  if(!waiting&&!batch&&!review&&/^(quero |me )?(compar(ar|a|e)|comparativo)\b/.test(norm(v))){say("Abri o comparativo. Escolha os meses ou um período.",null,"happy");setTimeout(()=>nav("#comparar"),700);return}

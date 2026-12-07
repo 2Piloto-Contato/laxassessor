@@ -8,7 +8,7 @@ O app do iPhone é o mesmo app do Android (pasta `mobile/`, Capacitor), com a pa
 - Para mandar ao **TestFlight**: Actions › App iPhone › **Run workflow** › marcar **Enviar para o TestFlight** › Run.
   Em uns 15 minutos a versão aparece no App Store Connect e, depois do processamento, no app TestFlight.
 
-Só iPhone (sem iPad). Versão 1.4.2. Identificador (bundle ID): `com.laxassessor.app`.
+Só iPhone (sem iPad). Versão 1.4.3. Identificador (bundle ID): `com.laxassessor.app`.
 
 ---
 
@@ -54,11 +54,11 @@ Sem isso as assinaturas não funcionam, nem no teste.
 | `lax_mensal` | LAX Mensal | 1 mês | R$ 19,90 | 1 |
 
    Os três no **mesmo nível** (mesmos recursos; a pessoa pode trocar de plano).
-3. Em cada uma: **Oferta introdutória › Teste gratuito › 1 semana** (todos os países).
+3. **Não** crie oferta introdutória (teste gratuito): os 7 dias grátis são dados pelo próprio app, sem cartão, contando do primeiro uso.
 4. Localização (Português): nome de exibição `LAX Anual` / `LAX Trimestral` / `LAX Mensal`, descrição `Acesso completo ao LAX`.
 5. **Captura de tela para revisão**: use `apple/imagens/revisao-assinatura.png` (a tela de planos).
 
-## 4. Página do app (Distribuição › versão 1.4.2)
+## 4. Página do app (Distribuição › versão 1.4.3)
 
 **Nome** (até 30): `LAX – Assistente Financeiro`
 
@@ -66,7 +66,7 @@ Sem isso as assinaturas não funcionam, nem no teste.
 
 **Texto promocional** (até 170):
 ```
-Fale "gastei 45 no almoço" e pronto: o Lax anota, separa por categoria e mostra quanto sobra no fim do mês. 7 dias grátis.
+Fale "gastei 45 no almoço" e pronto: o Lax anota, separa por categoria e mostra quanto sobra no fim do mês. 7 dias grátis, sem cartão.
 ```
 
 **Palavras-chave** (até 100, separadas por vírgula, sem espaço):
@@ -103,7 +103,7 @@ PRIVACIDADE DE VERDADE
 • Bloqueio com PIN ou Face ID, backup em arquivo e sincronização com criptografia (opcional)
 
 ASSINATURA
-Experimente 7 dias grátis (para quem ainda não fez o teste). Depois, escolha o plano: mensal (R$ 19,90), trimestral (R$ 49,90) ou anual (R$ 149,90). Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra. A assinatura renova automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.
+Use tudo à vontade nos primeiros 7 dias, sem cartão. Depois, para continuar anotando, escolha o plano: mensal (R$ 19,90), trimestral (R$ 49,90) ou anual (R$ 149,90). Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra. A assinatura renova automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.
 
 Termos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Política de privacidade: https://2piloto-contato.github.io/laxassessor/privacidade.html
@@ -141,7 +141,7 @@ Leitura das regras da Apple para o que o app faz hoje (ver `privacidade.html`):
 - **Notas**:
 ```
 O LAX não tem conta nem login. Para testar: toque no microfone e diga, por exemplo, "gastei 30 no almoço", ou digite isso na caixa de texto e toque em Contar.
-As 5 primeiras anotações são livres; na 6ª aparece a tela de assinatura (lax_anual, lax_trimestral, lax_mensal, com 1 semana grátis), que pode ser testada com uma conta Sandbox. "Restaurar compras" fica na mesma tela.
+Os 7 primeiros dias de uso são livres, sem cartão. Depois, anotar abre a tela de assinatura (lax_anual, lax_trimestral, lax_mensal), que pode ser testada com uma conta Sandbox. Para ver a tela antes, vá em Ajustes › "Ver os planos". "Restaurar compras" fica na mesma tela.
 Microfone e reconhecimento de voz: só para transformar a fala em lançamento; o áudio não é gravado.
 Face ID: opcional, para abrir o app sem digitar o PIN (Ajustes › Dados › PIN).
 Todos os dados ficam no aparelho.

@@ -3,7 +3,7 @@
 Passo a passo detalhado e textos prontos: `apple/LEIA-ME.md`.
 
 ## Pronto (feito no código)
-- [x] App iPhone (Capacitor) com a mesma base do Android, só iPhone, versão 1.4.2
+- [x] App iPhone (Capacitor) com a mesma base do Android, só iPhone, versão 1.4.3
 - [x] Assinatura pela App Store (StoreKit 2): planos, comprar, **Restaurar compras**, renovação e cancelamento explicados na tela
 - [x] Links de **Termos de uso** e **Política de privacidade** na tela de assinatura
 - [x] Sem "Tenho um código" no iPhone (a Apple exige que o acesso pago passe pela compra dela)
@@ -20,7 +20,7 @@ Passo a passo detalhado e textos prontos: `apple/LEIA-ME.md`.
 2. [ ] **Contratos**: aceitar "Apps pagos" + conta bancária + impostos (W-8BEN)
 3. [ ] **Chave da API** do App Store Connect e os 4 secrets no GitHub (LEIA-ME, seção 1)
 4. [ ] Criar o app no App Store Connect com o ID `com.laxassessor.app` (seção 2)
-5. [ ] Criar as 3 assinaturas com 1 semana grátis (seção 3)
+5. [ ] Criar as 3 assinaturas, sem teste grátis da loja (seção 3)
 6. [ ] Rodar **Actions › App iPhone › Run workflow › Enviar para o TestFlight**
 7. [ ] TestFlight interno: você e sua esposa; testar voz, Face ID, avisos, assinatura (grátis no TestFlight) e Restaurar compras
 8. [ ] Preencher página, privacidade e notas da revisão (seções 4, 5 e 6)

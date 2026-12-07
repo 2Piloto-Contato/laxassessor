@@ -234,10 +234,11 @@ public class LaxPlugin extends Plugin {
             if (d == null || d.getSubscriptionOfferDetails() == null || d.getSubscriptionOfferDetails().isEmpty()) {
                 call.reject("plano não encontrado na Google Play"); return;
             }
-            /* a oferta com mais fases é a que tem o período grátis (a Play só manda as ofertas que a pessoa pode usar) */
+            /* o plano básico, sem oferta: os 7 dias grátis já foram dados dentro do app, sem cartão */
             ProductDetails.SubscriptionOfferDetails pick = null;
             for (ProductDetails.SubscriptionOfferDetails o : d.getSubscriptionOfferDetails())
-                if (pick == null || o.getPricingPhases().getPricingPhaseList().size() > pick.getPricingPhases().getPricingPhaseList().size()) pick = o;
+                if (o.getOfferId() == null) { pick = o; break; }
+            if (pick == null) pick = d.getSubscriptionOfferDetails().get(0);
             List<BillingFlowParams.ProductDetailsParams> L = new ArrayList<>();
             L.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).setOfferToken(pick.getOfferToken()).build());
             final BillingFlowParams fp = BillingFlowParams.newBuilder().setProductDetailsParamsList(L).build();

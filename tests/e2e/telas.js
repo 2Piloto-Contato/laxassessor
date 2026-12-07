@@ -123,19 +123,31 @@ test("código de acesso errado é recusado", async b => {
   assert.deepEqual(errors, []);
 });
 
-test("assinatura: 5 lançamentos grátis e depois a tela de planos mostra o que a pessoa já descobriu", async b => {
-  const { page, errors } = await newApp(b, { seed: false, init: () => { window.getDigitalGoodsService = async () => ({ listPurchases: async () => [], getDetails: async () => [] }) } });
-  await open(page, "", "?app=android");
-  for (const t of ["almoço 35", "uber 20", "mercado 200", "farmácia 40", "padaria 12"]) {
-    await page.fill("#txt", t); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
-    for (const d of await page.$$("dialog[open]")) await page.evaluate(x => x.close(), d);
+test("assinatura: 7 dias grátis sem cartão, depois a tela de planos mostra o que a pessoa já descobriu", async b => {
+  const play = () => { window.getDigitalGoodsService = async () => ({ listPurchases: async () => [], getDetails: async () => [] }) };
+  // dentro dos 7 dias: anota à vontade, e Ajustes mostra quantos dias faltam
+  let A = await newApp(b, { seed: false, init: play });
+  await open(A.page, "", "?app=android");
+  for (const t of ["almoço 35", "uber 20", "mercado 200", "farmácia 40", "padaria 12", "cinema 50", "pizza 60"]) {
+    await A.page.fill("#txt", t); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(700);
+    assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), false, "não pede assinatura nos 7 dias");
+    for (const d of await A.page.$$("dialog[open]")) await A.page.evaluate(x => x.close(), d);
   }
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length), 5);
-  await page.fill("#txt", "cinema 50"); await page.press("#txt", "Enter"); await page.waitForTimeout(800);
-  assert.equal(await page.evaluate(() => document.getElementById("subDlg").open), true);
-  assert.match(await page.textContent("#subMsg"), /5 lançamentos.*alimentação.*R\$\s?247,00/);
-  assert.equal(await page.isVisible("#subCode"), true, "botão para quem tem código de testador");
-  assert.deepEqual(errors, []);
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length), 7);
+  await A.page.evaluate(() => { location.hash = "#ajustes" }); await A.page.waitForTimeout(500);
+  assert.match(await A.page.textContent("#subInfo"), /Período grátis: faltam 7 dias/);
+  await A.ctx.close();
+  // 8º dia: a tela de planos aparece, sem prometer teste da loja
+  A = await newApp(b, { seed: false, init: () => { window.getDigitalGoodsService = async () => ({ listPurchases: async () => [], getDetails: async () => [] });
+    if (!localStorage.getItem("lax.free0")) localStorage.setItem("lax.free0", String(Date.now() - 8 * 864e5)) } });
+  await open(A.page, "", "?app=android");
+  await A.page.fill("#txt", "cinema 50"); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(800);
+  assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), true);
+  assert.match(await A.page.textContent("#subMsg"), /7 dias grátis terminaram/);
+  assert.equal(await A.page.textContent("#subBuy"), "Assinar");
+  assert.match(await A.page.textContent("#subTrial"), /a partir de hoje/);
+  assert.equal(await A.page.isVisible("#subCode"), true, "botão para quem tem código de testador");
+  assert.deepEqual(A.errors, []);
 });
 
 /* ---------------------------------------------------------------- metas, comparar, empresa */

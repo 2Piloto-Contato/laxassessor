@@ -53,7 +53,9 @@ Copie o **Certificado SHA-256** da *Chave de assinatura do app* e me mande.
 Eu coloco no arquivo `.well-known/assetlinks.json`. Sem isso, o app instalado pela loja abre com uma
 barrinha de endereço em cima (funciona, mas fica com cara de navegador).
 
-## 3b. Assinaturas (3 planos, todos com 7 dias grátis)
+## 3b. Assinaturas (3 planos)
+
+Os 7 dias grátis são dados **pelo próprio app**, sem cartão, contando do primeiro uso. Por isso as assinaturas **não** têm oferta de teste grátis.
 
 Antes de tudo, o Google exige o **perfil de pagamentos (conta de comerciante)**: é o aviso azul
 "Declare seu status de comerciante" no topo do Play Console. Clique nele e preencha (nome, endereço,
@@ -69,14 +71,8 @@ exatamente estes, porque é o que o app procura:
 | `lax_trimestral` | LAX Trimestral | `trimestral` | Renovação automática, 3 meses | R$ 49,90 |
 | `lax_anual` | LAX Anual | `anual` | Renovação automática, 1 ano | R$ 149,90 |
 
-Em cada uma:
-1. Crie o plano básico da tabela, ponha o preço e **ative**.
-2. No plano, **Adicionar oferta**:
-   - ID: `teste-7-dias`
-   - Elegibilidade: **Aquisição de novos clientes → "Nunca teve nenhuma assinatura"**
-     (assim ninguém ganha 7 dias grátis de novo trocando de plano)
-   - Fase: **Teste sem custo financeiro**, duração **7 dias**
-   - **Ativar** a oferta.
+Em cada uma: crie o plano básico da tabela, ponha o preço e **ative**. **Não** crie oferta de teste grátis.
+Se você já tinha criado a oferta `teste-7-dias`, pode **desativá-la** (o app, desde a 1.4.3, compra sempre o plano básico).
 
 O app lê o preço direto do Google Play. Se um dia você mudar o preço no Console, a tela do app muda sozinha.
 
@@ -136,8 +132,8 @@ PRIVACIDADE DE VERDADE
 
 Funciona mesmo sem internet para anotar.
 
-EXPERIMENTE 7 DIAS GRÁTIS
-Sem cobrança durante o período de teste (para quem ainda não testou). Depois, escolha o plano: mensal (R$ 19,90), trimestral (R$ 49,90) ou anual (R$ 149,90, a partir de R$ 12,49 por mês). Todos os planos têm os mesmos recursos. A assinatura é cobrada pelo Google Play e renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup dos seus dados.
+7 DIAS GRÁTIS, SEM CARTÃO
+Use tudo à vontade nos primeiros 7 dias, sem cadastrar cartão. Depois, para continuar anotando, escolha o plano: mensal (R$ 19,90), trimestral (R$ 49,90) ou anual (R$ 149,90, a partir de R$ 12,49 por mês). Todos os planos têm os mesmos recursos. A assinatura é cobrada pelo Google Play ao confirmar e renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup dos seus dados.
 ```
 
 **Imagens** (pasta `play/imagens/`):
