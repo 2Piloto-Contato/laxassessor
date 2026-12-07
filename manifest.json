@@ -1,7 +1,7 @@
 {
-  "name": "Laxassessor",
-  "short_name": "Laxassessor",
-  "description": "Conte pro Lax o que você gastou e ele organiza tudo pra você.",
+  "name": "LAX – Assistente Financeiro",
+  "short_name": "LAX",
+  "description": "Você fala. O LAX organiza. Seu assistente financeiro inteligente.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

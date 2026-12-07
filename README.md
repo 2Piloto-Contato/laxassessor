@@ -1,4 +1,4 @@
-# Laxassessor
+# LAX – Assistente Financeiro
 
 Gestor financeiro por voz. Você toca no **Lax** (uma gosminha verde), fala o que gastou, e ele anota e organiza tudo numa planilha por categoria.
 

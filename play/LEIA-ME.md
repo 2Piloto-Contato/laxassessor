@@ -1,4 +1,4 @@
-# Laxassessor na Play Store: roteiro
+# LAX – Assistente Financeiro na Play Store: roteiro
 
 O app Android é o próprio site aberto em tela cheia (Trusted Web Activity).
 Tudo o que for publicado no site chega sozinho ao app. Só é preciso mandar versão nova
@@ -19,7 +19,7 @@ para a loja quando mudar ícone, nome ou permissões do Android.
 
 1. Abra o Play Console e clique em **Criar app**.
 2. Preencha:
-   - **Nome do app:** Laxassessor – finanças por voz
+   - **Nome do app:** LAX – Assistente Financeiro
    - **Idioma padrão:** Português (Brasil)
    - **App ou jogo:** App
    - **Gratuito ou pago:** Gratuito
@@ -31,11 +31,11 @@ para a loja quando mudar ícone, nome ou permissões do Android.
 2. Clique em **Criar nova versão**.
 3. Se pedir, aceite a **Assinatura de apps do Google Play** (é o recomendado).
 4. Envie o arquivo **`app-release.aab`**.
-5. **Nome da versão:** 1.1.0 (arquivo `laxassessor-1.1.0.aab`; se você já enviou a 1.0.0, mande a 1.1.0 por cima)
+5. **Nome da versão:** 1.1.1 (arquivo `laxassessor-1.1.1.aab`; se já enviou uma versão anterior, mande a 1.1.1 por cima)
 6. **Notas da versão:**
    ```
    <pt-BR>
-   Primeira versão de teste do Laxassessor. Fale o que gastou e o Lax organiza tudo.
+   Primeira versão de teste do LAX – Assistente Financeiro. Você fala. O LAX organiza.
    </pt-BR>
    ```
 7. Em **Testadores**, crie uma lista de e-mails, coloque os e-mails das pessoas (contas Google) e salve.
@@ -58,15 +58,15 @@ Antes de tudo, o Google exige o **perfil de pagamentos (conta de comerciante)**:
 "Declare seu status de comerciante" no topo do Play Console. Clique nele e preencha (nome, endereço,
 dados bancários para receber). Sem isso, a opção de criar assinaturas não aparece.
 
-Depois de enviar o `.aab` **versão 1.1.0** (ela já tem a permissão de pagamento), crie **três assinaturas**
+Depois de enviar o `.aab` **versão 1.1.1** (ela já tem a permissão de pagamento), crie **três assinaturas**
 em **Monetizar com o Google Play → Produtos → Assinaturas → Criar assinatura**. Os IDs têm que ser
 exatamente estes, porque é o que o app procura:
 
 | ID do produto | Nome | Plano básico (ID) | Cobrança | Preço |
 |---|---|---|---|---|
-| `lax_mensal` | Laxassessor Mensal | `mensal` | Renovação automática, 1 mês | R$ 19,90 |
-| `lax_trimestral` | Laxassessor Trimestral | `trimestral` | Renovação automática, 3 meses | R$ 49,90 |
-| `lax_anual` | Laxassessor Anual | `anual` | Renovação automática, 1 ano | R$ 149,90 |
+| `lax_mensal` | LAX Mensal | `mensal` | Renovação automática, 1 mês | R$ 19,90 |
+| `lax_trimestral` | LAX Trimestral | `trimestral` | Renovação automática, 3 meses | R$ 49,90 |
+| `lax_anual` | LAX Anual | `anual` | Renovação automática, 1 ano | R$ 149,90 |
 
 Em cada uma:
 1. Crie o plano básico da tabela, ponha o preço e **ative**.
@@ -95,17 +95,19 @@ Como funciona no app:
 
 **Nome do app** (até 30 caracteres)
 ```
-Laxassessor – finanças por voz
+LAX – Assistente Financeiro
 ```
 
 **Descrição curta** (até 80 caracteres)
 ```
-Você fala. O Lax organiza. Controle seus gastos sem planilha. 7 dias grátis.
+Você fala. O LAX organiza. Controle seus gastos sem planilha. 7 dias grátis.
 ```
 
 **Descrição completa**
 ```
-Você fala. O Lax organiza.
+LAX – seu assistente financeiro inteligente.
+
+Você fala. O LAX organiza.
 Controle seus gastos, organize suas contas e acompanhe suas metas financeiras sem precisar preencher planilhas.
 
 Conte pro Lax o que você gastou, do seu jeito, e ele organiza tudo numa planilha bonita.

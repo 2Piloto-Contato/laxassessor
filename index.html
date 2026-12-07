@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laxassessor</title>
+<title>LAX – Assistente Financeiro</title>
 <meta name="theme-color" content="#22a457">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Laxassessor">
+<meta name="apple-mobile-web-app-title" content="LAX">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,600;0,800;1,500&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
@@ -630,7 +630,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <div class="lk-foot"><button type="button" id="lkForgot">Esqueci o PIN</button><button type="button" id="lkCancel" hidden>Cancelar</button></div>
  </div>
 </div>
-<div id="splash" aria-hidden="true"><img src="art/lax-640.webp" alt=""><b>Laxassessor</b><span>Seu dinheiro, do seu jeitinho.</span></div>
+<div id="splash" aria-hidden="true"><img src="art/lax-640.webp" alt=""><b>LAX</b><span>Seu assistente financeiro inteligente</span></div>
 
 <main id="home">
  <div class="top">
@@ -850,7 +850,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <h2>Sobre</h2>
    <div class="about">
     <img src="icon-192.png" alt="" width="56" height="56">
-    <div><b>Laxassessor</b><small id="appVer"></small><small>Seu dinheiro, do seu jeito, falando com o Lax.</small></div>
+    <div><b>LAX – Assistente Financeiro</b><small id="appVer"></small><small>Você fala. O LAX organiza.</small></div>
    </div>
    <p class="note" id="subInfo" hidden></p>
    <div class="links">
@@ -858,7 +858,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <a href="https://github.com/2Piloto-Contato/laxassessor/issues" target="_blank" rel="noopener">Relatar um problema ou sugerir</a>
     <a href="https://github.com/2Piloto-Contato/laxassessor" target="_blank" rel="noopener">Código do app</a>
    </div>
-   <p class="note"><b>Feito com</b> Three.js (Lax em 3D), GSAP (animações), Piper com a voz pt-BR “Faber” (voz de IA no aparelho), fontes Manrope, Nunito, Baloo 2 e Newsreader (Google Fonts). As citações são de autores e livros reais, com a fonte ao lado. O Laxassessor organiza suas finanças, mas não é consultoria financeira.</p>
+   <p class="note"><b>Feito com</b> Three.js (Lax em 3D), GSAP (animações), Piper com a voz pt-BR “Faber” (voz de IA no aparelho), fontes Manrope, Nunito, Baloo 2 e Newsreader (Google Fonts). As citações são de autores e livros reais, com a fonte ao lado. O LAX organiza suas finanças, mas não é consultoria financeira.</p>
   </section>
  </div>
 </main>
@@ -928,7 +928,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  <div class="wl-foot"><div class="wl-dots" id="wlDots"><i class="on"></i><i></i><i></i></div><button type="button" class="wl-skip" id="wlSkip">Pular</button><button type="button" class="wl-next" id="wlNext">Próximo</button></div>
 </dialog>
 
-<dialog id="subDlg" class="sheetdlg" aria-label="Assinatura do Laxassessor">
+<dialog id="subDlg" class="sheetdlg" aria-label="Assinatura do LAX">
  <div class="grab"></div>
  <div class="subhead"><div class="sublax" id="subLax"></div><h2>Você fala. O Lax organiza.</h2><p id="subMsg">Controle seus gastos, organize suas contas e acompanhe suas metas financeiras sem precisar preencher planilhas.</p></div>
  <div class="plans" id="subPlans" role="radiogroup" aria-label="Plano"></div>
@@ -1409,7 +1409,7 @@ function diag(kind,said,before,after){
 const diagLine=x=>{if(!x)return"";if(Array.isArray(x))return x.map(diagLine).join("; ");return (x.tipo=="receita"?"+":"")+x.desc+" "+brl(+x.val||0)+" · "+x.sub+" · "+x.data.split("-").reverse().join("/")+(x.conta=="empresa"?" · empresa":"")};
 function diagText(){
  const L=load("lax.diag",[]);
- return "Laxassessor · frases com problema ("+L.length+")\n\n"+L.map((d,i)=>(i+1)+") ["+d.kind+"] “"+d.said+"”"+(d.before?"\n   o Lax entendeu: "+diagLine(d.before):"")+(d.after?"\n   o certo era:   "+diagLine(d.after):"")).join("\n\n")+"\n\n--- dados ---\n"+JSON.stringify(L)}
+ return "LAX · frases com problema ("+L.length+")\n\n"+L.map((d,i)=>(i+1)+") ["+d.kind+"] “"+d.said+"”"+(d.before?"\n   o Lax entendeu: "+diagLine(d.before):"")+(d.after?"\n   o certo era:   "+diagLine(d.after):"")).join("\n\n")+"\n\n--- dados ---\n"+JSON.stringify(L)}
 function paintDiag(){if(!$("diagInfo"))return;const L=load("lax.diag",[]);
  $("diagInfo").textContent=L.length?L.length+(L.length==1?" frase guardada.":" frases guardadas."):"Nenhuma frase com problema por enquanto.";
  $("diagSend").disabled=$("diagClear").disabled=$("diagSee").disabled=!L.length;
@@ -1922,7 +1922,7 @@ function reportHtml(m){
  const rows=a=>a.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${brl(v)}</td></tr>`).join("");
  const nm=MES_N[+m.slice(5)-1]+" de "+m.slice(0,4),d=x=>x.data.slice(8)+"/"+x.data.slice(5,7);
  const M=mei(),y=meiYear(m.slice(0,4));
- return `<h1>${esc(prof.bizName||"Minha empresa")}</h1><p class="sub">Relatório de ${nm} · gerado pelo Laxassessor em ${today().split("-").reverse().join("/")}</p>
+ return `<h1>${esc(prof.bizName||"Minha empresa")}</h1><p class="sub">Relatório de ${nm} · gerado pelo LAX – Assistente Financeiro em ${today().split("-").reverse().join("/")}</p>
  <div class="kp"><div>Faturamento<b>${brl(fat)}</b></div><div>Custos e despesas<b>${brl(cus-pl)}</b></div><div>Pró-labore / retiradas<b>${brl(pl)}</b></div><div>${res>=0?"Sobrou":"Faltou"}<b>${brl(Math.abs(res))}</b></div></div>
  <p class="sub" style="margin-top:8px">Margem antes das retiradas: ${mg}%.${M.on?" Faturamento no ano (MEI): "+brl(y)+" de "+brl(M.lim)+" ("+Math.round(y/M.lim*100)+"%).":""}</p>
  <h2>Faturamento por tipo</h2><table>${rows(by(R,"sub"))||"<tr><td>Nenhuma entrada</td><td></td></tr>"}<tr class="tot"><td>Total</td><td class="n">${brl(fat)}</td></tr></table>
@@ -2171,16 +2171,16 @@ function paintBk(){const at=localStorage.getItem("lax.bkAt");
  $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
 $("bkSave").addEventListener("click",async()=>{
  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked"].includes(k))data[k]=localStorage.getItem(k)}
- const name="laxassessor-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
+ const name="lax-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
  let done=false;
- try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do Laxassessor"});done=true}}
+ try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do LAX"});done=true}}
  catch(e){if(e.name=="AbortError")return}
  if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  localStorage.setItem("lax.bkAt",new Date().toISOString());paintBk();checkAch()});
 $("bkLoad").addEventListener("click",()=>$("bkFile").click());
 $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- let b;try{b=JSON.parse(await f.text())}catch(err){alert("Esse arquivo não parece um backup do Laxassessor.");return}
- if(!b||b.app!="laxassessor"||!b.data||typeof b.data!="object"){alert("Esse arquivo não parece um backup do Laxassessor.");return}
+ let b;try{b=JSON.parse(await f.text())}catch(err){alert("Esse arquivo não parece um backup do LAX.");return}
+ if(!b||b.app!="laxassessor"||!b.data||typeof b.data!="object"){alert("Esse arquivo não parece um backup do LAX.");return}
  let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(err){}
  if(!confirm("Restaurar o backup de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos)? Os dados atuais deste aparelho serão substituídos."))return;
  for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!["lax.pin","lax.sync"].includes(k))localStorage.removeItem(k);
@@ -2482,7 +2482,7 @@ async function shareRetro(s){
  cards.forEach(([a,b],i)=>{const cx=i%2?560:80,cy=1010+Math.floor(i/2)*330;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect(cx,cy,440,290,36);x.fill();
   x.textAlign="left";x.fillStyle="#fff";let sz=64;x.font=F(800,sz);while(x.measureText(a).width>380&&sz>36){sz-=4;x.font=F(800,sz)}x.fillText(a,cx+36,cy+130);
   x.fillStyle="rgba(255,255,255,.75)";x.font=F(600,34);x.fillText(b,cx+36,cy+190)});
- x.textAlign="center";x.fillStyle="rgba(255,255,255,.85)";x.font=F(800,44);x.fillText("Laxassessor",W/2,1780);x.font=F(600,32);x.fillStyle="rgba(255,255,255,.6)";x.fillText("meu assessor financeiro de bolso",W/2,1830);
+ x.textAlign="center";x.fillStyle="rgba(255,255,255,.85)";x.font=F(800,44);x.fillText("LAX",W/2,1780);x.font=F(600,32);x.fillStyle="rgba(255,255,255,.6)";x.fillText("meu assistente financeiro de bolso",W/2,1830);
  const blob=await new Promise(ok=>c.toBlob(ok,"image/png")),name="meu-"+s.name+"-com-o-lax.png";
  try{const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){await navigator.share({files:[f],title:"Meu "+s.name+" com o Lax"});return}}catch(e){if(e.name=="AbortError")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -2610,7 +2610,7 @@ function saveRemind(r,how){store("lax.remind",{time:r.time,days:r.days,how,at:to
 function paintRemind(){const r=load("lax.remind",null);if(r){$("rTime").value=r.time;$("rDays").value=r.days}
  $("rInfo").textContent=r?"Lembrete criado em "+new Date(r.at+"T12:00:00").toLocaleDateString("pt-BR")+" para as "+r.time+(r.days=="week"?", de segunda a sexta":", todos os dias")+". Para mudar, apague o evento antigo na agenda e crie outro aqui.":"Depois de tocar no botão, confirme em “Adicionar” na sua agenda."}
 $("rIcs").addEventListener("click",()=>{const r=remindParts(),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
- const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Laxassessor//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:lax-lembrete-"+Date.now()+"@laxassessor","DTSTAMP:"+now,
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LAX Assistente Financeiro//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:lax-lembrete-"+Date.now()+"@laxassessor","DTSTAMP:"+now,
   "DTSTART:"+r.start,"DTEND:"+r.end,r.rr,"SUMMARY:"+RTXT.sum,"DESCRIPTION:"+RTXT.desc+APP_URL,"URL:"+APP_URL,
   "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Hora de contar pro Lax o que você gastou hoje","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="lembrete-do-lax.ics";document.body.appendChild(a);a.click();a.remove();
