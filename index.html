@@ -1468,7 +1468,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   <p id="lkS"></p>
   <div class="lk-dots" id="lkDots" aria-hidden="true"></div>
   <input id="lkIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" class="lk-in">
-  <button type="button" class="lk-bio" id="lkBio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 4.6A8.5 8.5 0 0 1 20.5 12v1.5"/><path d="M4 8.5A8.5 8.5 0 0 0 3.5 12c0 2 .4 3.6 1 5"/><path d="M8 19.5c-.9-2-1.5-4.6-1.5-7.5a5.5 5.5 0 0 1 11 0c0 1.7-.1 3.4-.4 5"/><path d="M12 12c0 3.4.6 6.2 1.8 8.5"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0c0 2.6-.2 4.8-.8 6.8"/></svg>Usar digital ou rosto</button>
+  <button type="button" class="lk-bio" id="lkBio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 4.6A8.5 8.5 0 0 1 20.5 12v1.5"/><path d="M4 8.5A8.5 8.5 0 0 0 3.5 12c0 2 .4 3.6 1 5"/><path d="M8 19.5c-.9-2-1.5-4.6-1.5-7.5a5.5 5.5 0 0 1 11 0c0 1.7-.1 3.4-.4 5"/><path d="M12 12c0 3.4.6 6.2 1.8 8.5"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0c0 2.6-.2 4.8-.8 6.8"/></svg><span class="bioName">Usar digital ou rosto</span></button>
   <div class="lk-pad" id="lkPad"></div>
   <div class="lk-foot"><button type="button" id="lkForgot">Esqueci o PIN</button><button type="button" id="lkCancel" hidden>Cancelar</button></div>
  </div>
@@ -1922,7 +1922,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    </div>
    <div class="bk bkpin">
     <label class="sw"><span>Proteger com PIN<small>Conversar com o Lax e anotar gastos continua livre. Ver o saldo, o extrato, as outras telas e perguntar sobre o seu dinheiro pede um PIN de 4 a 6 números. Depois de 1 minuto fora do app, pede de novo.</small></span><input type="checkbox" id="pinOn"></label>
-    <label class="sw biosw" id="bioWrap" hidden><span>Usar digital ou rosto<small>Em vez de digitar o PIN, confirme com a digital ou o rosto, do jeito que você desbloqueia o celular. O PIN continua valendo.</small></span><input type="checkbox" id="bioOn"></label>
+    <label class="sw biosw" id="bioWrap" hidden><span><span class="bioName">Usar digital ou rosto</span><small class="bioHelp">Em vez de digitar o PIN, confirme com a digital ou o rosto, do jeito que você desbloqueia o celular. O PIN continua valendo.</small></span><input type="checkbox" id="bioOn"></label>
    </div>
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
    <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
@@ -3796,6 +3796,9 @@ $("lkCancel").addEventListener("click",()=>{const d=lk.done;lkClose();d&&d(false
 $("lkForgot").addEventListener("click",()=>{
  if(!confirm("Sem o PIN não dá pra abrir os dados deste aparelho. O jeito é apagar tudo daqui e começar de novo (se você tem backup ou sincronização, dá pra recuperar depois). Apagar os dados deste aparelho?"))return;
  for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);location.hash="";location.reload()});
+/* no iPhone o nome é Face ID (aparelhos com botão de início usam Touch ID, mas o texto do sistema já diz qual) */
+if(window.LaxNative&&window.LaxNative.platform=="ios"){for(const e of document.querySelectorAll(".bioName"))e.textContent="Usar Face ID";
+ for(const e of document.querySelectorAll(".bioHelp"))e.firstChild.textContent="Em vez de digitar o PIN, confirme com o Face ID, do jeito que você desbloqueia o iPhone. O PIN continua valendo."}
 /* digital ou rosto (WebAuthn com o leitor do próprio aparelho): a digital nunca sai do celular;
    o app só guarda o número da credencial e confere se o aparelho confirmou que é o dono (bit UV) */
 const Bio=(()=>{const B={},rnd=n=>crypto.getRandomValues(new Uint8Array(n)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));

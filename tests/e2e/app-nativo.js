@@ -114,6 +114,7 @@ test("iPhone: assinatura pela App Store, Restaurar compras e sem botão de códi
   await A.page.evaluate(() => { location.hash = "#ajustes" }); await A.page.waitForTimeout(500);
   assert.match(await A.page.textContent("#subInfo"), /apps\.apple\.com|Gerenciar/);
   assert.equal(await A.page.evaluate(() => document.getElementById("subInfo").querySelector("a").href), "https://apps.apple.com/account/subscriptions");
+  assert.deepEqual(await A.page.evaluate(() => [...document.querySelectorAll(".bioName")].map(e => e.textContent)), ["Usar Face ID", "Usar Face ID"], "no iPhone o nome é Face ID");
   assert.deepEqual(A.errors, []);
 });
 

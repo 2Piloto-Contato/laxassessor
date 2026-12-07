@@ -54,7 +54,7 @@ npm i -D playwright && npx playwright install chromium   # uma vez só
 node tests/e2e/telas.js        # todos (uns 2 minutos)
 node tests/e2e/telas.js pin    # só os que têm "pin" no nome
 node tests/e2e/toque.js         # celular com toque: teclado só ao tocar no campo, janela fecha arrastando
-node mobile/build-web.js && node tests/e2e/app-nativo.js   # o app nativo (Capacitor) com um Android simulado
+node mobile/build-web.js && node tests/e2e/app-nativo.js   # o app nativo (Capacitor) com um Android e um iPhone simulados
 ```
 
 Rode antes de publicar uma mudança grande. Quem mexer numa tela e quebrar algo vê o ✗ com o motivo.
@@ -70,9 +70,11 @@ Rode antes de publicar uma mudança grande. Quem mexer numa tela e quebrar algo 
 - **MEI** (Ajustes): lembrete do DAS todo dia 20 e acompanhamento do limite de faturamento do ano (R$ 81.000, ajustável), com aviso a partir de 80%.
 - **Pró-labore e retiradas**: "tirei 3 mil de pró-labore" anota a saída na empresa e a entrada no pessoal de uma vez.
 
-## App para celular (Android e, depois, iPhone)
+## App para celular (Android e iPhone)
 
 Desde a 1.4.0 o app da loja é feito com Capacitor, na pasta `mobile/`: os arquivos do app vão dentro dele
 (funciona sem internet e não depende do site). `mobile/native.js` é a ponte com o celular (voz, assinatura da
-Google Play, avisos agendados, digital, compartilhar) e `mobile/android/.../LaxPlugin.java` é a parte em Java.
-Como gerar o .aab: veja `play/LEIA-ME.md`.
+Google Play ou App Store, avisos agendados, digital/Face ID, compartilhar). A parte nativa é `mobile/android/.../LaxPlugin.java`
+no Android e `mobile/ios/App/App/LaxPlugin.swift` no iPhone, com os mesmos métodos.
+Como gerar o .aab: veja `play/LEIA-ME.md`. O iPhone compila num Mac do GitHub (`.github/workflows/ios.yml`) e vai
+para o TestFlight por lá: veja `apple/LEIA-ME.md` e `apple/PENDENCIAS.md`.
