@@ -1,56 +1,56 @@
 /* Laxassessor: o "cérebro" que entende frases de gastos e receitas em português. */
 const CATS = {
  "Alimentação":{c:"#ff8a3d",s:{
-  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue,queijo,presunto,mortadela,verdura,legume,fruta,carne,frango,ovos,arroz,feijao,leite,cafe em po,detergente,sabao",
-  "Restaurante":"restaurante,almoco,almocei,jantar,jantei,rodizio,churrascaria,self service,marmita,prato feito",
+  "Mercado":"mercad,supermercad,feira,hortifruti,sacolao,atacad,assai,carrefour,compras do mes,acougue,queijo,presunto,mortadela,verdura,legume,fruta,carne,frango,ovos,arroz,feijao,leite,cafe em po,detergente,sabao,biscoito,bolacha,macarrao,oleo de cozinha,oleo de soja,azeite,acucar,farinha,manteiga,margarina,iogurte,requeijao,frios,peixe,batata,tomate,cebola,alho,banana,maca,laranja,ovo,papel higienico,papel toalha,amaciante,agua sanitaria,desinfetante,esponja,produto de limpeza,fralda,lenco umedecido,leite em po,agua mineral,galao de agua,quitanda,mercearia,emporio",
+  "Restaurante":"restaurante,almoco,almocei,jantar,jantei,rodizio,churrascaria,self service,marmita,prato feito,sushi,temaki,comida japonesa,comida arabe,churrasco,buffet,bistro,lanchonete,cantina,a la carte,almoco executivo",
   "Delivery":"ifood,delivery,pedi comida,rappi",
-  "Lanches & Doces":"lanche,hamburguer,burger,pizza,pastel,salgado,coxinha,cachorro quente,acai,sorvete,doce,chocolate,mcdonald,esfiha",
-  "Padaria & Café":"padaria,pao,cafe,cafeteria,starbucks,cappuccino"}},
+  "Lanches & Doces":"lanche,hamburguer,burger,pizza,pastel,salgado,coxinha,cachorro quente,acai,sorvete,doce,chocolate,mcdonald,esfiha,bolo,brigadeiro,picole,cookie,donut,rosquinha,salgadinho,batata frita,hot dog,tapioca,crepe,churros,refrigerante,refri,suco,milkshake,bombom,trufa,pipoca,sanduiche,misto quente,cachorro-quente,kebab,doceria,confeitaria,lanchonete",
+  "Padaria & Café":"padaria,pao,cafe,cafeteria,starbucks,cappuccino,pao de queijo,croissant,expresso,cafezinho,bolo de pote"}},
  "Saúde":{c:"#14a37f",s:{
   "Suplementos":"whey,wey,uei,proteina,barrinha,creatina,suplement,pre treino,bcaa,colageno",
-  "Farmácia":"farmacia,remedio,drogaria,drogasil,droga raia,medicamento,vitamina",
-  "Academia & Esporte":"academia,smart fit,smartfit,crossfit,personal,pilates,natacao",
-  "Consultas & Exames":"medico,consulta,dentista,exame,psicolog,terapia,hospital,plano de saude,fisioterap"}},
+  "Farmácia":"farmacia,remedio,drogaria,drogasil,droga raia,medicamento,vitamina,dipirona,paracetamol,ibuprofeno,dorflex,antibiotico,pomada,curativo,band aid,anticoncepcional,termometro,xarope,colirio,soro fisiologico,teste de gravidez,preservativo,camisinha,pague menos,panvel,pacheco",
+  "Academia & Esporte":"academia,smart fit,smartfit,crossfit,personal,pilates,natacao,yoga,ioga,jiu jitsu,muay thai,luta,boxe,funcional,beach tennis,futevolei,volei,futebol,quadra,aluguel de quadra,corrida de rua,inscricao da corrida,bicicleta,bike,patins,skate,surf,danca,ballet,bale,zumba,personal trainer,wellhub,gympass,totalpass",
+  "Consultas & Exames":"medico,consulta,dentista,exame,psicolog,terapia,hospital,plano de saude,fisioterap,nutricionista,nutrologo,oftalmo,otica,oculos de grau,lente de contato,raio x,ultrassom,ressonancia,tomografia,laboratorio,exame de sangue,vacina,cirurgia,ortodont,aparelho nos dentes,aparelho dentario,clareamento,obturacao,canal do dente,pediatra,ginecolog,dermatolog,cardiolog,ortoped,psiquiatr,fonoaudiolog,quiropraxia,acupuntura,pronto socorro,upa"}},
  "Transporte":{c:"#3d7bff",s:{
-  "Combustível":"gasolina,combustivel,etanol,alcool,diesel,abasteci,posto",
-  "App de corrida":"uber,taxi,corrida,99pop",
-  "Transporte público":"onibus,metro,trem,passagem,bilhete unico",
-  "Estacionamento & Pedágio":"estacionamento,pedagio,zona azul,sem parar",
-  "Manutenção do veículo":"mecanico,oficina,pneu,troca de oleo,revisao,lava jato,lavagem do carro,ipva,seguro do carro"}},
+  "Combustível":"gasolina,combustivel,etanol,alcool,diesel,abasteci,posto,gnv,alcool no carro,completei o tanque,tanque cheio,shell,ipiranga,petrobras,br distribuidora",
+  "App de corrida":"uber,taxi,corrida,99pop,indrive,mototaxi,moto taxi,cabify,99 taxi",
+  "Transporte público":"onibus,metro,trem,passagem,bilhete unico,brt,vlt,barca,balsa,catraca,cartao de transporte,recarga do cartao do onibus,bilhete",
+  "Estacionamento & Pedágio":"estacionamento,pedagio,zona azul,sem parar,valet,manobrista,parquimetro,conectcar,veloe,tag de pedagio",
+  "Manutenção do veículo":"mecanico,oficina,pneu,troca de oleo,revisao,lava jato,lavagem do carro,ipva,seguro do carro,funilaria,alinhamento,balanceamento,bateria do carro,licenciamento,multa de transito,despachante,autoeletrica,auto eletrica,borracharia,calibragem,freio,embreagem,amortecedor,palheta,lavagem,polimento,seguro auto,seguro da moto,manutencao do carro,manutencao da moto,peca do carro"}},
  "Moradia":{c:"#8a5cf6",s:{
   "Aluguel":"aluguel","Condomínio":"condominio",
-  "Energia":"luz,energia,enel,cemig,copel","Água":"conta de agua,sabesp,agua e esgoto","Gás":"gas,botijao",
-  "Internet & TV":"internet,wifi,fibra,tv a cabo",
-  "Manutenção da casa":"reforma,encanador,eletricista,material de construcao,diarista,faxina",
+  "Energia":"luz,energia,enel,cemig,copel,conta de luz,coelba,celpe,cosern,equatorial,energisa,neoenergia,cpfl,edp,elektro,conta da light","Água":"conta de agua,sabesp,agua e esgoto,copasa,sanepar,cedae,embasa,compesa,caesb,corsan,saae","Gás":"gas,botijao,comgas,naturgy,ultragaz,liquigas,supergasbras,gas de cozinha",
+  "Internet & TV":"internet,wifi,fibra,tv a cabo,vivo fibra,claro net,net,sky,oi fibra,starlink,roteador",
+  "Manutenção da casa":"reforma,encanador,eletricista,material de construcao,diarista,faxina,pintor,pedreiro,chaveiro,dedetizacao,jardineiro,piscineiro,tinta de parede,cimento,piso,azulejo,torneira,chuveiro,lampada,fechadura,conserto,marido de aluguel,vidraceiro,marceneiro,gesseiro,telhado,leroy merlin,telhanorte,c&c",
   "Casa & Imóvel":"apartamento,apto,casa propria,imovel,terreno,iptu,financiamento da casa,financiamento do apartamento,financiamento do apto,prestacao da casa,prestacao do apartamento,parcela da casa,parcela do apartamento,escritura,itbi"}},
  "Contas & Assinaturas":{c:"#5b6b8c",s:{
-  "Celular":"plano do celular,recarga,conta do celular,conta de telefone",
-  "Streaming":"netflix,spotify,disney,prime video,hbo,youtube premium,globoplay,deezer,apple music",
-  "Outras assinaturas":"assinatura,icloud,chatgpt,google one"}},
+  "Celular":"plano do celular,recarga,conta do celular,conta de telefone,plano de celular,credito no celular,recarga de celular,chip",
+  "Streaming":"netflix,spotify,disney,prime video,hbo,youtube premium,globoplay,deezer,apple music,paramount,apple tv,crunchyroll,twitch,star plus,telecine,premiere,dazn,tidal,audible",
+  "Outras assinaturas":"assinatura,icloud,chatgpt,google one,mensalidade do app,clube de assinatura,kindle unlimited,xbox game pass,game pass,ps plus,microsoft 365,office 365,canva,adobe,dropbox,linkedin premium,duolingo,tinder"}},
  "Lazer":{c:"#e84fa0",s:{
-  "Bares & Festas":"bar,cerveja,breja,chopp,balada,festa,show,drink,boteco,vinho",
-  "Cinema & Passeios":"cinema,filme,ingresso,teatro,museu,parque",
-  "Viagens":"viagem,hotel,passagem aerea,aviao,airbnb,pousada,hospedagem",
-  "Jogos":"jogo,game,steam,playstation,xbox,nintendo"}},
+  "Bares & Festas":"bar,cerveja,breja,chopp,balada,festa,show,drink,boteco,vinho,pagode,samba,happy hour,boate,narguile,tabacaria,cigarro,caipirinha,whisky,vodka,gin,destilado,adega,bebida,porcao,petisco de bar,ingresso do show,camarote,open bar,aniversario no bar,choperia",
+  "Cinema & Passeios":"cinema,filme,ingresso,teatro,museu,parque,pipoca do cinema,cinemark,kinoplex,uci,zoologico,aquario,exposicao,boliche,parque de diversao,escape room,karaoke,passeio,trilha,clube,piscina,stand up,circo",
+  "Viagens":"viagem,hotel,passagem aerea,aviao,airbnb,pousada,hospedagem,passagem de onibus,rodoviaria,mala,seguro viagem,aluguel de carro,locadora,localiza,movida,unidas,resort,hostel,booking,decolar,123milhas,latam,excursao,bagagem,cambio,dolar,euro,passagem da gol,passagem da azul,voo",
+  "Jogos":"jogo,game,steam,playstation,xbox,nintendo,jogos,gamer,skin,v bucks,robux,free fire,fortnite,minecraft,roblox,nintendo switch,controle do videogame,cartas,baralho,jogo de tabuleiro,loteria,mega sena,lotofacil,raspadinha,aposta,bet"}},
  "Compras":{c:"#f2b705",s:{
-  "Roupas & Calçados":"roupa,camisa,camiseta,calca,tenis,sapato,vestido,bermuda,blusa,jaqueta,meia,shein,renner,riachuelo,zara",
-  "Eletrônicos":"celular novo,tv,televisao,televisor,smart tv,iphone,smartphone,videogame,playstation,xbox,console,smartwatch,fone,notebook,computador,teclado,mouse,carregador,tablet,eletronico",
-  "Casa & Decoração":"geladeira,fogao,microondas,maquina de lavar,lava e seca,ar condicionado,ventilador,eletrodomestic,guarda-roupa,armario,moveis,movel,sofa,colchao,panela,decoracao,utensilio,toalha,lencol",
-  "Presentes":"presente,lembrancinha",
-  "Lojas online":"shopee,amazon,mercado livre,aliexpress"}},
+  "Roupas & Calçados":"roupa,camisa,camiseta,calca,tenis,sapato,vestido,bermuda,blusa,jaqueta,meia,shein,renner,riachuelo,zara,sandalia,rasteirinha,chinelo,havaianas,sapatilha,salto alto,scarpin,tamanco,mule,bota,botina,coturno,mocassim,sapatenis,crocs,chuteira,saia,short,shorts,vestidinho,blusinha,cropped,regata,body,macacao,macaquinho,casaco,moletom,blazer,terno,gravata,colete,cardigan,sueter,tricot,trico,camisa polo,polo,jeans,legging,cueca,calcinha,sutia,lingerie,pijama,camisola,biquini,sunga,saida de praia,uniforme,bone,chapeu,gorro,cachecol,luva,cinto,bolsa,mochila,necessaire,oculos de sol,oculos,relogio,brinco,colar,pulseira,tornozeleira,anel,aneis,alianca,joia,bijuteria,semijoia,piercing,costureira,ajuste de roupa,lavanderia,hering,marisa,pernambucanas,c&a,cea,centauro,netshoes,dafiti,arezzo,schutz,melissa,vizzano,olympikus,nike,adidas,puma,mizuno,vans,converse,youcom,farm,animale,lupo,track field,decathlon,brecho",
+  "Eletrônicos":"celular novo,tv,televisao,televisor,smart tv,iphone,smartphone,videogame,playstation,xbox,console,smartwatch,fone,notebook,computador,teclado,mouse,carregador,tablet,eletronico,airpods,fone de ouvido,caixa de som,jbl,alexa,echo dot,impressora,monitor,camera,pendrive,pen drive,cabo usb,capinha,capa do celular,pelicula,hd externo,ssd,cartao de memoria,kindle,ipad,macbook,apple watch,galaxy,xiaomi,motorola,samsung,lg,positivo,dell,lenovo,acer,headset,microfone,webcam,roteador,power bank,bateria externa,lampada inteligente,chromecast,fire tv,projetor,drone,gopro",
+  "Casa & Decoração":"geladeira,fogao,microondas,maquina de lavar,lava e seca,ar condicionado,ventilador,eletrodomestic,guarda-roupa,armario,moveis,movel,sofa,colchao,panela,decoracao,utensilio,toalha,lencol,cortina,tapete,almofada,quadro,luminaria,abajur,vaso,planta,travesseiro,edredom,cobertor,manta,talheres,copos,jogo de pratos,cadeira,mesa de jantar,mesa de escritorio,estante,prateleira,rack,cama,beliche,liquidificador,airfryer,air fryer,fritadeira,cafeteira,batedeira,aspirador,robo aspirador,ferro de passar,purificador,filtro de agua,cooktop,forno eletrico,sanduicheira,espelho,organizador,cabide,varal,tok&stok,tokstok,etna,camicado,mobly,madeiramadeira,casas bahia,magazine luiza,magalu,ponto frio,havan",
+  "Presentes":"presente,lembrancinha,amigo secreto,cesta de natal,cesta de cafe da manha,flores,buque,brinquedo,lego,boneca,carrinho de brinquedo,presentinho",
+  "Lojas online":"shopee,amazon,mercado livre,aliexpress,temu,shein online,magalu online,americanas,submarino,kabum,olx,enjoei"}},
  "Cuidados pessoais":{c:"#ff6f91",s:{
-  "Cabelo & Barba":"cabelo,cabeleireir,barbeiro,barbearia,corte,manicure,unha,salao",
-  "Higiene & Cosméticos":"shampoo,sabonete,perfume,maquiagem,creme,desodorante,pasta de dente,hidratante,cosmetic"}},
+  "Cabelo & Barba":"cabelo,cabeleireir,barbeiro,barbearia,corte,manicure,unha,salao,progressiva,escova progressiva,escova,luzes,mechas,coloracao,hidratacao,botox capilar,tranca,trancas,mega hair,penteado,sobrancelha,design de sobrancelha,depilacao,cilios,extensao de cilios,alongamento de unha,unhas,pedicure,podologo,estetica,esteticista,massagem,limpeza de pele,drenagem,spa,micropigmentacao,tatuagem,tattoo",
+  "Higiene & Cosméticos":"shampoo,sabonete,perfume,maquiagem,creme,desodorante,pasta de dente,hidratante,cosmetic,batom,gloss,lip,rimel,mascara de cilios,delineador,lapis de olho,sombra,paleta de sombra,blush,po compacto,base liquida,base de maquiagem,corretivo,primer,iluminador,bronzer,pincel de maquiagem,esponja de maquiagem,demaquilante,agua micelar,serum,skincare,skin care,tonico facial,protetor solar,filtro solar,bronzeador,esmalte,acetona,condicionador,mascara de cabelo,creme de cabelo,leave in,tinta de cabelo,tintura,secador,chapinha,prancha de cabelo,babyliss,escova de dente,fio dental,enxaguante,absorvente,coletor menstrual,lamina de barbear,barbeador,gilete,aparelho de barbear,espuma de barbear,pos barba,colonia,body splash,hidratante corporal,oleo corporal,sabonete liquido,boticario,natura,avon,eudora,sephora,quem disse berenice,oceane,jequiti,mary kay,o boticario,granado,sallve,principia,creamy,vult,ruby rose,maybelline,loreal,nivea,dove,cosmeticos"}},
  "Educação":{c:"#00a3c4",s:{
-  "Cursos":"curso,aula,udemy,alura,ingles,idioma",
-  "Livros & Material":"livro,apostila,caderno,material escolar,caneta",
-  "Faculdade & Escola":"faculdade,escola,mensalidade da facul,matricula"}},
- "Pets":{c:"#a0703c",s:{"Pet":"racao,veterinario,pet shop,petshop,banho e tosa,cachorro,gato"}},
+  "Cursos":"curso,aula,udemy,alura,ingles,idioma,aula particular,reforco escolar,autoescola,auto escola,cnh,habilitacao,coursera,domestika,hotmart,mentoria,workshop,palestra,certificacao,concurso,inscricao do concurso,inscricao do enem,enem,vestibular,cursinho",
+  "Livros & Material":"livro,apostila,caderno,material escolar,caneta,lapis,borracha,estojo,papelaria,mochila escolar,lancheira,uniforme escolar,xerox,impressao,ebook,e-book,revista,gibi,quadrinho",
+  "Faculdade & Escola":"faculdade,escola,mensalidade da facul,matricula,mensalidade da escola,mensalidade da faculdade,creche,pos graduacao,mba,material didatico,rematricula,fies"}},
+ "Pets":{c:"#a0703c",s:{"Pet":"racao,veterinario,pet shop,petshop,banho e tosa,cachorro,gato,areia de gato,areia do gato,petisco,coleira,antipulga,vermifugo,vacina do cachorro,vacina do gato,brinquedo do cachorro,caminha do cachorro,hotelzinho,creche de cachorro,dog walker,passeador,cobasi,petz,petlove"}},
  "Financeiro":{c:"#6b6b6b",s:{
   "Cartão & Taxas":"fatura,cartao,juros,tarifa,taxa,anuidade,multa",
   "Empréstimos & Parcelas":"emprestimo,parcela,financiamento,consorcio",
   "Investimentos":"investi,aplicacao,tesouro,poupanca,cdb,acoes,guardei"}},
- "Doações":{c:"#9bbf2a",s:{"Doações":"doacao,dizimo,oferta,vaquinha"}},
+ "Doações":{c:"#9bbf2a",s:{"Doações":"doacao,dizimo,oferta,vaquinha,ajudei,contribuicao,ong,campanha,igreja,primicia"}},
  "Outros":{c:"#a99fbd",s:{"A classificar":""}}
 };
 const INC = {"Receitas":{c:"#0f7a3c",s:{
@@ -270,6 +270,25 @@ function describe(orig,fallback){
  if(!d)d=trim(s.split(/,/)[0]);if(!d)d=s.split(" ").filter(w=>w&&!STOP.has(norm(w))).join(" ");
  d=d.slice(0,40);return d?d[0].toUpperCase()+d.slice(1):fallback}
 
+
+/* ---------- onde / com quem: "sandália de 150 da Débora" -> onde = Débora ----------
+   Pega o nome próprio depois de da/do/na/no/com/pra (com letra maiúscula, como o reconhecimento de voz escreve),
+   uma marca conhecida, ou um lugar que a pessoa já usou antes (guardado em lax.places), mesmo em minúsculas. */
+const ONDE_NAO=new Set(["pix","cartao","credito","debito","dinheiro","boleto","nubank","inter","itau","bradesco","santander","caixa","c6","picpay","mercado pago","banco do brasil","bb","next","neon","original","sicoob","sicredi","pagbank","janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro","segunda","terca","quarta","quinta","sexta","sabado","domingo","hoje","ontem","semana","mes","ano","empresa","firma","loja","escritorio","negocio","pessoal","particular","real","reais","lax","deus"]);
+function placesKnown(){try{return JSON.parse(localStorage.getItem("lax.places")||"[]")}catch(e){return[]}}
+function ondeOf(orig,cl){
+ const o=" "+String(orig||"").replace(/[!?;:,.]/g," ").replace(/\s+/g," ")+" ";
+ const n=" "+norm(o)+" ";
+ for(const pl of placesKnown()){const k=norm(pl).trim();if(k.length>=3&&new RegExp("\\s(?:da|do|na|no|nas|nos|de|com|com a|com o|pra|pro|para|para a|para o|em|lá na|lá no|la na|la no)\\s+"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s").test(n))return pl}
+ const m2a=o.match(/\s(?:na|no|da|do|nas|nos)\s+(\p{Ll}[\p{Ll}]{2,})\s+(do|da|de|dos|das)\s+(\p{Lu}[\p{L}'\-]*(?:\s+\p{Lu}[\p{L}'\-]*){0,2})(?=\s)/u);
+ if(m2a&&!ONDE_NAO.has(norm(m2a[3]))&&!ONDE_NAO.has(norm(m2a[1])))return m2a[1][0].toUpperCase()+m2a[1].slice(1)+" "+m2a[2]+" "+m2a[3];
+ const re=/\s(?:da|do|na|no|nas|nos|com a|com o|com|pra|pro|para a|para o|para|lá na|lá no|em)\s+((?:\p{Lu}[\p{L}'&\-]*|\p{Lu}\.?)(?:\s+(?:de|da|do|dos|das|e|&)?\s*\p{Lu}[\p{L}'&\-]*){0,3})(?=\s)/gu;
+ for(const m of o.matchAll(re)){const w=m[1].trim();if(!w||ONDE_NAO.has(norm(w)))continue;if(/^\p{Lu}\p{Ll}*$/u.test(w)&&w.length<3)continue;return w}
+ /* "na padaria do Zé", "no bar da Tia Cida", "na loja da Ana" */
+ const m2=o.match(/\s(?:na|no|da|do|nas|nos)\s+(\p{Ll}[\p{Ll}]{2,})\s+(do|da|de|dos|das)\s+(\p{Lu}[\p{L}'\-]*(?:\s+\p{Lu}[\p{L}'\-]*){0,2})(?=\s)/u);
+ if(m2&&!ONDE_NAO.has(norm(m2[3])))return m2[1][0].toUpperCase()+m2[1].slice(1)+" "+m2[2]+" "+m2[3];
+ if(cl&&cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100))return brandName(cl.kw);
+ return ""}
 function parse(orig,contaPadrao){
  const n=hearFix(norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ").replace(/\s+/g," "));
  const t=wordsToDigits(n);
@@ -280,7 +299,7 @@ function parse(orig,contaPadrao){
  const ai=amountInfo(t9),val=ai.v;const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=wh?wh.data:today();
  const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
- return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
+ return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",onde:ondeOf(orig,cl),unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
 
 
 /* ---------- vários lançamentos numa frase só: "30 no almoço, 20 de uber e 15 no café" ---------- */
@@ -424,4 +443,4 @@ function fromNotice(text,contaPadrao){
   const wh=whenOf(n.replace(/\d{1,2}:\d{2}/g," "));
   out.push({orig:line.trim(),tipo,val,cat:b.cat,sub:b.sub,kw:b.kw,desc:b.desc,data:wh?wh.data:today(),conta:contaPadrao||"pessoal",unsure:b.cat=="Outros"?["cat"]:[]})}
  return out}
-if(typeof module!="undefined")module.exports={parse,understand,splitMany,intent,fromNotice,fromBankText,classify,norm,pn,whenOf,today};
+if(typeof module!="undefined")module.exports={ondeOf,parse,understand,splitMany,intent,fromNotice,fromBankText,classify,norm,pn,whenOf,today};

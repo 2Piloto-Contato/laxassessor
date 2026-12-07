@@ -189,7 +189,7 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 #subDlg .subhead{text-align:center}#subDlg .sublax{width:120px;margin:0 auto -6px}#subDlg h2{margin:4px 0 6px;font:800 24px 'Baloo 2',sans-serif}
 #subDlg .subhead p{margin:0 auto;max-width:34ch;color:var(--p-2)}
 #subDlg .plans{display:grid;gap:8px;margin:16px 0 12px}
-#subDlg .plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p-card);color:var(--p-ink);border:2px solid var(--p-line);border-radius:14px;padding:12px 14px;min-height:0;font:inherit;box-shadow:none;cursor:pointer}
+#subDlg .plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p-card);color:var(--p-ink);border:2px solid var(--p-line);border-radius:14px;padding:12px 14px;min-height:0;font:inherit;box-shadow:none;cursor:pointer;border-radius:0;white-space:normal}
 #subDlg .plan[aria-checked=true]{border-color:var(--p-acc);background:var(--p-acc-bg)}
 #subDlg .plan .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--p-3)}#subDlg .plan[aria-checked=true] .dot{border:6px solid var(--p-acc)}
 #subDlg .plan b{display:block;font:800 16px Manrope,sans-serif}#subDlg .plan small{display:block;color:var(--p-2);font:600 13px Manrope,sans-serif}
@@ -197,7 +197,12 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 #subDlg .plan .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--p-acc);color:var(--p-bg);font:800 11px Manrope,sans-serif;vertical-align:2px}
 #subDlg .subtrial{text-align:center;margin:8px 0 0;font:700 14px Manrope,sans-serif;color:var(--p-2)}#subDlg .acts .ok{width:100%}
 #subDlg .subfoot{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;margin:6px 0}#subDlg .subfoot button{background:none;color:var(--p-acc);border:0;min-height:40px;padding:0 8px;font:700 14.5px Manrope,sans-serif;box-shadow:none}#subDlg .note{font-size:12.5px}
-#subInfo[hidden]{display:none}.toast{width:max-content;max-width:calc(100vw - 32px)}
+#subInfo[hidden]{display:none}
+#ondes .orow{display:grid;grid-template-columns:minmax(0,1fr) 28% minmax(92px,auto);align-items:center;gap:12px;width:100%;padding:10px 2px;background:none;border:0;border-bottom:1px solid var(--p-line);color:var(--p-ink);text-align:left;font:inherit;min-height:0;box-shadow:none;cursor:pointer;border-radius:0;white-space:normal}
+.orow .on b{display:block;font:700 15px Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orow .on small{color:var(--p-3);font-size:12.5px}
+.orow .ob{height:8px;border-radius:9px;background:var(--lil);overflow:hidden}.orow .ob i{display:block;height:100%;border-radius:9px;background:var(--p-bar)}
+.orow .ov{text-align:right;font:800 15px Manrope,sans-serif;font-variant-numeric:tabular-nums}#ondeWrap[hidden]{display:none}
+label small.opt{font-weight:500;opacity:.7}.toast{width:max-content;max-width:calc(100vw - 32px)}
 
 /* gráficos: paleta categórica validada (claro/escuro), entradas verde x saídas azul */
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s0:#a3a8a5;
@@ -714,6 +719,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <div id="catBar" hidden></div>
    <div id="cats"></div>
    <p class="csub" style="margin:12px 0 0">Toque numa categoria para ver os detalhes e definir um limite por mês.</p>
+   <div id="ondeWrap" hidden><div class="sec-h" style="margin-top:22px"><h2>Onde você mais gastou</h2><span id="ondeTot"></span></div><div id="ondes"></div>
+   <p class="csub" style="margin:10px 0 0">Lojas e pessoas que você cita, como “da Débora” ou “na Renner”. Toque para ver os lançamentos.</p></div>
   </section>
   <section class="hl" id="hl" data-t="resumo"></section>
   <div data-t="lanc">
@@ -883,6 +890,8 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   <div class="seg" id="eTipo"><button type="button" data-t="gasto">Saída</button><button type="button" data-t="receita">Entrada</button></div>
   <label for="eDesc">Descrição</label>
   <input id="eDesc" autocomplete="off">
+  <label for="eOnde">Onde ou com quem <small class="opt">(opcional)</small></label>
+  <input id="eOnde" list="ondeList" autocomplete="off" placeholder="Ex.: Débora, Renner, padaria do Zé"><datalist id="ondeList"></datalist>
   <div class="two">
    <div><label for="eCat">Categoria</label><select id="eCat"></select></div>
    <div><label for="eSub">Subcategoria</label><select id="eSub"></select></div>
@@ -1033,7 +1042,7 @@ let knownIds=new Set(items.map(x=>String(x.id)));
 /* lançamentos apagados ficam anotados, para a sincronização não trazer de volta */
 const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds].filter(i=>!now.has(i));
  if(gone.length){const d=load("lax.del",[]),t=Date.now();for(const i of gone)d.push([i,t]);localStorage.setItem("lax.del",JSON.stringify(d.slice(-4000)))}
- knownIds=now;store("lax.items",items)},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
+ knownIds=now;store("lax.items",items);try{localStorage.setItem("lax.places",JSON.stringify([...new Set(items.map(x=>x.onde).filter(Boolean))].slice(0,300)))}catch(e){}},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
 const tree=(tp,c)=>treeOf(tp,c||"pessoal");
@@ -1099,7 +1108,7 @@ function reply(it){
  return pick([v+" em "+sl+". Anotado.","Anotei: "+sl+", "+v+".","Pronto, "+v+" em "+sl+".","Tá na planilha. "+v+" em "+sl+"."])+extra}
 
 function record(p,opt={}){
- const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};
+ const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
  if(p.rec)it.rec=p.rec;
  items.unshift(it);save();paintChip();
  if(opt.makeRec)makeRec(it,opt.day);
@@ -1114,7 +1123,9 @@ function record(p,opt={}){
  let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
   if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
- say(reply(it)+moved+lw+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
+ let ow="";if(it.onde&&it.tipo=="gasto"){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
+  if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
+ say(reply(it)+moved+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true});
  afterRecord(it,opt);paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)}
 
 /* ---------- perguntas e papo ---------- */
@@ -1262,7 +1273,7 @@ async function aiTry(v,fallback){
 function recordMany(list){
  const done=[],base=Date.now();
  list.forEach((p,i)=>{if(!(p.val>0))return;
-  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),orig:p.orig||"",conta:p.conta||"pessoal"};
+  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),orig:p.orig||"",conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
   items.unshift(it);if(p.recDay!=null)makeRec(it,p.recDay);done.push(it)});
  if(!done.length)return;
  save();paintChip();if(logDay())ST=streakInfo();
@@ -1394,7 +1405,7 @@ function reviewSave(quiet){
  for(const r of R.gone)diag("tirado no conferir",r.full+(r.full!=r.cur.orig?"  [pedaço: "+r.cur.orig+"]":""),brief(r.p),null);
  const L=R.rows.map(r=>r.cur);
  if(quiet===true){const base=Date.now();   // salva sem conversa: o usuário já seguiu para o próximo
-  L.forEach((c,i)=>{const it={id:base+i,tipo:c.tipo,val:c.val,cat:c.cat,sub:c.sub,desc:c.desc,data:c.data,orig:c.orig||"",conta:c.conta};items.unshift(it);if(c.recDay!=null)makeRec(it,c.recDay)});
+  L.forEach((c,i)=>{const it={id:base+i,tipo:c.tipo,val:c.val,cat:c.cat,sub:c.sub,desc:c.desc,data:c.data,orig:c.orig||"",conta:c.conta};if(c.onde)it.onde=c.onde;items.unshift(it);if(c.recDay!=null)makeRec(it,c.recDay)});
   save();paintChip();logDay();paintHome();checkAch();return L.length}
  if(L.length==1){const c=L[0];record(c,c.recDay!=null?{makeRec:true,noAsk:true,day:c.recDay}:{})}else recordMany(L)}
 function reviewCancel(quiet){
@@ -1644,7 +1655,7 @@ let month=today().slice(0,7),filt="all",query="",per="mes",lastMood=null,editing
 const catCol=x=>((tree(x.tipo,contaOf(x))[x.cat])||{}).c||"#8a918c";
 const icoOf=x=>LaxIcons.forItem(x,catCol(x));
 function txHtml(x,tags=""){const inc=x.tipo=="receita";
- return `<div class="swipe"><div class="del-bg" aria-hidden="true">${LaxIcons.svg("trash")}Apagar</div><button class="tx" data-id="${x.id}">${icoOf(x)}<span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button></div>`}
+ return `<div class="swipe"><div class="del-bg" aria-hidden="true">${LaxIcons.svg("trash")}Apagar</div><button class="tx" data-id="${x.id}">${icoOf(x)}<span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}${x.onde&&norm(x.onde)!=norm(x.desc)?" · "+esc(x.onde):""}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button></div>`}
 const sumOf=(L,tp)=>L.filter(x=>x.tipo==tp).reduce((a,b)=>a+b.val,0);
 function dayLabel(d){const t=today(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
  const dt=new Date(d+"T12:00:00"),base=dt.getDate()+" de "+MES[dt.getMonth()].slice(0,3);
@@ -1721,6 +1732,13 @@ function renderViz(vis,g,r,biz){
    (lim?`<span class="lim stat ${st}">${ICO[st]}${st=="bad"?"Passou "+brl(by[k].t-lim)+" do limite de "+brl(lim):st=="warn"?Math.round(lp)+"% do limite de "+brl(lim)+". Restam "+brl(lim-by[k].t):"Dentro do limite: restam "+brl(lim-by[k].t)+" de "+brl(lim)}</span>`:"")+
    `<small>${Object.entries(by[k].s).sort((a,b)=>b[1]-a[1]).map(([s,v])=>esc(s)+" "+brl(v)).join(" · ")}</small></button>`}).join("")
   :`<p class="empty">Sem ${wd} neste mês.</p>`;
+
+ /* 4b. onde: lojas e pessoas citadas */
+ {const bo={};for(const x of gastos)if(x.onde){const k=norm(x.onde);bo[k]=bo[k]||{n:x.onde,t:0,c:0};bo[k].t+=x.val;bo[k].c++}
+  const L=Object.values(bo).sort((a,b)=>b.t-a.t).slice(0,8),mx=L.length?L[0].t:1;
+  $("ondeWrap").hidden=!L.length;$("ondeTot").textContent=L.length?L.length+(L.length>1?" lugares":" lugar"):"";
+  $("ondes").innerHTML=L.map(o=>`<button type="button" class="orow" data-onde="${esc(o.n)}"><span class="on"><b>${esc(o.n)}</b><small>${o.c} ${o.c>1?"vezes":"vez"}</small></span><span class="ob"><i style="width:${Math.max(4,o.t/mx*100)}%"></i></span><span class="ov">${brl(o.t)}</span></button>`).join("");
+  for(const b of $("ondes").querySelectorAll(".orow"))b.onclick=()=>{query=b.dataset.onde;$("q").value=query;filt="all";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="all"));goTab("lanc")}}
 
  /* 5. destaques */
  const hl=[];
@@ -1850,7 +1868,7 @@ function qMatcher(q){q=norm(q.trim());if(!q)return ()=>true;
  if((m=q.match(new RegExp("^(?:<|<=|ate|abaixo de|menos de|menor que)\\s*"+N+"$"))))return x=>x.val<=num(m[1]);
  if((m=q.match(new RegExp("^"+N+"\\s*(?:-|a|ate)\\s*"+N+"$"))))return x=>x.val>=num(m[1])&&x.val<=num(m[2]);
  if((m=q.match(new RegExp("^"+N+"$")))){const v=num(m[1]);return x=>Math.abs(x.val-v)<.005||(Number.isInteger(v)&&Math.floor(x.val)==v)}
- return x=>norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.orig||"")+" "+dayLabel(x.data)).includes(q)}
+ return x=>norm(x.desc+" "+x.cat+" "+x.sub+" "+(x.onde||"")+" "+(x.orig||"")+" "+dayLabel(x.data)).includes(q)}
 
 /* editor: conta, categoria e divisão de custo */
 const other=c=>c=="empresa"?"pessoal":"empresa";
@@ -1868,7 +1886,7 @@ function paintSplit(){if(!editing||!editing.splitting)return;const v=pn($("eVal"
 function openEdit(it,isNew){editing={...it,conta:contaOf(it),isNew,splitting:false};
  $("eTitle").textContent=isNew?"Novo lançamento":"Editar lançamento";
  $("eSaid").hidden=!it.orig;$("eSaid").textContent=it.orig?"Você disse: “"+it.orig+"”":"";
- $("eVal").value=it.val?it.val.toFixed(2).replace(".",","):"";$("eDesc").value=it.desc;$("eData").value=it.data;$("eDel").hidden=!!isNew;$("eSplit").value=50;
+ $("eVal").value=it.val?it.val.toFixed(2).replace(".",","):"";$("eDesc").value=it.desc;$("eOnde").value=it.onde||"";$("ondeList").innerHTML=[...new Set(items.map(x=>x.onde).filter(Boolean))].slice(0,80).map(o=>`<option value="${esc(o)}">`).join("");$("eData").value=it.data;$("eDel").hidden=!!isNew;$("eSplit").value=50;
  $("eParc").hidden=!it.parc;if(it.parc){const P=items.filter(x=>x.parc&&x.parc.g==it.parc.g);$("eParc").textContent="Parcela "+it.parc.i+" de "+it.parc.n+" · total "+brl(P.reduce((a,x)=>a+x.val,0))}
  $("eRecWrap").hidden=!!it.parc;$("eRec").checked=!!(it.rec&&recs.some(r=>r.id==it.rec));$("eRecTxt").textContent="O Lax lembra todo dia "+(+(it.data||today()).slice(8))+", 3 dias antes";
  fillCats();$("edit").showModal();if(isNew)$("eVal").focus()}
@@ -1884,7 +1902,7 @@ $("editForm").addEventListener("submit",()=>{
  const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0");
  const it=editing.isNew?{id:editing.id,orig:""}:items.find(x=>x.id==editing.id);if(!it||!(v>0))return;
  const moved=it.cat!=editing.cat||it.sub!=editing.sub||it.tipo!=editing.tipo||contaOf(it)!=editing.conta,was=!editing.isNew&&it.orig?brief(it):null;
- Object.assign(it,{tipo:editing.tipo,cat:editing.cat,sub:editing.sub,val:v,conta:editing.conta,desc:$("eDesc").value.trim()||editing.sub,data:$("eData").value||it.data||today()});
+ Object.assign(it,{tipo:editing.tipo,cat:editing.cat,sub:editing.sub,val:v,conta:editing.conta,desc:$("eDesc").value.trim()||editing.sub,data:$("eData").value||it.data||today()});{const o=$("eOnde").value.trim().slice(0,40);if(o)it.onde=o;else delete it.onde}
  if(editing.isNew)items.unshift(it);if(moved&&!editing.isNew)teach(it);
  if(was&&!same(was,it))diag("corrigido no extrato",it.orig,was,brief(it));
  const hasRec=it.rec&&recs.find(r=>r.id==it.rec);
@@ -2088,7 +2106,7 @@ function parcelas(v){
  let per=m[2]?pn(m[2]):null;if(!per&&p.val)per=Math.round(p.val/n*100)/100;
  if(!per){say("Entendi que foi parcelado em "+n+" vezes. Qual o valor de cada parcela? Tipo: "+n+" vezes de 150.",null,"thinking",{listenAfter:true});return true}
  const g="p"+Date.now(),base=Date.now(),first=p.data;
- for(let i=0;i<n;i++)items.unshift({id:base+i,tipo:"gasto",val:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n}});
+ for(let i=0;i<n;i++)items.unshift({id:base+i,tipo:"gasto",val:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n},...(p.onde?{onde:p.onde}:{})});
  save();paintChip();paintHome();logDay();if(checkAch().length)setTimeout(()=>later(announce),4200);
  const it=items.find(x=>x.parc&&x.parc.g==g&&x.parc.i==1);
  say("Lancei "+n+" parcelas de "+brl(per)+" em "+p.sub.toLowerCase()+", de "+monShort(first)+" a "+monShort(addMonths(first,n-1))+". No total, "+brl(per*n)+". Já aparece no extrato em “Já comprometido”.",null,"thinking",{listenAfter:true});

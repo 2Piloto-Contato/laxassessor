@@ -17,7 +17,7 @@ for (const c of casos) {
   if (got.length != c.e.length) errs.push(`esperava ${c.e.length} lançamento(s), veio ${got.length}`);
   c.e.forEach((e, i) => {
     const g = got[i]; if (!g) return;
-    for (const k of ["val", "sub", "cat", "desc", "tipo", "conta"]) if (e[k] != null && g[k] != e[k]) errs.push(`#${i + 1} ${k}: esperava "${e[k]}", veio "${g[k]}"`);
+    for (const k of ["val", "sub", "cat", "desc", "tipo", "conta", "onde"]) if (e[k] != null && g[k] != e[k]) errs.push(`#${i + 1} ${k}: esperava "${e[k]}", veio "${g[k]}"`);
     if (e.dias != null && g.data != dia(e.dias)) errs.push(`#${i + 1} data: esperava ${dia(e.dias)}, veio ${g.data}`);
     if (e.rec != null && g.recDay != e.rec) errs.push(`#${i + 1} conta fixa: esperava dia ${e.rec}, veio ${g.recDay}`);
   });

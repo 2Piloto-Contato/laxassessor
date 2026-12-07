@@ -818,5 +818,70 @@
     "sub": "Casa & Imóvel"
    }
   ]
+ },
+ {
+  "f": "Comprei uma sandália de 150 reais da Débora",
+  "e": [
+   {
+    "val": 150,
+    "sub": "Roupas & Calçados",
+    "desc": "Sandália",
+    "onde": "Débora"
+   }
+  ]
+ },
+ {
+  "f": "gastei 50 na Renner",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Roupas & Calçados",
+    "onde": "Renner"
+   }
+  ]
+ },
+ {
+  "f": "comprei pão 10 na padaria do Zé",
+  "e": [
+   {
+    "val": 10,
+    "onde": "Padaria do Zé"
+   }
+  ]
+ },
+ {
+  "f": "batom 45",
+  "e": [
+   {
+    "val": 45,
+    "sub": "Higiene & Cosméticos"
+   }
+  ]
+ },
+ {
+  "f": "comprei um rímel de 60",
+  "e": [
+   {
+    "val": 60,
+    "sub": "Higiene & Cosméticos"
+   }
+  ]
+ },
+ {
+  "f": "paguei 80 na manicure",
+  "e": [
+   {
+    "val": 80
+   }
+  ]
+ },
+ {
+  "f": "chinelo 30 no pix",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Roupas & Calçados"
+   }
+  ]
  }
 ]
