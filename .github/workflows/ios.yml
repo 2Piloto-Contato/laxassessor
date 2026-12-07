@@ -85,7 +85,9 @@ jobs:
           case "$P8" in *"BEGIN PRIVATE KEY"*"END PRIVATE KEY"*) ;; *) echo "::error::APPSTORE_KEY_P8 precisa do texto inteiro do arquivo .p8, com as linhas BEGIN e END"; exit 1;; esac
           echo "Secrets encontrados."
           mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s\n' "$P8" > "$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"
+          # nome fixo: um espaço ou quebra de linha colada no KEY_ID não quebra o caminho
+          printf '%s\n' "$P8" | tr -d '\r' > "$RUNNER_TEMP/asc/AuthKey.p8"
+          ls -l "$RUNNER_TEMP/asc"
 
       - name: Montar e enviar para o TestFlight
         if: ${{ inputs.testflight }}
@@ -96,12 +98,15 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -o pipefail
-          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
+          # tira espaços e quebras de linha que vêm junto quando se cola o valor
+          KEY_ID=$(printf '%s' "$KEY_ID" | tr -d '[:space:]'); ISSUER=$(printf '%s' "$ISSUER" | tr -d '[:space:]'); TEAM=$(printf '%s' "$TEAM" | tr -d '[:space:]')
+          echo "Tamanhos: KEY_ID=${#KEY_ID} (esperado 10), ISSUER=${#ISSUER} (esperado 36), TEAM=${#TEAM} (esperado 10)"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           BUILD=$(( 100 + GITHUB_RUN_NUMBER ))
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD \
-            $AUTH archive | tail -40
+            "${AUTH[@]}" archive | tail -40
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -114,7 +119,7 @@ jobs:
           </dict></plist>
           EOF
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" $AUTH | tail -40
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" | tail -40
           echo "Enviado: versão $(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/LAX.xcarchive/Info.plist") ($BUILD). Em alguns minutos aparece no TestFlight." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apagar a chave
