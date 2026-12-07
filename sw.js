@@ -4,7 +4,7 @@
    - Imagens (cenários, ícones): do cache, que é mais rápido.
    - Bibliotecas e fontes de CDN: ficam no cache depois da primeira vez.
    O servidor do Lax (IA e voz) e o modelo de voz nunca passam por aqui. */
-const V = "lax-v37";
+const V = "lax-v38";
 const CORE = ["./", "index.html", "manifest.json", "parser.js", "importer.js", "icons.js", "quotes.js", "laxai.js", "voice.js",
   "laxsvg.js", "scenes.js", "charts.js", "laxsync.js", "lax3d.js", "icon-192.png", "icon-512.png", "art/abertura.webp", "art/scenes/padrao.webp", "privacidade.html"];
 const CDN = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -78,8 +78,33 @@ async function avisarContas() {
     actions: one ? [{ action: "paguei", title: "Já paguei" }, { action: "ver", title: "Ver contas" }] : [{ action: "ver", title: "Ver contas" }]
   });
 }
-self.addEventListener("periodicsync", e => { if (e.tag == "lax-contas") e.waitUntil(avisarContas()) });
-self.addEventListener("message", e => { if (e.data && e.data.t == "lax-contas") e.waitUntil(avisarContas()) });
+/* Resumo da semana: uma vez por semana (a partir de segunda), compara a semana passada com a anterior.
+   Usa só os totais por dia que a página deixou no IndexedDB ("week"). */
+const segunda = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x };
+async function resumoSemana(agora) {
+  if (self.Notification && Notification.permission != "granted") return;
+  const w = await idb("readonly", s => s.get("week")).catch(() => null);
+  if (!w) return;
+  const now = agora || new Date(), seg = segunda(now), chave = ymd(seg);
+  if (now.getHours() < 8) return;
+  const last = await idb("readonly", s => s.get("weekSent")).catch(() => null);
+  if (last == chave) return;
+  const soma = (a, b) => { let t = 0; const c = {}; for (const k in w.days || {}) { const d = new Date(k + "T12:00:00"), n = Math.round((seg - d) / 864e5); if (n >= a && n <= b) { t += w.days[k].t; for (const q in w.days[k].c) c[q] = (c[q] || 0) + w.days[k].c[q] } } return { t: Math.round(t * 100) / 100, c } };
+  const A = soma(1, 7), B = soma(8, 14);
+  await idb("readwrite", s => s.put(chave, "weekSent")).catch(() => {});
+  let body;
+  if (!A.t) body = "Nenhum gasto anotado na semana passada. Que tal contar pro Lax o que saiu? Leva 5 segundos.";
+  else {
+    const pc = B.t ? Math.round(Math.abs(A.t - B.t) / B.t * 100) : 0, menos = A.t <= B.t;
+    const top = Object.entries(A.c).sort((a, b) => b[1] - a[1])[0];
+    if (w.hide) body = B.t ? "Sua semana fechou " + (pc ? pc + "% " + (menos ? "abaixo" : "acima") + " da anterior" : "igual à anterior") + ". Abra o Lax para ver os valores." : "Sua semana fechou. Abra o Lax para ver os valores.";
+    else body = "Você gastou " + brl(A.t) + (B.t ? (pc ? ", " + pc + "% " + (menos ? "menos" : "mais") + " que na semana anterior" : ", igual à semana anterior") : "") + "." + (top ? " O que mais pesou: " + top[0].toLowerCase() + " (" + brl(top[1]) + ")." : "") + (B.t && menos && pc >= 5 ? " Boa!" : "");
+  }
+  await self.registration.showNotification("Sua semana no Lax", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "lax-semana", data: { url: A.t ? "./?a=semana" : "./?a=falar" } });
+}
+const tudo = () => avisarContas().catch(() => {}).then(() => resumoSemana());
+self.addEventListener("periodicsync", e => { if (e.tag == "lax-contas") e.waitUntil(tudo()) });
+self.addEventListener("message", e => { if (e.data && e.data.t == "lax-contas") e.waitUntil(tudo()) });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const d = e.notification.data || {}, url = new URL((e.action == "paguei" && d.pay) || d.url || "./", self.registration.scope).href;

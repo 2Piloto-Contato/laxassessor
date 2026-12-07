@@ -1387,6 +1387,15 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 .cstag.due{background:light-dark(#fff3e0,#2e2210);color:#d97706}.cstag.late{background:light-dark(#ffe8ea,#301416);color:#e11d48}
 .page button.cspay{min-height:30px;padding:0 12px;font-size:13px;border-radius:99px;background:linear-gradient(140deg,#ff4f8b,#a855f7);color:#fff;border:0}
 .csempty{font:500 14px/1.45 Manrope,sans-serif;color:var(--p-3);padding:6px 0 2px}
+.csgl{display:grid;gap:10px}
+.csg{border:1px solid var(--p-line);border-radius:18px;padding:14px;display:grid;gap:8px}
+.csg .h{display:flex;align-items:center;gap:10px;cursor:pointer}.csg .h .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:light-dark(#fdf0f6,#2a1622);color:#ff4f8b;flex:none}.csg .h .ic svg{width:21px;height:21px}
+.csg .h b{font:800 15.5px Manrope,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.csg .h em{font:800 13px Manrope,sans-serif;font-style:normal;color:#c026d3}
+.csg .bar{height:10px;border-radius:9px;background:light-dark(#f3e8ff,#2a2135);overflow:hidden;display:flex}.csg .bar i{display:block;height:100%;background:var(--avc)}
+.csg .n{font:700 13.5px Manrope,sans-serif;color:var(--p-2)}.csg .n small{display:block;font:500 12.5px Manrope,sans-serif;color:var(--p-3);margin-top:2px}
+.csg .who{display:flex;flex-wrap:wrap;gap:6px 12px;font:600 12.5px Manrope,sans-serif;color:var(--p-3)}.csg .who span{display:inline-flex;align-items:center;gap:5px}.csg .who i{width:9px;height:9px;border-radius:50%;background:var(--avc)}
+.csg .bt{display:flex;gap:8px}.page .csg .bt button{flex:1;min-height:38px;border-radius:12px;font:800 13.5px Manrope,sans-serif;border:0;background:linear-gradient(140deg,#ff4f8b,#a855f7);color:#fff}.page .csg .bt button.alt{background:light-dark(#f5effe,#231c2e);color:#8b5cf6}
+.csg.done{border-color:#12a150}.csg.done .h em{color:#12a150}
 .csset .sr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--p-line)}.csset .sr:last-of-type{border-bottom:0}
 .csset .sr div{flex:1;min-width:0}.csset .sr b{display:block;font:700 15px Manrope,sans-serif}.csset .sr small{display:block;font:500 12.5px/1.4 Manrope,sans-serif;color:var(--p-3);overflow-wrap:anywhere}
 .csset .sr button{min-height:34px;padding:0 12px;font-size:13px;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-line)}
@@ -1436,6 +1445,10 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 .nwi b{display:block;font:800 15px Manrope,sans-serif;color:var(--p-ink)}.nwi small{display:block;font:500 13px/1.45 Manrope,sans-serif;color:var(--p-3);margin-top:2px}
 .sheetdlg .nwi button{margin-top:8px;min-height:32px;padding:0 12px;border-radius:99px;border:0;background:color-mix(in srgb,var(--nc) 14%,transparent);color:var(--nc);font:800 13px Manrope,sans-serif;width:auto}
 #nwOpen{color:inherit;font-weight:700}
+
+/* fale com a gente */
+#fbTxt{font-family:inherit;width:100%;border:1px solid var(--p-line);border-radius:12px;background:var(--p-bg);color:var(--p-ink);padding:10px 12px;font-size:16px;resize:vertical;min-height:110px}
+#fbDlg .sw{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1458,7 +1471,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 (function(){
  var sp=document.getElementById("splash");if(!sp)return;
  var again=false;try{again=sessionStorage.getItem("lax.splashed")=="1";sessionStorage.setItem("lax.splashed","1")}catch(e){}
- var calm=matchMedia("(prefers-reduced-motion: reduce)").matches,MIN=again?500:(calm?1400:3000),t0=performance.now(),el=0,loaded=false,done=false,shown=0;
+ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches,old=false;try{old=localStorage.getItem("lax.welcome")=="true"}catch(e){}var MIN=again?500:old?1400:(calm?1400:3000),t0=performance.now(),el=0,loaded=false,done=false,shown=0;
  var fill=document.getElementById("spFill"),pct=document.getElementById("spPct"),msg=document.getElementById("spMsg");
  var MSG=["Contando as moedas…","Arrumando o caderninho…","Acordando o Lax…","Quase lá…"];
  var cv=document.getElementById("spRain"),cx=cv.getContext&&cv.getContext("2d"),W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1),coins=[];
@@ -1472,7 +1485,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   cx.restore()}
  var last=t0;
  function frame(now){if(done)return;var dt=Math.min(.05,(now-last)/1000);last=now;
-  el+=dt*1000;var k=el/MIN,goal=Math.min(loaded?100:90,100*(k<.75?k/.75*.8:.8+(k-.75)/.25*.2));shown+=(goal-shown)*Math.min(1,dt*7);var p=Math.round(shown);
+  el=now-t0;var k=el/MIN,goal=Math.min(loaded?100:90,100*(k<.75?k/.75*.8:.8+(k-.75)/.25*.2));shown+=(goal-shown)*Math.min(1,dt*7);var p=Math.round(shown);
   fill.style.width=p+"%";pct.textContent=p+"%";msg.textContent=MSG[Math.min(MSG.length-1,Math.floor(shown/26))];
   if(cx&&!calm){cx.clearRect(0,0,W,H);for(var i=0;i<coins.length;i++){var c=coins[i];c.y+=c.vy*dt;c.x+=c.vx*dt;c.a+=c.va*dt;if(c.y-c.r>H)coins[i]=coin(true);draw(coins[i])}}
   if(loaded&&el>=MIN&&shown>99.4){fill.style.width="100%";pct.textContent="100%";return setTimeout(end,350)}requestAnimationFrame(frame)}
@@ -1777,6 +1790,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <section class="cshero" id="csHero"></section>
    <section class="card csac" id="csAcerto"></section>
    <section class="card"><div class="sec-h"><h2>Contas da casa</h2><button type="button" class="cslink" id="csBillNew">+ Conta</button></div><div id="csBills"></div></section>
+   <section class="card"><div class="sec-h"><h2>Metas do casal</h2><button type="button" class="cslink" id="csGoalNew">+ Meta</button></div><div id="csGoals"></div></section>
    <section class="card"><div class="sec-h"><h2>Movimentos</h2><span class="csn" id="csMovN"></span></div><div id="csMov"></div></section>
    <section class="card csset" id="csSet"></section>
   </div>
@@ -1887,6 +1901,8 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <div class="rprev" aria-hidden="true"><small class="rpl">Assim vai aparecer no celular</small><div class="rpn"><img src="icon-192.png" alt="" width="38" height="38"><div><b id="duePT">Luz vence amanhã</b><small id="duePS">R$ 180,00 · toque em Já paguei quando pagar</small></div></div></div>
    <div class="foot" style="margin-top:6px"><button class="q" id="dueIcs">Pôr as contas na agenda</button></div>
    <p class="note" id="dueInfo"></p>
+   <label class="sw" style="margin-top:14px"><span>Resumo da semana<small>Toda segunda: quanto você gastou e se foi mais ou menos que na semana anterior</small></span><input type="checkbox" id="wkOn"></label>
+   <div class="rprev" aria-hidden="true" id="wkPrev" hidden><small class="rpl">Assim vai aparecer no celular</small><div class="rpn"><img src="icon-192.png" alt="" width="38" height="38"><div><b>Sua semana no Lax</b><small id="wkPS">Você gastou R$ 640,00, 12% menos que na semana anterior.</small></div></div></div>
   </section>
   <section data-g="dados">
    <h2>Dados</h2>
@@ -1918,7 +1934,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <details class="revbox"><summary>Código de acesso</summary><form id="revForm"><input id="revIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: LAX-XXXX-XXXX-XXXX" aria-label="Código de acesso"><button>Liberar</button></form><small>Para quem recebeu um código da equipe do LAX (por exemplo, a revisão da loja).</small></details>
    <div class="links">
     <a href="privacidade.html" data-ic="shield">Política de privacidade</a>
-    <a href="https://github.com/2Piloto-Contato/laxassessor/issues" target="_blank" rel="noopener" data-ic="megaphone">Relatar um problema ou sugerir</a>
+    <a href="#" id="fbOpen" data-ic="megaphone">Fale com a gente: problema, sugestão ou elogio</a>
     <a href="https://github.com/2Piloto-Contato/laxassessor" target="_blank" rel="noopener" data-ic="code">Código do app</a>
    </div>
    <p class="note"><b>Feito com</b> Three.js (Lax em 3D), GSAP (animações), Piper com a voz pt-BR “Faber” (voz de IA no aparelho), fontes Manrope, Nunito, Baloo 2 e Newsreader (Google Fonts). As citações são de autores e livros reais, com a fonte ao lado. O LAX organiza suas finanças, mas não é consultoria financeira.</p>
@@ -2002,7 +2018,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="plans" id="subPlans" role="radiogroup" aria-label="Plano"></div>
  <div class="acts"><button type="button" class="ok" id="subBuy">Experimente 7 dias grátis</button></div>
  <p class="subtrial" id="subTrial">Sem cobrança durante o período de teste.</p>
- <div class="foot subfoot"><button type="button" class="q" id="subRestore">Já assinei</button><button type="button" class="q" id="subData">Salvar meus dados</button><button type="button" class="q" id="subClose">Agora não</button></div>
+ <div class="foot subfoot"><button type="button" class="q" id="subRestore">Já assinei</button><button type="button" class="q" id="subCode">Tenho um código</button><button type="button" class="q" id="subData">Salvar meus dados</button><button type="button" class="q" id="subClose">Agora não</button></div>
  <p class="note">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste); renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
 </dialog>
 <dialog id="achDlg" class="sheetdlg" aria-label="Conquista">
@@ -2118,6 +2134,31 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  </form>
 </dialog>
 
+<dialog id="csGoalDlg" class="sheetdlg" aria-label="Meta do casal">
+ <div class="grab"></div>
+ <form method="dialog" id="csGoalForm">
+  <h2 id="csGT">Nova meta do casal</h2>
+  <p class="said">Uma viagem, um sofá, a reserva de emergência… Os dois guardam juntos e veem quanto falta.</p>
+  <label for="csGName">Nome da meta</label><input id="csGName" autocomplete="off" maxlength="40" placeholder="Ex.: Viagem de fim de ano" required>
+  <div class="two">
+   <div><label for="csGVal">Quanto precisa</label><input id="csGVal" inputmode="decimal" placeholder="R$" required></div>
+   <div><label for="csGDate">Até quando (opcional)</label><input id="csGDate" type="month"></div>
+  </div>
+  <div class="acts"><button type="button" class="del" id="csGDel">Excluir</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
+<dialog id="csMtDlg" class="sheetdlg" aria-label="Guardar na meta">
+ <div class="grab"></div>
+ <form method="dialog" id="csMtForm">
+  <h2 id="csMT">Guardar na meta</h2>
+  <p class="said" id="csMS"></p>
+  <label for="csMVal">Valor</label><input id="csMVal" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+  <div id="csMSrcW"><label for="csMSrc">De onde sai</label><select id="csMSrc"></select></div>
+  <div class="acts"><button type="button" class="del" id="csMX">Cancelar</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
 <dialog id="csCfgDlg" class="sheetdlg" aria-label="Combinado do casal">
  <div class="grab"></div>
  <form method="dialog" id="csCfgForm">
@@ -2135,6 +2176,17 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="nwlist" id="nwList"></div>
  <div class="acts"><button type="button" class="ok" id="nwOk">Entendi</button></div>
 </dialog>
+<dialog id="fbDlg" class="sheetdlg" aria-label="Fale com a gente">
+ <div class="grab"></div>
+ <form method="dialog" id="fbForm">
+  <h2>Fale com a gente</h2>
+  <p class="said">Sugestão, problema ou elogio: tudo ajuda a melhorar o LAX. Quem lê é a equipe do LAX, e a gente responde.</p>
+  <div class="seg" id="fbKind"><button type="button" data-fk="Sugestão" aria-pressed="true">Sugestão</button><button type="button" data-fk="Problema">Problema</button><button type="button" data-fk="Elogio">Elogio</button></div>
+  <label for="fbTxt">Sua mensagem</label><textarea id="fbTxt" rows="5" maxlength="1500" placeholder="Conte o que aconteceu ou o que você gostaria de ver no app"></textarea>
+  <label class="sw"><span>Incluir dados técnicos<small id="fbTechT">Versão do app, tipo de aparelho e os últimos erros registrados. Nenhum lançamento ou valor vai junto.</small></span><input type="checkbox" id="fbTech"></label>
+  <div class="acts"><button type="button" class="del" id="fbShare">Outro app</button><button class="ok" value="ok">Enviar por e-mail</button></div>
+ </form>
+</dialog>
 <dialog id="limPick" class="sheetdlg" aria-label="Novo limite">
  <div class="grab"></div>
  <form method="dialog">
@@ -2146,6 +2198,14 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 </dialog>
 
 <div id="report" aria-hidden="true"></div>
+<script>
+/* registro de erros: fica só neste aparelho; vai junto no "Fale com a gente" se a pessoa deixar */
+(function(){function add(m,at){try{m=String(m||"").slice(0,220);if(!m||/ResizeObserver loop|^Script error\.?$/.test(m))return;
+ var L=JSON.parse(localStorage.getItem("lax.errlog")||"[]");if(L.length&&L[L.length-1].m==m){L[L.length-1].n=(L[L.length-1].n||1)+1}else L.push({t:Date.now(),m:m,at:at||"",r:location.hash||"#"});
+ localStorage.setItem("lax.errlog",JSON.stringify(L.slice(-25)))}catch(e){}}
+ addEventListener("error",function(e){add(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||0))});
+ addEventListener("unhandledrejection",function(e){var r=e.reason;add(r&&r.message||r,"promessa")});window.laxErr=add})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
 <script src="importer.js"></script>
@@ -2164,7 +2224,7 @@ const $=id=>document.getElementById(id);
 const buzz=(ms=12)=>{try{if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&load("lax.haptics",true))navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert|weekly)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
 /* marca quando cada dado mudou (a sincronização usa isso para saber qual versão é a mais nova) */
 function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
  if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
@@ -2336,6 +2396,30 @@ function converse(n){if(pinLocked())return needPin(()=>converse(n),()=>say("Tudo
  const [m,kind]=pick(R[k]);say(m,null,kind,{listenAfter:k!="bye"})}
 
 /* ---------- metas pela voz: "guardei 100 pra viagem" ---------- */
+/* voz do casal: "gastei 120 no mercado da casa", "coloquei 500 na caixa", "quanto tem na caixa" */
+const CS_RX=/\b(da casa|do casal|pro casal|para o casal|pra nos dois|para nos dois|no casal|na caixa|da caixa|pra caixa|a dois|em casal)\b/;
+function casalAsk(v){const t=norm(v);if(!CS||!/\b(quanto|como (esta|ta)|saldo)\b/.test(t)||!/\b(caixa|casal|a dois)\b/.test(t))return false;
+ needPin(()=>{const S=csStats(),n=csNets(),ids=Object.keys(n);let ac="";
+  if(ids.length>1){const hi=ids.reduce((a,b)=>n[a]>=n[b]?a:b),lo=ids.reduce((a,b)=>n[a]<=n[b]?a:b),x=Math.round(n[hi]*100)/100;if(x>=.01)ac=" Pelo combinado, "+csName(lo)+" passa "+brl(x)+" pra "+csName(hi)+"."}
+  say("A caixa do casal tem "+brl(S.bal)+"."+(S.pend.length?" Falta pagar "+(S.pend.length==1?"1 conta da casa":S.pend.length+" contas da casa")+": "+brl(S.pendV)+".":"")+ac,null,S.bal>=S.pendV?"happy":"worried",{listenAfter:true})});
+ return true}
+function casalVoice(v){if(!CS)return false;let t=norm(v);if(!CS_RX.test(t))return false;
+ const val=(understand(v,false).find(p=>p.val!=null)||{}).val;if(!(val>0))return false;
+ const me=CS.me,data=today();
+ if(/\b(coloquei|depositei|botei|pus|transferi|mandei|guardei)\b/.test(t)&&/\b(na caixa|pra caixa|pro casal|para o casal|no casal)\b/.test(t)){
+  const o={id:csRid(),k:"ap",val:Math.round(val*100)/100,by:me,desc:"",data};csPut("items",o);csTouch();if(!$("casal").hidden)renderCasal();
+  say("Anotei: você colocou "+brl(o.val)+" na caixa do casal. Agora tem "+brl(csStats().bal)+".",null,"happy",{listenAfter:true});
+  toastMsg("Aporte no espaço do casal.",()=>{csDrop("items",o.id);csTouch();if(!$("casal").hidden)renderCasal()});return true}
+ const bolso=/\b(do meu bolso|eu paguei|paguei eu|no meu cartao|com meu dinheiro)\b/.test(t);
+ const clean=v.replace(/\b(da casa|do casal|pro casal|para o casal|pra n[oó]s dois|para n[oó]s dois|no casal|na caixa|da caixa|pra caixa|a dois|em casal|do meu bolso|eu paguei|paguei eu|no meu cart[aã]o|com meu dinheiro)\b/gi," ").replace(/\s+/g," ").trim();
+ const P=(understand(clean,false).find(p=>p.val!=null)||parse(clean,false));
+ let desc=(P.onde||P.desc||"Gasto do casal").replace(/^\w/,c=>c.toUpperCase());
+ const bill=CS.s.bills.find(b=>{const a=norm(b.desc),d=norm(desc+" "+clean);return a.length>2&&d.includes(a)&&!csBillPaid(b,data.slice(0,7))});
+ if(bill)desc=bill.desc;
+ const o={id:csRid(),k:"g",val:Math.round(val*100)/100,desc:desc.slice(0,60),src:bolso?me:"cx",by:me,data};if(bill)o.bill=bill.id;
+ csPut("items",o);csTouch();if(!$("casal").hidden)renderCasal();buzz([10,40,10]);
+ say("Anotei "+brl(o.val)+" de "+o.desc.toLowerCase()+" no espaço do casal, "+(bolso?"pago do seu bolso. Entra no acerto entre vocês.":(b=>b>=0?"pago da caixa. Sobrou "+brl(b)+".":"pago da caixa, que ficou devendo "+brl(-b)+". Vale alguém colocar dinheiro lá.")(csStats().bal))+(bill?" Marquei a conta "+bill.desc+" como paga.":""),null,"happy",{listenAfter:true});
+ toastMsg("Lançado no espaço do casal.",()=>{csDrop("items",o.id);csTouch();if(!$("casal").hidden)renderCasal()});return true}
 function goalByVoice(v){
  const t=" "+norm(v)+" ";if(!goals.length||!/ (guardei|separei|poupei|juntei|coloquei|depositei|botei|tirei|retirei|saquei) /.test(t))return false;
  const g=goals.map(g=>({g,w:norm(g.name).split(/\s+/).filter(w=>w.length>2)})).find(o=>o.w.some(w=>t.includes(" "+w)));
@@ -2369,14 +2453,18 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   S.paint()};
  /* sem o Google Play neste aparelho (Chrome antigo etc.) ninguém fica trancado do lado de fora */
  /* código de acesso para a revisão da Play Store: libera o app neste aparelho sem assinatura (só o hash fica aqui) */
- const REV="fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b",REV_ATE="2027-12-31";S.rev=localStorage.getItem("lax.review")==REV&&today()<=REV_ATE;
+ /* também o código dos testadores do teste fechado, que vence antes */
+ const REV="fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b",REV_ATE="2027-12-31";
+ const TST="f1bd941b43f3f505fb1faf486bb16484e73a66041c567a2141e1ff31ea76cb84",TST_ATE="2027-03-31";
+ const CODES={[REV]:REV_ATE,[TST]:TST_ATE},ok=h=>!!CODES[h]&&today()<=CODES[h];
+ S.rev=ok(localStorage.getItem("lax.review"));S.tester=S.rev&&localStorage.getItem("lax.review")==TST;
  S.tryCode=async c=>{const t=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.length<8)return false;
   const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(h!=REV||today()>REV_ATE)return false;localStorage.setItem("lax.review",REV);S.rev=true;S.paint();return true};
+  if(!ok(h))return false;localStorage.setItem("lax.review",h);S.rev=true;S.tester=h==TST;S.paint();return true};
  S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
-    i.innerHTML=S.rev&&!S.ok?'<b>Acesso de revisão</b> ativo neste aparelho.':S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+    i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até 31/03/2027. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
   const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
@@ -2400,23 +2488,31 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
 $("subBuy").addEventListener("click",()=>Sub.buy());
 $("revForm").addEventListener("submit",async e=>{e.preventDefault();const ok=await Sub.tryCode($("revIn").value);
  if(ok){$("revIn").value="";toastMsg("Código aceito. O app está liberado neste aparelho.");if($("subDlg").open)$("subDlg").close()}else toastMsg("Código não reconhecido.")});
+$("subCode").addEventListener("click",async()=>{const c=prompt("Digite o código que você recebeu (de testador ou de revisão):");if(!c)return;
+ if(await Sub.tryCode(c)){$("subDlg").close();toastMsg("Código aceito. O app está liberado neste aparelho.")}else alert("Código não reconhecido. Confere se digitou igual ao que recebeu.")});
 $("subRestore").addEventListener("click",async()=>{await Sub.refresh();if(Sub.ok){$("subDlg").close();toastMsg("Assinatura encontrada. Pode anotar!")}else toastMsg("Não achei assinatura nesta conta do Google Play.")});
 $("subData").addEventListener("click",()=>{$("subDlg").close();$("bkSave").click()});
 $("subClose").addEventListener("click",()=>$("subDlg").close());
 Sub.refresh();
-const gate=()=>{if(Sub.can())return true;Sub.wall();return false};
+/* as primeiras anotações são livres: a pessoa vê o Lax funcionando antes de conhecer os planos */
+const FREE_N=5;
+const gate=()=>{if(Sub.can())return true;const n=items.length;if(n<FREE_N)return true;
+ const mo=items.filter(x=>x.tipo=="gasto"&&x.data.slice(0,7)==ymNow()),tot=mo.reduce((a,x)=>a+x.val,0),top={};for(const x of mo)top[x.cat]=(top[x.cat]||0)+x.val;
+ const c=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
+ Sub.wall(n<=40&&mo.length?"Você já anotou "+n+" lançamentos"+(c?" e descobriu que "+c[0].toLowerCase()+" é onde mais sai dinheiro ("+brl(c[1])+")":"")+". Continue organizando tudo falando, com 7 dias grátis.":null);return false};
 function handle(v){
  v=v.trim();if(!v)return;
  if(!waiting&&!batch&&!review&&/^(quero |me )?(compar(ar|a|e)|comparativo)\b/.test(norm(v))){say("Abri o comparativo. Escolha os meses ou um período.",null,"happy");setTimeout(()=>nav("#comparar"),700);return}
  if(!waiting&&!batch&&!review&&/(quanto (vai|vou|deve) (sobrar|ficar|ter|faltar)|previs[aã]o|(fim|final) do m[eê]s|(terminar|fechar|acabar) o m[eê]s|vai sobrar|vai faltar)/.test(norm(v)))return needPin(()=>{const F=forecast(curConta());
   say(!F.ok?"Ainda não tenho lançamentos deste mês pra prever. Me conta seus gastos e entradas que eu calculo.":fcLine(F)+(F.fxOut?" Já contei "+brl(F.fxOut)+" de contas fixas que faltam.":"")+" Gastos do dia a dia: uns "+brl(F.perDay)+" por dia.",null,F.proj>=0?"happy":"worried",{listenAfter:true})});
  {const q=!waiting&&!batch&&!review&&intent(v);if(q&&q.kind!="setLimit")return converse(q)}
+ if(!waiting&&!batch&&!review&&casalAsk(v))return;
  if(!gate())return;
  if(batch&&Date.now()-batch.at>15*60e3)batch=null;
  if(batch&&batchStep(v))return;
  if(review&&reviewVoice(v))return;
  if(!waiting){const b=batchStart(v);if(b)return;
-  const n=intent(v);if(n)return converse(n);if(bizVoice(v))return;if(goalByVoice(v))return;if(proLabore(v))return;
+  const n=intent(v);if(n)return converse(n);if(bizVoice(v))return;if(goalByVoice(v))return;if(casalVoice(v))return;if(proLabore(v))return;
   const U=understand(v,prof.biz?prof.conta:false);
   if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length)){const k=reviewSave(true);sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
   if(U.length>1&&aiOn()&&U.some(p=>p.val==null||(p.unsure||[]).some(u=>u!="cents")))return aiTry(v,()=>reviewAdd(U,v));
@@ -4260,6 +4356,7 @@ $("monComp").addEventListener("click",()=>{CP.m="mes";CP.b=month;CP.a=shiftM(mon
 /* ================= Mais: ferramentas e ajustes ================= */
 const TOOLS=[
  {k:"limites",ic:"tabLim",t:"Limites",d:"Teto de gasto por mês",c:"#c98a00"},
+ {k:"fb",ic:"megaphone",t:"Fale com a gente",d:"Sugestão, problema ou elogio",c:"#0f9d58"},
  {k:"contas",ic:"repeat",t:"Contas fixas",d:"Aluguel, internet, salário",c:"#7b4dff"},
  {k:"assin",ic:"play",t:"Assinaturas",d:"Netflix, Spotify, apps",c:"#ff3f73"},
  {k:"comparar",ic:"compare",t:"Comparar",d:"Meses e períodos lado a lado",c:"#0f8f8a"},
@@ -4282,7 +4379,7 @@ const SETS=[
  {g:"melhorar",ic:"megaphone",t:"Ajudar a melhorar",d:"Envie as frases que o Lax errou"},
  {g:"sobre",ic:"info",t:"Sobre e privacidade",d:"Versão, assinatura e política"}];
 function renderMais(){
- const TG=[["Dia a dia",["limites","contas","assin","metas"]],["Entender o dinheiro",["comparar","ask","lugares","retro"]],["Arquivos e rotina",["import","csv","pdf","backup","remind"]]];
+ const TG=[["Dia a dia",["limites","contas","assin","metas"]],["Entender o dinheiro",["comparar","ask","lugares","retro"]],["Arquivos e rotina",["import","csv","pdf","backup","remind","fb"]]];
  {const st=streakInfo(),nA=Object.keys(achv).length,mo=today().slice(0,7),nm=items.filter(x=>x.data.slice(0,7)==mo).length;
   $("mHero").innerHTML=`<span class="mh-av"><img src="${(APPICONS[curIcon()]||APPICONS.lax).src}" alt="" width="56" height="56"></span><span class="mh-t"><small>${prof.biz?esc(prof.bizName||"Sua empresa")+" · ":""}Seu LAX</small><b>${prof.name?"Olá, "+esc(prof.name):"Olá!"}</b><span>${prof.name?"Toque para editar seu perfil":"Toque para dizer como o Lax te chama"}</span></span>${LaxIcons.svg("chev")}
    <span class="mh-k"><span><b>${nm}</b>lançamentos no mês</span><span><b>${st.cur||0}</b>${(st.cur||0)==1?"dia seguido":"dias seguidos"}</span><span><b>${nA}</b>${nA==1?"conquista":"conquistas"}</span></span>`}
@@ -4306,6 +4403,7 @@ $("tools").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(
  else if(k=="pdf"){nav("#extrato");$("repBtn").click()}
  else if(k=="backup")nav("#ajustes/dados");
  else if(k=="remind")nav("#ajustes/lembrete");
+ else if(k=="fb")openFb();
  else if(k=="retro"){const pk=shiftM(ymNow(),-1),k2=items.some(x=>x.data.slice(0,7)==pk)?pk:ymNow();
   if(!items.some(x=>x.data.slice(0,7)==k2))alert("Ainda não tenho lançamentos para montar a retrospectiva. Anote alguns gastos e volte aqui.");else openRetro(k2)}});
 const SETN=Object.fromEntries(SETS.map(o=>[o.g,o.t]));
@@ -4327,7 +4425,7 @@ function setStat(g){try{
 function paintSetHero(g){const o=SETS.find(x=>x.g==g),h=$("setHero");h.hidden=!o;$("setTop").hidden=!!o;if(!o)return;const [c1,c2]=SETC[g]||SETC.sobre;
  h.style.setProperty("--h1",c1);h.style.setProperty("--h2",c2);$("ajustes").style.setProperty("--g1",c1);$("ajustes").style.setProperty("--g2",c2);
  h.innerHTML=`<span class="shi">${LaxIcons.svg(o.ic)}</span><div><h1>${o.t}</h1><p>${o.d}</p>${setStat(g).map(t=>`<em>${t}</em>`).join("")}</div>`}
-{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave",dueOn:"bell"};
+{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave",dueOn:"bell",wkOn:"chart"};
  for(const l of $("ajustes").querySelectorAll("label.sw,label.pick")){const i=l.querySelector("input,select"),k=i&&IC[i.id];if(k)l.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(k)}</span>`)}
  for(const b of $("ajustes").querySelectorAll(".bk[data-ic]"))b.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(b.dataset.ic)}</span>`);
  for(const v of $("ajustes").querySelectorAll(".opt")){const x=v.querySelector("input").value;v.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(x=="off"?"minus":x=="tranquila"?"moon":"wave")}</span>`)}
@@ -4515,7 +4613,7 @@ function bizVoice(v){const n=norm(v);
 /* ---------- Contas a dois ----------
    Espaço separado do pessoal e da empresa: tem código próprio (CASAL-…), dados próprios (lax.casal)
    e vai cifrado no aparelho para outro lugar do servidor. Nada do pessoal entra aqui. */
-let CS=load("lax.casal",null);
+let CS=load("lax.casal",null);if(CS&&CS.s&&!CS.s.goals)CS.s.goals=[];
 const CS_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const csRid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const csSave=()=>{if(CS)store("lax.casal",CS);else localStorage.removeItem("lax.casal");document.body.classList.toggle("cs-on",!!CS)};
@@ -4534,7 +4632,8 @@ function csNets(){const sh=csShares(),n={};for(const m of csMem())n[m.id]=0;
 function csBillPaid(b,k){return CS.s.items.find(x=>x.k=="g"&&x.bill==b.id&&(x.data||"").slice(0,7)==k)}
 function csStats(){const k=today().slice(0,7);let bal=0,inM=0,outM=0;const apM={};
  for(const x of CS.s.items){if(x.k=="ap"){bal+=x.val;if(x.data.slice(0,7)==k){inM+=x.val;apM[x.by]=(apM[x.by]||0)+x.val}}
-  else if(x.k=="g"){if(x.src=="cx")bal-=x.val;if(x.data.slice(0,7)==k)outM+=x.val}}
+  else if(x.k=="g"){if(x.src=="cx")bal-=x.val;if(x.data.slice(0,7)==k)outM+=x.val}
+  else if(x.k=="mt"&&x.src=="cx")bal+=x.w?x.val:-x.val}
  const pend=CS.s.bills.filter(b=>!csBillPaid(b,k));
  return {k,bal,inM,outM,apM,pend,pendV:pend.reduce((s,b)=>s+b.val,0)}}
 
@@ -4562,12 +4661,23 @@ function renderCasal(){const on=!!CS;$("csIntro").hidden=on;$("csMain").hidden=!
   const sub=p?"dia "+b.day+" · paga em "+p.data.slice(8)+"/"+p.data.slice(5,7):dd<0?`<span class="cstag late">venceu dia ${b.day}</span>`:dd==0?`<span class="cstag due">vence hoje</span>`:dd<=3?`<span class="cstag due">vence em ${dd} ${dd==1?"dia":"dias"}</span>`:"vence dia "+b.day;
   return `<div class="csrow" data-bill="${b.id}"><span class="ic">${LaxIcons.svg(csIc(b.desc))}</span><b>${esc(b.desc)}</b><span class="v">${brl(b.val)}</span><small>${sub}</small><span class="st">${st}</span></div>`}).join("")
   :`<p class="csempty">Coloque aqui as contas que vocês dividem (aluguel, luz, internet, mercado). O Lax mostra o que falta pagar no mês.</p>`;
+ // metas do casal
+ $("csGoals").innerHTML=CS.s.goals.length?`<div class="csgl">${CS.s.goals.map(g=>{const G=csGoal(g),p=Math.min(100,G.tot/g.target*100),done=G.tot>=g.target;
+   let prazo="";if(g.ate&&!done){const [y,m]=g.ate.split("-").map(Number),[y0,m0]=S.k.split("-").map(Number),n=(y-y0)*12+(m-m0)+1;
+    prazo=n>0?`Guardando ${brl(Math.ceil((g.target-G.tot)/n))} por mês vocês chegam lá até ${MES[m-1]}${y!=y0?" de "+y:""}.`:"O prazo passou. Que tal ajustar a data?"}
+   return `<div class="csg${done?" done":""}" data-goal="${g.id}"><div class="h"><span class="ic">${LaxIcons.svg(done?"trophy":"piggy")}</span><b>${esc(g.name)}</b><em>${done?"Conseguimos!":Math.floor(p)+"%"}</em></div>
+    <span class="bar">${M.map(m=>`<i style="--avc:${csColor(m.id)};width:${g.target?Math.min(100,(G.by[m.id]||0)/g.target*100):0}%"></i>`).join("")}</span>
+    <div class="n">${brl(G.tot)} de ${brl(g.target)}${done?"":" · faltam "+brl(g.target-G.tot)}${prazo?`<small>${prazo}</small>`:""}</div>
+    ${G.tot?`<div class="who">${M.map(m=>`<span style="--avc:${csColor(m.id)}"><i></i>${esc(m.name)}: ${brl(G.by[m.id]||0)}</span>`).join("")}</div>`:""}
+    <div class="bt"><button type="button" data-gs="${g.id}">Guardar</button>${G.tot>0?`<button type="button" class="alt" data-gw="${g.id}">Retirar</button>`:""}</div></div>`}).join("")}</div>`
+  :`<p class="csempty">Juntem para um sonho dos dois: uma viagem, a reserva da casa, um sofá novo. Toque em <b>+ Meta</b>.</p>`;
  // movimentos
  const L=CS.s.items.slice(0,40);$("csMovN").textContent=CS.s.items.length?CS.s.items.length+(CS.s.items.length==1?" lançamento":" lançamentos"):"";
  $("csMov").innerHTML=L.length?L.map(x=>{const d=x.data.slice(8)+"/"+x.data.slice(5,7);
-  const who=x.k=="ap"?esc(csName(x.by))+" colocou na caixa":x.k=="ac"?esc(csName(x.by))+" acertou com "+esc(csName(x.to)):x.src=="cx"?"Pago da caixa"+(x.by?" por "+esc(csName(x.by)):""):"Pago do bolso de "+esc(csName(x.src));
+  const gl=x.k=="mt"?(CS.s.goals.find(g=>g.id==x.goal)||{name:"meta apagada"}).name:"";
+  const who=x.k=="mt"?esc(csName(x.by))+(x.w?" tirou da meta "+esc(gl)+" e voltou pra caixa":" guardou na meta "+esc(gl)+(x.src=="cx"?", da caixa":", do bolso")):x.k=="ap"?esc(csName(x.by))+" colocou na caixa":x.k=="ac"?esc(csName(x.by))+" acertou com "+esc(csName(x.to)):x.src=="cx"?"Pago da caixa"+(x.by?" por "+esc(csName(x.by)):""):"Pago do bolso de "+esc(csName(x.src));
   const who2=x.k=="g"&&x.src!="cx"?x.src:x.by;
-  return `<div class="csrow" data-it="${x.id}">${csAv(who2,"ic av")}<b>${esc(x.desc||(x.k=="ap"?"Aporte":x.k=="ac"?"Acerto":"Gasto"))}</b><span class="v ${x.k=="ap"?"in":""}">${x.k=="ap"?"+ ":x.k=="g"?"− ":""}${brl(x.val)}</span><small>${who} · ${d}</small></div>`}).join("")
+  return `<div class="csrow" data-it="${x.id}">${csAv(who2,"ic av")}<b>${esc(x.desc||(x.k=="ap"?"Aporte":x.k=="ac"?"Acerto":x.k=="mt"?(x.w?"Retirada da meta":"Guardado na meta"):"Gasto"))}</b><span class="v ${x.k=="ap"||x.k=="mt"&&!x.w?"in":""}">${x.k=="ap"||x.k=="mt"&&!x.w?"+ ":x.k=="g"||x.w?"− ":""}${brl(x.val)}</span><small>${who} · ${d}</small></div>`}).join("")
   :`<p class="csempty">Ainda nada por aqui. Toque em <b>+ Lançar</b> para colocar dinheiro na caixa ou anotar um gasto do casal.</p>`;
  // ajustes do espaço
  const srv=srvUrl();
@@ -4611,7 +4721,7 @@ async function csSync(manual){if(!CS||!srvUrl()||csSync.busy)return;csSync.busy=
 let csT=0;const csTouch=()=>{csSave();clearTimeout(csT);csT=setTimeout(()=>csSync(),1200)};
 setInterval(()=>{if(CS&&!document.hidden&&!$("casal").hidden)csSync()},20000);
 addEventListener("visibilitychange",()=>{if(!document.hidden&&CS)csSync()});
-const csPut=(list,o)=>{o.t=Date.now();const L=CS.s[list],i=L.findIndex(x=>x.id==o.id);if(i>=0)L[i]=o;else L.unshift(o);if(list=="items")L.sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.t||0)-(a.t||0));else L.sort((a,b)=>a.day-b.day)};
+const csPut=(list,o)=>{o.t=Date.now();const L=CS.s[list],i=L.findIndex(x=>x.id==o.id);if(i>=0)L[i]=o;else L.unshift(o);if(list=="items")L.sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.t||0)-(a.t||0));else if(list=="goals")L.sort((a,b)=>(a.t0||0)-(b.t0||0));else L.sort((a,b)=>a.day-b.day)};
 const csDrop=(list,id)=>{CS.s[list]=CS.s[list].filter(x=>x.id!=id);CS.s.del.unshift([id,Date.now()])};
 async function csShare(){const t=`Criei nosso espaço de contas a dois no LAX. Abra o app, toque em Mais → Contas a dois → Participar e use o código:\n${CS.code}`;
  try{if(navigator.share){await navigator.share({title:"Contas a dois no LAX",text:t});return}}catch(e){if(e.name=="AbortError")return}
@@ -4622,7 +4732,7 @@ $("csIntro").addEventListener("click",e=>{const b=e.target.closest("[data-cs],[d
  const a=b.dataset.cs;if(a=="new"||a=="join"){csStep=a;csIntro();setTimeout(()=>$(a=="new"?"csNm":"csCode")?.focus(),50)}else if(a=="back"){csStep=null;csFound=null;csIntro()}});
 $("csIntro").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
  if(f.id=="csCreate"){const name=$("csNm").value.trim().slice(0,24);if(!name)return;const me=csRid(),now=Date.now();
-  CS={code:LaxSync.casalNew(),me,s:{v:1,members:{[me]:{name,aporte:pn(($("csAp").value||"").replace(/[^\d.,]/g,"")||"0")||0,t:now,t0:now}},items:[],bills:[],del:[]}};
+  CS={code:LaxSync.casalNew(),me,s:{v:1,members:{[me]:{name,aporte:pn(($("csAp").value||"").replace(/[^\d.,]/g,"")||"0")||0,t:now,t0:now}},items:[],bills:[],goals:[],del:[]}};
   csStep=null;csSave();csTouch();renderCasal();toastMsg("Espaço criado! Agora mande o código pra quem divide as contas com você.")}
  else if(f.id=="csJoin"){const c=$("csCode").value;
   if(!LaxSync.casalValid(c)){alert(/^\s*[a-z0-9]{4}[-\s]?[a-z0-9]{4}/i.test(c)&&!/^\s*casal/i.test(c)?"Esse parece o código da sincronização pessoal. O do casal começa com CASAL.":"Esse código não parece certo. Ele começa com CASAL e tem mais 16 letras e números.");return}
@@ -4649,7 +4759,7 @@ $("csMain").addEventListener("click",e=>{const p=e.target.closest("[data-pay]");
   return}
  const r=e.target.closest(".csrow");if(!r)return;
  if(r.dataset.bill)csBill(CS.s.bills.find(x=>x.id==r.dataset.bill));
- else if(r.dataset.it){const x=CS.s.items.find(i=>i.id==r.dataset.it);if(x&&x.k!="ac")csOpen(x);else if(x&&confirm("Desfazer este acerto?")){csDrop("items",x.id);csTouch();renderCasal()}}});
+ else if(r.dataset.it){const x=CS.s.items.find(i=>i.id==r.dataset.it);if(x&&x.k!="ac"&&x.k!="mt")csOpen(x);else if(x&&confirm(x.k=="mt"?"Desfazer este movimento da meta?":"Desfazer este acerto?")){csDrop("items",x.id);csTouch();renderCasal()}}});
 $("csNew").addEventListener("click",()=>{buzz(8);csOpen()});
 $("csBillNew").addEventListener("click",()=>{buzz(8);csBill()});
 
@@ -4676,6 +4786,31 @@ $("csBillForm").addEventListener("submit",()=>{const desc=$("csBDesc").value.tri
  csPut("bills",{id:csBEdit?csBEdit.id:csRid(),desc,val:Math.round(v*100)/100,day:d});csTouch();renderCasal()});
 $("csBDel").addEventListener("click",()=>{if(csBEdit&&confirm("Excluir a conta "+csBEdit.desc+" do espaço do casal?")){csDrop("bills",csBEdit.id);csTouch();renderCasal()}$("csBillDlg").close()});
 
+/* metas do casal: guardado = itens k:"mt" (w=1 é retirada, que volta pra caixa) */
+function csGoal(g){let tot=0;const by={};for(const x of CS.s.items)if(x.k=="mt"&&x.goal==g.id){const v=x.w?-x.val:x.val;tot+=v;by[x.by]=(by[x.by]||0)+v}
+ tot=Math.max(0,Math.round(tot*100)/100);return {tot,by}}
+let csGEdit=null,csMtG=null,csMtW=0;
+function csGoalOpen(g){csGEdit=g||null;$("csGT").textContent=g?"Editar meta":"Nova meta do casal";$("csGName").value=g?g.name:"";$("csGVal").value=g?g.target.toFixed(2).replace(".",","):"";$("csGDate").value=g&&g.ate||"";$("csGDel").hidden=!g;$("csGoalDlg").showModal();if(!g)$("csGName").focus()}
+$("csGoalForm").addEventListener("submit",()=>{const name=$("csGName").value.trim().slice(0,40),v=pn($("csGVal").value.replace(/[^\d.,]/g,"")||"0");if(!name||!(v>0))return;
+ const o={id:csGEdit?csGEdit.id:csRid(),name,target:Math.round(v*100)/100,t0:csGEdit?csGEdit.t0:Date.now()};if($("csGDate").value)o.ate=$("csGDate").value;
+ csPut("goals",o);csTouch();renderCasal();if(!csGEdit)toastMsg("Meta criada! Toque em Guardar quando separarem um dinheiro pra ela.")});
+$("csGDel").addEventListener("click",()=>{if(csGEdit&&confirm("Excluir a meta "+csGEdit.name+"? O que foi guardado nela pela caixa volta pra caixa.")){
+  for(const x of CS.s.items.filter(i=>i.k=="mt"&&i.goal==csGEdit.id))csDrop("items",x.id);csDrop("goals",csGEdit.id);csTouch();renderCasal()}$("csGoalDlg").close()});
+function csMt(g,w){csMtG=g;csMtW=w?1:0;const G=csGoal(g),M=csMem();
+ $("csMT").textContent=(w?"Retirar de ":"Guardar em ")+g.name;
+ $("csMS").textContent=w?"Tem "+brl(G.tot)+" guardado. O que sair volta pra caixa do casal.":"Faltam "+brl(Math.max(0,g.target-G.tot))+". Pode sair da caixa ou do bolso de alguém.";
+ $("csMSrcW").hidden=!!w;$("csMSrc").innerHTML=`<option value="cx">Caixa do casal</option>`+M.map(m=>`<option value="${m.id}">Bolso de ${esc(m.name)}${m.id==CS.me?" (você)":""}</option>`).join("");$("csMSrc").value="cx";
+ $("csMVal").value="";$("csMtDlg").showModal();$("csMVal").focus()}
+$("csMtForm").addEventListener("submit",()=>{let v=pn($("csMVal").value.replace(/[^\d.,]/g,"")||"0");if(!(v>0)||!csMtG)return;
+ if(csMtW)v=Math.min(v,csGoal(csMtG).tot);v=Math.round(v*100)/100;if(!(v>0))return;
+ const src=csMtW?"cx":$("csMSrc").value,o={id:csRid(),k:"mt",goal:csMtG.id,val:v,src,by:src=="cx"?CS.me:src,data:today()};if(csMtW)o.w=1;
+ csPut("items",o);csTouch();renderCasal();buzz([10,40,10]);
+ const G=csGoal(csMtG);toastMsg(csMtW?"Tirei "+brl(v)+" da meta. Voltou pra caixa.":G.tot>=csMtG.target?"Meta "+csMtG.name+" alcançada! Parabéns pra vocês dois!":"Guardado! "+csMtG.name+" está em "+Math.floor(G.tot/csMtG.target*100)+"%.")});
+$("csMX").addEventListener("click",()=>$("csMtDlg").close());
+$("csGoalNew").addEventListener("click",()=>{buzz(8);csGoalOpen()});
+$("csGoals").addEventListener("click",e=>{const s=e.target.closest("[data-gs],[data-gw]");const gid=s?(s.dataset.gs||s.dataset.gw):e.target.closest(".h")?.parentElement?.dataset.goal;if(!gid)return;
+ const g=CS.s.goals.find(x=>x.id==gid);if(!g)return;buzz(8);if(s)csMt(g,!!s.dataset.gw);else csGoalOpen(g)});
+
 function csCfg(){const M=csMem();$("csMyName").value=csName(CS.me);
  $("csAps").innerHTML=M.map(m=>`<label for="csAp_${m.id}">${m.id==CS.me?"Você coloca por mês":esc(m.name)+" coloca por mês"}</label><input id="csAp_${m.id}" data-ap="${m.id}" inputmode="decimal" placeholder="R$ 0,00" value="${+m.aporte?(+m.aporte).toFixed(2).replace(".",","):""}">`).join("");
  $("csCfgDlg").showModal()}
@@ -4684,7 +4819,7 @@ $("csCfgForm").addEventListener("submit",()=>{const now=Date.now(),nm=$("csMyNam
  if(nm&&nm!=CS.s.members[CS.me].name){CS.s.members[CS.me].name=nm;CS.s.members[CS.me].t=now}
  csTouch();renderCasal()});
 $("csCfgX").addEventListener("click",()=>$("csCfgDlg").close());
-for(const d of ["csDlg","csBillDlg","csCfgDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
+for(const d of ["csDlg","csBillDlg","csCfgDlg","csGoalDlg","csMtDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
 document.body.classList.toggle("cs-on",!!CS);if(CS)setTimeout(()=>csSync(),2500);
 /* ---------- avisos de contas a vencer ----------
    O celular confere sozinho (Periodic Background Sync, no app instalado) usando uma cópia guardada
@@ -4700,10 +4835,16 @@ function dueList(){const t=today(),k0=t.slice(0,7),out=[];
   try{if(CS)for(const b of CS.s.bills){if(csBillPaid(b,k))continue;const d=k+"-"+String(Math.min(b.day,dimOf(k))).padStart(2,"0");if(d>=t)out.push({id:b.id,kind:"casal",desc:b.desc+" (casa)",val:b.val,due:d})}}catch(e){}}
  return out.sort((a,b)=>a.due<b.due?-1:1).slice(0,40)}
 let dueT=0;
-function dueMirror(){clearTimeout(dueT);dueT=setTimeout(()=>{const c=dueCfg();
- LaxIDB.set("due",c.on?{ahead:+c.ahead||0,hide:!!localStorage.getItem("lax.pin"),list:dueList(),at:Date.now()}:null).catch(()=>{})},400)}
+function dueMirror(){clearTimeout(dueT);dueT=setTimeout(()=>{const c=dueCfg(),hide=!!localStorage.getItem("lax.pin");
+ LaxIDB.set("due",c.on?{ahead:+c.ahead||0,hide,list:dueList(),at:Date.now()}:null).catch(()=>{});
+ LaxIDB.set("week",wkCfg().on?{hide,days:wkDays(),at:Date.now()}:null).catch(()=>{})},400)}
+/* resumo da semana: total gasto por dia (pessoal) nos últimos 21 dias, com as categorias */
+const wkCfg=()=>load("lax.weekly",{on:false});
+function wkDays(){const t=today(),o={};for(const x of items){if(x.tipo!="gasto"||contaOf(x)!="pessoal"||!x.data||x.data>t||dayDiff(x.data,t)>21)continue;
+  const d=o[x.data]||(o[x.data]={t:0,c:{}});d.t=Math.round((d.t+x.val)*100)/100;d.c[x.cat]=Math.round(((d.c[x.cat]||0)+x.val)*100)/100}return o}
 window.dueMirror=dueMirror;
 const swReg=()=>"serviceWorker" in navigator?navigator.serviceWorker.getRegistration().then(r=>r||null,()=>null):Promise.resolve(null);
+const anyAlert=()=>dueCfg().on||wkCfg().on;
 async function dueRegister(){try{const reg=await swReg();if(!reg||!("periodicSync" in reg))return false;
  await reg.periodicSync.register("lax-contas",{minInterval:12*36e5});return true}catch(e){return false}}
 const dueWhen=n=>n==0?"vence hoje":n==1?"vence amanhã":"vence em "+n+" dias";
@@ -4715,12 +4856,20 @@ function paintDue(){const c=dueCfg();$("dueOn").checked=!!c.on;$("dueAhead").val
   perm!="granted"?"O celular bloqueou as notificações do Lax. Libere nas configurações do celular e ligue de novo.":
   c.bg?"Ligado. O celular confere as contas uma vez por dia, mesmo com o app fechado.":"Ligado. Neste aparelho o Lax confere quando você abre o app. Para avisar com o app fechado, instale o app ou ponha as contas na agenda."}
 $("dueOn").addEventListener("change",async()=>{const on=$("dueOn").checked,c=dueCfg();
- if(!on){store("lax.dueAlert",{...c,on:false});try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}dueMirror();paintDue();return}
+ if(!on){store("lax.dueAlert",{...c,on:false});if(!anyAlert())try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}dueMirror();paintDue();return}
  if(typeof Notification=="undefined"||!("serviceWorker" in navigator)){$("dueOn").checked=false;alert("Este navegador não mostra notificações. Use “Pôr as contas na agenda”.");return}
  const p=await Notification.requestPermission();
  if(p!="granted"){$("dueOn").checked=false;paintDue();$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue avisar. Libere nas configurações do celular, ou ponha as contas na agenda.";return}
  const bg=await dueRegister();store("lax.dueAlert",{on:true,ahead:+$("dueAhead").value||1,bg});dueMirror();paintDue();
  try{(await swReg())?.showNotification("Avisos de contas ligados",{body:"O Lax vai te avisar "+(dueCfg().ahead==0?"no dia":dueCfg().ahead==1?"1 dia antes":dueCfg().ahead+" dias antes")+" de cada conta vencer.",icon:"icon-192.png",badge:"icon-192.png",tag:"lax-contas-on"})}catch(e){}});
+function paintWk(){const on=!!wkCfg().on;$("wkOn").checked=on;$("wkPrev").hidden=!on;
+ const D=wkDays(),t=today();let a=0,b=0;for(const d in D){const n=dayDiff(d,t);if(n<7)a+=D[d].t;else if(n<14)b+=D[d].t}
+ $("wkPS").textContent=localStorage.getItem("lax.pin")?"Abra o Lax para ver os valores da semana.":a?"Você gastou "+brl(a)+(b?", "+Math.abs(Math.round((a-b)/b*100))+"% "+(a<=b?"menos":"mais")+" que na semana anterior.":"."):"Você gastou R$ 640,00, 12% menos que na semana anterior."}
+$("wkOn").addEventListener("change",async()=>{const on=$("wkOn").checked;
+ if(!on){store("lax.weekly",{on:false});if(!anyAlert())try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}paintWk();return}
+ if(typeof Notification=="undefined"||!("serviceWorker" in navigator)){$("wkOn").checked=false;alert("Este navegador não mostra notificações.");return}
+ if(await Notification.requestPermission()!="granted"){$("wkOn").checked=false;$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue mandar o resumo. Libere nas configurações do celular.";return}
+ const bg=await dueRegister();store("lax.weekly",{on:true,bg});paintWk();toastMsg(bg?"Pronto! Toda segunda chega o resumo da sua semana.":"Ligado. O resumo chega quando o celular deixar o Lax conferir; no app instalado é toda segunda.")});
 $("dueAhead").addEventListener("change",()=>{store("lax.dueAlert",{...dueCfg(),ahead:+$("dueAhead").value});dueMirror();paintDue()});
 $("dueIcs").addEventListener("click",()=>{const t=today(),k=t.slice(0,7),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",ev=[];
  const add=(id,desc,val,day)=>{let d=k+"-"+String(Math.min(day,dimOf(k))).padStart(2,"0");if(d<t){const k1=shiftM(k,1);d=k1+"-"+String(Math.min(day,dimOf(k1))).padStart(2,"0")}
@@ -4734,15 +4883,16 @@ $("dueIcs").addEventListener("click",()=>{const t=today(),k=t.slice(0,7),now=new
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="contas-do-lax.ics";document.body.appendChild(a);a.click();a.remove();
  $("dueInfo").textContent="Abriu o arquivo da agenda: confirme em “Adicionar”. Cada conta vira um evento todo mês, com alarme às 9h do dia anterior."});
 /* ao abrir: atualiza a cópia e, se o celular não confere sozinho, confere agora */
-setTimeout(()=>{const c=dueCfg();if(!c.on)return;dueMirror();
- if(!c.bg)setTimeout(()=>navigator.serviceWorker?.controller?.postMessage({t:"lax-contas"}),1500);else dueRegister()},3000);
+setTimeout(()=>{const c=dueCfg();if(!anyAlert())return;dueMirror();
+ if(!(c.bg||wkCfg().bg))setTimeout(()=>navigator.serviceWorker?.controller?.postMessage({t:"lax-contas"}),1500);else dueRegister()},3000);
 /* ---------- novidades da versão: aparece uma vez para quem já usava o app ---------- */
 const NEWS_V="1.4";
-const NEWS=[["heart","#ff4f8b","Contas a dois","Um espaço separado para as contas do casal, com código próprio. O pessoal e a empresa de cada um continuam só de cada um.","Conhecer",()=>nav("#casal")],
+const NEWS=[["heart","#ff4f8b","Contas a dois","Um espaço só do casal, com caixa, contas da casa e metas juntos. Dá até pra falar: “gastei 120 no mercado da casa”. O pessoal de cada um continua só de cada um.","Conhecer",()=>nav("#casal")],
  ["bell","#f59e0b","Avisos de contas a vencer","O Lax avisa no celular antes de cada conta fixa, assinatura ou conta da casa vencer, com o botão “Já paguei”.","Ligar avisos",()=>{nav("#ajustes/lembrete");setTimeout(()=>$("avisos").scrollIntoView({behavior:"smooth",block:"start"}),350)}],
+ ["chart","#0ea5e9","Resumo da semana","Toda segunda o Lax conta quanto você gastou e se foi mais ou menos que na semana anterior.","Ligar resumo",()=>{nav("#ajustes/lembrete");setTimeout(()=>$("wkOn").closest("label").scrollIntoView({behavior:"smooth",block:"center"}),350)}],
  ["calendar","#3b82f6","Previsão do fim do mês","Veja hoje quanto vai sobrar quando o mês acabar, já contando as contas fixas.","Ver previsão",()=>nav("#extrato")],
  ["lock","#10b981","Digital ou rosto","Proteja o saldo com PIN e destrave com a digital ou o rosto. Anotar gastos continua livre.","Ativar",()=>{nav("#ajustes/dados");setTimeout(()=>document.querySelector(".bkpin")?.scrollIntoView({behavior:"smooth",block:"center"}),350)}],
- ["sparkle","#8b5cf6","Atalhos no ícone","Segure o ícone do LAX na tela do celular para anotar um gasto ou falar com o Lax direto.",null,null]];
+ ["megaphone","#0f9d58","Fale com a gente","Achou um problema ou tem uma ideia? Mande direto do app, em Mais → Fale com a gente.","Escrever",()=>openFb()]];
 function openNews(){$("nwV").textContent="Novidades da versão "+NEWS_V;
  $("nwList").innerHTML=NEWS.map((n,i)=>`<div class="nwi" style="--nc:${n[1]};animation-delay:${80+i*70}ms"><span class="ni">${LaxIcons.svg(n[0])}</span><div><b>${n[2]}</b><small>${n[3]}</small>${n[4]?`<button type="button" data-nw="${i}">${n[4]} ›</button>`:""}</div></div>`).join("");
  store("lax.news",NEWS_V);$("newsDlg").showModal()}
@@ -4750,6 +4900,28 @@ $("nwList").addEventListener("click",e=>{const b=e.target.closest("[data-nw]");i
 $("nwOk").addEventListener("click",()=>$("newsDlg").close());
 $("newsDlg").addEventListener("click",e=>{if(e.target==$("newsDlg"))$("newsDlg").close()});
 $("nwOpen").addEventListener("click",e=>{e.preventDefault();openNews()});
+$("fbOpen").addEventListener("click",e=>{e.preventDefault();openFb()});
+/* ---------- fale com a gente (+ registro de erros, só com permissão) ---------- */
+const SUPPORT="2piloto.suporte@gmail.com";
+let fbK="Sugestão";
+function fbKind(k){fbK=k;for(const b of $("fbKind").children)b.setAttribute("aria-pressed",b.dataset.fk==k);$("fbTech").checked=k=="Problema"}
+function openFb(k){fbKind(k||"Sugestão");$("fbTxt").value="";const n=load("lax.errlog",[]).length;
+ $("fbTechT").textContent="Versão do app, tipo de aparelho"+(n?" e os últimos "+n+(n==1?" erro registrado":" erros registrados"):"")+". Nenhum lançamento ou valor vai junto.";
+ $("fbDlg").showModal();setTimeout(()=>$("fbTxt").focus(),80)}
+function fbTech(){const E=load("lax.errlog",[]).slice(-8),ua=navigator.userAgent,and=(ua.match(/Android [\d.]+/)||[""])[0],dev=(ua.match(/;\s*([^;)]+)\s+Build/)||[,""])[1];
+ return ["","— dados técnicos —","LAX "+APP_VER+" · "+(Sub.on?"app da Play Store":"navegador")+(Sub.tester?" · testador":""),(and||(/iPhone|iPad/.test(ua)?"iOS":navigator.platform||""))+(dev?" · "+dev:"")+" · tela "+innerWidth+"×"+innerHeight,
+  "Lax 3D: "+(window.lax3d?"sim":"não")+" · servidor: "+(srvUrl()?"sim":"não")+" · conta a dois: "+(CS?"sim":"não"),
+  ...(E.length?["Erros recentes:",...E.map(x=>new Date(x.t).toLocaleString("pt-BR").slice(0,17)+" "+x.r+" "+x.m+(x.at?" ("+x.at+")":"")+(x.n>1?" ×"+x.n:""))]:["Nenhum erro registrado."])].join("\n")}
+function fbBody(){return $("fbTxt").value.trim()+($("fbTech").checked?"\n"+fbTech():"")}
+const fbLog=()=>{const L=load("lax.fbSent",[]);L.push({t:Date.now(),k:fbK});store("lax.fbSent",L.slice(-50))};
+$("fbKind").addEventListener("click",e=>{const b=e.target.closest("[data-fk]");if(b)fbKind(b.dataset.fk)});
+$("fbForm").addEventListener("submit",e=>{if(!$("fbTxt").value.trim()){e.preventDefault();$("fbTxt").focus();return}
+ const subj="LAX · "+fbK+(prof.name?" de "+prof.name:"");location.href="mailto:"+SUPPORT+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(fbBody());fbLog();
+ toastMsg("Abrindo o e-mail. Obrigado por ajudar o LAX!")});
+$("fbShare").addEventListener("click",async()=>{if(!$("fbTxt").value.trim()){$("fbTxt").focus();return}const t="LAX · "+fbK+"\n\n"+fbBody()+"\n\nPara: "+SUPPORT;
+ try{if(navigator.share){await navigator.share({title:"LAX · "+fbK,text:t});fbLog();$("fbDlg").close();return}}catch(e){if(e.name=="AbortError")return}
+ try{await navigator.clipboard.writeText(t);toastMsg("Mensagem copiada. Cole no app que preferir.");fbLog();$("fbDlg").close()}catch(e){}});
+$("fbDlg").addEventListener("click",e=>{if(e.target==$("fbDlg"))$("fbDlg").close()});
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa","casal"].includes(r))r="home";
  if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
@@ -4768,7 +4940,7 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  if(r=="mais")renderMais();
  if(r=="casal"){renderCasal();csSync()}
  if(r=="ajustes")setGroup(g);
- if(r=="ajustes"){paintDue();paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
+ if(r=="ajustes"){paintDue();paintWk();paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
 $("chipI").innerHTML=LaxIcons.svg("wallet");
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
@@ -4788,6 +4960,7 @@ mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
   const go=()=>{if(a=="falar"){if(SR){say("Pode falar, tô ouvindo!",null,"happy");try{listen()}catch(e){}}else $("txt").focus()}
    else if(a=="gasto"||a=="entrada"){const b=$("hActs").querySelector(`[data-a=${a}]`);b&&b.click()}
    else if(a=="contas"){nav("#extrato");goTab("contas")}
+   else if(a=="semana")converse({kind:"summary",period:"semana"});
    else if(a=="paguei"){const r=recs.find(x=>String(x.id)==rid);if(r&&!paidItem(r,ymNow()))record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true});else if(r)say(r.desc+" já está paga este mês.",null,"happy")}
    else if(a=="casa"){nav("#casal");const b=CS&&CS.s.bills.find(x=>x.id==rid);if(b&&!pinLocked())setTimeout(()=>csOpen(null,{k:"g",desc:b.desc,val:b.val,bill:b.id,src:"cx"}),400)}};
   const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}}
@@ -4809,6 +4982,12 @@ if(!load("lax.welcome",false)&&!items.length&&!review&&!location.search){let st=
 else store("lax.welcome",true);
 }
 </script>
-<script type="module" src="lax3d.js"></script>
+<!-- o Lax 3D carrega depois, sem segurar a abertura: até ele chegar, aparece o Lax desenhado -->
+<script type="module">
+/* celular forte: o 3D carrega já; celular simples: só depois da abertura, quando o app estiver livre */
+const go=()=>import("./lax3d.js").catch(e=>console.warn("lax3d",e));
+const fast=(navigator.deviceMemory||4)>=4&&(navigator.hardwareConcurrency||4)>=6&&!window.laxSlow;
+if(fast)go();else (window.laxAfterSplash||(f=>f()))(()=>(window.requestIdleCallback||setTimeout)(go,{timeout:2500}));
+</script>
 </body>
 </html>

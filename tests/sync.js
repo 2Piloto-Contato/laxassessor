@@ -40,6 +40,9 @@ const t = (name, c) => { if (c) ok++; else { bad++; console.log("FALHOU:", name)
   t("casal: junta os dois e respeita apagados", cids == "i1,i3");
   t("casal: vale a versão mais nova", CM.items.find(x => x.id == "i1").val == 15 && CM.members.a.name == "Ana Paula" && CM.members.b.name == "Pedro");
   t("casal: contas da casa ordenadas pelo dia", CM.bills.map(x => x.id).join() == "b2,b1");
+  const CG = S.casalMerge({ goals: [{ id: "g1", name: "Viagem", target: 6000, t: 1, t0: 1 }] }, { goals: [{ id: "g1", name: "Viagem pra praia", target: 6000, t: 3, t0: 1 }, { id: "g2", name: "Sofá", target: 2500, t: 2, t0: 2 }], del: [] });
+  t("casal: metas juntam e valem pela versão mais nova", CG.goals.length == 2 && CG.goals[0].name == "Viagem pra praia");
+  t("casal: meta apagada não volta", S.casalMerge({ goals: [{ id: "g3", t: 1 }], del: [["g3", 5]] }, { goals: [{ id: "g3", t: 2 }] }).goals.length == 0);
   console.log(ok + " ok, " + bad + " com problema");
   process.exit(bad ? 1 : 0);
 })();

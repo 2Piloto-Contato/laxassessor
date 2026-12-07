@@ -14,7 +14,7 @@ function ambiente(kv) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), ctx);
   const fire = () => new Promise(res => L.message({ data: { t: "lax-contas" }, waitUntil: p => p.then(res, e => { console.log(e); res() }) }));
-  return { fire, shown };
+  return { fire, shown, resumo: d => ctx.resumoSemana(d) };
 }
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d) };
@@ -41,6 +41,20 @@ const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(
 
   A = ambiente({ due: null }); await A.fire();
   t("avisos desligados: nada", A.shown.length == 0);
+  // resumo da semana (o teste fixa "agora" numa terça às 10h)
+  const ter = new Date(2026, 11, 8, 10), dd = n => { const d = new Date(2026, 11, 7, 12); d.setDate(d.getDate() - n); return ymd(d) };
+  const wk = { week: { hide: false, days: { [dd(1)]: { t: 300, c: { "Alimentação": 210, "Transporte": 90 } }, [dd(5)]: { t: 340, c: { "Alimentação": 340 } }, [dd(9)]: { t: 727.27, c: { "Casa": 727.27 } } } } };
+  A = ambiente(wk); await A.resumo(ter);
+  t("resumo: compara com a semana anterior", A.shown.length == 1 && A.shown[0].title == "Sua semana no Lax" && /R\$\s?640,00, 12% menos/.test(A.shown[0].body));
+  t("resumo: diz o que mais pesou", /alimentação \(R\$\s?550,00\)/.test(A.shown[0].body) && A.shown[0].data.url == "./?a=semana");
+  A = ambiente(wk); await A.resumo(ter);
+  t("resumo: só uma vez por semana", A.shown.length == 0);
+  A = ambiente({ week: { hide: true, days: wk.week.days } }); await A.resumo(ter);
+  t("resumo: com PIN não mostra valores", A.shown.length == 1 && !/R\$/.test(A.shown[0].body) && /12% abaixo/.test(A.shown[0].body));
+  A = ambiente({ week: { hide: false, days: {} } }); await A.resumo(ter);
+  t("resumo: semana vazia vira um convite", /Nenhum gasto/.test(A.shown[0].body) && A.shown[0].data.url == "./?a=falar");
+  A = ambiente({ week: null }); await A.resumo(ter);
+  t("resumo desligado: nada", A.shown.length == 0);
   console.log(ok + " ok, " + bad + " com problema");
   process.exit(bad ? 1 : 0);
 })();

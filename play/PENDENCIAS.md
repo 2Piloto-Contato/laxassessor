@@ -30,3 +30,9 @@ Falta para tudo ficar verde:
 
 ## Versão do app para enviar
 - Envie o **LAX-1.3.0.aab** (versão 1.3.0, código 5). Além do que a 1.2.0 tinha (ícone novo, abertura escura, ícone "Chuva de moedas"), ela traz os atalhos ao segurar o ícone: Falar com o Lax, Anotar gasto, Anotar entrada e Ver extrato. Se já tiver enviado uma versão antiga, essa substitui sem problema.
+
+## Teste fechado (12 testadores por 14 dias)
+- Guia e mensagem pronta para os testadores: `play/TESTADORES.md`. Página pública com o passo a passo: https://2piloto-contato.github.io/laxassessor/testar.html
+- O app já aceita o **código de testador** (vale até 31/03/2027). Ele não fica no repositório; foi passado ao Thiago no chat.
+- Os testadores mandam problemas pelo próprio app (Mais → Fale com a gente), que chega no e-mail de suporte.
+- As melhorias de dezembro (metas e voz do casal, resumo da semana, Fale com a gente, 5 lançamentos grátis antes da assinatura) estão no site, e o app Android carrega o site: **não precisa de .aab novo** para elas.

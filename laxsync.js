@@ -101,7 +101,7 @@
   const casalClean = c => clean(c).replace(/^CASAL/, "");
   const casalValid = c => /^\s*casal/i.test(String(c || "")) && valid(casalClean(c));
   const casalPretty = c => "CASAL-" + pretty(casalClean(c));
-  /* espaço do casal: {members:{id:{name,aporte,t}}, items:[{id,t,...}], bills:[{id,t,...}], del:[[id,t]]}
+  /* espaço do casal: {members:{id:{name,aporte,t}}, items:[{id,t,...}], bills:[{id,t,...}], goals:[{id,t,...}], del:[[id,t]]}
      cada coisa vale pela versão mais nova (t); apagados ficam marcados para não voltarem */
   function casalMerge(L, R) {
     L = L || {}; R = R || {};
@@ -118,7 +118,8 @@
     };
     const items = join(L.items, R.items).sort((x, y) => (y.data || "").localeCompare(x.data || "") || (y.t || 0) - (x.t || 0));
     const bills = join(L.bills, R.bills).sort((x, y) => (x.day || 0) - (y.day || 0));
-    return { v: 1, members, items, bills, del };
+    const goals = join(L.goals, R.goals).sort((x, y) => (x.t0 || 0) - (y.t0 || 0));
+    return { v: 1, members, items, bills, goals, del };
   }
 
   const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge, casalNew, casalValid, casalPretty, casalMerge };

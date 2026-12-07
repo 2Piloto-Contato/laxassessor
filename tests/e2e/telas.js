@@ -123,6 +123,21 @@ test("código de acesso errado é recusado", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("assinatura: 5 lançamentos grátis e depois a tela de planos mostra o que a pessoa já descobriu", async b => {
+  const { page, errors } = await newApp(b, { seed: false, init: () => { window.getDigitalGoodsService = async () => ({ listPurchases: async () => [], getDetails: async () => [] }) } });
+  await open(page, "", "?app=android");
+  for (const t of ["almoço 35", "uber 20", "mercado 200", "farmácia 40", "padaria 12"]) {
+    await page.fill("#txt", t); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
+    for (const d of await page.$$("dialog[open]")) await page.evaluate(x => x.close(), d);
+  }
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length), 5);
+  await page.fill("#txt", "cinema 50"); await page.press("#txt", "Enter"); await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => document.getElementById("subDlg").open), true);
+  assert.match(await page.textContent("#subMsg"), /5 lançamentos.*alimentação.*R\$\s?247,00/);
+  assert.equal(await page.isVisible("#subCode"), true, "botão para quem tem código de testador");
+  assert.deepEqual(errors, []);
+});
+
 /* ---------------------------------------------------------------- metas, comparar, empresa */
 test("metas: +50 guarda na meta", async b => {
   const { page, errors } = await newApp(b, { init: () => { if (!localStorage.getItem("lax.goals")) localStorage.setItem("lax.goals", JSON.stringify([{ id: 2, name: "Viagem", target: 3000, saved: 100, due: "" }])) } });
@@ -195,6 +210,63 @@ test("contas a dois: criar, entrar com o código e ver o mesmo espaço, sem o pe
   const casal = await A.page.evaluate(() => localStorage.getItem("lax.casal")), pessoal = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
   assert.ok(pessoal > 0 && !/"cat":"Moradia"/.test(casal), "nada do pessoal vai para o espaço do casal");
   assert.deepEqual([...A.errors, ...B.errors], []);
+});
+
+test("contas a dois: voz lança na caixa, paga a conta da casa e metas do casal", async b => {
+  const { page, errors } = await newApp(b, { init: () => { if (localStorage.getItem("lax.casal")) return; const n = Date.now();
+    localStorage.setItem("lax.casal", JSON.stringify({ code: "CASAL-AAAA-BBBB-CCCC-DDDD", me: "m1", s: { v: 1, members: { m1: { name: "Ana", aporte: 1000, t: n, t0: n }, m2: { name: "Pedro", aporte: 1000, t: n, t0: n + 1 } }, items: [], bills: [{ id: "b1", desc: "Luz", val: 180, day: 28, t: n }], del: [] } })) } });
+  await open(page);
+  const n0 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+  const fala = async t => { await page.fill("#txt", t); await page.press("#txt", "Enter"); await page.waitForTimeout(900) };
+  await fala("coloquei 1000 na caixa do casal");
+  assert.match(await page.textContent("#bubble"), /caixa do casal/);
+  await fala("paguei 180 da luz da casa");
+  assert.match(await page.textContent("#bubble"), /Marquei a conta Luz como paga/);
+  await fala("gastei 120 no mercado da casa do meu bolso");
+  await fala("quanto tem na caixa do casal?");
+  assert.match(await page.textContent("#bubble"), /R\$\s?820,00/);
+  const C = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.casal")).s);
+  assert.equal(C.items.length, 3); assert.ok(C.items.some(x => x.bill == "b1"));
+  assert.equal(C.items.find(x => x.val == 120).src, "m1", "do meu bolso fica no bolso de quem falou");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length), n0, "nada vai para o pessoal");
+  // metas do casal
+  await open(page, "#casal");
+  assert.match(await page.textContent("#csAcerto"), /Pedro passa R\$\s?60,00 pra Ana/);
+  await page.click("#csGoalNew"); await page.fill("#csGName", "Viagem"); await page.fill("#csGVal", "2000"); await page.click("#csGoalForm .ok"); await page.waitForTimeout(300);
+  await page.click("[data-gs]"); await page.fill("#csMVal", "500"); await page.click("#csMtForm .ok"); await page.waitForTimeout(300);
+  assert.match(await page.textContent("#csGoals"), /R\$\s?500,00 de R\$\s?2\.000,00/);
+  assert.match(await page.textContent("#csHero"), /R\$\s?320,00/, "o que foi pra meta sai da caixa");
+  await page.click("[data-gw]"); await page.fill("#csMVal", "200"); await page.click("#csMtForm .ok"); await page.waitForTimeout(300);
+  assert.match(await page.textContent("#csGoals"), /R\$\s?300,00 de/);
+  assert.match(await page.textContent("#csMov"), /guardou na meta Viagem/);
+  assert.deepEqual(errors, []);
+});
+
+/* ---------------------------------------------------------------- fale com a gente, resumo da semana */
+test("fale com a gente: abre, junta o relato e o registro de erros só se a pessoa deixar", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page, "#mais");
+  await page.evaluate(() => window.laxErr && window.laxErr("teste de erro"));
+  await page.click(".tile[data-k=fb]"); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.getElementById("fbDlg").open), true);
+  await page.fill("#fbTxt", "O botão de metas some no tablet");
+  const sem = await page.evaluate(() => fbBody());
+  assert.match(sem, /botão de metas/); assert.doesNotMatch(sem, /teste de erro/);
+  await page.click("label:has(#fbTech)");
+  assert.match(await page.evaluate(() => fbBody()), /teste de erro/);
+  assert.deepEqual(errors, []);
+});
+
+test("resumo da semana: liga e guarda só os totais por dia no aparelho", async b => {
+  const { page, errors } = await newApp(b, { init: () => { window.Notification = { permission: "granted", requestPermission: async () => "granted" } } });
+  await open(page, "#ajustes/lembrete");
+  await page.click("label:has(#wkOn)"); await page.waitForTimeout(900);
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("lax.weekly"))).on, true);
+  assert.equal(await page.isVisible("#wkPrev"), true);
+  const w = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open("lax-avisos", 1); r.onsuccess = () => { const q = r.result.transaction("kv").objectStore("kv").get("week"); q.onsuccess = () => ok(q.result) } }));
+  assert.ok(w && Object.keys(w.days).length > 0, "totais da semana guardados");
+  assert.doesNotMatch(JSON.stringify(w), /desc|orig/, "sem descrição dos gastos");
+  assert.deepEqual(errors, []);
 });
 
 /* ---------------------------------------------------------------- novidades e avisos */
