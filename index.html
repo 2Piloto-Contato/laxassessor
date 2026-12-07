@@ -1129,6 +1129,26 @@ body.biz-mode .hero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67b
 .crow .tr{height:9px;border-radius:9px}.crow .tr i{border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 65%,#fff),var(--cc))}
 .crow .lim{grid-column:1/-1;white-space:normal;line-height:1.35}
 #whereCard,#calCard,#lastCard,#limCard{border-radius:20px}
+
+/* mais (novo visual) */
+.mhero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:16px;border-radius:24px;margin:2px 0 18px;color:#fff;text-decoration:none;background:linear-gradient(145deg,var(--lx3,#0c9e44),var(--lx2,#2fbf71) 70%,var(--lx1,#7de0a6));box-shadow:0 16px 32px -18px var(--lx3,#0c9e44)}
+body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67b0);box-shadow:0 16px 32px -18px #1d2a4a}
+.mhero::after{content:"";position:absolute;right:-50px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.mh-av img{display:block;width:56px;height:56px;border-radius:17px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.5)}
+.mh-t{display:grid;min-width:0;position:relative;z-index:1}.mh-t small{font:700 12px Manrope,sans-serif;opacity:.85}.mh-t b{font:800 22px/1.15 Manrope,sans-serif}.mh-t span{font:600 12.5px Manrope,sans-serif;opacity:.9}
+.mhero>svg,.mhero>.lxi{width:20px;height:20px;opacity:.85;position:relative;z-index:1}
+.mh-k{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;position:relative;z-index:1}
+.mh-k>span{display:grid;background:rgba(255,255,255,.18);border-radius:14px;padding:8px 10px;font:700 11px/1.25 Manrope,sans-serif}.mh-k b{font:800 19px Manrope,sans-serif}
+.mhero:active{transform:scale(.99)}
+#tools .tiles{margin-bottom:6px}
+.page button.tile,.page a.tile{min-height:0;padding:12px;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;align-content:center;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 9%,var(--p-card)),var(--p-card) 60%);border-color:color-mix(in srgb,var(--tc) 18%,var(--p-line))}
+.tile .ti{grid-row:1/3;margin:0;width:40px;height:40px;background:var(--tc);color:#fff;box-shadow:0 6px 14px -8px var(--tc)}
+.tile .ti svg,.tile .ti .lxi{width:21px;height:21px}
+.tile b{font-size:14.5px;line-height:1.2}.tile small{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dk .page button.tile,.dk .page a.tile{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 16%,var(--p-card)),var(--p-card) 65%)}
+.setlist{border-radius:20px;box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
+.setrow .si{background:color-mix(in srgb,var(--sc) 14%,var(--p-card));color:var(--sc)}
+.dk .setrow .si{background:color-mix(in srgb,var(--sc) 30%,var(--p-card));color:color-mix(in srgb,var(--sc) 45%,#fff)}
 </style>
 </head>
 <body>
@@ -1460,10 +1480,10 @@ body.biz-mode .hero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67b
 <main id="mais" class="page" hidden>
  <div class="wrap">
   <div class="ptop"><h1 class="ptitle">Mais<small>Ferramentas e ajustes do app</small></h1></div>
+  <a class="mhero" id="mHero" href="#ajustes/perfil"></a>
   <div class="bizgrp" id="bizGrp" hidden><h2 class="grp" id="bizGrpT">Sua empresa</h2>
   <div class="tiles" id="bizTools"></div></div>
-  <h2 class="grp">Ferramentas</h2>
-  <div class="tiles" id="tools"></div>
+  <div id="tools"></div>
   <h2 class="grp">Configurações</h2>
   <div class="setlist" id="setList"></div>
   <p class="note" style="text-align:center;margin:22px 0 0" id="maisVer"></p>
@@ -3823,8 +3843,12 @@ const SETS=[
  {g:"melhorar",ic:"megaphone",t:"Ajudar a melhorar",d:"Envie as frases que o Lax errou"},
  {g:"sobre",ic:"info",t:"Sobre e privacidade",d:"Versão, assinatura e política"}];
 function renderMais(){
- $("tools").innerHTML=TOOLS.filter(t=>!t.biz||prof.biz).map(t=>`<button type="button" class="tile" data-k="${t.k}" style="--tc:${t.c}"><span class="ti">${LaxIcons.svg(t.ic)}</span><b>${t.t}</b><small>${t.d}</small></button>`).join("");
- $("setList").innerHTML=SETS.map(o=>`<a class="setrow" href="#ajustes/${o.g}"><span class="si">${LaxIcons.svg(o.ic)}</span><span class="st"><b>${o.t}</b><small>${o.d}</small></span>${LaxIcons.svg("chev")}</a>`).join("");
+ const TG=[["Dia a dia",["limites","contas","assin","metas"]],["Entender o dinheiro",["comparar","ask","lugares","retro"]],["Arquivos e rotina",["import","csv","pdf","backup","remind"]]];
+ {const st=streakInfo(),nA=Object.keys(achv).length,mo=today().slice(0,7),nm=items.filter(x=>x.data.slice(0,7)==mo).length;
+  $("mHero").innerHTML=`<span class="mh-av"><img src="${(APPICONS[curIcon()]||APPICONS.lax).src}" alt="" width="56" height="56"></span><span class="mh-t"><small>${prof.biz?esc(prof.bizName||"Sua empresa")+" · ":""}Seu LAX</small><b>${prof.name?"Olá, "+esc(prof.name):"Olá!"}</b><span>${prof.name?"Toque para editar seu perfil":"Toque para dizer como o Lax te chama"}</span></span>${LaxIcons.svg("chev")}
+   <span class="mh-k"><span><b>${nm}</b>lançamentos no mês</span><span><b>${st.cur||0}</b>${(st.cur||0)==1?"dia seguido":"dias seguidos"}</span><span><b>${nA}</b>${nA==1?"conquista":"conquistas"}</span></span>`}
+ $("tools").innerHTML=TG.map(([gt,ks])=>{const L=ks.map(k=>TOOLS.find(t=>t.k==k)).filter(t=>t&&(!t.biz||prof.biz));return L.length?`<h2 class="grp">${gt}</h2><div class="tiles">`+L.map(t=>`<button type="button" class="tile" data-k="${t.k}" style="--tc:${t.c}"><span class="ti">${LaxIcons.svg(t.ic)}</span><b>${t.t}</b><small>${t.d}</small></button>`).join("")+`</div>`:""}).join("");
+ $("setList").innerHTML=SETS.map(o=>`<a class="setrow" href="#ajustes/${o.g}" style="--sc:${(SETC[o.g]||["#59677a"])[0]}"><span class="si">${LaxIcons.svg(o.ic)}</span><span class="st"><b>${o.t}</b><small>${o.d}</small></span>${LaxIcons.svg("chev")}</a>`).join("");
  $("bizGrp").hidden=!prof.biz;$("bizGrpT").textContent=prof.bizName||"Sua empresa";
  if(prof.biz)$("bizTools").innerHTML=[["","chart","Painel da empresa","Lucro, a receber e a pagar","#2f4c86"],["equipe","people","Equipe","Colaboradores e salários","#2f6fe0"],["clientes","person","Clientes","Cobranças e quem te paga","#e0508f"],["fornec","truck","Fornecedores","Contas a pagar","#d9822b"],["produtos","tag","Produtos e serviços","Preço, margem e estoque","#7c4ddb"]].map(([g,ic,t,d,c])=>`<a class="tile" href="#empresa${g?"/"+g:""}" style="--tc:${c}"><span class="ti">${LaxIcons.svg(ic)}</span><b>${t}</b><small>${d}</small></a>`).join("");
  $("maisVer").textContent="LAX – Assistente Financeiro · "+($("appVer").textContent||"")}
