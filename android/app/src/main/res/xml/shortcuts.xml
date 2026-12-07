@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- atalhos ao segurar o ícone do app -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="falar" android:enabled="true" android:icon="@drawable/atalho_falar"
+        android:shortcutShortLabel="@string/at_falar_c" android:shortcutLongLabel="@string/at_falar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.laxassessor.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://2piloto-contato.github.io/laxassessor/?app=android&amp;a=falar"/>
+    </shortcut>
+    <shortcut android:shortcutId="gasto" android:enabled="true" android:icon="@drawable/atalho_gasto"
+        android:shortcutShortLabel="@string/at_gasto_c" android:shortcutLongLabel="@string/at_gasto">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.laxassessor.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://2piloto-contato.github.io/laxassessor/?app=android&amp;a=gasto"/>
+    </shortcut>
+    <shortcut android:shortcutId="entrada" android:enabled="true" android:icon="@drawable/atalho_entrada"
+        android:shortcutShortLabel="@string/at_entrada_c" android:shortcutLongLabel="@string/at_entrada">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.laxassessor.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://2piloto-contato.github.io/laxassessor/?app=android&amp;a=entrada"/>
+    </shortcut>
+    <shortcut android:shortcutId="extrato" android:enabled="true" android:icon="@drawable/atalho_extrato"
+        android:shortcutShortLabel="@string/at_extrato_c" android:shortcutLongLabel="@string/at_extrato">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.laxassessor.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://2piloto-contato.github.io/laxassessor/?app=android#extrato"/>
+    </shortcut>
+</shortcuts>

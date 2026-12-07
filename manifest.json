@@ -29,5 +29,56 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Falar com o Lax",
+      "short_name": "Falar",
+      "description": "Abre o Lax já ouvindo",
+      "url": "./?a=falar",
+      "icons": [
+        {
+          "src": "art/atalhos/falar.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Anotar gasto",
+      "short_name": "Gasto",
+      "url": "./?a=gasto",
+      "icons": [
+        {
+          "src": "art/atalhos/gasto.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Anotar entrada",
+      "short_name": "Entrada",
+      "url": "./?a=entrada",
+      "icons": [
+        {
+          "src": "art/atalhos/entrada.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ver extrato",
+      "short_name": "Extrato",
+      "url": "./#extrato",
+      "icons": [
+        {
+          "src": "art/atalhos/extrato.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

@@ -1303,6 +1303,11 @@ body.pinlk #glance,body.pinlk #dues,body.pinlk #recent{display:none!important}
 body.pinlk #chipV{font-size:0!important;letter-spacing:0}
 body.pinlk #chipV::after{content:"R$ ••••";font-size:17px;letter-spacing:.04em}
 body.pinlk #chipL::after{content:" · toque para ver"}
+
+.revbox{margin:0 0 12px;background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:12px 14px}
+.revbox summary{font:700 14.5px Manrope,sans-serif;cursor:pointer;color:var(--p-2)}
+.revbox form{display:flex;gap:8px;margin:10px 0 6px}.revbox input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}
+.revbox small{color:var(--p-3);font-size:12px}
 </style>
 </head>
 <body>
@@ -1752,6 +1757,7 @@ body.pinlk #chipL::after{content:" · toque para ver"}
     <div><b>LAX – Assistente Financeiro</b><small id="appVer"></small><small>Você fala. O LAX organiza.</small></div>
    </div>
    <p class="note" id="subInfo" hidden></p>
+   <details class="revbox"><summary>Código de acesso</summary><form id="revForm"><input id="revIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: LAX-XXXX-XXXX-XXXX" aria-label="Código de acesso"><button>Liberar</button></form><small>Para quem recebeu um código da equipe do LAX (por exemplo, a revisão da loja).</small></details>
    <div class="links">
     <a href="privacidade.html" data-ic="shield">Política de privacidade</a>
     <a href="https://github.com/2Piloto-Contato/laxassessor/issues" target="_blank" rel="noopener" data-ic="megaphone">Relatar um problema ou sugerir</a>
@@ -2158,10 +2164,15 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   }catch(e){console.warn("assinatura:",e);if(!S.svc)S.broken=true}
   S.paint()};
  /* sem o Google Play neste aparelho (Chrome antigo etc.) ninguém fica trancado do lado de fora */
- S.can=()=>!S.on||S.ok||S.broken||!navigator.onLine&&!S.checked;
+ /* código de acesso para a revisão da Play Store: libera o app neste aparelho sem assinatura (só o hash fica aqui) */
+ const REV="fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b",REV_ATE="2027-12-31";S.rev=localStorage.getItem("lax.review")==REV&&today()<=REV_ATE;
+ S.tryCode=async c=>{const t=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.length<8)return false;
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(h!=REV||today()>REV_ATE)return false;localStorage.setItem("lax.review",REV);S.rev=true;S.paint();return true};
+ S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
-    i.innerHTML=S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+    i.innerHTML=S.rev&&!S.ok?'<b>Acesso de revisão</b> ativo neste aparelho.':S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
   const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
@@ -2183,6 +2194,8 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   finally{b.disabled=false}};
  return S})();
 $("subBuy").addEventListener("click",()=>Sub.buy());
+$("revForm").addEventListener("submit",async e=>{e.preventDefault();const ok=await Sub.tryCode($("revIn").value);
+ if(ok){$("revIn").value="";toastMsg("Código aceito. O app está liberado neste aparelho.");if($("subDlg").open)$("subDlg").close()}else toastMsg("Código não reconhecido.")});
 $("subRestore").addEventListener("click",async()=>{await Sub.refresh();if(Sub.ok){$("subDlg").close();toastMsg("Assinatura encontrada. Pode anotar!")}else toastMsg("Não achei assinatura nesta conta do Google Play.")});
 $("subData").addEventListener("click",()=>{$("subDlg").close();$("bkSave").click()});
 $("subClose").addEventListener("click",()=>$("subDlg").close());
@@ -3311,7 +3324,7 @@ $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").cl
 function paintBk(){const at=localStorage.getItem("lax.bkAt");
  $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
 $("bkSave").addEventListener("click",async()=>{
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked"].includes(k))data[k]=localStorage.getItem(k)}
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked","lax.review","lax.bio"].includes(k))data[k]=localStorage.getItem(k)}
  const name="lax-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
  let done=false;
  try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do LAX"});done=true}}
@@ -4280,6 +4293,12 @@ mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
  if(txt){history.replaceState(null,"",location.pathname);
   const L=fromNotice(txt,curConta());diag("share",txt,L.length+" itens","");
   if(L.length)reviewAdd(L,txt);else setTimeout(()=>handle(txt.replace(/\n+/g,". ")),900)}}
+/* atalhos do ícone do app (segurar o ícone): ?a=falar | gasto | entrada */
+{const q=new URLSearchParams(location.search),a=q.get("a");
+ if(a){q.delete("a");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+  const go=()=>{if(a=="falar"){if(SR){say("Pode falar, tô ouvindo!",null,"happy");try{listen()}catch(e){}}else $("txt").focus()}
+   else if(a=="gasto"||a=="entrada"){const b=$("hActs").querySelector(`[data-a=${a}]`);b&&b.click()}};
+  const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}}
 route();
 /* primeira vez: 3 passos de boas-vindas */
 if(!load("lax.welcome",false)&&!items.length&&!review&&!location.search){let st=0;const S=[...$("wlSlides").children];

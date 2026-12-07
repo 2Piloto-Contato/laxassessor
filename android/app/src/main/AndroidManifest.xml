@@ -57,6 +57,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
         <!-- ícone da tela inicial: um apelido por ícone; o app liga só um deles -->
         <activity-alias android:name=".IconeMoedas"
@@ -77,6 +78,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
         <!-- o site pede a troca de ícone abrindo laxapp://icone?i=lax|moedas -->
         <activity android:name=".IconActivity"

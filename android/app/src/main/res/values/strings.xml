@@ -3,4 +3,12 @@
     <string name="launch_url">https://2piloto-contato.github.io/laxassessor/?app=android</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://2piloto-contato.github.io\"}}]</string>
     <string name="share_target" translatable="false">{\"action\": \"https://2piloto-contato.github.io/laxassessor/\", \"method\": \"GET\", \"params\": {\"title\": \"title\", \"text\": \"text\", \"url\": \"url\"}}</string>
+    <string name="at_falar">Falar com o Lax</string>
+    <string name="at_falar_c">Falar</string>
+    <string name="at_gasto">Anotar gasto</string>
+    <string name="at_gasto_c">Gasto</string>
+    <string name="at_entrada">Anotar entrada</string>
+    <string name="at_entrada_c">Entrada</string>
+    <string name="at_extrato">Ver extrato</string>
+    <string name="at_extrato_c">Extrato</string>
 </resources>

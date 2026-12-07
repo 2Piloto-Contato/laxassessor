@@ -13,12 +13,13 @@ Quando perguntarem "o que falta para terminar a Play Store?", responder com esta
    - Se for "Sim", é preciso explicar como o revisor testa, e o Google não usa o período grátis para isso.
    - Público-alvo (18+) e o envio da Segurança dos dados só abrem depois desta parte.
 
-## Recomendação para o item 4
+## Recomendação para o item 4 (o código já existe)
 
 - Responder **"Sim"**.
-- Pedir ao Claude (sessão do repositório) para criar um **código de acesso para revisão**: em Ajustes → Sobre, um campo "Código de acesso" libera o app sem assinatura naquele aparelho.
-- No Play Console, colocar a instrução: "Abra Ajustes → Sobre → Código de acesso e digite XXXX. Não é preciso login."
+- O **código de acesso para revisão já está no app** (desde 07/12/2026): em Ajustes → Sobre → "Código de acesso", ele libera o app sem assinatura naquele aparelho e vale até 31/12/2027.
+- O código em si **não fica no repositório** (o repositório é público). Ele foi enviado ao Thiago no chat; quem não tiver o código pede um novo ao Claude.
+- No Play Console, colocar a instrução: "Abra o app, toque em Mais → Sobre e privacidade → Código de acesso, digite o código e toque em Liberar. Não é preciso login."
 - Depois responder Público-alvo (18+) e Segurança dos dados.
 
 ## Versão do app para enviar
-- Envie o **LAX-1.2.0.aab** (versão 1.2.0, código 4). Ele já tem o ícone novo, a abertura escura e a troca para o ícone "Chuva de moedas". Se já tiver enviado uma versão antiga, essa substitui sem problema.
+- Envie o **LAX-1.3.0.aab** (versão 1.3.0, código 5). Além do que a 1.2.0 tinha (ícone novo, abertura escura, ícone "Chuva de moedas"), ela traz os atalhos ao segurar o ícone: Falar com o Lax, Anotar gasto, Anotar entrada e Ver extrato. Se já tiver enviado uma versão antiga, essa substitui sem problema.
