@@ -1178,6 +1178,48 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 .page button.cpc:first-child{margin-top:2px}
 .cptipc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:linear-gradient(150deg,color-mix(in srgb,#0f8a9e 10%,var(--p-card)),var(--p-card) 60%);border-radius:20px}
 .cpti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#0f8f8a,#1a5fd0);color:#fff}.cpti svg,.cpti .lxi{width:21px;height:21px}
+
+/* assinaturas v2 */
+#asNew{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(140deg,#ff2f68,#ff8a4c);color:#fff;border:0;box-shadow:0 10px 20px -12px rgba(255,47,104,.8)}
+.asplus{font:800 20px/1 Manrope,sans-serif;margin-top:-2px}
+.ashero{position:relative;overflow:hidden;gap:4px;background:linear-gradient(150deg,#ff2f68 0%,#e8407f 45%,#ff8a4c 100%)}
+.ashero::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.ash-t{display:flex;justify-content:space-between;align-items:center}
+.ash-t em{font:800 12.5px Manrope,sans-serif;font-style:normal;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:99px;position:relative;z-index:1}
+.ashbar{display:flex;gap:3px;height:12px;margin-top:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2)}
+.ashbar i{display:block;min-width:6px;background:#fff;opacity:.95}.ashbar i:nth-child(2){opacity:.72}.ashbar i:nth-child(3){opacity:.52}.ashbar i:nth-child(4){opacity:.38}.ashbar i:nth-child(n+5){opacity:.26}
+.ashleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.ashero .ashleg span{font:700 12px Manrope,sans-serif;opacity:.95;display:inline-flex;align-items:center;gap:5px}
+.ashleg i{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block}
+.ashleg span:nth-child(2) i{opacity:.72}.ashleg span:nth-child(3) i{opacity:.52}.ashleg span:nth-child(4) i{opacity:.38}
+.ashst{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ashero .ashst span{display:inline-flex;align-items:center;gap:6px;font:600 12.5px Manrope,sans-serif;background:rgba(0,0,0,.14);padding:6px 10px;border-radius:12px;opacity:1}
+.ashst svg,.ashst .lxi{width:15px;height:15px}
+.ascal{margin:4px 0 10px;padding:12px 12px 16px;border-radius:16px;background:var(--lil)}
+.ascl{position:relative;display:flex;justify-content:space-between;font:700 11.5px Manrope,sans-serif;color:var(--p-2);margin-bottom:12px}
+.astrk{position:relative;height:6px;border-radius:99px;background:var(--p-line);margin:0 11px}
+.astd{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,#ff2f68 45%,transparent)}
+.asnow{position:absolute;top:-7px;width:2px;height:20px;margin-left:-1px;background:var(--p-ink);border-radius:2px}
+.asdot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;display:grid;place-items:center;font:800 10.5px Manrope,sans-serif;color:#fff;background:var(--ac);box-shadow:0 0 0 2px var(--p-card)}
+.asdot.ok{opacity:.55}
+.ascl em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;color:var(--p-ink);font-weight:800}
+.ashero .ashst b{font:800 12.5px Manrope,sans-serif;letter-spacing:0}
+.asv i{white-space:nowrap}
+.page button.asr{position:relative;padding:12px 12px 12px 16px;margin:0 0 8px;background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;overflow:hidden}
+.page button.asr:last-child{border-bottom:1px solid var(--p-line);margin-bottom:0}
+.page button.asr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+.aspb{display:block;height:4px;border-radius:99px;background:var(--p-line);margin-top:6px;overflow:hidden}.aspb i{display:block;height:100%;border-radius:99px;background:var(--ac)}
+.asv i.soon{background:var(--lil);color:var(--p-2)}.asv i.late{background:#ffe1e1;color:#b42318}.asv i.sk{background:var(--lil);color:var(--p-2)}
+.dk .asv i.late{background:#3d1a1a;color:#ffaaa0}
+.asempty{display:grid;justify-items:center;gap:8px;text-align:center;padding:18px 8px;color:var(--p-2)}
+.asempty svg,.asempty .lxi{width:34px;height:34px;color:#ff2f68}.asempty p{margin:0}
+#asDetCard{border:1.5px dashed color-mix(in srgb,#ff8a4c 55%,var(--p-line))}
+#asDetCard h2{display:flex;align-items:center;gap:8px}
+.asdi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#fff1e6;color:#d0611c}.asdi svg,.asdi .lxi{width:16px;height:16px}
+.dk .asdi{background:#3a2414;color:#ffb27a}
+.page button.asfix{background:#ff2f68;color:#fff;border:0}
+.asTipc{background:linear-gradient(150deg,color-mix(in srgb,#ff2f68 9%,var(--p-card)),var(--p-card) 60%)}
+.asTipc .cpti{background:linear-gradient(145deg,#ff2f68,#ff8a4c)}
 </style>
 </head>
 <body>
@@ -1430,18 +1472,19 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 <main id="assin" class="page" hidden>
  <div class="wrap">
   <button type="button" class="backbtn" id="asBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
-  <div class="ptop"><h1 class="ptitle">Assinaturas<small>Tudo que te cobra todo mês</small></h1><button type="button" id="asNew">Nova assinatura</button></div>
+  <div class="ptop"><h1 class="ptitle">Assinaturas<small>Tudo que te cobra todo mês</small></h1><button type="button" id="asNew"><span class="asplus" aria-hidden="true">+</span>Nova</button></div>
   <section class="ashero" id="asHero"></section>
   <section class="card" id="asCard">
    <div class="sec-h"><h2>Suas assinaturas</h2><span id="asCount"></span></div>
+   <div class="ascal" id="asCal" hidden></div>
    <div id="asRows"></div>
   </section>
   <section class="card" id="asDetCard" hidden>
-   <div class="sec-h"><h2>Encontradas no extrato</h2></div>
+   <div class="sec-h"><h2><span class="asdi" id="asDetI" aria-hidden="true"></span>Encontradas no extrato</h2></div>
    <p class="csub" style="margin:0 0 6px">O Lax achou estas cobranças. Toque em “É fixa” para ele lembrar todo mês.</p>
    <div id="asDet"></div>
   </section>
-  <section class="card astip"><h2>Dica do Lax</h2><p id="asTip"></p></section>
+  <section class="card astip cptipc asTipc"><span class="cpti" id="asTipI" aria-hidden="true"></span><div><h2>Dica do Lax</h2><p id="asTip"></p></div></section>
  </div>
 </main>
 
@@ -3628,17 +3671,30 @@ function subsList(c){const ym=ymNow(),R=recs.filter(r=>(r.conta||"pessoal")==c&&
   .filter(x=>{const q=norm(x.desc);if(seen.has(q)||ign.has(q))return false;seen.add(q);return true}).map(x=>({kind:"det",x,name:x.desc,val:x.val,day:+x.data.slice(8),sub:x.sub}));
  return{A,D,tot:A.reduce((a,o)=>a+o.val,0)}}
 function subIcon(o,c){const T=tree("gasto",c),cat=catOfName(o.sub,c);return LaxIcons.forItem({desc:o.name,sub:o.sub,cat},T[cat]?T[cat].c:"#e84fa0")}
-function renderAssin(){const c=curConta(),{A,D,tot}=subsList(c);
- $("asHero").innerHTML=`<small>Você paga por mês</small><b>${brl(tot)}</b><span>${A.length?brl(tot*12)+" por ano · "+A.length+(A.length>1?" assinaturas":" assinatura"):"Nenhuma assinatura cadastrada ainda"}</span>`;
+const ASC=["#ff2f68","#7b4dff","#ff8a4c","#2f62d9","#0f9d74","#e8a400","#d0389b","#0f8a9e"];
+function renderAssin(){const c=curConta(),{A,D,tot}=subsList(c),td=dNow(),dt=new Date(),dim=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
+ A.sort((a,b)=>b.val-a.val).forEach((o,i)=>{o.col=ASC[i%ASC.length];o.dd=Math.min(o.day,dim)-td;o.pct=tot?o.val/tot*100:0});
+ const due=A.filter(o=>!o.paid&&!o.skip&&o.dd>=0).sort((a,b)=>a.dd-b.dd),nx=due[0],paidN=A.filter(o=>o.paid).length,
+  when=d=>d==0?"hoje":d==1?"amanhã":"em "+d+" dias";
+ $("asHero").innerHTML=`<div class="ash-t"><small>Você paga por mês</small>${A.length?`<em>${A.length} ${A.length>1?"ativas":"ativa"}</em>`:""}</div><b>${brl(tot)}</b>
+  <span>${A.length?brl(tot*12)+" por ano · "+brl(tot/30)+" por dia":"Nenhuma assinatura cadastrada ainda"}</span>
+  ${A.length?`<div class="ashbar">${A.map(o=>`<i style="flex:${o.val};--ac:${o.col}" title="${esc(o.name)}"></i>`).join("")}</div>
+  <div class="ashleg">${A.slice(0,4).map(o=>`<span><i style="--ac:${o.col}"></i>${esc(o.name)} ${Math.round(o.pct)}%</span>`).join("")}${A.length>4?`<span>+${A.length-4}</span>`:""}</div>
+  <div class="ashst"><span>${LaxIcons.svg("calendar")}${nx?"Próxima: <b>"+esc(nx.name)+"</b> "+when(nx.dd):"Nada mais a cobrar este mês"}</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${paidN}</b> de ${A.length} pagas</span></div>`:""}`;
  $("asCount").textContent=A.length?A.length+"":"";
- $("asRows").innerHTML=A.length?A.sort((a,b)=>b.val-a.val).map(o=>`<button type="button" class="asr" data-rid="${o.r.id}">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>todo dia ${o.day} · ${brl(o.val*12)} por ano</small></span><span class="asv"><b>${brl(o.val)}</b><i class="${o.paid?"ok":o.skip?"sk":"due"}">${o.paid?"paga este mês":o.skip?"pulada":"cobra dia "+o.day}</i></span></button>`).join("")
-  :`<p class="empty" style="margin:6px 0">Nenhuma assinatura ainda. Toque em “Nova assinatura” ou fale pro Lax: <b>netflix 55 todo mês dia 10</b>.</p>`;
+ $("asCal").hidden=!A.length;
+ $("asCal").innerHTML=A.length?`<div class="ascl"><span>dia 1</span><em style="left:calc(11px + (100% - 22px) * ${(td-1)/(dim-1)})">hoje</em><span>dia ${dim}</span></div><div class="astrk"><i class="astd" style="width:${(td-1)/(dim-1)*100}%"></i><i class="asnow" style="left:${(td-1)/(dim-1)*100}%"></i>
+  ${A.map(o=>`<b class="asdot${o.paid?" ok":""}" style="left:${(Math.min(o.day,dim)-1)/(dim-1)*100}%;--ac:${o.col}" title="${esc(o.name)} · dia ${o.day}">${o.day}</b>`).join("")}</div>`:"";
+ $("asRows").innerHTML=A.length?A.map(o=>{const st=o.paid?["ok","paga ✓"]:o.skip?["sk","pulada"]:o.dd<0?["late","venceu dia "+o.day]:[o.dd<=3?"due":"soon",o.dd<=1?"cobra "+when(o.dd):"cobra "+when(o.dd)];
+  return`<button type="button" class="asr" data-rid="${o.r.id}" style="--ac:${o.col}">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>dia ${o.day} · ${brl(o.val*12).replace(/,\d\d$/,"")}/ano</small><span class="aspb"><i style="width:${Math.max(3,o.pct)}%"></i></span></span><span class="asv"><b>${brl(o.val)}</b><i class="${st[0]}">${st[1]}</i></span></button>`}).join("")
+  :`<div class="asempty">${LaxIcons.svg("play")}<p>Nenhuma assinatura ainda.<br>Toque em <b>+ Nova</b> ou fale pro Lax: <b>netflix 55 todo mês dia 10</b>.</p></div>`;
  $("asDetCard").hidden=!D.length;
- $("asDet").innerHTML=D.map(o=>`<div class="asd">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>${brl(o.val)} · dia ${o.day}</small></span><button type="button" class="q" data-ign="${esc(norm(o.name))}">Ignorar</button><button type="button" data-fix="${o.x.id}">É fixa</button></div>`).join("");
- const big=A.slice().sort((a,b)=>b.val-a.val)[0];
+ $("asDet").innerHTML=D.map(o=>`<div class="asd">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>${brl(o.val)} · dia ${o.day}</small></span><button type="button" class="q" data-ign="${esc(norm(o.name))}">Ignorar</button><button type="button" class="asfix" data-fix="${o.x.id}">É fixa</button></div>`).join("");
+ const big=A[0];
  $("asTip").textContent=!A.length?"Assinatura esquecida é dinheiro indo embora todo mês. Cadastre as suas e o Lax te lembra antes de cada cobrança.":
   A.length>=3?"São "+A.length+" assinaturas, "+brl(tot*12)+" por ano. Tem alguma que você não usou no último mês? Cancelar uma só já ajuda.":
   "A maior é "+big.name+": "+brl(big.val*12)+" por ano. Vale revisar de vez em quando se ainda compensa."}
+$("asTipI").innerHTML=LaxIcons.svg("sparkle");$("asDetI").innerHTML=LaxIcons.svg("receipt");
 $("asRows").addEventListener("click",e=>{const b=e.target.closest("[data-rid]");if(b)openRecEdit(recs.find(r=>r.id==b.dataset.rid))});
 $("asDet").addEventListener("click",e=>{const f=e.target.closest("[data-fix]"),g=e.target.closest("[data-ign]");
  if(g){store("lax.subIgnore",[...load("lax.subIgnore",[]),g.dataset.ign]);renderAssin();return}
