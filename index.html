@@ -1325,6 +1325,10 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
 .fcr b{font:800 14.5px Manrope,sans-serif;white-space:nowrap}.fcr.in b{color:var(--c-in)}.fcr.out b{color:var(--p-2)}
 .fcr.tot{border-top:2px solid var(--p-ink);font-weight:800}.fcr.tot.up b{color:var(--c-in)}.fcr.tot.dn b{color:var(--c-bad)}
 .fcn{margin:8px 0 0;font-size:13px;color:var(--p-2)}
+
+.lk-bio{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:10px 18px;border-radius:99px;border:0;background:#0c9e57;color:#fff;font:800 14.5px Manrope,sans-serif;cursor:pointer;box-shadow:0 10px 20px -12px rgba(12,158,87,.9)}
+.lk-bio svg{width:22px;height:22px}
+.set .bkpin .biosw{margin-top:12px!important;padding-top:12px!important;border-top:1px solid var(--p-line)}
 </style>
 </head>
 <body>
@@ -1335,6 +1339,7 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
   <p id="lkS"></p>
   <div class="lk-dots" id="lkDots" aria-hidden="true"></div>
   <input id="lkIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" class="lk-in">
+  <button type="button" class="lk-bio" id="lkBio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 4.6A8.5 8.5 0 0 1 20.5 12v1.5"/><path d="M4 8.5A8.5 8.5 0 0 0 3.5 12c0 2 .4 3.6 1 5"/><path d="M8 19.5c-.9-2-1.5-4.6-1.5-7.5a5.5 5.5 0 0 1 11 0c0 1.7-.1 3.4-.4 5"/><path d="M12 12c0 3.4.6 6.2 1.8 8.5"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0c0 2.6-.2 4.8-.8 6.8"/></svg>Usar digital ou rosto</button>
   <div class="lk-pad" id="lkPad"></div>
   <div class="lk-foot"><button type="button" id="lkForgot">Esqueci o PIN</button><button type="button" id="lkCancel" hidden>Cancelar</button></div>
  </div>
@@ -1764,6 +1769,7 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
    </div>
    <div class="bk bkpin">
     <label class="sw"><span>Proteger com PIN<small>Conversar com o Lax e anotar gastos continua livre. Ver o saldo, o extrato, as outras telas e perguntar sobre o seu dinheiro pede um PIN de 4 a 6 números. Depois de 1 minuto fora do app, pede de novo.</small></span><input type="checkbox" id="pinOn"></label>
+    <label class="sw biosw" id="bioWrap" hidden><span>Usar digital ou rosto<small>Em vez de digitar o PIN, confirme com a digital ou o rosto, do jeito que você desbloqueia o celular. O PIN continua valendo.</small></span><input type="checkbox" id="bioOn"></label>
    </div>
    <div class="foot"><button class="q" id="csv2">Exportar planilha (CSV)</button><button class="danger" id="wipe">Apagar tudo</button></div>
    <p class="note" id="dataNote">Tudo fica guardado só neste aparelho. Faça backup de vez em quando.</p>
@@ -3477,7 +3483,7 @@ function lkOpen(mode,done,canCancel){lk.mode=mode;lk.cc=!!canCancel;lk.val="";lk
  $("lkForgot").hidden=mode!="unlock";$("lkCancel").hidden=!done||(mode=="unlock"&&!lk.cc);
  const A=$("lkPad").children[9],B=$("lkPad").lastChild,un=mode=="unlock";
  A.textContent="⌫";A.setAttribute("aria-label","Apagar");A.style.visibility=un?"hidden":"";B.textContent=un?"⌫":"OK";B.setAttribute("aria-label",un?"Apagar":"Confirmar");
- lkPaint();if(matchMedia("(pointer:fine)").matches)$("lkIn").focus()}
+ lkPaint();$("lkBio").hidden=!(un&&Bio.on());if(un&&Bio.on())setTimeout(()=>{if(lk.mode=="unlock")Bio.unlock()},250);else if(matchMedia("(pointer:fine)").matches)$("lkIn").focus()}
 function lkClose(){$("lock").hidden=true;lk.mode="";lk.val=""}
 async function lkKey(k){if(!lk.mode)return;
  if(k=="⌫"){lk.val=lk.val.slice(0,-1);lkPaint();return}
@@ -3502,7 +3508,28 @@ $("lkCancel").addEventListener("click",()=>{const d=lk.done;lkClose();d&&d(false
 $("lkForgot").addEventListener("click",()=>{
  if(!confirm("Sem o PIN não dá pra abrir os dados deste aparelho. O jeito é apagar tudo daqui e começar de novo (se você tem backup ou sincronização, dá pra recuperar depois). Apagar os dados deste aparelho?"))return;
  for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);location.hash="";location.reload()});
-function paintPin(){$("pinOn").checked=!!load("lax.pin",null)}
+/* digital ou rosto (WebAuthn com o leitor do próprio aparelho): a digital nunca sai do celular;
+   o app só guarda o número da credencial e confere se o aparelho confirmou que é o dono (bit UV) */
+const Bio=(()=>{const B={},rnd=n=>crypto.getRandomValues(new Uint8Array(n)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ B.on=()=>!!load("lax.bio",null)&&!!load("lax.pin",null);B.can=false;B.busy=false;
+ B.check=async()=>{try{B.can=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){B.can=false}return B.can};
+ B.enroll=async()=>{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"LAX"},user:{id:rnd(16),name:"lax",displayName:prof.name||"LAX"},
+   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
+  if(!c)throw new Error("sem credencial");store("lax.bio",{id:b64u(c.rawId)});return true};
+ B.unlock=async()=>{const b=load("lax.bio",null);if(!b||B.busy)return;B.busy=true;
+  try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub(b.id)}],userVerification:"required",timeout:60000}});
+   const f=a&&new Uint8Array(a.response.authenticatorData)[32];
+   if(a&&f&4&&lk.mode=="unlock"){lk.fails=0;pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}}
+  catch(e){if(e&&e.name!="NotAllowedError"&&e.name!="AbortError")console.warn("digital:",e);$("lkS").textContent="Não deu com a digital. Use o PIN.";$("lkS").className=""}
+  finally{B.busy=false}};
+ return B})();
+$("lkBio").addEventListener("click",()=>Bio.unlock());
+async function paintBio(){const has=!!load("lax.pin",null);if(!has&&load("lax.bio",null))localStorage.removeItem("lax.bio");
+ $("bioWrap").hidden=!(has&&await Bio.check());$("bioOn").checked=Bio.on()}
+$("bioOn").addEventListener("change",async e=>{const on=e.target.checked;e.target.checked=!on;
+ if(on){try{await Bio.enroll();toastMsg("Pronto. Agora dá pra abrir com a digital ou o rosto.")}catch(err){if(err&&err.name!="NotAllowedError")console.warn(err);toastMsg("Não deu pra ligar a digital neste aparelho.")}}
+ else{localStorage.removeItem("lax.bio");toastMsg("Digital desligada. Vale só o PIN.")}paintBio()});
+function paintPin(){$("pinOn").checked=!!load("lax.pin",null);paintBio()}
 $("pinOn").addEventListener("change",e=>{const on=e.target.checked;e.target.checked=!on;
  if(on)lkOpen("new",ok=>{paintPin();if(ok)toastMsg("PIN ligado. Conversar e anotar continua livre; ver saldo e as outras telas pede o PIN.")});
  else lkOpen("unlock",ok=>{if(ok){localStorage.removeItem("lax.pin");toastMsg("PIN desligado.")}paintPin();paintLockUI()},true)});
@@ -4118,7 +4145,7 @@ function setStat(g){try{
 function paintSetHero(g){const o=SETS.find(x=>x.g==g),h=$("setHero");h.hidden=!o;$("setTop").hidden=!!o;if(!o)return;const [c1,c2]=SETC[g]||SETC.sobre;
  h.style.setProperty("--h1",c1);h.style.setProperty("--h2",c2);$("ajustes").style.setProperty("--g1",c1);$("ajustes").style.setProperty("--g2",c2);
  h.innerHTML=`<span class="shi">${LaxIcons.svg(o.ic)}</span><div><h1>${o.t}</h1><p>${o.d}</p>${setStat(g).map(t=>`<em>${t}</em>`).join("")}</div>`}
-{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",pickVoice:"wave"};
+{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave"};
  for(const l of $("ajustes").querySelectorAll("label.sw,label.pick")){const i=l.querySelector("input,select"),k=i&&IC[i.id];if(k)l.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(k)}</span>`)}
  for(const b of $("ajustes").querySelectorAll(".bk[data-ic]"))b.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(b.dataset.ic)}</span>`);
  for(const v of $("ajustes").querySelectorAll(".opt")){const x=v.querySelector("input").value;v.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(x=="off"?"minus":x=="tranquila"?"moon":"wave")}</span>`)}
