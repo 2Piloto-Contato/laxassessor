@@ -492,23 +492,24 @@ function init() {
   /* celular fraco: mede a fluidez nos primeiros segundos e vai aliviando — menos pixels e sem sombra,
      depois sem o efeito de vidro; se ainda travar, desliga o 3D e o Lax em desenho (SVG) assume */
   const perf = {
-    n: 0, acc: 0, last: 0, stage: localStorage.getItem("lax.keep3d") ? 9 : 0,
+    n: 0, acc: 0, last: 0, bad: 0, stage: localStorage.getItem("lax.keep3d") ? 9 : 0,
+    /* Só desiste do 3D depois de aliviar tudo e ainda ver o Lax travando por uns 8 segundos seguidos.
+       Um engasgo isolado (abrir a página, carregar a voz, trocar de app) não conta. */
     tick(t) {
       const now = performance.now(), d = now - this.last; this.last = now;
-      if (this.stage > 2 || t < 1.5 || !d || d > 1500 || document.hidden) return;
+      if (this.stage > 2 || t < 4 || !d || d > 700 || document.hidden) { if (d > 700) this.n = this.acc = 0; return }
       this.n++; this.acc += d; if (this.acc < 2000) return;
       const fps = this.n * 1000 / this.acc; this.n = this.acc = 0;
-      if (fps >= 40) { this.stage = 9; return }
-      if (fps < 12) return giveUp();   // travando muito: nem tenta aliviar
-      if (this.stage === 0) { renderer.setPixelRatio(1); key.castShadow = false; renderer.shadowMap.enabled = false; resize(); this.stage = 1 }
-      else if (this.stage === 1) { if (fps >= 28) { this.stage = 9; return } gel.transmission = 0; gel.transparent = true; gel.opacity = 0.9; gel.needsUpdate = true; this.stage = 2 }
-      else if (fps < 20) giveUp(); else this.stage = 9;
+      if (fps >= 30) { this.bad = 0; if (this.stage === 0 || fps >= 40) this.stage = 9; return }
+      if (this.stage === 0) { renderer.setPixelRatio(1); key.castShadow = false; renderer.shadowMap.enabled = false; resize(); this.stage = 1; return }
+      if (this.stage === 1) { gel.transmission = 0; gel.transparent = true; gel.opacity = 0.9; gel.needsUpdate = true; this.stage = 2; return }
+      if (fps < 15) { if (++this.bad >= 4) giveUp() } else { this.bad = 0; if (fps >= 22) this.stage = 9 }
     }
   };
   const giveUp = () => {
     renderer.setAnimationLoop(null); renderer.domElement.remove(); renderer.dispose();
     box.classList.remove("is3d"); delete window.lax3d;
-    try { localStorage.setItem("lax.lite", String(Date.now())) } catch (e) {}
+    try { localStorage.setItem("lax.lite2", String(Date.now())) } catch (e) {}
     console.info("Lax 3D lento neste aparelho; usando o desenho.");
     window.dispatchEvent(new Event("lax3d-off"));
   };
@@ -608,7 +609,9 @@ function init() {
   window.dispatchEvent(new Event("lax3d-ready"));
 }
 
-/* se o 3D já travou aqui, fica no desenho por 14 dias e depois tenta de novo (o app ou o celular podem ter melhorado) */
-const lite = +localStorage.getItem("lax.lite") || 0;
-if (Date.now() - lite < 14 * 864e5 && !localStorage.getItem("lax.keep3d")) console.info("Lax em desenho neste aparelho (3D lento).");
+/* se o 3D já travou aqui, fica no desenho por 7 dias (ou sempre, se a pessoa escolheu) e depois tenta de novo (o app ou o celular podem ter melhorado) */
+/* "lax.lite" antigo era sensível demais: quem caiu nele volta para o 3D */
+try { localStorage.removeItem("lax.lite") } catch (e) {}
+const lite = +localStorage.getItem("lax.lite2") || 0, off = localStorage.getItem("lax.no3d");
+if (off || (Date.now() - lite < 7 * 864e5 && !localStorage.getItem("lax.keep3d"))) console.info("Lax em desenho neste aparelho (3D lento).");
 else try { init() } catch (e) { console.warn("Lax 3D indisponível, usando o SVG:", e) }

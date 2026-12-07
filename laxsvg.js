@@ -70,7 +70,7 @@
     if (!g) return api;                      // sem GSAP: fica só a animação em CSS
     svg.classList.add("gs");
     g.set(body, { transformOrigin: "150px 250px" });
-    g.set(eyes, { transformOrigin: "150px 150px" });
+    g.set(eyes, { svgOrigin: "150 150" });   // piscar no lugar (origem em coordenadas do desenho)
     g.set(ques, { transformOrigin: "256px 50px" });
     const idle = g.to(body, { scaleY: .96, scaleX: 1.04, skewX: 1.5, duration: 1.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
     g.to(q(".goo"), { attr: { d: GOO2 }, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });   // escorre devagar

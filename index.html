@@ -203,6 +203,32 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 .orow .ob{height:8px;border-radius:9px;background:var(--lil);overflow:hidden}.orow .ob i{display:block;height:100%;border-radius:9px;background:var(--p-bar)}
 .orow .ov{text-align:right;font:800 15px Manrope,sans-serif;font-variant-numeric:tabular-nums}#ondeWrap[hidden]{display:none}
 label small.opt{font-weight:500;opacity:.7}
+/* ---------- Extrato: botões em destaque ---------- */
+.feat2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.page button.feat{position:relative;display:grid;grid-template-columns:1fr;align-content:start;justify-items:start;gap:10px;min-height:128px;padding:14px;border-radius:20px;color:#fff;text-align:left;white-space:normal;overflow:hidden;font-weight:400;border:0}
+.page button.feat.fx{background:linear-gradient(140deg,#5b34e6 0%,#8f5bff 100%);box-shadow:0 12px 26px -12px rgba(91,52,230,.65)}
+.page button.feat.fs{background:linear-gradient(140deg,#ff2f68 0%,#ff8a4c 100%);box-shadow:0 12px 26px -12px rgba(255,47,104,.6)}
+.page button.feat::after{content:"";position:absolute;right:-26px;bottom:-30px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.13)}
+.page button.feat:active{transform:scale(.98)}
+.feat .fi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2)}.feat .fi .lxi{width:22px;height:22px}.feat .fi .lxi .f{fill-opacity:.35}
+.feat .ft b{display:block;font:800 16px Manrope,sans-serif;letter-spacing:-.01em}.feat .ft small{display:block;font:600 12.5px/1.3 Manrope,sans-serif;opacity:.88;margin-top:2px}
+.feat em{position:absolute;top:14px;right:14px;font:800 15px Manrope,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.qnav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.page .qnav button{display:grid;justify-items:center;gap:4px;min-height:0;padding:10px 2px 8px;border-radius:14px;background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line);font:700 12.5px Manrope,sans-serif}
+.qnav span{display:grid;place-items:center;color:var(--p-2)}.qnav .lxi{width:22px;height:22px}
+/* ---------- Assinaturas ---------- */
+.ashero{display:grid;gap:2px;padding:20px;border-radius:22px;color:#fff;background:linear-gradient(140deg,#ff2f68 0%,#ff8a4c 100%);box-shadow:0 14px 30px -14px rgba(255,47,104,.6)}
+.ashero small{font:700 13px Manrope,sans-serif;opacity:.9}.ashero b{font:800 36px/1.1 Manrope,sans-serif;letter-spacing:-.02em}.ashero span{font:600 14px Manrope,sans-serif;opacity:.92}
+.page button.asr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid var(--p-line);border-radius:0;color:var(--p-ink);text-align:left;font-weight:400;font-size:15px;min-height:0;white-space:normal}
+.page button.asr:last-child{border-bottom:0}
+.asv{display:grid;justify-items:end;gap:2px}.asv b{font:800 15.5px Manrope,sans-serif}
+.asv i{font-style:normal;font:700 11.5px Manrope,sans-serif;padding:2px 8px;border-radius:99px;background:var(--lil);color:var(--p-2)}.asv i.ok{background:#dcf5e5;color:#0b7a3b}.asv i.due{background:#fff1cf;color:#8a5d00}
+.dk .asv i.ok{background:#173a26;color:#8fe3b0}.dk .asv i.due{background:#3a2f12;color:#ffd98a}
+.asd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-line)}.asd:last-child{border-bottom:0}
+.asd button{min-height:36px;padding:0 12px;font-size:13.5px}
+.astip h2{font-size:17px;margin:0 0 6px}.astip p{margin:0;color:var(--p-2)}
+#assin .backbtn,#ajustes .backbtn{display:inline-flex}
+
 /* ---------- atalhos da tela inicial ---------- */
 #home .off{display:none!important}
 .hacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:520px;margin:10px auto 0;padding:0;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -757,6 +783,16 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   </section>
   <section class="kpis" id="kpis" data-t="resumo"></section>
   <section class="meter" id="spend" data-t="resumo"></section>
+  <div class="feat2" id="featRow" data-t="resumo">
+   <button type="button" class="feat fx" data-feat="contas"><span class="fi"></span><span class="ft"><b>Contas fixas</b><small id="fxTxt"></small></span><em id="fxNum"></em></button>
+   <button type="button" class="feat fs" data-feat="assin"><span class="fi"></span><span class="ft"><b>Assinaturas</b><small id="fsTxt"></small></span><em id="fsNum"></em></button>
+  </div>
+  <div class="qnav" data-t="resumo" role="group" aria-label="Atalhos do extrato">
+   <button type="button" data-qn="add"><span></span>Lançar</button>
+   <button type="button" data-qn="lanc"><span></span>Lista</button>
+   <button type="button" data-qn="limites"><span></span>Limites</button>
+   <button type="button" data-qn="import"><span></span>Importar</button>
+  </div>
   <section class="card meicard" id="meiCard" data-t="resumo" hidden></section>
   <section class="card" id="limCard" data-t="resumo" hidden>
    <div class="sec-h"><h2>Limites do mês</h2><a class="linkbtn" href="#limites">Ver limites</a></div>
@@ -783,6 +819,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
     <div id="futList"></div>
    </section>
   </div>
+  <h2 class="grp" data-t="resumo" style="margin-top:26px">Análises do mês</h2>
   <section class="insight" data-t="resumo"><div id="miniLax"></div><div><p id="moodTxt"></p><blockquote id="mquote"></blockquote></div></section>
   <div class="grid2" data-t="resumo">
    <section class="card">
@@ -870,6 +907,24 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
  </div>
 </main>
 
+<main id="assin" class="page" hidden>
+ <div class="wrap">
+  <button type="button" class="backbtn" id="asBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
+  <div class="ptop"><h1 class="ptitle">Assinaturas<small>Tudo que te cobra todo mês</small></h1><button type="button" id="asNew">Nova assinatura</button></div>
+  <section class="ashero" id="asHero"></section>
+  <section class="card" id="asCard">
+   <div class="sec-h"><h2>Suas assinaturas</h2><span id="asCount"></span></div>
+   <div id="asRows"></div>
+  </section>
+  <section class="card" id="asDetCard" hidden>
+   <div class="sec-h"><h2>Encontradas no extrato</h2></div>
+   <p class="csub" style="margin:0 0 6px">O Lax achou estas cobranças. Toque em “É fixa” para ele lembrar todo mês.</p>
+   <div id="asDet"></div>
+  </section>
+  <section class="card astip"><h2>Dica do Lax</h2><p id="asTip"></p></section>
+ </div>
+</main>
+
 <main id="mais" class="page" hidden>
  <div class="wrap">
   <div class="ptop"><h1 class="ptitle">Mais<small>Ferramentas e ajustes do app</small></h1></div>
@@ -902,6 +957,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
    <h2>Aparência</h2>
    <div class="seg" id="pTheme" style="width:fit-content"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button></div>
    <label class="sw" style="margin-top:8px"><span>Lax de noite no modo escuro<small>Quando o app está escuro, o Lax vai para o cenário Noite</small></span><input type="checkbox" id="pNight"></label>
+   <label class="sw"><span>Lax em 3D<small>O Lax de gelatina, que dá pra puxar. Se o celular travar ou esquentar, desligue e ele vira desenho.</small></span><input type="checkbox" id="pLax3d"></label>
    <p class="note" style="margin:14px 0 6px">Tamanho do texto</p>
    <div class="seg" id="pFs" style="width:fit-content"><button type="button" data-fs="1">Normal</button><button type="button" data-fs="1.12">Grande</button><button type="button" data-fs="1.25">Maior</button></div>
    <label class="sw" style="margin-top:8px"><span>Contraste alto<small>Textos mais escuros e linhas mais marcadas, para ler melhor no sol ou com a vista cansada</small></span><input type="checkbox" id="pHc"></label>
@@ -1323,9 +1379,7 @@ function converse(n){
   return say((per=="semana"?"Nos últimos sete dias":"Este mês")+onB+(g.length?" saíram "+brl(out)+" em "+g.length+(g.length>1?" lançamentos":" lançamento"):" não saiu nada")+(inc?" e entraram "+brl(inc):"")+"."+
    (top.length?" O que mais pesou: "+andL(top.map(([s,v])=>s.toLowerCase()+" ("+brl(v)+")"))+".":"")+(to?" Onde mais gastou: "+to[0]+", "+brl(to[1])+".":"")+prev+
    (lw.length?" Atenção: "+andL(lw.map(l=>l.name.toLowerCase()+" "+(l.pc>=100?"passou do limite":"está em "+Math.round(l.pc)+"% do limite")))+".":""),null,lw.some(l=>l.pc>=100)?"worried":"thinking",{listenAfter:true})}
- if(k=="subs"){const SUB=/^(Streaming|Outras assinaturas)$/,R=recs.filter(r=>r.tipo=="gasto"&&(r.conta||"pessoal")==c0&&(SUB.test(r.sub)||r.cat=="Contas & Assinaturas")),seen=new Set(R.map(r=>norm(r.desc)));
-  const I=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c0&&SUB.test(x.sub)&&dayDiff(x.data,today())<=40).sort((a,b)=>b.id-a.id).filter(x=>{const q=norm(x.desc);if(seen.has(q))return false;seen.add(q);return true});
-  const A=[...R.map(r=>({d:r.desc,v:r.val})),...I.map(x=>({d:x.desc,v:x.val}))];
+ if(k=="subs"){const S=subsList(c0),A=[...S.A,...S.D].map(o=>({d:o.name,v:o.val}));
   if(!A.length)return say("Não achei assinatura"+onB+". Quando pagar uma, me conta assim: netflix 55 todo mês dia 10.",null,"thinking",{listenAfter:true});
   const tot=A.reduce((a,x)=>a+x.v,0);
   return say("Achei "+A.length+(A.length>1?" assinaturas":" assinatura")+": "+andL(A.slice(0,8).map(x=>x.d+" ("+brl(x.v)+")"))+". Dá "+brl(tot)+" por mês"+(A.length>1?", ou "+brl(tot*12)+" por ano. Tem alguma que você não usa mais?":"."),null,"thinking",{listenAfter:true})}
@@ -1939,6 +1993,7 @@ function renderViz(vis,g,r,biz){
   $("ondes").innerHTML=L.map(o=>`<button type="button" class="orow" data-onde="${esc(o.n)}"><span class="on"><b>${esc(o.n)}</b><small>${o.c} ${o.c>1?"vezes":"vez"}</small></span><span class="ob"><i style="width:${Math.max(4,o.t/mx*100)}%"></i></span><span class="ov">${brl(o.t)}</span></button>`).join("");
   for(const b of $("ondes").querySelectorAll(".orow"))b.onclick=()=>{query=b.dataset.onde;$("q").value=query;filt="all";for(const x of $("filt").children)x.setAttribute("aria-pressed",String(x.dataset.f=="all"));goTab("lanc")}}
 
+ paintFeat();
  /* 4c. limites do mês (categoria ou subcategoria) */
  {const lc=limConta(),LL=lc?limList(lc,month):[];$("limCard").hidden=!LL.length;
   const w=LL.find(l=>l.pc>=80);$("limAlert").hidden=!w;$("limAlert").className="limalert"+(w?" "+stOf(w.pc):"");
@@ -2371,11 +2426,13 @@ function renderPlan(){
   $("futList").innerHTML=rows.map(r=>`<div class="frow"><span class="m">${MES[+r.kk.slice(5)-1].slice(0,3)}/${r.kk.slice(2,4)}</span><div class="tr"><i style="width:${r.v?Math.max(2,r.v/mx*100).toFixed(1):0}%"></i></div><span class="v">${brl(r.v)}</span><small>${[r.np?r.np+" parcela"+(r.np>1?"s":""):"",r.nf?r.nf+" conta"+(r.nf>1?"s":"")+" fixa"+(r.nf>1?"s":""):""].filter(Boolean).join(" · ")||"nada previsto"}</small></div>`).join("")}}
 let batchAsk=false;$("recVoice").addEventListener("click",()=>{batchAsk=true;location.hash=""});
 let recEd=null;
-$("recList").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(!b)return;recEd=recs.find(r=>r.id==b.dataset.rec);if(!recEd)return;
+$("recList").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(b)openRecEdit(recs.find(r=>r.id==b.dataset.rec))});
+function openRecEdit(r){recEd=r;if(!recEd)return;recSub=false;
  $("rTipoWrap").hidden=true;$("rDel").hidden=false;$("rTitle").textContent=recEd.tipo=="receita"?"Entrada fixa":"Conta fixa";$("rDesc").value=recEd.desc;$("rVal").value=recEd.val.toFixed(2).replace(".",",");$("rDay").value=recEd.day;
- const n=items.filter(x=>x.rec==recEd.id).length;$("rHint").textContent=(n?"Lançada "+n+" vez"+(n>1?"es":"")+". ":"")+"O Lax lembra na tela inicial 3 dias antes.";$("recDlg").showModal()});
+ const n=items.filter(x=>x.rec==recEd.id).length;$("rHint").textContent=(n?"Lançada "+n+" vez"+(n>1?"es":"")+". ":"")+"O Lax lembra na tela inicial 3 dias antes.";$("recDlg").showModal()}
 let rNewTipo="gasto";
-$("recAdd").addEventListener("click",()=>{recEd=null;rNewTipo="gasto";$("rTitle").textContent="Nova conta fixa";$("rTipoWrap").hidden=false;$("rDel").hidden=true;
+let recSub=false;
+$("recAdd").addEventListener("click",()=>{recEd=null;recSub=false;rNewTipo="gasto";$("rTitle").textContent="Nova conta fixa";$("rTipoWrap").hidden=false;$("rDel").hidden=true;
  for(const b of $("rTipo").children)b.setAttribute("aria-pressed",String(b.dataset.t=="gasto"));
  $("rDesc").value="";$("rVal").value="";$("rDay").value=dNow();$("rDesc").placeholder="Ex.: Aluguel, Internet, Academia";
  $("rHint").textContent="O Lax lembra na tela inicial 3 dias antes, e você confirma com um toque.";$("recDlg").showModal()});
@@ -2384,11 +2441,13 @@ $("rTipo").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(
 $("recForm").addEventListener("submit",e=>{if(!recEd){if(e.submitter&&e.submitter.value!="ok")return;
   const desc=$("rDesc").value.trim(),v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));if(!desc||!(v>0))return;
   const conta=prof.biz&&sConta=="empresa"?"empresa":"pessoal",p=parse((rNewTipo=="receita"?"recebi ":"paguei ")+desc+" "+v,prof.biz?conta:false),T=tree(rNewTipo,conta);
-  let cat=p.cat,sub=p.sub;if(p.tipo!=rNewTipo||!T[cat]){cat=Object.keys(T).find(k=>/^Outr/.test(k))||Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}
-  recs.push({id:"r"+Date.now(),desc:desc.charAt(0).toUpperCase()+desc.slice(1),val:v,cat,sub,tipo:rNewTipo,conta,day:d,...(d<dNow()?{skip:[ymNow()]}:{})});saveRecs();renderSheet();paintHome();
+  let cat=p.cat,sub=p.sub;
+  if(recSub&&!SUBRX.test(sub)&&cat!="Contas & Assinaturas"){const k=Object.keys(T).find(c=>Object.keys(T[c].s).some(x=>SUBRX.test(x)));if(k){cat=k;sub=Object.keys(T[k].s).find(x=>SUBRX.test(x))}}
+  if(p.tipo!=rNewTipo||!T[cat]){cat=Object.keys(T).find(k=>/^Outr/.test(k))||Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}
+  recs.push({id:"r"+Date.now(),desc:/^[a-z][A-Z]/.test(desc)?desc:desc.charAt(0).toUpperCase()+desc.slice(1),val:v,cat,sub,tipo:rNewTipo,conta,day:d,...(d<dNow()?{skip:[ymNow()]}:{})});saveRecs();renderSheet();paintHome();if(!$("assin").hidden)renderAssin();
   toastMsg((rNewTipo=="receita"?"Entrada fixa":"Conta fixa")+" criada: todo dia "+d+(d<dNow()?", a partir do mês que vem.":"."));return}const v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));
- if(v>0)Object.assign(recEd,{desc:$("rDesc").value.trim()||recEd.desc,val:v,day:d});saveRecs();renderSheet()});
-$("rDel").addEventListener("click",()=>{if(recEd&&confirm("Parar de repetir "+recEd.desc+"? Os lançamentos que já existem continuam no extrato.")){recs=recs.filter(r=>r!==recEd);saveRecs();renderSheet()}$("recDlg").close()});
+ if(v>0)Object.assign(recEd,{desc:$("rDesc").value.trim()||recEd.desc,val:v,day:d});saveRecs();renderSheet();if(!$("assin").hidden)renderAssin()});
+$("rDel").addEventListener("click",()=>{if(recEd&&confirm("Parar de repetir "+recEd.desc+"? Os lançamentos que já existem continuam no extrato.")){recs=recs.filter(r=>r!==recEd);saveRecs();renderSheet();if(!$("assin").hidden)renderAssin()}$("recDlg").close()});
 $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").close()});
 
 /* ---------- backup em arquivo ---------- */
@@ -2825,6 +2884,52 @@ function moodLine(){const n=prof.name?", "+prof.name:"";
  return null}
 
 
+
+/* ================= assinaturas ================= */
+const SUBRX=/^(Streaming|Outras assinaturas|Software & Assinaturas)$/;
+const isSubRec=r=>r.tipo=="gasto"&&(SUBRX.test(r.sub)||r.cat=="Contas & Assinaturas");
+function subsList(c){const ym=ymNow(),R=recs.filter(r=>(r.conta||"pessoal")==c&&isSubRec(r)),seen=new Set(R.map(r=>norm(r.desc))),ign=new Set(load("lax.subIgnore",[]));
+ const paidName=r=>items.some(x=>x.tipo=="gasto"&&contaOf(x)==c&&x.data.slice(0,7)==ym&&norm(x.desc)==norm(r.desc));
+ const A=R.map(r=>({kind:"rec",r,name:r.desc,val:+r.val,day:r.day,sub:r.sub,paid:!!paidItem(r,ym)||paidName(r),skip:skipped(r,ym)}));
+ const D=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c&&!x.rec&&SUBRX.test(x.sub)&&dayDiff(x.data,today())<=45).sort((a,b)=>b.id-a.id)
+  .filter(x=>{const q=norm(x.desc);if(seen.has(q)||ign.has(q))return false;seen.add(q);return true}).map(x=>({kind:"det",x,name:x.desc,val:x.val,day:+x.data.slice(8),sub:x.sub}));
+ return{A,D,tot:A.reduce((a,o)=>a+o.val,0)}}
+function subIcon(o,c){const T=tree("gasto",c),cat=catOfName(o.sub,c);return LaxIcons.forItem({desc:o.name,sub:o.sub,cat},T[cat]?T[cat].c:"#e84fa0")}
+function renderAssin(){const c=curConta(),{A,D,tot}=subsList(c);
+ $("asHero").innerHTML=`<small>Você paga por mês</small><b>${brl(tot)}</b><span>${A.length?brl(tot*12)+" por ano · "+A.length+(A.length>1?" assinaturas":" assinatura"):"Nenhuma assinatura cadastrada ainda"}</span>`;
+ $("asCount").textContent=A.length?A.length+"":"";
+ $("asRows").innerHTML=A.length?A.sort((a,b)=>b.val-a.val).map(o=>`<button type="button" class="asr" data-rid="${o.r.id}">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>todo dia ${o.day} · ${brl(o.val*12)} por ano</small></span><span class="asv"><b>${brl(o.val)}</b><i class="${o.paid?"ok":o.skip?"sk":"due"}">${o.paid?"paga este mês":o.skip?"pulada":"cobra dia "+o.day}</i></span></button>`).join("")
+  :`<p class="empty" style="margin:6px 0">Nenhuma assinatura ainda. Toque em “Nova assinatura” ou fale pro Lax: <b>netflix 55 todo mês dia 10</b>.</p>`;
+ $("asDetCard").hidden=!D.length;
+ $("asDet").innerHTML=D.map(o=>`<div class="asd">${subIcon(o,c)}<span class="lpn"><b>${esc(o.name)}</b><small>${brl(o.val)} · dia ${o.day}</small></span><button type="button" class="q" data-ign="${esc(norm(o.name))}">Ignorar</button><button type="button" data-fix="${o.x.id}">É fixa</button></div>`).join("");
+ const big=A.slice().sort((a,b)=>b.val-a.val)[0];
+ $("asTip").textContent=!A.length?"Assinatura esquecida é dinheiro indo embora todo mês. Cadastre as suas e o Lax te lembra antes de cada cobrança.":
+  A.length>=3?"São "+A.length+" assinaturas, "+brl(tot*12)+" por ano. Tem alguma que você não usou no último mês? Cancelar uma só já ajuda.":
+  "A maior é "+big.name+": "+brl(big.val*12)+" por ano. Vale revisar de vez em quando se ainda compensa."}
+$("asRows").addEventListener("click",e=>{const b=e.target.closest("[data-rid]");if(b)openRecEdit(recs.find(r=>r.id==b.dataset.rid))});
+$("asDet").addEventListener("click",e=>{const f=e.target.closest("[data-fix]"),g=e.target.closest("[data-ign]");
+ if(g){store("lax.subIgnore",[...load("lax.subIgnore",[]),g.dataset.ign]);renderAssin();return}
+ if(!f)return;const x=items.find(i=>i.id==f.dataset.fix);if(!x)return;const id="r"+Date.now();
+ recs.push({id,desc:x.desc,val:x.val,cat:x.cat,sub:x.sub,tipo:"gasto",conta:contaOf(x),day:+x.data.slice(8)});x.rec=id;save();saveRecs();buzz(12);
+ toastMsg(x.desc+" agora é assinatura fixa: todo dia "+(+x.data.slice(8))+".");renderAssin();renderSheet()});
+$("asNew").addEventListener("click",()=>{if(!gate())return;$("recAdd").click();recSub=true;$("rTitle").textContent="Nova assinatura";$("rTipoWrap").hidden=true;
+ $("rDesc").placeholder="Ex.: Netflix, Spotify, iCloud";$("rHint").textContent="O Lax lembra 3 dias antes de cada cobrança."});
+$("asBack").addEventListener("click",()=>{if(history.length>1)history.back();else nav("#extrato")});
+
+/* botões em destaque e atalhos do Resumo */
+function paintFeat(){const c=limConta()||curConta(),k=ymNow();
+ const F=recs.filter(r=>r.tipo=="gasto"&&(r.conta||"pessoal")==c&&!isSubRec(r)),fTot=F.reduce((a,r)=>a+(+r.val),0),aPagar=F.filter(r=>!paidItem(r,k)&&!skipped(r,k));
+ const nx=aPagar.slice().sort((a,b)=>a.day-b.day)[0];
+ $("fxNum").textContent=F.length?brl(fTot).replace(/,\d\d$/,""):"";
+ $("fxTxt").textContent=!F.length?"Aluguel, luz, internet…":aPagar.length?aPagar.length+" a pagar · próxima dia "+nx.day:"Tudo pago este mês";
+ const S=subsList(c);$("fsNum").textContent=S.A.length?brl(S.tot).replace(/,\d\d$/,""):"";
+ $("fsTxt").textContent=S.A.length?S.A.length+(S.A.length>1?" ativas":" ativa")+" · "+brl(S.tot*12).replace(/,\d\d$/,"")+"/ano":S.D.length?S.D.length+" encontrada"+(S.D.length>1?"s":"")+" no extrato":"Netflix, Spotify, apps…"}
+$("featRow").addEventListener("click",e=>{const b=e.target.closest("[data-feat]");if(!b)return;buzz(8);if(b.dataset.feat=="contas")goTab("contas");else nav("#assin")});
+{const I={fx:"repeat",fs:"play"};for(const k in I)$("featRow").querySelector(".feat."+k+" .fi").innerHTML=LaxIcons.svg(I[k]);
+ const Q={add:"plus",lanc:"tabSheet",limites:"tabLim",import:"upload"};for(const b of document.querySelectorAll(".qnav [data-qn]"))b.querySelector("span").innerHTML=LaxIcons.svg(Q[b.dataset.qn])}
+document.querySelector(".qnav").addEventListener("click",e=>{const b=e.target.closest("[data-qn]");if(!b)return;const k=b.dataset.qn;
+ if(k=="add")$("add").click();else if(k=="lanc")goTab("lanc");else if(k=="limites")nav("#limites");else $("impBtn").click()});
+
 /* ================= tela de Limites ================= */
 let homeQ=null;
 const nav=h=>{history.pushState(null,"",h);route()};
@@ -2886,7 +2991,8 @@ $("askDlg").addEventListener("click",e=>{if(e.target==$("askDlg"))$("askDlg").cl
 /* ================= Mais: ferramentas e ajustes ================= */
 const TOOLS=[
  {k:"limites",ic:"tabLim",t:"Limites",d:"Teto de gasto por mês",c:"#c98a00"},
- {k:"contas",ic:"repeat",t:"Contas fixas",d:"Aluguel, internet, salário",c:"#8a5cf6"},
+ {k:"contas",ic:"repeat",t:"Contas fixas",d:"Aluguel, internet, salário",c:"#7b4dff"},
+ {k:"assin",ic:"play",t:"Assinaturas",d:"Netflix, Spotify, apps",c:"#ff3f73"},
  {k:"ask",ic:"ask",t:"Perguntar ao Lax",d:"Resumo, assinaturas, limites",c:"#2f62d9"},
  {k:"lugares",ic:"pin",t:"Lugares e pessoas",d:"Onde o dinheiro vai",c:"#e84fa0"},
  {k:"metas",ic:"tabGoal",t:"Metas e desafios",d:"Juntar dinheiro e conquistas",c:"#0aac23"},
@@ -2912,6 +3018,7 @@ function renderMais(){
 $("tools").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;buzz(8);const k=b.dataset.k;
  if(k=="limites")nav("#limites");
  else if(k=="metas")nav("#metas");
+ else if(k=="assin")nav("#assin");
  else if(k=="contas"){nav("#extrato");goTab("contas")}
  else if(k=="lugares"){nav("#extrato");goTab("cats");setTimeout(()=>{const w=$("ondeWrap");if(!w.hidden)w.scrollIntoView({behavior:"smooth",block:"start"})},350)}
  else if(k=="ask")openAsk();
@@ -2928,6 +3035,9 @@ function setGroup(g){const ok=!!(g&&SETN[g]),S=[...$("ajustes").querySelectorAll
  $("setTitle").textContent=ok?SETN[g]:"Ajustes";
  for(const x of S){const h=x.querySelector("h2");if(h)h.hidden=ok&&(S.filter(y=>y.dataset.g==g).length==1||norm(h.textContent)==norm(SETN[g]))}}
 $("setBack").addEventListener("click",()=>nav("#mais"));
+{const el=$("pLax3d"),lt=+localStorage.getItem("lax.lite2")||0;el.checked=!localStorage.getItem("lax.no3d")&&!(Date.now()-lt<7*864e5&&!localStorage.getItem("lax.keep3d"));
+ el.addEventListener("change",()=>{if(el.checked){localStorage.removeItem("lax.no3d");localStorage.removeItem("lax.lite2")}else localStorage.setItem("lax.no3d","1");
+  toastMsg(el.checked?"Lax em 3D ligado. Abrindo de novo…":"Lax em desenho. Abrindo de novo…");setTimeout(()=>location.reload(),900)})}
 
 /* ================= lembrete diário pela agenda do celular ================= */
 const APP_URL=location.origin+location.pathname;
@@ -2954,9 +3064,9 @@ function offerRemind(){if(load("lax.remind",null)||load("lax.remindAsk",false))r
 
 /* ---------- navegação pelo menu inferior ---------- */
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
- let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais"].includes(r))r="home";
- $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";
- const tr=r=="ajustes"?"mais":r;
+ let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin"].includes(r))r="home";
+ $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";$("assin").hidden=r!="assin";
+ const tr=r=="ajustes"?"mais":r=="assin"?"extrato":r;
  document.body.classList.toggle("on-page",r!="home");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==tr),a.dataset.r==tr&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
@@ -2964,6 +3074,7 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){renderGoals();renderChal();renderAch()}
  if(r=="limites")renderLimits();
+ if(r=="assin")renderAssin();
  if(r=="mais")renderMais();
  if(r=="ajustes")setGroup(g);
  if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();syncPrefs()}}
