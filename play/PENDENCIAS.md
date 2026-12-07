@@ -5,7 +5,7 @@ Quando perguntarem "o que falta para terminar a Play Store?", responder com esta
 ## Depende do Thiago (no Play Console)
 
 1. **Classificação do conteúdo.** O questionário pede para aceitar os termos da IARC, e esse clique foi bloqueado para a IA. Abrir o questionário e marcar o aceite. Depois a IA responde o resto (compras digitais = Sim).
-2. **Imagens.** Do painel do Chrome, a IA só consegue enviar arquivos anexados no chat. Anexar os 6 arquivos de `play/imagens/`: ícone, destaque e 4 capturas.
+2. **Imagens.** Do painel do Chrome, a IA só consegue enviar arquivos anexados no chat. Imagens novas prontas em `play/imagens/` (07/12/2026, visual atual, com texto de venda): `icone-512.png`, `destaque-1024x500.png`, 8 capturas de celular em `celular/`, 8 de tablet 7" em `tablet-7/` e 8 de tablet 10" em `tablet-10/`. Anexar no chat da outra IA, ou enviar direto no Play Console (Presença na loja → Página principal). Se já tiver enviado as 4 capturas antigas, apagar e trocar pelas novas, na ordem 1 a 8.
 3. **Nome do app.** Ficou "LAX – Assistente Financeiro". **Está certo**: é o nome escolhido. "Laxassessor – finanças por voz" era o nome antigo do roteiro. Não trocar.
 4. **Detalhes do login (antigo "Acesso ao app").**
    - O app trava novos lançamentos sem assinatura, e o Google conta assinatura como restrição.

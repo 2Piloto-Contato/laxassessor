@@ -142,7 +142,9 @@ Sem cobrança durante o período de teste (para quem ainda não testou). Depois,
 **Imagens** (pasta `play/imagens/`):
 - Ícone do app: `icone-512.png`
 - Recurso gráfico: `destaque-1024x500.png`
-- Capturas de tela do telefone: `captura-1.png` a `captura-4.png`
+- Capturas de tela do telefone: pasta `celular/` (8 imagens, 1080×1920, já com texto de venda, na ordem 1 a 8)
+- Capturas de tablet de 7 polegadas: pasta `tablet-7/` (8 imagens, 1080×1920)
+- Capturas de tablet de 10 polegadas: pasta `tablet-10/` (8 imagens, 1440×2560)
 
 **Categoria:** Finanças · **E-mail de contato:** o seu e-mail de desenvolvedor
 
