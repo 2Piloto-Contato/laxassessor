@@ -43,6 +43,18 @@ node tests/importer.js   # leitura dos extratos de exemplo em tests/extratos
 
 As frases que o app guarda em Ajustes › "Ajudar a melhorar o Lax" (correções, itens tirados ou apagados) viram novos casos aqui.
 
+## Testes de tela
+
+`tests/e2e/telas.js` abre o app de verdade num Chromium e confere o que a pessoa vê e faz: todas as telas abrem sem erro, anotar e perguntar, previsão do fim do mês, PIN (início livre, saldo e telas protegidos, digital com leitor simulado), atalhos do ícone, código de acesso, metas, comparar e cadastro da empresa por voz. Não precisa de internet: os arquivos são servidos deste repositório e o Lax aparece desenhado (sem o 3D).
+
+```
+npm i -D playwright && npx playwright install chromium   # uma vez só
+node tests/e2e/telas.js        # todos (uns 2 minutos)
+node tests/e2e/telas.js pin    # só os que têm "pin" no nome
+```
+
+Rode antes de publicar uma mudança grande. Quem mexer numa tela e quebrar algo vê o ✗ com o motivo.
+
 ## Extrato do banco e notificações
 
 - **Extrato › Importar extrato do banco**: aceita CSV (Nubank conta e fatura, Itaú, Inter e o formato comum dos bancos) e OFX. O que já foi anotado por voz vem desmarcado, e pagamento de fatura fica de fora para não contar duas vezes.
