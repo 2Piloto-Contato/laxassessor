@@ -86,8 +86,14 @@ jobs:
           echo "Secrets encontrados."
           mkdir -p "$RUNNER_TEMP/asc"
           # nome fixo: um espaço ou quebra de linha colada no KEY_ID não quebra o caminho
-          printf '%s\n' "$P8" | tr -d '\r' > "$RUNNER_TEMP/asc/AuthKey.p8"
-          ls -l "$RUNNER_TEMP/asc"
+          # remonta o .p8 do jeito certo mesmo se foi colado numa linha só, com espaços ou com "\n" escrito:
+          # pega só o miolo em base64 e refaz as linhas de 64 caracteres
+          B=$(printf '%s' "$P8" | sed 's/\\n/ /g' | tr -d '\r' | sed -e 's/-----BEGIN[^-]*-----//' -e 's/-----END[^-]*-----//' | tr -d '[:space:]')
+          echo "Miolo da chave: ${#B} caracteres (o normal é 200)"
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$B" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$RUNNER_TEMP/asc/AuthKey.p8"
+          if ! openssl pkey -in "$RUNNER_TEMP/asc/AuthKey.p8" -noout 2>/dev/null; then
+            echo "::error::O conteúdo de APPSTORE_KEY_P8 não é uma chave válida (${#B} caracteres no miolo; o normal é 200). Abra o arquivo AuthKey_....p8 no Bloco de Notas, copie tudo (Ctrl+A, Ctrl+C) e cole de novo no secret."; exit 1; fi
+          echo "Chave da Apple válida."
 
       - name: Montar e enviar para o TestFlight
         if: ${{ inputs.testflight }}
