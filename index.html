@@ -84,7 +84,7 @@ body.dark-scene .acct button[aria-pressed=true]{background:#eef3ff;color:#121614
 #laxBox.listen::before{animation:wave 1.6s ease-out infinite}#laxBox.listen::after{animation:wave 1.6s .8s ease-out infinite}
 #laxBox:focus:not(:focus-visible){outline:none}
 .confetti{position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:3px;margin:-5px;pointer-events:none;z-index:3}
-#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#04302b 0,#021a1c 42%,#000b11 78%);color:#e8fff4;animation:spOut .45s 8s forwards;transition:opacity .45s,visibility .45s}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#04302b 0,#021a1c 42%,#000b11 78%);color:#e8fff4;animation:spOut .6s 11s forwards;transition:opacity .6s,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;animation:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #splash img{position:relative;width:min(82vw,430px,52vh);aspect-ratio:1199/1312;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);animation:spIn .9s cubic-bezier(.3,1.5,.5,1) both,spBob 2.4s .9s ease-in-out infinite}
@@ -751,7 +751,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 (function(){
  var sp=document.getElementById("splash");if(!sp)return;
  var again=false;try{again=sessionStorage.getItem("lax.splashed")=="1";sessionStorage.setItem("lax.splashed","1")}catch(e){}
- var calm=matchMedia("(prefers-reduced-motion: reduce)").matches,MIN=again?500:(calm?900:2300),t0=performance.now(),loaded=false,done=false,shown=0;
+ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches,MIN=again?500:(calm?1400:3000),t0=performance.now(),el=0,loaded=false,done=false,shown=0;
  var fill=document.getElementById("spFill"),pct=document.getElementById("spPct"),msg=document.getElementById("spMsg");
  var MSG=["Contando as moedas…","Arrumando o caderninho…","Acordando o Lax…","Quase lá…"];
  var cv=document.getElementById("spRain"),cx=cv.getContext&&cv.getContext("2d"),W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1),coins=[];
@@ -765,14 +765,18 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
   cx.restore()}
  var last=t0;
  function frame(now){if(done)return;var dt=Math.min(.05,(now-last)/1000);last=now;
-  var el=now-t0,goal=Math.min(loaded?100:88,el/MIN*100);shown+=(goal-shown)*.18;var p=Math.round(shown);
+  el+=dt*1000;var k=el/MIN,goal=Math.min(loaded?100:90,100*(k<.75?k/.75*.8:.8+(k-.75)/.25*.2));shown+=(goal-shown)*Math.min(1,dt*7);var p=Math.round(shown);
   fill.style.width=p+"%";pct.textContent=p+"%";msg.textContent=MSG[Math.min(MSG.length-1,Math.floor(shown/26))];
   if(cx&&!calm){cx.clearRect(0,0,W,H);for(var i=0;i<coins.length;i++){var c=coins[i];c.y+=c.vy*dt;c.x+=c.vx*dt;c.a+=c.va*dt;if(c.y-c.r>H)coins[i]=coin(true);draw(coins[i])}}
-  if(loaded&&el>=MIN&&shown>99)return end();requestAnimationFrame(frame)}
- function end(){if(done)return;done=true;fill.style.width="100%";pct.textContent="100%";sp.classList.add("out");setTimeout(function(){sp.remove()},600)}
+  if(loaded&&el>=MIN&&shown>99.4){fill.style.width="100%";pct.textContent="100%";return setTimeout(end,350)}requestAnimationFrame(frame)}
+ function end(){if(done)return;done=true;fill.style.width="100%";pct.textContent="100%";sp.classList.add("out");setTimeout(function(){sp.remove();var q=wait.splice(0);for(var i=0;i<q.length;i++)try{q[i]()}catch(e){}},620)}
+ /* janelas (boas-vindas, conquista, PIN...) esperam a abertura terminar em vez de aparecer por cima dela */
+ var wait=[],SM=HTMLDialogElement.prototype.showModal;
+ HTMLDialogElement.prototype.showModal=function(){var d=this;if(!done){wait.push(function(){if(!d.open)SM.call(d)});return}return SM.call(d)};
+ window.laxAfterSplash=function(fn){done?fn():wait.push(fn)};
  if(cx&&!calm){size();addEventListener("resize",size);var n=Math.round(Math.min(46,W*H/16000));for(var i=0;i<n;i++)coins.push(coin(false));coins.sort(function(a,b){return a.r-b.r})}
  if(document.readyState=="complete")loaded=true;else addEventListener("load",function(){loaded=true});
- setTimeout(function(){loaded=true},5000);setTimeout(end,7000);
+ setTimeout(function(){loaded=true},7000);setTimeout(end,10000);
  requestAnimationFrame(frame);
 })();
 </script>
