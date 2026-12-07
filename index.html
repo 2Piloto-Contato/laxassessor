@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>/* modo leve: em aparelho fraco (ou quando o Lax 3D precisou aliviar) os cartões ficam sem desfoque por trás */
+try{var lxn=navigator;if((lxn.hardwareConcurrency&&lxn.hardwareConcurrency<=4)||(lxn.deviceMemory&&lxn.deviceMemory<=3)||localStorage.getItem("lax.liteUI"))document.documentElement.classList.add("lite")}catch(e){}
+addEventListener("lax3d-lite",function(){document.documentElement.classList.add("lite");try{localStorage.setItem("lax.liteUI","1")}catch(e){}});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LAX – Assistente Financeiro</title>
 <meta name="theme-color" content="#22a457">
@@ -131,6 +134,9 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
  --line:var(--p-line);--mute:var(--p-3);--card:var(--p-card);--ink:var(--p-ink);--lil:light-dark(#eeede8,#1d2320);
  font-feature-settings:"tnum" 1,"lnum" 1}
 html.hc .page,html.hc .sheetdlg{--p-2:light-dark(#1f2522,#e3e9e5);--p-3:light-dark(#3d4440,#c3ccc6);--p-line:light-dark(#b9b6ad,#4a534e);--p-acc:light-dark(#05592a,#7af0ae);--p-neg:light-dark(#8f1a13,#ffb0a8)}
+/* modo leve (aparelho fraco ou Lax 3D aliviando): sem desfoque por trás dos cartões, fundo um pouco mais firme */
+html.lite .glass,html.lite .bubble,html.lite .tabbar,html.lite .hacts button,html.lite .rpn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .glass{background:rgba(255,255,255,.93)}html.lite body.dark-scene .glass{background:rgba(18,22,30,.9)}
 html.hc .bubble{background:#fff;color:#0b120e}html.hc .glass{background:rgba(255,255,255,.96);color:#0b120e}html.hc body.dark-scene .glass{background:rgba(6,8,12,.9);color:#fff}
 .page .wrap,.sheetdlg>*,.bubble,#glance,#recent{zoom:var(--fs,1)}
 html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.01em}
@@ -2228,6 +2234,15 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  localStorage.setItem("lax.errlog",JSON.stringify(L.slice(-25)))}catch(e){}}
  addEventListener("error",function(e){add(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||0))});
  addEventListener("unhandledrejection",function(e){var r=e.reason;add(r&&r.message||r,"promessa")});window.laxErr=add})();
+/* registro de travadas: quando a tela congela, anota quanto tempo durou e o que o app estava fazendo naquela hora.
+   Fica só neste aparelho e vai junto no "Fale com a gente" se a pessoa deixar (nada de valores ou lançamentos). */
+(function(){var ctx="",ctxT=0,L=null,timer=0;
+ function log(ms){try{if(document.hidden)return;if(!L)L=JSON.parse(localStorage.getItem("lax.perflog")||"[]");var now=Date.now(),c=performance.now()-ctxT<4000?ctx:"",last=L[L.length-1];
+  if(last&&now-last.t<1500){if(ms>last.ms)last.ms=Math.round(ms);if(!last.c&&c)last.c=c}else L.push({t:now,ms:Math.round(ms),c:c,r:location.hash||"#"});
+  if(L.length>40)L=L.slice(-40);if(!timer)timer=setTimeout(function(){timer=0;try{localStorage.setItem("lax.perflog",JSON.stringify(L))}catch(e){}},2000)}catch(e){}}
+ window.laxMark=function(l){ctx=l;ctxT=performance.now()};
+ window.laxJank=function(ms){if(ms>=150)log(ms)};
+ try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>=150)log(e.duration)})}).observe({type:"longtask"})}catch(e){}})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="parser.js"></script>
@@ -2257,9 +2272,16 @@ let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=n
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
 let knownIds=new Set(items.map(x=>String(x.id)));
 /* lançamentos apagados ficam anotados, para a sincronização não trazer de volta */
+/* a lista de lançamentos é gravada um instante depois (e na hora em que o app sai da tela),
+   assim anotar e comemorar não esperam a gravação da lista inteira */
+let saveT=0;
+function flushItems(){if(!saveT)return;clearTimeout(saveT);saveT=0;store("lax.items",items);
+ try{localStorage.setItem("lax.places",JSON.stringify([...new Set(items.map(x=>x.onde).filter(Boolean))].slice(0,300)))}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!="visible")flushItems()},true);
+addEventListener("pagehide",flushItems);addEventListener("beforeunload",flushItems);
 const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds].filter(i=>!now.has(i));
  if(gone.length){const d=load("lax.del",[]),t=Date.now();for(const i of gone)d.push([i,t]);localStorage.setItem("lax.del",JSON.stringify(d.slice(-4000)))}
- knownIds=now;store("lax.items",items);try{localStorage.setItem("lax.places",JSON.stringify([...new Set(items.map(x=>x.onde).filter(Boolean))].slice(0,300)))}catch(e){}},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
+ knownIds=now;clearTimeout(saveT);saveT=setTimeout(flushItems,250)},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
 const tree=(tp,c)=>treeOf(tp,c||"pessoal");
@@ -2324,7 +2346,7 @@ function reply(it){
  if(it.val>=500)return pick([v+" em "+sl+". Gasto grande, mas tá anotado.","Anotei "+v+" em "+sl+". Pesou, né? Pelo menos agora você sabe pra onde foi."])+extra;
  return pick([v+" em "+sl+". Anotado.","Anotei: "+sl+", "+v+".","Pronto, "+v+" em "+sl+".","Tá na planilha. "+v+" em "+sl+"."])+extra}
 
-function record(p,opt={}){
+function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoração (entrada)":"anotar gasto");
  const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
  if(p.rec)it.rec=p.rec;
  items.unshift(it);save();
@@ -3719,7 +3741,7 @@ $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").cl
 function paintBk(){const at=localStorage.getItem("lax.bkAt");
  $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
 $("bkSave").addEventListener("click",async()=>{
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked","lax.review","lax.bio","lax.casal"].includes(k))data[k]=localStorage.getItem(k)}
+ flushItems();const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked","lax.review","lax.bio","lax.casal"].includes(k))data[k]=localStorage.getItem(k)}
  const name="lax-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
  let done=false;
  try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do LAX"});done=true}}
@@ -3775,11 +3797,11 @@ function nudgeToday(){if($("home").hidden||new Date().getHours()<19||items.lengt
 /* ---------- sincronização criptografada ---------- */
 function syncSnap(){const data={};for(const k of LaxSync.KEYS){const v=localStorage.getItem(k);if(v!=null)data[k]=v}return {v:1,mod:load("lax.mod",{}),data}}
 function syncApply(o){for(const k of LaxSync.KEYS)if(o.data[k]!=null)localStorage.setItem(k,o.data[k]);localStorage.setItem("lax.mod",JSON.stringify(o.mod));
- items=load("lax.items",[]);knownIds=new Set(items.map(x=>String(x.id)));goals=load("lax.goals",[]);recs=load("lax.recs",[]);limits=load("lax.limits",{});chal=load("lax.chal",{on:[],hist:[]});
+ clearTimeout(saveT);saveT=0;items=load("lax.items",[]);knownIds=new Set(items.map(x=>String(x.id)));goals=load("lax.goals",[]);recs=load("lax.recs",[]);limits=load("lax.limits",{});chal=load("lax.chal",{on:[],hist:[]});
  Object.assign(prof,load("lax.profile",{}));Object.assign(achv,load("lax.achv",{}));for(const d of load("lax.days",[]))days.add(d);
  applyTheme();applyColor(prof.color);paintChip();paintHome();
  if(!$("sheet").hidden)renderSheet();if(!$("metas").hidden){renderGoals();renderChal();renderAch()}if(!$("ajustes").hidden)paintProfile()}
-async function syncNow(manual){const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv||syncNow.busy)return;
+async function syncNow(manual){flushItems();const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv||syncNow.busy)return;
  if(navigator.onLine===false){if(manual)toastMsg("Sem internet. Sincronizo quando voltar.");return}
  syncNow.busy=true;if(!$("ajustes").hidden)$("syncInfo").textContent="Sincronizando…";
  try{const local=syncSnap();let out=local,changed=false;
@@ -3910,7 +3932,6 @@ function streakInfo(){
  best=Math.max(best,load("lax.bestStreak",0));store("lax.bestStreak",best);
  return {cur,best,S,hasToday:S.has(today())}}
 const notes=()=>items.filter(x=>!(x.parc&&x.parc.i>1)).length;
-const pastMonths=()=>[...new Set(items.map(x=>x.data.slice(0,7)))].filter(k=>k<ymNow());
 const ACH_ICON={
  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
  flame:'<path d="M12 3c.5 3.2 4.8 5.2 4.8 10.2a4.8 4.8 0 0 1-9.6 0c0-2.7 1.6-3.9 2.2-6.2 1 1 1.6 2 1.6 3.6 1.3-1.8 1.3-4.6 1-7.6z"/>',
@@ -3923,9 +3944,10 @@ const ACH_ICON={
  notes:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
  coins:'<ellipse cx="10" cy="7" rx="6" ry="2.6"/><path d="M4 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7M4 11v4c0 1.4 2.7 2.6 6 2.6 1 0 1.9-.1 2.7-.3"/><circle cx="17" cy="16.5" r="3.5"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5"/>'};
-function azulOk(){return pastMonths().some(k=>{const L=items.filter(x=>x.data.slice(0,7)==k&&contaOf(x)=="pessoal");return L.length>=3&&sumOf(L,"receita")>sumOf(L,"gasto")})}
-function limOk(){const L=Object.entries(limits);if(!L.length)return false;
- return pastMonths().some(k=>{let any=false;for(const [key,lim] of L){const [c,cat]=key.split("|"),t=items.filter(x=>x.tipo=="gasto"&&limHit(x,cat)&&contaOf(x)==c&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);if(t>0)any=true;if(t>lim)return false}return any})}
+const byMonth=()=>{const M={},now=ymNow();for(const x of items){const k=x.data.slice(0,7);if(k<now)(M[k]=M[k]||[]).push(x)}return M};
+function azulOk(){const M=byMonth();return Object.values(M).some(A=>{const L=A.filter(x=>contaOf(x)=="pessoal");return L.length>=3&&sumOf(L,"receita")>sumOf(L,"gasto")})}
+function limOk(){const L=Object.entries(limits);if(!L.length)return false;const M=byMonth();
+ return Object.values(M).some(A=>{const G=A.filter(x=>x.tipo=="gasto");let any=false;for(const [key,lim] of L){const [c,cat]=key.split("|"),t=G.filter(x=>limHit(x,cat)&&contaOf(x)==c).reduce((a,x)=>a+x.val,0);if(t>0)any=true;if(t>lim)return false}return any})}
 function fixasOk(){const G=recs.filter(r=>r.tipo=="gasto");if(!G.length)return false;
  return [ymNow(),shiftM(ymNow(),-1)].some(k=>G.every(r=>paidItem(r,k)||skipped(r,k))&&G.some(r=>paidItem(r,k)))}
 let ST={cur:0,best:0};
@@ -3956,9 +3978,9 @@ setTimeout(()=>applyIcon(curIcon()));
 let achQueue=[];
 function checkAch(){ST=streakInfo();const nw=[];for(const a of ACH)if(!achv[a.id]&&isDone(a)){achv[a.id]=today();nw.push(a)}
  if(nw.length){store("lax.achv",achv);achQueue.push(...nw);buzz([20,60,30])}return nw}
-function useReward(a){if(a.reward[0]=="color"){prof.color=a.reward[1];saveProf();applyColor(prof.color)}else if(a.reward[0]=="icon")setAppIcon(a.reward[1]);else LaxScenes.set(a.reward[1])}
+function useReward(a){window.laxMark&&laxMark("usar recompensa");if(a.reward[0]=="color"){prof.color=a.reward[1];saveProf();applyColor(prof.color)}else if(a.reward[0]=="icon")setAppIcon(a.reward[1]);else LaxScenes.set(a.reward[1])}
 /* anuncia uma conquista no balão do Lax (só na tela inicial) */
-function announce(){if($("home").hidden||!achQueue.length)return false;const a=achQueue.shift();
+function announce(){if($("home").hidden||!achQueue.length)return false;const a=achQueue.shift();window.laxMark&&laxMark("conquista");
  say("Conquista nova: "+a.name+"! Você ganhou "+rewardName(a.reward)+".",null,"celebrate");
  setTimeout(()=>window.laxBurst&&laxBurst($("laxBox")),150);
  actions([{label:"Usar agora",fn:()=>{useReward(a);M().react("joy");bubble.innerHTML="<p>Ficou bom, né?</p>"}},{label:"Ver conquistas",q:1,fn:()=>{history.pushState(null,"","#metas/conquistas");route()}}]);
@@ -4982,12 +5004,14 @@ $("fbOpen").addEventListener("click",e=>{e.preventDefault();openFb()});
 const SUPPORT="2piloto.suporte@gmail.com";
 let fbK="Sugestão";
 function fbKind(k){fbK=k;for(const b of $("fbKind").children)b.setAttribute("aria-pressed",b.dataset.fk==k);$("fbTech").checked=k=="Problema"}
-function openFb(k){fbKind(k||"Sugestão");$("fbTxt").value="";const n=load("lax.errlog",[]).length;
- $("fbTechT").textContent="Versão do app, tipo de aparelho"+(n?" e os últimos "+n+(n==1?" erro registrado":" erros registrados"):"")+". Nenhum lançamento ou valor vai junto.";
+function openFb(k){fbKind(k||"Sugestão");$("fbTxt").value="";const n=load("lax.errlog",[]).length,tv=load("lax.perflog",[]).length;
+ $("fbTechT").textContent="Versão do app, tipo de aparelho"+(n?", os últimos "+n+(n==1?" erro registrado":" erros registrados"):"")+(tv?", as "+Math.min(10,tv)+" últimas travadas (quanto tempo e em que parte do app)":"")+". Nenhum lançamento ou valor vai junto.";
  $("fbDlg").showModal();setTimeout(()=>$("fbTxt").focus(),80)}
-function fbTech(){const E=load("lax.errlog",[]).slice(-8),ua=navigator.userAgent,and=(ua.match(/Android [\d.]+/)||[""])[0],dev=(ua.match(/;\s*([^;)]+)\s+Build/)||[,""])[1];
+function fbTech(){const P=load("lax.perflog",[]).slice(-10),E=load("lax.errlog",[]).slice(-8),ua=navigator.userAgent,and=(ua.match(/Android [\d.]+/)||[""])[0],dev=(ua.match(/;\s*([^;)]+)\s+Build/)||[,""])[1];
  return ["","— dados técnicos —","LAX "+APP_VER+" · "+(Sub.on?(Sub.apple?"app da App Store":"app da Play Store"):"navegador")+(Sub.tester?" · testador":""),(and||(/iPhone|iPad/.test(ua)?"iOS":navigator.platform||""))+(dev?" · "+dev:"")+" · tela "+innerWidth+"×"+innerHeight,
   "Lax 3D: "+(window.lax3d?"sim":"não")+" · servidor: "+(srvUrl()?"sim":"não")+" · conta a dois: "+(CS?"sim":"não"),
+  "Aparelho: "+(navigator.hardwareConcurrency||"?")+" núcleos · "+(navigator.deviceMemory?navigator.deviceMemory+" GB":"memória ?")+" · densidade "+(devicePixelRatio||1)+(document.documentElement.classList.contains("lite")?" · modo leve":""),
+  ...(P.length?["Travadas recentes:",...P.map(x=>new Date(x.t).toLocaleString("pt-BR").slice(0,17)+" "+x.ms+" ms "+(x.c||"—")+" "+x.r)]:["Nenhuma travada registrada."]),
   ...(E.length?["Erros recentes:",...E.map(x=>new Date(x.t).toLocaleString("pt-BR").slice(0,17)+" "+x.r+" "+x.m+(x.at?" ("+x.at+")":"")+(x.n>1?" ×"+x.n:""))]:["Nenhum erro registrado."])].join("\n")}
 function fbBody(){return $("fbTxt").value.trim()+($("fbTech").checked?"\n"+fbTech():"")}
 const fbLog=()=>{const L=load("lax.fbSent",[]);L.push({t:Date.now(),k:fbK});store("lax.fbSent",L.slice(-50))};
@@ -5021,7 +5045,7 @@ $("fbDlg").addEventListener("click",e=>{if(e.target==$("fbDlg"))$("fbDlg").close
   if(dy>Math.min(140,d.offsetHeight*.28)||fast){d.style.transform="translateY(100%)";buzz(8);setTimeout(()=>{d.close();d.style.transform="";d.style.transition=""},190)}
   else{d.style.transform="";setTimeout(()=>{d.style.transition=""},210)}};
  addEventListener("touchend",end);addEventListener("touchcancel",end)})();
-function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
+function route(){window.laxMark&&laxMark("tela "+(location.hash||"#início"));requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa","casal"].includes(r))r="home";
  if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
  $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";$("assin").hidden=r!="assin";$("comparar").hidden=r!="comparar";$("empresa").hidden=r!="empresa";$("casal").hidden=r!="casal";

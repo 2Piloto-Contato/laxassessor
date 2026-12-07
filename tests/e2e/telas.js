@@ -131,6 +131,26 @@ test("conta fixa: Paguei pergunta se veio diferente e guarda o valor do mês", a
   assert.deepEqual(errors, []);
 });
 
+test("desempenho: travadas vão no Fale com a gente, modo leve em aparelho fraco e lançamento gravado ao sair", async b => {
+  const { page, errors } = await newApp(b, { init: () => { Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 2 }) } });
+  await open(page);
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains("lite")), "aparelho de 2 núcleos deveria entrar no modo leve");
+  /* uma travada registrada com o que o app fazia */
+  await page.evaluate(() => { window.laxMark("conquista"); window.laxJank(420) }); await page.waitForTimeout(2300);
+  const P = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.perflog") || "[]"));
+  assert.equal(P.length, 1); assert.equal(P[0].ms, 420); assert.equal(P[0].c, "conquista");
+  /* lançamento: gravado logo depois, e na hora se o app sai da tela */
+  await page.fill("#txt", "padaria 12"); await page.press("#txt", "Enter");
+  await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")) });
+  const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L[0].val, 12, "o lançamento deveria estar gravado assim que o app saiu da tela");
+  await page.evaluate(() => { delete document.visibilityState });
+  await page.evaluate(() => { location.hash = "#ajustes/melhorar" }); await page.waitForTimeout(300);
+  const t = await page.evaluate(() => { openFb("Problema"); return [document.getElementById("fbTechT").textContent, fbTech()] });
+  assert.match(t[0], /travadas/); assert.match(t[1], /420 ms conquista/); assert.match(t[1], /2 núcleos/);
+  assert.deepEqual(errors, []);
+});
+
 /* ---------------------------------------------------------------- PIN */
 test("pin: início e anotar ficam livres; saldo e outras telas pedem o PIN", async b => {
   const { page, errors } = await newApp(b, { init: p => { if (!localStorage.getItem("lax.pin")) localStorage.setItem("lax.pin", JSON.stringify(p)) }, arg: pinRecord() });

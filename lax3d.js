@@ -28,11 +28,13 @@ function init() {
   const box = document.getElementById("laxBox");
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   if (!renderer.getContext()) throw new Error("sem WebGL");
+  /* nitidez: até 2x (em tela 3x a diferença não aparece, mas o custo é mais que o dobro) */
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* sem sombra calculada a cada quadro: a do chão é uma imagem pronta (bem mais leve no celular) */
+  renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -40,8 +42,7 @@ function init() {
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   cam.position.set(0, 1.75, 7.3); cam.lookAt(0, 1.12, 0);
   const key = new THREE.DirectionalLight(0xfff4ea, 1.6); key.position.set(-3, 5, 5); scene.add(key);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.002; key.shadow.normalBias = 0.02;
-  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 14 }); key.target.position.set(0, 1.6, 0); scene.add(key.target);
+  key.target.position.set(0, 1.6, 0); scene.add(key.target);
   const rim = new THREE.DirectionalLight(0xc9fff0, 1.4); rim.position.set(2, 3, -4); scene.add(rim);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xd9ccf7, 0.6); scene.add(hemi);
 
@@ -90,8 +91,40 @@ function init() {
     clearcoat: 0.8, clearcoatRoughness: 0.08, specularIntensity: 0.9,
     sheen: 0.35, sheenColor: new THREE.Color(0xc9ffd9), sheenRoughness: 0.45,
     emissive: 0x0b7a32, emissiveIntensity: 0.22, envMapIntensity: 0.9 });
+  /* os bracinhos usam a mesma geleia, mas sem a deformação do corpo */
+  const gelArm = gel.clone(), gels = [gel, gelArm];
+  /* A deformação da geleia (escorrer, respirar, esticar, apertar) é feita na placa de vídeo:
+     é a mesma conta do D() logo abaixo, só que para os ~6 mil pontos de uma vez, sem ocupar o processador.
+     As normais acompanham a deformação (esticar, inclinar e as covinhas do toque). */
+  const GU = { uT: { value: 0 }, uSY: { value: 1 }, uLX: { value: 0 }, uGoo: { value: 0 }, uNP: { value: 0 },
+    uPk: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uPn: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } };
+  gel.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, GU);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", `#include <common>
+uniform float uT, uSY, uLX, uGoo; uniform int uNP; uniform vec4 uPk[4]; uniform vec3 uPn[4];`)
+      .replace("#include <beginnormal_vertex>", `vec3 lxP = position, lxN = normal;
+for (int i = 0; i < 4; i++) { if (i >= uNP) break;
+  vec3 dd = position - uPk[i].xyz; float w = exp(-dot(dd, dd) / 0.35), a = uPk[i].w;
+  lxP -= uPn[i] * a * w; vec3 gw = w * (-2.0 / 0.35) * dd;
+  lxN += a * (gw - dot(gw, normal) * normal) * dot(uPn[i], normal); }
+float lxTh = atan(lxP.z, lxP.x), lxR = length(lxP.xz); lxR = lxR > 0.0 ? lxR : 1.0;
+float lxB = pow(max(0.0, 1.0 - lxP.y), 1.4);
+float lxF = 0.009 * sin(1.4 * uT + lxP.y * 2.2 + 2.0 * lxTh) + 0.005 * sin(2.1 * uT - lxP.y * 4.0 + 3.0 * lxTh)
+  + lxB * 0.006 * sin(3.0 * lxTh - 0.7 * uT) + uGoo * sin(6.0 * uT + lxP.y * 5.0 + lxTh);
+lxP.xz += lxP.xz / lxR * lxF;
+float lxS = 1.0 / sqrt(uSY), lxK = uLX * 2.0 * lxP.y / 4.41;
+lxN = normalize(vec3(lxN.x / lxS, (lxN.y - lxK * lxN.x / lxS) / uSY, lxN.z / lxS));
+lxP = vec3(lxP.x * lxS + uLX * (lxP.y / 2.1) * (lxP.y / 2.1), lxP.y * uSY, lxP.z * lxS);
+vec3 objectNormal = lxN;
+#ifdef USE_TANGENT
+  vec3 objectTangent = vec3( tangent.xyz );
+#endif`)
+      .replace("#include <begin_vertex>", "vec3 transformed = lxP;");
+  };
+  gel.customProgramCacheKey = () => "lax-gel-gpu";
   const lax = new THREE.Group(); scene.add(lax);
-  const body = new THREE.Mesh(geo, gel); body.receiveShadow = true; lax.add(body);
+  const body = new THREE.Mesh(geo, gel); lax.add(body);
 
   /* sombra suave no chão */
   const sc = document.createElement("canvas"); sc.width = sc.height = 128;
@@ -147,7 +180,7 @@ function init() {
   /* ---------- o lápis de assessor, espetado do lado da cabeça (a ponta fica dentro da geleia) ---------- */
   const pencil = new THREE.Group(); lax.add(pencil);
   { const pm = (c, r = 0.5, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-    const add = (geo, mat, y, flip) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; if (flip) o.rotation.x = Math.PI; o.castShadow = true; pencil.add(o); return o };
+    const add = (geo, mat, y, flip) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; if (flip) o.rotation.x = Math.PI; pencil.add(o); return o };
     add(new THREE.ConeGeometry(0.02, 0.055, 12), pm(0x2b2b30, 0.4), -0.237, true);          // grafite
     add(new THREE.ConeGeometry(0.058, 0.15, 6), pm(0xe9c89a, 0.8), -0.135, true);            // madeira
     add(new THREE.CylinderGeometry(0.058, 0.058, 0.5, 6), pm(0xf5b301, 0.45), 0.19);          // corpo amarelo
@@ -173,7 +206,7 @@ function init() {
   { const ag = new THREE.CapsuleGeometry(0.14, 0.26, 6, 14); ag.translate(0, -0.24, 0);
     for (const side of [-1, 1]) {
       const pv = new THREE.Object3D(); pv.position.set(side * 1.05 + 0.03, 0.72, 0.08); lax.add(pv);
-      const m = new THREE.Mesh(ag, gel); m.castShadow = true; pv.add(m);
+      const m = new THREE.Mesh(ag, gelArm); pv.add(m);
       arms.push({ pv, m, side, a: 0.95, v: 0, t: 0.95, wave: 0, a0: pv.position.clone() });
     } }
   const armTo = (side, ang, ms) => { for (const A of arms) if (side === 0 || A.side === side) { A.t = ang; clearTimeout(A.tm); if (ms) A.tm = setTimeout(() => { A.t = 0.95; A.wave = 0 }, ms) } };
@@ -356,7 +389,7 @@ function init() {
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); P.setXYZ(i, x + 0.05 * (y / 2) ** 2, y, z * 0.92) }
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: suitTex, roughness: 0.78, side: THREE.DoubleSide }));
-    m.castShadow = true; return m;
+    return m;
   }
   let outfit = null, outGeo = [];
   function setOutfit(name) {
@@ -369,7 +402,7 @@ function init() {
   function setScene(name) {
     if (acc) { lax.remove(acc); acc.traverse(o => o.geometry && o.geometry.dispose()); acc = null; accGeo = [] }
     if (ACC[name]) {
-      acc = ACC[name](); lax.add(acc); acc.traverse(o => { o.castShadow = true });
+      acc = ACC[name](); lax.add(acc);
       acc.traverse(o => { if (o.geometry) accGeo.push({ g: o.geometry, r: o.geometry.attributes.position.array.slice() }) });
     }
     /* com chapéu, o lápis vai preso na fita, do lado direito */
@@ -385,28 +418,13 @@ function init() {
   const st = { t: 0, goo: 0, sY: 1, vY: 0, lx: 0, vlx: 0, tlx: 0, tsY: 1, blink: 1, squint: 1,
     lookX: 0, lookY: 0, tLookX: 0, tLookY: 0, idleLookX: 0, idleLookY: 0, listening: false, pointerT: -99 };
   const cur = { ...EXPR.neutral, asym: 0, lookX: 0, lookY: 0 }; let target = EXPR.neutral, exprTimer = null, base = "neutral";
-  const express = (name, ms) => {
+  let activeT = 0; const wake = () => { activeT = performance.now() };
+  const express = (name, ms) => { wake();
     target = EXPR[name] || EXPR.neutral; clearTimeout(exprTimer);
     if (ms) exprTimer = setTimeout(() => { exprTimer = null; target = EXPR[st.listening ? "listening" : base] }, ms); else exprTimer = null;
   };
 
   const pokes = [];
-  /* mesma conta do D() para o corpo sem toques, com as partes fixas de cada vértice guardadas */
-  let PRE = null;
-  const bodyFast = () => {
-    const pa = pos.array, n = pa.length / 3;
-    if (!PRE) { PRE = new Float32Array(n * 7);
-      for (let j = 0; j < n; j++) { const x = rest[j * 3], y = rest[j * 3 + 1], z = rest[j * 3 + 2], th = Math.atan2(z, x), rr = Math.hypot(x, z) || 1;
-        PRE.set([y * 2.2 + 2 * th, -y * 4 + 3 * th, 3 * th, y * 5 + th, 0.006 * Math.max(0, 1 - y / 1.0) ** 1.4, 1 / rr, (y / 2.1) ** 2], j * 7) } }
-    const T = st.t, a1 = 1.4 * T, a2 = 2.1 * T, a3 = -0.7 * T, a4 = 6 * T, goo = st.goo, sXZ = 1 / Math.sqrt(st.sY), sY = st.sY, lx = st.lx;
-    for (let j = 0, i = 0, q = 0; j < n; j++, i += 3, q += 7) {
-      const x = rest[i], y = rest[i + 1], z = rest[i + 2];
-      let flow = 0.009 * Math.sin(a1 + PRE[q]) + 0.005 * Math.sin(a2 + PRE[q + 1]) + PRE[q + 4] * Math.sin(a3 + PRE[q + 2]);
-      if (goo > 1e-4) flow += goo * Math.sin(a4 + PRE[q + 3]);
-      const k = 1 + flow * PRE[q + 5];
-      pa[i] = x * k * sXZ + lx * PRE[q + 6]; pa[i + 1] = y * sY; pa[i + 2] = z * k * sXZ;
-    }
-  };
   const D = (x, y, z, out) => {
     for (const k of pokes) {
       const dx = x - k.c.x, dy = y - k.c.y, dz = z - k.c.z, w = Math.exp(-(dx * dx + dy * dy + dz * dz) / 0.35);
@@ -449,7 +467,7 @@ function init() {
   renderer.domElement.addEventListener("pointerup", up);
   renderer.domElement.addEventListener("pointercancel", up);
   addEventListener("pointermove", e => {
-    const r = box.getBoundingClientRect(); st.pointerT = st.t;
+    const r = box.getBoundingClientRect(); st.pointerT = st.t; wake();
     st.tLookX = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width * 0.8)));
     st.tLookY = Math.max(-1, Math.min(1, -(e.clientY - r.top - r.height * 0.45) / (r.height * 0.8)));
   });
@@ -515,10 +533,12 @@ function init() {
     pose(left, right) { for (const A of arms) { const v = A.side < 0 ? left : right; if (v != null) { A.a = A.t = v; A.v = 0; clearTimeout(A.tm) } } },
     setColor(hex) {   // cor escolhida: o brilho e o tom interno acompanham
       const c = new THREE.Color(hex), hsl = {}; c.getHSL(hsl);
-      gel.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.05), Math.min(0.62, hsl.l * 1.15 + 0.06));
-      gel.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.5));
-      gel.attenuationColor.setHSL(hsl.h, hsl.s, Math.max(0.15, hsl.l * 0.9));
-      gel.sheenColor.setHSL(hsl.h, hsl.s * 0.7, Math.min(0.9, hsl.l + 0.45));
+      for (const m of gels) {
+        m.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.05), Math.min(0.62, hsl.l * 1.15 + 0.06));
+        m.emissive.setHSL(hsl.h, hsl.s, Math.max(0.05, hsl.l * 0.5));
+        m.attenuationColor.setHSL(hsl.h, hsl.s, Math.max(0.15, hsl.l * 0.9));
+        m.sheenColor.setHSL(hsl.h, hsl.s * 0.7, Math.min(0.9, hsl.l + 0.45));
+      }
     }
   };
 
@@ -526,20 +546,28 @@ function init() {
   const v = new THREE.Vector3(), clock = new THREE.Clock(), home = document.getElementById("home");
   const resize = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() };
   new ResizeObserver(resize).observe(box); resize();
-  /* celular fraco: mede a fluidez nos primeiros segundos e vai aliviando — menos pixels e sem sombra,
-     depois sem o efeito de vidro; se ainda travar, desliga o 3D e o Lax em desenho (SVG) assume */
+  /* celular fraco: mede a fluidez nos primeiros segundos e vai aliviando; se ainda travar, desliga o 3D
+     e o Lax em desenho (SVG) assume. Alívios: menos pixels; depois geleia sem o efeito de vidro. O que este aparelho precisou fica guardado
+     (por 14 dias), para o app já abrir leve e não ter de reconfigurar a placa de vídeo no meio do uso. */
+  const lite1 = () => { renderer.setPixelRatio(1); window.dispatchEvent(new Event("lax3d-lite")) };
+  const lite2 = () => { for (const m of gels) { m.transmission = 0; m.transparent = true; m.opacity = 0.9; m.needsUpdate = true } };
+  const keepStage = n => { try { localStorage.setItem("lax.perfStage", JSON.stringify({ n, at: Date.now() })) } catch (e) {} };
+  let stage0 = 0;
+  try { const k = JSON.parse(localStorage.getItem("lax.perfStage") || "null"); if (k && Date.now() - k.at < 14 * 864e5) stage0 = k.n } catch (e) {}
+  if (localStorage.getItem("lax.keep3d")) stage0 = 0;
+  if (stage0 >= 1) lite1(); if (stage0 >= 2) lite2();
   const perf = {
-    n: 0, acc: 0, last: 0, bad: 0, stage: localStorage.getItem("lax.keep3d") ? 9 : 0,
+    n: 0, acc: 0, last: 0, bad: 0, stage: localStorage.getItem("lax.keep3d") ? 9 : stage0,
     /* Só desiste do 3D depois de aliviar tudo e ainda ver o Lax travando por uns 8 segundos seguidos.
        Um engasgo isolado (abrir a página, carregar a voz, trocar de app) não conta. */
-    tick(t) {
+    tick(t, quiet) {
       const now = performance.now(), d = now - this.last; this.last = now;
       if (this.stage > 2 || t < 4 || !d || d > 700 || document.hidden) { if (d > 700) this.n = this.acc = 0; return }
-      this.n++; this.acc += d; if (this.acc < 2000) return;
+      this.n++; this.acc += quiet ? d / 2 : d; if (this.acc < 2000) return;   // parado a 30 quadros de propósito: conta como 60
       const fps = this.n * 1000 / this.acc; this.n = this.acc = 0;
       if (fps >= 30) { this.bad = 0; if (this.stage === 0 || fps >= 40) this.stage = 9; return }
-      if (this.stage === 0) { renderer.setPixelRatio(1); key.castShadow = false; renderer.shadowMap.enabled = false; resize(); this.stage = 1; return }
-      if (this.stage === 1) { gel.transmission = 0; gel.transparent = true; gel.opacity = 0.9; gel.needsUpdate = true; this.stage = 2; return }
+      if (this.stage === 0) { lite1(); resize(); this.stage = 1; keepStage(1); return }
+      if (this.stage === 1) { lite2(); this.stage = 2; keepStage(2); return }
       if (fps < 15) { if (++this.bad >= 4) giveUp() } else { this.bad = 0; if (fps >= 22) this.stage = 9 }
     }
   };
@@ -550,10 +578,24 @@ function init() {
     console.info("Lax 3D lento neste aparelho; usando o desenho.");
     window.dispatchEvent(new Event("lax3d-off"));
   };
+  /* Quieto (sem toque, fala, pulo nem animação), o Lax desenha 30 quadros por segundo em vez de 60:
+     metade do trabalho, menos calor e bateria, e sobra fôlego para o resto do app. */
+  let lastR = 0, lastF = 0, visT = 0, talking = 0;
+  document.addEventListener("visibilitychange", () => { visT = performance.now() });
+  const busy = now => pressed || pokes.length || st.listening || talking > 0.002 || now - activeT < 2500 ||
+    Math.abs(st.vY) > 0.05 || coinSt.spin > 0.01 || penSt.wig > 0 || (g && (g.isTweening(lax.position) || g.isTweening(lax.rotation))) ||
+    pile.some(c => (c.tgt && c.fall < 1) || (!c.tgt && c.on > 0.01)) || arms.some(A => Math.abs(A.a - A.t) > 0.02 || A.wave);
   const loop = () => {
-    const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
+    const now = performance.now(), gap = now - lastF; lastF = now;
+    /* registro de travadas (diagnóstico): um quadro que demorou demais, com a tela à vista */
+    if (gap > 150 && gap < 8000 && now - visT > 1500 && !home.hidden && window.laxJank) window.laxJank(gap);
     if (home.hidden) { perf.last = 0; return }
-    perf.tick(t);
+    const quiet = !busy(now);
+    /* parado: 30 quadros por segundo; mexendo: no máximo 60 (telas de 90/120 Hz desenhariam o dobro à toa) */
+    if (now - lastR < (quiet ? 30 : 14)) return;
+    lastR = now;
+    const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
+    perf.tick(t, quiet);
     const breath = st.listening ? 0.014 * Math.sin(t * 5) : 0.008 * Math.sin(t * 1.8);
     const T = (pressed ? st.tsY : 1) + breath;
     st.t = t; st.goo *= 0.96;
@@ -570,16 +612,17 @@ function init() {
     for (const p of ["w", "curve", "open", "round", "raise", "tilt", "eyeS", "cheek"]) cur[p] += (target[p] - cur[p]) * k;
     cur.asym += ((target.asym || 0) - cur.asym) * k;
     cur.lookX += ((target.lookX || 0) - cur.lookX) * k; cur.lookY += ((target.lookY || 0) - cur.lookY) * k;
-    const talk = window.LaxVoice ? window.LaxVoice.mouth(t) : 0;
+    const talk = window.LaxVoice ? window.LaxVoice.mouth(t) : 0; talking = talk;
     buildMouth(cur.w + talk * 0.02, cur.curve * (1 - talk * 0.5), Math.min(1, cur.open + talk * 0.6), Math.min(1, cur.round + talk * 0.2), cur.asym * 0.3);
     const pointerActive = t - st.pointerT < 4;
     const lx = pointerActive ? st.tLookX : st.idleLookX, ly = pointerActive ? st.tLookY : st.idleLookY;
     st.lookX += (lx + cur.lookX - st.lookX) * 0.1; st.lookY += (ly + cur.lookY - st.lookY) * 0.1;
     if (st.listening && !g?.isTweening(lax.rotation)) lax.rotation.z = 0.02 * Math.sin(t * 3);
 
-    if (pokes.length) { const pa = pos.array; for (let i = 0; i < pa.length; i += 3) { D(rest[i], rest[i + 1], rest[i + 2], v); pa[i] = v.x; pa[i + 1] = v.y; pa[i + 2] = v.z } }
-    else bodyFast();
-    pos.needsUpdate = true; fastNormals(geo);
+    /* corpo: só passa o estado para a placa de vídeo */
+    GU.uT.value = st.t; GU.uSY.value = st.sY; GU.uLX.value = st.lx; GU.uGoo.value = st.goo > 1e-4 ? st.goo : 0;
+    GU.uNP.value = Math.min(4, pokes.length);
+    for (let i = 0; i < GU.uNP.value; i++) { const k = pokes[i]; GU.uPk.value[i].set(k.c.x, k.c.y, k.c.z, k.a); GU.uPn.value[i].copy(k.n) }
     for (const a of anchors) { D(a.a.x, a.a.y, a.a.z, v); v.sub(a.a); a.o.position.copy(a.b).add(v) }
     for (const h of accGeo.concat(outGeo)) {
       const P = h.g.attributes.position, r = h.r;
