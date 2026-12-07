@@ -149,6 +149,54 @@ test("empresa: cadastrar funcionária por voz abre o cadastro", async b => {
   assert.deepEqual(errors, []);
 });
 
+/* ---------------------------------------------------------------- contas a dois */
+/* servidor de mentira, guardando o pacote cifrado como o de verdade */
+function fakeServer(KV) {
+  const H = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,PUT,DELETE,OPTIONS", "access-control-allow-headers": "content-type" };
+  return async r => {
+    const q = r.request(), u = new URL(q.url()), id = u.pathname.slice(6);
+    if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: H });
+    if (q.method() == "GET") return r.fulfill({ headers: H, contentType: "application/json", body: KV.get(id) || '{"empty":true}' });
+    if (q.method() == "PUT") { KV.set(id, q.postData()); return r.fulfill({ headers: H, contentType: "application/json", body: '{"ok":true}' }) }
+    r.fulfill({ status: 404, headers: H, body: "" });
+  };
+}
+test("contas a dois: criar, entrar com o código e ver o mesmo espaço, sem o pessoal", async b => {
+  const KV = new Map(), apps = [];
+  for (const nome of ["Ana", "Pedro"]) {
+    const a = await newApp(b, { init: n => { localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: false })); localStorage.setItem("lax.profile", JSON.stringify({ name: n })) }, arg: nome });
+    await a.ctx.route("https://srv.test/**", fakeServer(KV)); apps.push(a);
+  }
+  const [A, B] = apps;
+  await open(A.page, "#casal");
+  assert.equal(await A.page.isVisible("#tabbar [data-r=casal]"), false, "aba A dois só aparece depois de entrar");
+  await A.page.click("[data-cs=new]"); await A.page.fill("#csAp", "1500"); await A.page.click("#csCreate .main"); await A.page.waitForTimeout(1600);
+  assert.equal(await A.page.isVisible("#tabbar [data-r=casal]"), true);
+  const code = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.casal")).code);
+  assert.match(code, /^CASAL-[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
+  await A.page.click("#csBillNew"); await A.page.fill("#csBDesc", "Luz"); await A.page.fill("#csBVal", "180"); await A.page.fill("#csBDay", "28"); await A.page.click("#csBillForm .ok");
+  await A.page.click("#csNew"); await A.page.click("[data-ck=ap]"); await A.page.fill("#csVal", "1500"); await A.page.click("#csForm .ok"); await A.page.waitForTimeout(1800);
+  for (const v of KV.values()) assert.ok(!/Luz|Ana|Mercado|Aluguel/.test(v), "o servidor só vê o pacote cifrado");
+  // Pedro entra: código pessoal é recusado, o do casal funciona
+  await open(B.page, "#casal"); await B.page.click("[data-cs=join]");
+  let alerta = ""; B.page.once("dialog", d => { alerta = d.message(); d.accept() });
+  await B.page.fill("#csCode", "K7QM-2XPA-9RTD-H4WN"); await B.page.click("#csJoin .main"); await B.page.waitForTimeout(300);
+  assert.match(alerta, /começa com CASAL/);
+  await B.page.fill("#csCode", code.toLowerCase()); await B.page.click("#csJoin .main"); await B.page.waitForTimeout(2500);
+  await B.page.click("#csWhoF .main"); await B.page.waitForTimeout(800);
+  await B.page.evaluate(() => document.getElementById("csCfgDlg").close());
+  await B.page.click("#csNew"); await B.page.fill("#csVal", "300"); await B.page.fill("#csDesc", "Mercado");
+  await B.page.selectOption("#csSrc", { index: 1 }); await B.page.click("#csForm .ok"); await B.page.waitForTimeout(1800);
+  assert.match(await B.page.textContent("#csBills"), /Luz/);
+  // Ana sincroniza e vê o que o Pedro lançou
+  await A.page.click("[data-cs=sync]"); await A.page.waitForTimeout(2500);
+  assert.match(await A.page.textContent("#csMov"), /Mercado/);
+  assert.match(await A.page.textContent("#csAcerto"), /Ana passa R\$\s?300,00 pra Pedro/);
+  const casal = await A.page.evaluate(() => localStorage.getItem("lax.casal")), pessoal = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+  assert.ok(pessoal > 0 && !/"cat":"Moradia"/.test(casal), "nada do pessoal vai para o espaço do casal");
+  assert.deepEqual([...A.errors, ...B.errors], []);
+});
+
 /* ---------------------------------------------------------------- roda */
 (async () => {
   const b = await playwright().chromium.launch();

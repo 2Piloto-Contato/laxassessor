@@ -6,7 +6,7 @@ Um servidor pequeno, opcional, que guarda as chaves e faz duas coisas para o app
 |---|---|
 | `POST /understand` | Frase difícil → lançamentos. Usa o Claude (API da Anthropic) com saída em JSON validado. O app só chama quando o parser local fica em dúvida, e sempre mostra o cartão "Entendi assim" antes de salvar. |
 | `POST /tts` | Texto → áudio MP3 com a voz da ElevenLabs. Frases repetidas ("Anotado.") saem do cache e não gastam créditos. |
-| `GET/PUT /sync/<id>` | Sincronização entre aparelhos. Guarda só um pacote **criptografado no aparelho**; o servidor não consegue ler nada. |
+| `GET/PUT /sync/<id>` | Sincronização entre aparelhos e espaço **Contas a dois** (cada um com id e chave próprios). Guarda só um pacote **criptografado no aparelho**; o servidor não consegue ler nada. |
 | `GET /health` | Diz se a IA, a voz e a sincronização estão configuradas. |
 
 As chaves **nunca** vão para o site nem para o app: ficam só como *secrets* do Worker.

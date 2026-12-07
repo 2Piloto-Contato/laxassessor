@@ -25,6 +25,21 @@ const t = (name, c) => { if (c) ok++; else { bad++; console.log("FALHOU:", name)
   t("outras chaves: vale a mais nova", M.data["lax.goals"] == "[\"local\"]");
   t("chave só do outro lado entra", S.merge({ mod: {}, data: {} }, { mod: { "lax.recs": 5 }, data: { "lax.recs": "[1]" } }).data["lax.recs"] == "[1]");
   t("chave fora da lista não sincroniza", !("lax.pin" in S.merge({ mod: {}, data: { "lax.pin": "x" } }, { mod: {}, data: {} }).data));
+  // Contas a dois: espaço separado, código próprio
+  const cc = S.casalNew();
+  t("código do casal tem CASAL- e é válido", /^CASAL-[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(cc) && S.casalValid(cc) && S.casalValid(cc.toLowerCase()));
+  t("código do casal não serve como pessoal, e o pessoal não serve como do casal", !S.valid(cc) && !S.casalValid(code));
+  const raw = cc.slice(6);
+  t("mesmo código, espaços diferentes: id diferente", (await S.idOf(raw)) != (await S.idOf(raw, "casal")));
+  const cbox = await S.seal(raw, { x: 1 }, "casal");
+  let f2 = false; try { await S.open(raw, cbox) } catch (e) { f2 = true }
+  t("pacote do casal não abre com a chave pessoal", f2 && (await S.open(raw, cbox, "casal")).x == 1);
+  const CL = { members: { a: { name: "Ana", aporte: 1500, t: 5 } }, items: [{ id: "i1", val: 10, t: 1 }, { id: "i2", val: 20, t: 1 }], bills: [{ id: "b1", day: 20, t: 1 }], del: [["i9", 9]] };
+  const CR = { members: { a: { name: "Ana Paula", aporte: 1500, t: 9 }, b: { name: "Pedro", aporte: 1000, t: 3 } }, items: [{ id: "i1", val: 15, t: 4 }, { id: "i3", val: 30, t: 2 }, { id: "i9", val: 1, t: 1 }], bills: [{ id: "b2", day: 5, t: 1 }], del: [["i2", 8]] };
+  const CM = S.casalMerge(CL, CR), cids = CM.items.map(x => x.id).sort().join();
+  t("casal: junta os dois e respeita apagados", cids == "i1,i3");
+  t("casal: vale a versão mais nova", CM.items.find(x => x.id == "i1").val == 15 && CM.members.a.name == "Ana Paula" && CM.members.b.name == "Pedro");
+  t("casal: contas da casa ordenadas pelo dia", CM.bills.map(x => x.id).join() == "b2,b1");
   console.log(ok + " ok, " + bad + " com problema");
   process.exit(bad ? 1 : 0);
 })();

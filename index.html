@@ -1345,6 +1345,84 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
 .page button.lpr.bad .lpday>svg{color:#d23a2e;opacity:1}
 .lps{background:var(--p-card);border:1px dashed color-mix(in srgb,#0c9e57 40%,var(--p-line))!important;border-radius:16px;padding:10px 12px!important;margin-bottom:8px}
 .lpnote{margin-top:6px}
+
+/* Contas a dois */
+body:not(.cs-on) #tabbar [data-r=casal]{display:none}
+body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}body.cs-on .tabbar a{font-size:10.5px;letter-spacing:0}
+.csset .sr .cscode{font-size:13px!important;letter-spacing:.02em}
+#csNew{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(140deg,#ff4f8b,#a855f7);color:#fff;border:0;box-shadow:0 10px 20px -12px rgba(168,85,247,.8)}
+#csNew[hidden]{display:none}
+.cshero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;color:#fff;background:linear-gradient(150deg,#ff4f8b 0%,#d946ef 50%,#8b5cf6 100%);box-shadow:0 16px 32px -16px rgba(168,85,247,.65)}
+.cshero::after{content:"";position:absolute;right:-60px;top:-70px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.cshero>*{position:relative;z-index:1}
+.cshero small{display:block;font:700 13px Manrope,sans-serif;opacity:.92}
+.cshero .csbal{display:block;font:800 36px/1.1 Manrope,sans-serif;letter-spacing:-.02em;margin:2px 0 4px}
+.cshero .csm{font:600 13.5px/1.4 Manrope,sans-serif;opacity:.95}
+.csppl{display:grid;gap:8px;margin-top:14px}
+.csp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}
+.csp .av{grid-row:span 2}
+.csp b{font:800 14px Manrope,sans-serif}.csp em{font:700 12.5px Manrope,sans-serif;font-style:normal;opacity:.95;text-align:right}
+.csp .bar{grid-column:2/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.csp .bar i{display:block;height:100%;border-radius:9px;background:#fff}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font:800 14px Manrope,sans-serif;color:#fff;background:var(--avc,#ff4f8b);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.cspend{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.14);font:700 13px Manrope,sans-serif}
+.cspend svg{width:18px;height:18px;flex:none}
+.cslink{background:none!important;color:#c026d3!important;min-height:0!important;padding:0!important;font:800 14px Manrope,sans-serif!important}
+.csn{font:600 13px Manrope,sans-serif;color:var(--p-3)}
+.csac{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.csac .ci{grid-row:span 2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:light-dark(#fdf0ff,#2a1830);color:#c026d3}.csac .ci svg{width:24px;height:24px}
+.csac.ok .ci{background:light-dark(#e8f8ef,#12291c);color:#12a150}
+.csac b{font:800 16px/1.25 Manrope,sans-serif}.csac small{font:500 13px/1.4 Manrope,sans-serif;color:var(--p-3)}
+.csac .csbtns{grid-column:1/-1;display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.csac .csbtns button{flex:1}
+.page .csbtns .alt{background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-line)}
+.csrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--p-line);cursor:pointer}
+.csrow:last-child{border-bottom:0}
+.csrow .ic{grid-row:span 2;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:light-dark(#f5effe,#231c2e);color:#8b5cf6}.csrow .ic svg{width:22px;height:22px}
+.csrow .ic.av{width:36px;height:36px;border-radius:50%;box-shadow:none;color:#fff;background:var(--avc)}
+.csrow b{font:700 15px Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csrow small{font:500 12.5px Manrope,sans-serif;color:var(--p-3)}
+.csrow .v{font:800 15px Manrope,sans-serif;text-align:right;white-space:nowrap}.csrow .v.in{color:var(--p-acc)}
+.csrow .st{grid-column:3;justify-self:end}
+.cstag{display:inline-block;font:800 11.5px Manrope,sans-serif;padding:3px 8px;border-radius:99px;background:light-dark(#e8f8ef,#12291c);color:#12a150}
+.cstag.due{background:light-dark(#fff3e0,#2e2210);color:#d97706}.cstag.late{background:light-dark(#ffe8ea,#301416);color:#e11d48}
+.page button.cspay{min-height:30px;padding:0 12px;font-size:13px;border-radius:99px;background:linear-gradient(140deg,#ff4f8b,#a855f7);color:#fff;border:0}
+.csempty{font:500 14px/1.45 Manrope,sans-serif;color:var(--p-3);padding:6px 0 2px}
+.csset .sr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--p-line)}.csset .sr:last-of-type{border-bottom:0}
+.csset .sr div{flex:1;min-width:0}.csset .sr b{display:block;font:700 15px Manrope,sans-serif}.csset .sr small{display:block;font:500 12.5px/1.4 Manrope,sans-serif;color:var(--p-3);overflow-wrap:anywhere}
+.csset .sr button{min-height:34px;padding:0 12px;font-size:13px;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-line)}
+.csset .sr button.out{color:#e11d48}
+.cscode{font:800 15px ui-monospace,Menlo,monospace!important;letter-spacing:.04em;color:var(--p-ink)!important}
+.csprv{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:light-dark(#f7f2ff,#1d1826);font:500 13px/1.45 Manrope,sans-serif;color:var(--p-2)}
+.csprv svg{width:20px;height:20px;flex:none;color:#8b5cf6;margin-top:1px}
+/* entrada (ainda sem espaço) */
+.csin{position:relative;overflow:hidden;border-radius:26px;padding:24px 20px 20px;color:#fff;background:linear-gradient(150deg,#ff4f8b 0%,#d946ef 50%,#8b5cf6 100%);box-shadow:0 18px 36px -18px rgba(168,85,247,.7)}
+.csin::after{content:"";position:absolute;right:-70px;top:-80px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.12)}
+.csin>*{position:relative;z-index:1}
+.csin .hi{width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:12px}.csin .hi svg{width:30px;height:30px}
+.csin h2{font:800 25px/1.15 Manrope,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.csin p{font:600 14.5px/1.45 Manrope,sans-serif;margin:0;opacity:.96}
+.csfeat{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.csfeat li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:12px 14px}
+.csfeat .fi{grid-row:span 2;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--fc)}.csfeat .fi svg{width:22px;height:22px}
+.csfeat b{font:800 14.5px Manrope,sans-serif}.csfeat small{font:500 13px/1.4 Manrope,sans-serif;color:var(--p-3)}
+.csgo{display:grid;gap:10px;margin-top:16px}
+.page .csgo button{min-height:50px;border-radius:14px;font-size:15.5px}
+.page .csgo .main{background:linear-gradient(140deg,#ff4f8b,#a855f7);color:#fff;border:0;box-shadow:0 12px 24px -14px rgba(168,85,247,.9)}
+.page .csgo .alt{background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line)}
+.csf{margin-top:14px;background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:16px}
+.csf h3{font:800 17px Manrope,sans-serif;margin:0 0 4px}.csf p{font:500 13.5px/1.45 Manrope,sans-serif;color:var(--p-3);margin:0 0 10px}
+.csf label{display:block;font:700 12px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--p-3);margin:12px 0 6px}
+.csf input{width:100%;border:1px solid var(--p-line);border-radius:12px;background:var(--p-bg);color:var(--p-ink);min-height:48px;padding:8px 12px;font:600 16px Manrope,sans-serif}
+.csf input.cscode{text-transform:uppercase}
+.csf .csgo{margin-top:14px}
+.cswho{display:grid;gap:8px;margin-top:8px}
+.page .cswho button{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-line);min-height:52px;border-radius:14px}
+.cswarn{margin-top:12px;padding:11px 12px;border-radius:12px;background:light-dark(#fff6e5,#2b2312);color:light-dark(#8a5a00,#f5c26b);font:600 13px/1.45 Manrope,sans-serif}
+/* cartão do "Mais" */
+.cstile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;margin:14px 0 4px;padding:16px;border-radius:20px;color:#fff;text-decoration:none;background:linear-gradient(140deg,#ff4f8b,#d946ef 55%,#8b5cf6);box-shadow:0 14px 28px -16px rgba(168,85,247,.7)}
+.cstile .ti{grid-row:span 2;width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center}.cstile .ti svg{width:26px;height:26px}
+.cstile b{font:800 16px Manrope,sans-serif}.cstile small{font:600 13px/1.35 Manrope,sans-serif;opacity:.95}
+.cstile em{grid-row:span 2;font:800 13px Manrope,sans-serif;font-style:normal;background:#fff;color:#a21caf;padding:8px 12px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -1678,10 +1756,26 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
  </div>
 </main>
 
+<main id="casal" class="page" hidden>
+ <div class="wrap">
+  <div class="ptop"><h1 class="ptitle">A dois<small id="csSub">Contas do casal</small></h1><button type="button" id="csNew" hidden><span class="asplus" aria-hidden="true">+</span>Lançar</button></div>
+  <div id="csIntro"></div>
+  <div id="csMain" hidden>
+   <section class="cshero" id="csHero"></section>
+   <section class="card csac" id="csAcerto"></section>
+   <section class="card"><div class="sec-h"><h2>Contas da casa</h2><button type="button" class="cslink" id="csBillNew">+ Conta</button></div><div id="csBills"></div></section>
+   <section class="card"><div class="sec-h"><h2>Movimentos</h2><span class="csn" id="csMovN"></span></div><div id="csMov"></div></section>
+   <section class="card csset" id="csSet"></section>
+  </div>
+ </div>
+</main>
+
+
 <main id="mais" class="page" hidden>
  <div class="wrap">
   <div class="ptop"><h1 class="ptitle">Mais<small>Ferramentas e ajustes do app</small></h1></div>
   <a class="mhero" id="mHero" href="#ajustes/perfil"></a>
+  <a class="cstile" id="csTile" href="#casal"></a>
   <div class="bizgrp" id="bizGrp" hidden><h2 class="grp" id="bizGrpT">Sua empresa</h2>
   <div class="tiles" id="bizTools"></div></div>
   <div id="tools"></div>
@@ -1816,6 +1910,7 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
  <a href="#limites" data-r="limites"><svg></svg>Limites</a>
  <a href="#metas" data-r="metas"><svg></svg>Metas</a>
  <a href="#empresa" data-r="empresa"><svg></svg>Empresa</a>
+ <a href="#casal" data-r="casal"><svg></svg>A dois</a>
  <a href="#mais" data-r="mais"><svg></svg>Mais</a>
 </nav>
 
@@ -1970,6 +2065,45 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
   <p class="csub">Toque numa pergunta. Você também pode falar ou escrever do seu jeito.</p>
   <div class="asklist" id="askList"></div>
   <div class="acts"><button class="ok" value="x">Fechar</button></div>
+ </form>
+</dialog>
+
+<dialog id="csDlg" class="sheetdlg" aria-label="Lançamento do casal">
+ <div class="grab"></div>
+ <form method="dialog" id="csForm">
+  <h2 id="csDT">Lançar no espaço do casal</h2>
+  <div class="seg" id="csKind"><button type="button" data-ck="g">Gasto do casal</button><button type="button" data-ck="ap">Coloquei na caixa</button></div>
+  <label for="csVal">Valor</label><input id="csVal" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+  <label for="csDesc">Descrição</label><input id="csDesc" autocomplete="off" placeholder="Ex.: Mercado, Luz, Aluguel">
+  <div id="csSrcW"><label for="csSrc">Pago com</label><select id="csSrc"></select></div>
+  <div id="csWhoW"><label for="csWho">Quem colocou</label><select id="csWho"></select></div>
+  <label for="csDate">Data</label><input id="csDate" type="date">
+  <div class="acts"><button type="button" class="del" id="csDel">Excluir</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
+<dialog id="csBillDlg" class="sheetdlg" aria-label="Conta da casa">
+ <div class="grab"></div>
+ <form method="dialog" id="csBillForm">
+  <h2 id="csBT">Conta da casa</h2>
+  <p class="said">Contas que vocês pagam juntos todo mês: aluguel, luz, internet, mercado…</p>
+  <label for="csBDesc">Nome</label><input id="csBDesc" autocomplete="off" placeholder="Ex.: Aluguel" required>
+  <div class="two">
+   <div><label for="csBVal">Valor</label><input id="csBVal" inputmode="decimal" placeholder="R$" required></div>
+   <div><label for="csBDay">Vence dia</label><input id="csBDay" inputmode="numeric" placeholder="10" required></div>
+  </div>
+  <div class="acts"><button type="button" class="del" id="csBDel">Excluir</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
+<dialog id="csCfgDlg" class="sheetdlg" aria-label="Combinado do casal">
+ <div class="grab"></div>
+ <form method="dialog" id="csCfgForm">
+  <h2>O combinado</h2>
+  <p class="said">Quanto cada um coloca na caixa do casal por mês. Gasto pago do bolso é dividido nessa mesma proporção.</p>
+  <label for="csMyName">Seu nome aqui</label><input id="csMyName" autocomplete="off" required>
+  <div id="csAps"></div>
+  <div class="acts"><button type="button" class="del" id="csCfgX">Cancelar</button><button class="ok" value="ok">Salvar</button></div>
  </form>
 </dialog>
 
@@ -3389,7 +3523,7 @@ $("recDlg").addEventListener("click",e=>{if(e.target==$("recDlg"))$("recDlg").cl
 function paintBk(){const at=localStorage.getItem("lax.bkAt");
  $("bkInfo").textContent=at?"Último backup: "+new Date(at).toLocaleDateString("pt-BR")+"."+((Date.now()-Date.parse(at))/864e5>30?" Já faz mais de um mês, vale fazer outro.":""):"Você ainda não fez nenhum backup."}
 $("bkSave").addEventListener("click",async()=>{
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked","lax.review","lax.bio"].includes(k))data[k]=localStorage.getItem(k)}
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!["lax.bkAt","lax.pin","lax.sync","lax.syncForce","lax.unlocked","lax.review","lax.bio","lax.casal"].includes(k))data[k]=localStorage.getItem(k)}
  const name="lax-backup-"+today()+".json",blob=new Blob([JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})],{type:"application/json"});
  let done=false;
  try{const f=new File([blob],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup do LAX"});done=true}}
@@ -4128,6 +4262,8 @@ function renderMais(){
  $("setList").innerHTML=SETS.map(o=>`<a class="setrow" href="#ajustes/${o.g}" style="--sc:${(SETC[o.g]||["#59677a"])[0]}"><span class="si">${LaxIcons.svg(o.ic)}</span><span class="st"><b>${o.t}</b><small>${o.d}</small></span>${LaxIcons.svg("chev")}</a>`).join("");
  $("bizGrp").hidden=!prof.biz;$("bizGrpT").textContent=prof.bizName||"Sua empresa";
  if(prof.biz)$("bizTools").innerHTML=[["","chart","Painel da empresa","Lucro, a receber e a pagar","#2f4c86"],["equipe","people","Equipe","Colaboradores e salários","#2f6fe0"],["clientes","person","Clientes","Cobranças e quem te paga","#e0508f"],["fornec","truck","Fornecedores","Contas a pagar","#d9822b"],["produtos","tag","Produtos e serviços","Preço, margem e estoque","#7c4ddb"]].map(([g,ic,t,d,c])=>`<a class="tile" href="#empresa${g?"/"+g:""}" style="--tc:${c}"><span class="ti">${LaxIcons.svg(ic)}</span><b>${t}</b><small>${d}</small></a>`).join("");
+ {const t=$("csTile");if(CS){const S=csStats();t.innerHTML=`<span class="ti">${LaxIcons.svg("heart")}</span><b>Contas a dois</b><small>Caixa: ${brl(S.bal)}${S.pend.length?" · "+S.pend.length+(S.pend.length==1?" conta":" contas")+" a pagar":""}</small><em>Abrir</em>`}
+  else t.innerHTML=`<span class="ti">${LaxIcons.svg("heart")}</span><b>Contas a dois</b><small>Dividam as contas da casa. O pessoal de cada um fica de fora.</small><em>Participar</em>`}
  $("maisVer").textContent="LAX – Assistente Financeiro · "+($("appVer").textContent||"")}
 $("tools").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;buzz(8);const k=b.dataset.k;
  if(k=="limites")nav("#limites");
@@ -4348,10 +4484,184 @@ function bizVoice(v){const n=norm(v);
  say({team:"Vamos cadastrar na equipe.",cli:"Bora cadastrar o cliente.",sup:"Vamos cadastrar o fornecedor.",prod:"Vamos cadastrar o que você vende.",recv:"Me diz de quem e quanto.",pay:"Me diz o que é e quando vence.",sale:"Vamos registrar a venda."}[k]+" Confere os dados e salva.",null,"proud");
  setTimeout(()=>{nav("#empresa"+({team:"/equipe",cli:"/clientes",sup:"/fornec",prod:"/produtos",recv:"/clientes",pay:"/fornec"}[k]||""));setTimeout(()=>openBiz(k,null,pre),350)},700);return true}
 
+/* ---------- Contas a dois ----------
+   Espaço separado do pessoal e da empresa: tem código próprio (CASAL-…), dados próprios (lax.casal)
+   e vai cifrado no aparelho para outro lugar do servidor. Nada do pessoal entra aqui. */
+let CS=load("lax.casal",null);
+const CS_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const csRid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const csSave=()=>{if(CS)store("lax.casal",CS);else localStorage.removeItem("lax.casal");document.body.classList.toggle("cs-on",!!CS)};
+const csMem=()=>CS?Object.entries(CS.s.members).map(([id,m])=>({id,...m})).sort((a,b)=>a.id==CS.me?-1:b.id==CS.me?1:(a.t0||0)-(b.t0||0)):[];
+const csName=id=>CS&&CS.s.members[id]?CS.s.members[id].name:"Alguém";
+const CSC=["#ff4f8b","#6366f1","#0ea5e9","#f59e0b"];
+const csColor=id=>{const L=Object.entries(CS?CS.s.members:{}).sort((a,b)=>(a[1].t0||0)-(b[1].t0||0)).map(m=>m[0]);return CSC[Math.max(0,L.indexOf(id))%4]};
+const csAv=(id,cls="av")=>`<span class="${cls}" style="--avc:${csColor(id)}">${esc((csName(id)[0]||"?").toUpperCase())}</span>`;
+const csIc=d=>{d=norm(d||"");return /alug|condom/.test(d)?"home":/luz|energia/.test(d)?"bolt":/agua|saneam/.test(d)?"drop":/internet|wifi|net\b/.test(d)?"wifi":/mercado|feira|compra/.test(d)?"cart":/gas\b|botij/.test(d)?"flame":/netflix|spotify|stream|disney|prime/.test(d)?"play":/celular|telefone|plano/.test(d)?"phone":/pet|racao|vet/.test(d)?"pet":/escola|curso/.test(d)?"school":/carro|combust|gasolina/.test(d)?"fuel":"receipt"};
+function csShares(){const M=csMem(),tot=M.reduce((s,m)=>s+(+m.aporte||0),0);const r={};for(const m of M)r[m.id]=tot>0?(+m.aporte||0)/tot:1/M.length;return r}
+/* quem deve a quem: gasto pago do bolso é dividido na proporção do combinado; "acerto" zera */
+function csNets(){const sh=csShares(),n={};for(const m of csMem())n[m.id]=0;
+ for(const x of CS.s.items){if(x.k=="g"&&x.src&&x.src!="cx"){if(n[x.src]==null)continue;n[x.src]+=x.val;for(const id in n)n[id]-=x.val*(sh[id]||0)}
+  else if(x.k=="ac"&&n[x.by]!=null&&n[x.to]!=null){n[x.by]+=x.val;n[x.to]-=x.val}}
+ return n}
+function csBillPaid(b,k){return CS.s.items.find(x=>x.k=="g"&&x.bill==b.id&&(x.data||"").slice(0,7)==k)}
+function csStats(){const k=today().slice(0,7);let bal=0,inM=0,outM=0;const apM={};
+ for(const x of CS.s.items){if(x.k=="ap"){bal+=x.val;if(x.data.slice(0,7)==k){inM+=x.val;apM[x.by]=(apM[x.by]||0)+x.val}}
+  else if(x.k=="g"){if(x.src=="cx")bal-=x.val;if(x.data.slice(0,7)==k)outM+=x.val}}
+ const pend=CS.s.bills.filter(b=>!csBillPaid(b,k));
+ return {k,bal,inM,outM,apM,pend,pendV:pend.reduce((s,b)=>s+b.val,0)}}
+
+function renderCasal(){const on=!!CS;$("csIntro").hidden=on;$("csMain").hidden=!on;$("csNew").hidden=!on;
+ if(!on){$("csSub").textContent="Contas do casal";return csIntro()}
+ const M=csMem(),S=csStats(),mes=MES[+S.k.slice(5)-1];
+ $("csSub").textContent=M.map(m=>m.name).join(" & ")+" · "+cap(mes);
+ $("csHero").innerHTML=`<small>Caixa do casal</small><span class="csbal">${brl(S.bal)}</span>
+  <span class="csm">Em ${mes}: entrou ${brl(S.inM)} · saiu ${brl(S.outM)}</span>
+  <div class="csppl">${M.map(m=>{const g=S.apM[m.id]||0,a=+m.aporte||0,p=a?Math.min(100,g/a*100):0;
+   return `<div class="csp">${csAv(m.id)}<b>${esc(m.name)}${m.id==CS.me?" (você)":""}</b><em>${a?brl(g)+" de "+brl(a):brl(g)+" colocado"}</em><span class="bar"><i style="width:${a?p:g?100:0}%"></i></span></div>`}).join("")}</div>
+  ${S.pend.length?`<div class="cspend">${LaxIcons.svg("calendar")}${S.pend.length==1?"1 conta da casa":S.pend.length+" contas da casa"} pra pagar em ${mes}: ${brl(S.pendV)}</div>`:CS.s.bills.length?`<div class="cspend">${CS_OK}Contas da casa de ${mes} pagas</div>`:""}`;
+ // acerto ou convite
+ const ac=$("csAcerto");ac.classList.remove("ok");
+ if(M.length<2){ac.innerHTML=`<span class="ci">${LaxIcons.svg("people")}</span><b>Chame quem divide as contas com você</b><small>Mande o código do espaço. Quem entrar vê só o que está aqui, nunca o seu pessoal.</small>
+   <div class="csbtns"><button type="button" data-cs="share">Enviar convite</button><button type="button" class="alt" data-cs="copy">Copiar código</button></div>`}
+ else{const n=csNets(),ids=Object.keys(n),hi=ids.reduce((a,b)=>n[a]>=n[b]?a:b),lo=ids.reduce((a,b)=>n[a]<=n[b]?a:b),v=Math.round(n[hi]*100)/100;
+  if(v<0.01){ac.classList.add("ok");ac.innerHTML=`<span class="ci">${CS_OK}</span><b>Tudo certo entre vocês</b><small>Ninguém deve nada a ninguém. Gasto pago do bolso entra aqui na hora.</small>`}
+  else{const sh=csShares();ac.innerHTML=`<span class="ci">${LaxIcons.svg("arrows")}</span><b>${esc(csName(lo))} passa ${brl(v)} pra ${esc(csName(hi))}</b><small>Pelos gastos pagos do bolso, dividindo ${M.map(m=>Math.round((sh[m.id]||0)*100)+"%").join(" / ")} como vocês combinaram.</small>
+   <div class="csbtns"><button type="button" data-cs="settle" data-v="${v}" data-by="${lo}" data-to="${hi}">Marcar como acertado</button></div>`}}
+ // contas da casa
+ const td=+today().slice(8);
+ $("csBills").innerHTML=CS.s.bills.length?CS.s.bills.map(b=>{const p=csBillPaid(b,S.k),dd=b.day-td;
+  const st=p?`<span class="cstag">paga${p.src&&p.src!="cx"?" por "+esc(csName(p.src)):""}</span>`:`<button type="button" class="cspay" data-pay="${b.id}">Pagar</button>`;
+  const sub=p?"dia "+b.day+" · paga em "+p.data.slice(8)+"/"+p.data.slice(5,7):dd<0?`<span class="cstag late">venceu dia ${b.day}</span>`:dd==0?`<span class="cstag due">vence hoje</span>`:dd<=3?`<span class="cstag due">vence em ${dd} ${dd==1?"dia":"dias"}</span>`:"vence dia "+b.day;
+  return `<div class="csrow" data-bill="${b.id}"><span class="ic">${LaxIcons.svg(csIc(b.desc))}</span><b>${esc(b.desc)}</b><span class="v">${brl(b.val)}</span><small>${sub}</small><span class="st">${st}</span></div>`}).join("")
+  :`<p class="csempty">Coloque aqui as contas que vocês dividem (aluguel, luz, internet, mercado). O Lax mostra o que falta pagar no mês.</p>`;
+ // movimentos
+ const L=CS.s.items.slice(0,40);$("csMovN").textContent=CS.s.items.length?CS.s.items.length+(CS.s.items.length==1?" lançamento":" lançamentos"):"";
+ $("csMov").innerHTML=L.length?L.map(x=>{const d=x.data.slice(8)+"/"+x.data.slice(5,7);
+  const who=x.k=="ap"?esc(csName(x.by))+" colocou na caixa":x.k=="ac"?esc(csName(x.by))+" acertou com "+esc(csName(x.to)):x.src=="cx"?"Pago da caixa"+(x.by?" por "+esc(csName(x.by)):""):"Pago do bolso de "+esc(csName(x.src));
+  const who2=x.k=="g"&&x.src!="cx"?x.src:x.by;
+  return `<div class="csrow" data-it="${x.id}">${csAv(who2,"ic av")}<b>${esc(x.desc||(x.k=="ap"?"Aporte":x.k=="ac"?"Acerto":"Gasto"))}</b><span class="v ${x.k=="ap"?"in":""}">${x.k=="ap"?"+ ":x.k=="g"?"− ":""}${brl(x.val)}</span><small>${who} · ${d}</small></div>`}).join("")
+  :`<p class="csempty">Ainda nada por aqui. Toque em <b>+ Lançar</b> para colocar dinheiro na caixa ou anotar um gasto do casal.</p>`;
+ // ajustes do espaço
+ const srv=srvUrl();
+ const sync=!srv?"Só neste aparelho: para os dois verem juntos, ligue o servidor do Lax em Ajustes → Servidor.":CS.err?"Não consegui sincronizar agora. Tento de novo sozinho.":CS.at?"Sincronizado "+(Date.now()-CS.at<90e3?"agora há pouco":"às "+new Date(CS.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})):"Sincronizando…";
+ $("csSet").innerHTML=`<div class="sec-h"><h2>Espaço do casal</h2></div>
+  <div class="sr"><div><b>Código do espaço</b><small class="cscode" id="csCodeT">${csShow?esc(CS.code):"CASAL-••••-••••-••••-••••"}</small></div><button type="button" data-cs="show">${csShow?"Esconder":"Mostrar"}</button><button type="button" data-cs="copy">Copiar</button></div>
+  <div class="sr"><div><b>O combinado por mês</b><small>${M.map(m=>esc(m.name)+": "+(+m.aporte?brl(+m.aporte):"não definido")).join(" · ")}</small></div><button type="button" data-cs="cfg">Editar</button></div>
+  <div class="sr"><div><b>Sincronização</b><small>${sync}</small></div>${srv?`<button type="button" data-cs="sync">Agora</button>`:""}</div>
+  <div class="sr"><div><b>Sair do espaço</b><small>Tira o espaço deste aparelho. Para quem fica, nada some.</small></div><button type="button" class="out" data-cs="leave">Sair</button></div>
+  <div class="csprv">${LaxIcons.svg("lock")}<span>Só o que vocês lançam aqui é dividido. O pessoal e a empresa de cada um continuam só de cada um: este código não abre nada disso.</span></div>`}
+let csShow=false,csStep=null,csFound=null;
+function csIntro(){const srv=srvUrl();
+ const F=[["people","#ff4f8b","Uma caixa só de vocês","Cada um diz quanto coloca por mês e o Lax mostra quem já colocou."],["calendar","#d946ef","As contas da casa","Aluguel, luz, mercado: vocês escolhem o que entra e veem o que falta pagar."],["arrows","#8b5cf6","Quem deve a quem","Pagou do bolso? O Lax divide do jeito que vocês combinaram."],["lock","#6366f1","O seu continua seu","Código próprio, diferente do pessoal e da empresa. O outro nunca vê suas contas pessoais."]];
+ let h=`<section class="csin"><span class="hi">${LaxIcons.svg("heart")}</span><h2>Contas a dois</h2><p>Um espaço separado para as contas do casal. Vocês decidem quanto dinheiro colocar e quais contas entram aqui. O resto continua só de cada um.</p></section>`;
+ if(!csStep)h+=`<ul class="csfeat">${F.map(f=>`<li><span class="fi" style="--fc:${f[1]}">${LaxIcons.svg(f[0])}</span><b>${f[2]}</b><small>${f[3]}</small></li>`).join("")}</ul>
+  <div class="csgo"><button type="button" class="main" data-cs="new">Criar nosso espaço</button><button type="button" class="alt" data-cs="join">Participar com um código</button></div>`;
+ else if(csStep=="new")h+=`<form class="csf" id="csCreate"><h3>Criar o espaço do casal</h3><p>Depois você manda o código pra quem divide as contas com você.</p>
+  <label for="csNm">Seu nome</label><input id="csNm" autocomplete="off" maxlength="24" value="${esc(prof.name||"")}" required>
+  <label for="csAp">Quanto você coloca por mês (opcional)</label><input id="csAp" inputmode="decimal" placeholder="R$ 0,00">
+  <div class="csgo"><button class="main">Criar</button><button type="button" class="alt" data-cs="back">Voltar</button></div></form>`;
+ else if(csStep=="join")h+=`<form class="csf" id="csJoin"><h3>Participar</h3><p>Digite o código que a outra pessoa te mandou. Ele começa com CASAL.</p>
+  <label for="csCode">Código do espaço</label><input id="csCode" class="cscode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CASAL-XXXX-XXXX-XXXX-XXXX" required>
+  <div class="csgo"><button class="main">Procurar</button><button type="button" class="alt" data-cs="back">Voltar</button></div></form>`;
+ else if(csStep=="who"){const M=Object.entries(csFound.s.members);
+  h+=`<form class="csf" id="csWhoF"><h3>Achei o espaço!</h3><p>${M.length?"Quem é você?":"Como você se chama?"}</p><div class="cswho">${M.map(([id,m])=>`<button type="button" data-me="${id}"><span class="av" style="--avc:#8b5cf6">${esc((m.name[0]||"?").toUpperCase())}</span>Sou ${esc(m.name)}</button>`).join("")}</div>
+  ${M.length<2?`<label for="csNm2">${M.length?"Ou, se for a primeira vez, seu nome":"Seu nome"}</label><input id="csNm2" autocomplete="off" maxlength="24" value="${esc(prof.name||"")}"><div class="csgo"><button class="main">Entrar</button></div>`:`<p class="cswarn">Esse espaço já tem duas pessoas. Se for você em outro aparelho, toque no seu nome.</p>`}
+  <div class="csgo"><button type="button" class="alt" data-cs="back">Voltar</button></div></form>`}
+ if(!srv&&csStep!="who")h+=`<p class="cswarn">Para os dois verem as mesmas contas, o app precisa do servidor do Lax (Ajustes → Servidor). Sem ele, dá pra criar o espaço e usar neste aparelho; quando ligar, ele sincroniza.</p>`;
+ $("csIntro").innerHTML=h}
+
+async function csSync(manual){if(!CS||!srvUrl()||csSync.busy)return;csSync.busy=true;
+ try{const raw=CS.code.slice(6),R=await LaxSync.pull(srvUrl(),raw,"casal");
+  const before=JSON.stringify(CS.s),M=R?LaxSync.casalMerge(CS.s,R):LaxSync.casalMerge(CS.s,{});
+  const remoteSame=R&&JSON.stringify(LaxSync.casalMerge(R,{}))==JSON.stringify(M);
+  CS.s=M;if(!remoteSame)await LaxSync.push(srvUrl(),raw,M,"casal");
+  CS.at=Date.now();delete CS.err;csSave();
+  if(JSON.stringify(M)!=before&&!$("casal").hidden)renderCasal();else if(manual&&!$("casal").hidden)renderCasal();
+  if(manual)toastMsg("Espaço do casal sincronizado.")}
+ catch(e){CS.err=1;csSave();if(manual)toastMsg(/501/.test(e.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora.")}
+ finally{csSync.busy=false}}
+let csT=0;const csTouch=()=>{csSave();clearTimeout(csT);csT=setTimeout(()=>csSync(),1200)};
+setInterval(()=>{if(CS&&!document.hidden&&!$("casal").hidden)csSync()},20000);
+addEventListener("visibilitychange",()=>{if(!document.hidden&&CS)csSync()});
+const csPut=(list,o)=>{o.t=Date.now();const L=CS.s[list],i=L.findIndex(x=>x.id==o.id);if(i>=0)L[i]=o;else L.unshift(o);if(list=="items")L.sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.t||0)-(a.t||0));else L.sort((a,b)=>a.day-b.day)};
+const csDrop=(list,id)=>{CS.s[list]=CS.s[list].filter(x=>x.id!=id);CS.s.del.unshift([id,Date.now()])};
+async function csShare(){const t=`Criei nosso espaço de contas a dois no LAX. Abra o app, toque em Mais → Contas a dois → Participar e use o código:\n${CS.code}`;
+ try{if(navigator.share){await navigator.share({title:"Contas a dois no LAX",text:t});return}}catch(e){if(e.name=="AbortError")return}
+ try{await navigator.clipboard.writeText(t);toastMsg("Convite copiado. É só colar na conversa.")}catch(e){prompt("Copie o convite:",t)}}
+
+$("csIntro").addEventListener("click",e=>{const b=e.target.closest("[data-cs],[data-me]");if(!b)return;buzz(8);
+ if(b.dataset.me){csEnter(b.dataset.me);return}
+ const a=b.dataset.cs;if(a=="new"||a=="join"){csStep=a;csIntro();setTimeout(()=>$(a=="new"?"csNm":"csCode")?.focus(),50)}else if(a=="back"){csStep=null;csFound=null;csIntro()}});
+$("csIntro").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+ if(f.id=="csCreate"){const name=$("csNm").value.trim().slice(0,24);if(!name)return;const me=csRid(),now=Date.now();
+  CS={code:LaxSync.casalNew(),me,s:{v:1,members:{[me]:{name,aporte:pn(($("csAp").value||"").replace(/[^\d.,]/g,"")||"0")||0,t:now,t0:now}},items:[],bills:[],del:[]}};
+  csStep=null;csSave();csTouch();renderCasal();toastMsg("Espaço criado! Agora mande o código pra quem divide as contas com você.")}
+ else if(f.id=="csJoin"){const c=$("csCode").value;
+  if(!LaxSync.casalValid(c)){alert(/^\s*[a-z0-9]{4}[-\s]?[a-z0-9]{4}/i.test(c)&&!/^\s*casal/i.test(c)?"Esse parece o código da sincronização pessoal. O do casal começa com CASAL.":"Esse código não parece certo. Ele começa com CASAL e tem mais 16 letras e números.");return}
+  if(!srvUrl()){alert("Para entrar num espaço criado em outro aparelho, ligue antes o servidor do Lax em Ajustes → Servidor.");return}
+  const code=LaxSync.casalPretty(c),btn=f.querySelector(".main");btn.disabled=true;btn.textContent="Procurando…";
+  let s=null;try{s=await LaxSync.pull(srvUrl(),code.slice(6),"casal")}catch(err){btn.disabled=false;btn.textContent="Procurar";alert(/501/.test(err.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora. Tenta de novo daqui a pouco.");return}
+  if(!s){btn.disabled=false;btn.textContent="Procurar";alert("Não achei um espaço com esse código. Confere se digitou igual ao que foi enviado.");return}
+  csFound={code,s:LaxSync.casalMerge(s,{})};csStep="who";csIntro()}
+ else if(f.id=="csWhoF"){const name=($("csNm2")?.value||"").trim().slice(0,24);if(!name)return;if(Object.keys(csFound.s.members).length>=2)return;
+  const me=csRid(),now=Date.now();csFound.s.members[me]={name,aporte:0,t:now,t0:now};csEnter(me)}});
+function csEnter(me){CS={code:csFound.code,me,s:csFound.s};csFound=null;csStep=null;csSave();csTouch();renderCasal();
+ toastMsg("Pronto! Vocês estão no mesmo espaço.");if(!+CS.s.members[me].aporte)setTimeout(csCfg,600)}
+
+$("csMain").addEventListener("click",e=>{const p=e.target.closest("[data-pay]");if(p){buzz(8);const b=CS.s.bills.find(x=>x.id==p.dataset.pay);if(b)csOpen(null,{k:"g",desc:b.desc,val:b.val,bill:b.id,src:"cx"});return}
+ const b=e.target.closest("[data-cs]");
+ if(b){buzz(8);const a=b.dataset.cs;
+  if(a=="share")csShare();
+  else if(a=="copy")navigator.clipboard.writeText(CS.code).then(()=>toastMsg("Código copiado."),()=>prompt("Código do espaço:",CS.code));
+  else if(a=="show"){csShow=!csShow;renderCasal()}
+  else if(a=="cfg")csCfg();
+  else if(a=="sync")csSync(true);
+  else if(a=="settle"){const v=+b.dataset.v;csPut("items",{id:csRid(),k:"ac",val:v,by:b.dataset.by,to:b.dataset.to,desc:"Acerto",data:today()});csTouch();renderCasal();toastMsg("Acerto anotado. Tudo certo entre vocês!")}
+  else if(a=="leave"&&confirm("Sair do espaço do casal neste aparelho? Para a outra pessoa nada some, e você pode voltar com o código.")){CS=null;csShow=false;csSave();renderCasal();toastMsg("Você saiu do espaço do casal.")}
+  return}
+ const r=e.target.closest(".csrow");if(!r)return;
+ if(r.dataset.bill)csBill(CS.s.bills.find(x=>x.id==r.dataset.bill));
+ else if(r.dataset.it){const x=CS.s.items.find(i=>i.id==r.dataset.it);if(x&&x.k!="ac")csOpen(x);else if(x&&confirm("Desfazer este acerto?")){csDrop("items",x.id);csTouch();renderCasal()}}});
+$("csNew").addEventListener("click",()=>{buzz(8);csOpen()});
+$("csBillNew").addEventListener("click",()=>{buzz(8);csBill()});
+
+let csEdit=null,csPre=null,csK="g";
+function csKind(k){csK=k;for(const b of $("csKind").children)b.setAttribute("aria-pressed",b.dataset.ck==k);$("csSrcW").hidden=k!="g";$("csWhoW").hidden=k!="ap"}
+function csOpen(x,pre){csEdit=x||null;csPre=pre||null;const o=x||pre||{};const M=csMem();
+ $("csDT").textContent=x?"Editar lançamento":o.bill?"Pagar "+o.desc:"Lançar no espaço do casal";
+ $("csSrc").innerHTML=`<option value="cx">Caixa do casal</option>`+M.map(m=>`<option value="${m.id}">Bolso de ${esc(m.name)}${m.id==CS.me?" (você)":""}</option>`).join("");
+ $("csWho").innerHTML=M.map(m=>`<option value="${m.id}">${esc(m.name)}${m.id==CS.me?" (você)":""}</option>`).join("");
+ csKind(o.k||"g");$("csKind").hidden=!!o.bill;
+ $("csVal").value=o.val?o.val.toFixed(2).replace(".",","):"";$("csDesc").value=o.desc||"";$("csSrc").value=o.src||"cx";$("csWho").value=o.by||CS.me;$("csDate").value=o.data||today();
+ $("csDel").hidden=!x;$("csDlg").showModal();if(!o.val)$("csVal").focus()}
+$("csKind").addEventListener("click",e=>{const b=e.target.closest("[data-ck]");if(b)csKind(b.dataset.ck)});
+$("csForm").addEventListener("submit",()=>{const v=pn($("csVal").value.replace(/[^\d.,]/g,"")||"0");if(!(v>0))return;
+ const o={id:csEdit?csEdit.id:csRid(),k:csK,val:Math.round(v*100)/100,desc:$("csDesc").value.trim().slice(0,60),data:$("csDate").value||today()};
+ if(csK=="g"){o.src=$("csSrc").value;o.by=o.src=="cx"?CS.me:o.src;const bill=(csEdit||csPre||{}).bill;if(bill)o.bill=bill}else o.by=$("csWho").value;
+ csPut("items",o);csTouch();renderCasal();buzz([10,40,10]);
+ toastMsg(csK=="ap"?csName(o.by)+" colocou "+brl(o.val)+" na caixa.":"Anotei "+brl(o.val)+(o.desc?" de "+o.desc:"")+" no espaço do casal.")});
+$("csDel").addEventListener("click",()=>{if(csEdit&&confirm("Excluir este lançamento do espaço do casal? Some para os dois.")){csDrop("items",csEdit.id);csTouch();renderCasal()}$("csDlg").close()});
+
+let csBEdit=null;
+function csBill(b){csBEdit=b||null;$("csBT").textContent=b?"Editar conta":"Nova conta da casa";$("csBDesc").value=b?b.desc:"";$("csBVal").value=b?b.val.toFixed(2).replace(".",","):"";$("csBDay").value=b?b.day:"";$("csBDel").hidden=!b;$("csBillDlg").showModal();if(!b)$("csBDesc").focus()}
+$("csBillForm").addEventListener("submit",()=>{const desc=$("csBDesc").value.trim().slice(0,40),v=pn($("csBVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.min(31,Math.max(1,parseInt($("csBDay").value)||1));if(!desc||!(v>0))return;
+ csPut("bills",{id:csBEdit?csBEdit.id:csRid(),desc,val:Math.round(v*100)/100,day:d});csTouch();renderCasal()});
+$("csBDel").addEventListener("click",()=>{if(csBEdit&&confirm("Excluir a conta "+csBEdit.desc+" do espaço do casal?")){csDrop("bills",csBEdit.id);csTouch();renderCasal()}$("csBillDlg").close()});
+
+function csCfg(){const M=csMem();$("csMyName").value=csName(CS.me);
+ $("csAps").innerHTML=M.map(m=>`<label for="csAp_${m.id}">${m.id==CS.me?"Você coloca por mês":esc(m.name)+" coloca por mês"}</label><input id="csAp_${m.id}" data-ap="${m.id}" inputmode="decimal" placeholder="R$ 0,00" value="${+m.aporte?(+m.aporte).toFixed(2).replace(".",","):""}">`).join("");
+ $("csCfgDlg").showModal()}
+$("csCfgForm").addEventListener("submit",()=>{const now=Date.now(),nm=$("csMyName").value.trim().slice(0,24);
+ for(const i of $("csAps").querySelectorAll("[data-ap]")){const m=CS.s.members[i.dataset.ap];if(!m)continue;const v=pn(i.value.replace(/[^\d.,]/g,"")||"0")||0;if(v!=(+m.aporte||0)){m.aporte=Math.round(v*100)/100;m.t=now}}
+ if(nm&&nm!=CS.s.members[CS.me].name){CS.s.members[CS.me].name=nm;CS.s.members[CS.me].t=now}
+ csTouch();renderCasal()});
+$("csCfgX").addEventListener("click",()=>$("csCfgDlg").close());
+for(const d of ["csDlg","csBillDlg","csCfgDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
+document.body.classList.toggle("cs-on",!!CS);if(CS)setTimeout(()=>csSync(),2500);
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
- let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa"].includes(r))r="home";
+ let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa","casal"].includes(r))r="home";
  if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
- $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";$("assin").hidden=r!="assin";$("comparar").hidden=r!="comparar";$("empresa").hidden=r!="empresa";
+ $("home").hidden=r!="home";$("sheet").hidden=r!="extrato";$("metas").hidden=r!="metas";$("ajustes").hidden=r!="ajustes";$("limites").hidden=r!="limites";$("mais").hidden=r!="mais";$("assin").hidden=r!="assin";$("comparar").hidden=r!="comparar";$("empresa").hidden=r!="empresa";$("casal").hidden=r!="casal";
  const tr=r=="ajustes"?"mais":r=="assin"||r=="comparar"?"extrato":r;
  document.body.classList.toggle("on-page",r!="home");document.body.classList.toggle("biz-mode",curConta()=="empresa");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==tr),a.dataset.r==tr&&a.setAttribute("aria-current","page");
@@ -4364,13 +4674,14 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  if(r=="comparar")renderComp();
  if(r=="empresa"){eTab=["equipe","clientes","fornec","produtos"].includes(g)?g:"resumo";renderEmpresa()}
  if(r=="mais")renderMais();
+ if(r=="casal"){renderCasal();csSync()}
  if(r=="ajustes")setGroup(g);
  if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
 $("chipI").innerHTML=LaxIcons.svg("wallet");
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
 addEventListener("popstate",route);addEventListener("hashchange",route);
-for(const a of $("tabbar").children){const k={home:"tabLax",extrato:"tabSheet",limites:"tabLim",metas:"tabGoal",mais:"tabMore",empresa:"briefcase"}[a.dataset.r];if(k)a.querySelector("svg").outerHTML=LaxIcons.svg(k)}
+for(const a of $("tabbar").children){const k={home:"tabLax",extrato:"tabSheet",limites:"tabLim",metas:"tabGoal",mais:"tabMore",empresa:"briefcase",casal:"heart"}[a.dataset.r];if(k)a.querySelector("svg").outerHTML=LaxIcons.svg(k)}
 if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.achv",achv)}else checkAch();
 chalMsgs.push(...checkChal());
 mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";

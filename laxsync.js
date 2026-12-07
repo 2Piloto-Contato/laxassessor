@@ -21,40 +21,48 @@
   const valid = c => clean(c).length == 16 && [...clean(c)].every(ch => A.includes(ch));
   const pretty = c => clean(c).match(/.{1,4}/g).join("-");
 
-  async function idOf(code) { return hex(await crypto.subtle.digest("SHA-256", te.encode("laxassessor-id:" + clean(code)))) }
-  async function keyOf(code) {
+  /* espaços separados: o pessoal (""), e o "casal" (Contas a dois), com outro id e outra chave,
+     então o mesmo código nunca abre o pacote do outro espaço */
+  const NS = { "": ["laxassessor-id:", "laxassessor-sync-v1"], casal: ["laxassessor-casal-id:", "laxassessor-casal-v1"] };
+  const ns = n => NS[n || ""] || NS[""];
+  async function idOf(code, n) { return hex(await crypto.subtle.digest("SHA-256", te.encode(ns(n)[0] + clean(code)))) }
+  const kc = new Map();
+  async function keyOf(code, n) {
+    const ck = (n || "") + ":" + clean(code);
+    if (kc.has(ck)) return kc.get(ck);
     const base = await crypto.subtle.importKey("raw", te.encode(clean(code)), "PBKDF2", false, ["deriveKey"]);
-    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: te.encode("laxassessor-sync-v1"), iterations: 150000, hash: "SHA-256" },
+    const k = crypto.subtle.deriveKey({ name: "PBKDF2", salt: te.encode(ns(n)[1]), iterations: 150000, hash: "SHA-256" },
       base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    kc.set(ck, k); return k;
   }
   async function pipe(bytes, Stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream("gzip"))).arrayBuffer()) }
-  async function seal(code, obj) {
+  async function seal(code, obj, n) {
     let raw = te.encode(JSON.stringify(obj)), z = false;
     if (typeof CompressionStream == "function") { raw = await pipe(raw, CompressionStream); z = true }
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyOf(code), raw);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyOf(code, n), raw);
     return { iv: b64(iv), ct: b64(ct), z };
   }
-  async function open(code, box) {
-    let raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, await keyOf(code), unb64(box.ct)));
+  async function open(code, box, n) {
+    let raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, await keyOf(code, n), unb64(box.ct)));
     if (box.z) raw = await pipe(raw, DecompressionStream);
     return JSON.parse(td.decode(raw));
   }
 
-  async function pull(srv, code) {
-    const r = await fetch(srv + "/sync/" + await idOf(code), { cache: "no-store" });
+  async function pull(srv, code, n) {
+    const r = await fetch(srv + "/sync/" + await idOf(code, n), { cache: "no-store" });
     if (r.status == 404) return null;
     if (!r.ok) throw new Error("sync " + r.status);
     const box = await r.json();
-    return box.empty ? null : open(code, box);
+    return box.empty ? null : open(code, box, n);
   }
-  async function push(srv, code, snap) {
-    const r = await fetch(srv + "/sync/" + await idOf(code), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(await seal(code, snap)) });
+  async function push(srv, code, snap, n) {
+    const r = await fetch(srv + "/sync/" + await idOf(code, n), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(await seal(code, snap, n)) });
     if (!r.ok) throw new Error("sync " + r.status);
   }
 
-  async function remove(srv, code) {
-    const r = await fetch(srv + "/sync/" + await idOf(code), { method: "DELETE" });
+  async function remove(srv, code, n) {
+    const r = await fetch(srv + "/sync/" + await idOf(code, n), { method: "DELETE" });
     if (!r.ok) throw new Error("sync " + r.status);
   }
 
@@ -88,6 +96,31 @@
     return out;
   }
 
-  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge };
+  /* Contas a dois: código com "CASAL-" na frente, pra nunca confundir com o código pessoal */
+  const casalNew = () => "CASAL-" + newCode();
+  const casalClean = c => clean(c).replace(/^CASAL/, "");
+  const casalValid = c => /^\s*casal/i.test(String(c || "")) && valid(casalClean(c));
+  const casalPretty = c => "CASAL-" + pretty(casalClean(c));
+  /* espaço do casal: {members:{id:{name,aporte,t}}, items:[{id,t,...}], bills:[{id,t,...}], del:[[id,t]]}
+     cada coisa vale pela versão mais nova (t); apagados ficam marcados para não voltarem */
+  function casalMerge(L, R) {
+    L = L || {}; R = R || {};
+    const tomb = new Map();
+    for (const [id, t] of [...(L.del || []), ...(R.del || [])]) tomb.set(String(id), Math.max(t || 0, tomb.get(String(id)) || 0));
+    const del = [...tomb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3000);
+    const dead = new Set(del.map(d => d[0]));
+    const members = {};
+    for (const M of [L.members || {}, R.members || {}]) for (const [id, m] of Object.entries(M)) if (!members[id] || (m.t || 0) > (members[id].t || 0)) members[id] = m;
+    const join = (a, b) => {
+      const m = new Map();
+      for (const x of [...(a || []), ...(b || [])]) { const k = String(x.id), o = m.get(k); if (!o || (x.t || 0) > (o.t || 0)) m.set(k, x) }
+      return [...m.values()].filter(x => !dead.has(String(x.id)));
+    };
+    const items = join(L.items, R.items).sort((x, y) => (y.data || "").localeCompare(x.data || "") || (y.t || 0) - (x.t || 0));
+    const bills = join(L.bills, R.bills).sort((x, y) => (x.day || 0) - (y.day || 0));
+    return { v: 1, members, items, bills, del };
+  }
+
+  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge, casalNew, casalValid, casalPretty, casalMerge };
   if (typeof module != "undefined") module.exports = api; else root.LaxSync = api;
 })(this);
