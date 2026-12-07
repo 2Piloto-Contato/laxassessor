@@ -1313,6 +1313,7 @@ body.pinlk #chipV::after{content:"R$ ••••";font-size:17px;letter-spacing
 body.pinlk #chipL::after{content:" · toque para ver"}
 
 .revbox{margin:0 0 12px;background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:12px 14px}
+.sublinks{text-align:center;margin-top:4px}.sublinks a{color:inherit}
 .revbox summary{font:700 14.5px Manrope,sans-serif;cursor:pointer;color:var(--p-2)}
 .revbox form{display:flex;gap:8px;margin:10px 0 6px}.revbox input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}
 .revbox small{color:var(--p-3);font-size:12px}
@@ -2021,7 +2022,8 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="acts"><button type="button" class="ok" id="subBuy">Experimente 7 dias grátis</button></div>
  <p class="subtrial" id="subTrial">Sem cobrança durante o período de teste.</p>
  <div class="foot subfoot"><button type="button" class="q" id="subRestore">Já assinei</button><button type="button" class="q" id="subCode">Tenho um código</button><button type="button" class="q" id="subData">Salvar meus dados</button><button type="button" class="q" id="subClose">Agora não</button></div>
- <p class="note">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste); renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
+ <p class="note" id="subNote">Todos os planos têm os mesmos recursos. Cobrança pelo Google Play, só depois dos 7 dias grátis (para quem ainda não fez o teste); renova sozinha até você cancelar em Play Store → Pagamentos e assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.</p>
+ <p class="note sublinks"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html">Política de privacidade</a></p>
 </dialog>
 <dialog id="achDlg" class="sheetdlg" aria-label="Conquista">
  <div class="grab"></div>
@@ -2438,6 +2440,8 @@ const RW=/\b(todo m[eê]s|todos os m[eê]ses|mensalmente|por m[eê]s|mensalidade
    Os preços abaixo só aparecem se o Google Play não responder; o normal é mostrar o preço que vem dele.
    Sem assinatura: dá para ver tudo e salvar o backup, mas não anotar coisas novas. */
 const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
+ /* no iPhone a assinatura é da App Store (mesmo plugin, outra loja); textos e links mudam junto */
+ const APPLE=!!(window.LaxNative&&window.LaxNative.store=="apple"),LOJA=APPLE?"App Store":"Google Play";
  const PLANS=[{id:"lax_anual",nome:"Anual",meses:12,val:149.90,quando:"por ano"},{id:"lax_trimestral",nome:"Trimestral",meses:3,val:49.90,quando:"a cada 3 meses"},{id:"lax_mensal",nome:"Mensal",meses:1,val:19.90,quando:"por mês"}];
  const IDS=PLANS.map(p=>p.id);
  if(/[?&]app=android/.test(location.search)||document.referrer.startsWith("android-app://com.laxassessor.app"))sessionStorage.setItem("lax.twa","1");
@@ -2466,7 +2470,7 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
  S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
-    i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até 31/03/2027. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="https://play.google.com/store/account/subscriptions?sku='+(S.item||"")+'&package=com.laxassessor.app" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+    i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até 31/03/2027. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="'+(APPLE?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions?sku="+(S.item||"")+"&package=com.laxassessor.app")+'" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
   const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
@@ -2476,6 +2480,9 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   for(const b of box.querySelectorAll(".plan"))b.onclick=()=>{S.pick=b.dataset.id;S.paint()};
   const sel=PLANS.find(p=>p.id==S.pick),{v,c}=priceOf(sel);
   $("subTrial").textContent="Sem cobrança durante o período de teste. Depois, "+fmt(v,c)+" "+sel.quando+".";};
+ S.apple=APPLE;S.loja=LOJA;
+ if(APPLE){$("subNote").textContent="Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra (depois dos 7 dias grátis, para quem ainda não fez o teste). A assinatura renova sozinha, pelo mesmo valor e período, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Cancele quando quiser em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.";
+  $("subRestore").textContent="Restaurar compras";$("subCode").hidden=true;const rb=$("revForm").closest("details");if(rb)rb.hidden=true}
  S.wall=(msg)=>{if(!$("subLax").firstChild)$("subLax").innerHTML=laxSvgMarkup("S");
   if(msg)$("subMsg").textContent=msg;
   S.paint();if(!$("subDlg").open)$("subDlg").showModal();S.refresh()};
@@ -2483,7 +2490,7 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   try{const r=new PaymentRequest([{supportedMethods:PLAY,data:{sku:S.pick}}],{total:{label:"Total",amount:{currency:"BRL",value:"0"}}});
    const res=await r.show();await res.complete("success");await S.refresh();
    if(S.ok){$("subDlg").close();M().react("joy");say("Prontinho, assinatura ativa! Agora é só me contar o que você gastou.",null,"joy")}
-   else toastMsg("O Google Play ainda está confirmando. Toca em “Já assinei” daqui a pouco.")}
+   else toastMsg(APPLE?"A App Store ainda está confirmando. Toque em “Restaurar compras” daqui a pouco.":"O Google Play ainda está confirmando. Toca em “Já assinei” daqui a pouco.")}
   catch(e){if(e&&e.name!="AbortError"){console.warn(e);toastMsg("Não deu para abrir o pagamento agora. Tenta de novo?")}}
   finally{b.disabled=false}};
  return S})();
@@ -2492,7 +2499,9 @@ $("revForm").addEventListener("submit",async e=>{e.preventDefault();const ok=awa
  if(ok){$("revIn").value="";toastMsg("Código aceito. O app está liberado neste aparelho.");if($("subDlg").open)$("subDlg").close()}else toastMsg("Código não reconhecido.")});
 $("subCode").addEventListener("click",async()=>{const c=prompt("Digite o código que você recebeu (de testador ou de revisão):");if(!c)return;
  if(await Sub.tryCode(c)){$("subDlg").close();toastMsg("Código aceito. O app está liberado neste aparelho.")}else alert("Código não reconhecido. Confere se digitou igual ao que recebeu.")});
-$("subRestore").addEventListener("click",async()=>{await Sub.refresh();if(Sub.ok){$("subDlg").close();toastMsg("Assinatura encontrada. Pode anotar!")}else toastMsg("Não achei assinatura nesta conta do Google Play.")});
+$("subRestore").addEventListener("click",async()=>{const b=$("subRestore");b.disabled=true;
+ try{if(window.LaxNative&&window.LaxNative.restore)await window.LaxNative.restore()}catch(e){b.disabled=false;if(e&&e.name=="AbortError")return;console.warn("restaurar:",e)}
+ await Sub.refresh();b.disabled=false;if(Sub.ok){$("subDlg").close();toastMsg("Assinatura encontrada. Pode anotar!")}else toastMsg(Sub.apple?"Não achei assinatura nesta conta Apple.":"Não achei assinatura nesta conta do Google Play.")});
 $("subData").addEventListener("click",()=>{$("subDlg").close();$("bkSave").click()});
 $("subClose").addEventListener("click",()=>$("subDlg").close());
 Sub.refresh();
@@ -2928,7 +2937,7 @@ function applyIcon(id){const ic=APPICONS[id]||APPICONS.lax;for(const l of docume
 function setAppIcon(id){if(!APPICONS[id]||!iconOpen(id))return;store("lax.icon",id);applyIcon(id);paintIcons();buzz(10);
  if(window.LaxNative){LaxNative.setIcon(id);$("iconName").textContent=APPICONS[id].name+". O ícone da tela inicial muda em alguns segundos."}
  else if(sessionStorage.getItem("lax.twa")=="1"){location.href="intent://icone?i="+id+"#Intent;scheme=laxapp;package=com.laxassessor.app;end";$("iconName").textContent=APPICONS[id].name+". O ícone da tela inicial muda em alguns segundos."}
- else $("iconName").textContent=APPICONS[id].name+". No app da Play Store o ícone da tela inicial muda também; aqui no navegador muda só dentro do app."}
+ else $("iconName").textContent=APPICONS[id].name+(window.LaxNative?". O ícone da tela inicial muda também.":". No app instalado o ícone da tela inicial muda também; aqui no navegador muda só dentro do app.")}
 function paintIcons(){const cur=curIcon();$("iconName").textContent="";$("appIcons").innerHTML=Object.entries(APPICONS).map(([id,ic])=>`<button type="button" data-icon="${id}" class="${iconOpen(id)?"":"lock"}" aria-pressed="${id==cur}"><div class="thumb" style="background-image:url(${ic.big})"></div>${esc(ic.name)}</button>`).join("")}
 $("appIcons").addEventListener("click",e=>{const b=e.target.closest("[data-icon]");if(!b)return;const id=b.dataset.icon;
  if(!iconOpen(id)){const a=achFor("icon",id);ST=streakInfo();$("iconName").textContent=APPICONS[id].name+": "+(a?lockMsg(a)+" Seu recorde: "+ST.best+" dia"+(ST.best==1?"":"s")+".":"bloqueado.");return}
@@ -4914,7 +4923,7 @@ function openFb(k){fbKind(k||"Sugestão");$("fbTxt").value="";const n=load("lax.
  $("fbTechT").textContent="Versão do app, tipo de aparelho"+(n?" e os últimos "+n+(n==1?" erro registrado":" erros registrados"):"")+". Nenhum lançamento ou valor vai junto.";
  $("fbDlg").showModal();setTimeout(()=>$("fbTxt").focus(),80)}
 function fbTech(){const E=load("lax.errlog",[]).slice(-8),ua=navigator.userAgent,and=(ua.match(/Android [\d.]+/)||[""])[0],dev=(ua.match(/;\s*([^;)]+)\s+Build/)||[,""])[1];
- return ["","— dados técnicos —","LAX "+APP_VER+" · "+(Sub.on?"app da Play Store":"navegador")+(Sub.tester?" · testador":""),(and||(/iPhone|iPad/.test(ua)?"iOS":navigator.platform||""))+(dev?" · "+dev:"")+" · tela "+innerWidth+"×"+innerHeight,
+ return ["","— dados técnicos —","LAX "+APP_VER+" · "+(Sub.on?(Sub.apple?"app da App Store":"app da Play Store"):"navegador")+(Sub.tester?" · testador":""),(and||(/iPhone|iPad/.test(ua)?"iOS":navigator.platform||""))+(dev?" · "+dev:"")+" · tela "+innerWidth+"×"+innerHeight,
   "Lax 3D: "+(window.lax3d?"sim":"não")+" · servidor: "+(srvUrl()?"sim":"não")+" · conta a dois: "+(CS?"sim":"não"),
   ...(E.length?["Erros recentes:",...E.map(x=>new Date(x.t).toLocaleString("pt-BR").slice(0,17)+" "+x.r+" "+x.m+(x.at?" ("+x.at+")":"")+(x.n>1?" ×"+x.n:""))]:["Nenhum erro registrado."])].join("\n")}
 function fbBody(){return $("fbTxt").value.trim()+($("fbTech").checked?"\n"+fbTech():"")}

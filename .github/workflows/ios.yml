@@ -1,0 +1,105 @@
+# App iPhone do LAX: compila num Mac do GitHub (não precisa de Mac em casa).
+#
+# - "Conferir": a cada mudança no app, compila para o simulador do iPhone, sem assinatura.
+#   Mostra se o código do iPhone continua compilando.
+# - "TestFlight": só quando alguém roda à mão (Actions › App iPhone › Run workflow › testflight).
+#   Assina com a chave da API do App Store Connect e envia o app para o TestFlight.
+#   Precisa destes "secrets" no repositório (Settings › Secrets and variables › Actions):
+#     APPSTORE_KEY_ID      ID da chave (ex.: 2X9R4HXF34)
+#     APPSTORE_ISSUER_ID   Issuer ID (aparece em App Store Connect › Usuários e acesso › Integrações)
+#     APPSTORE_KEY_P8      conteúdo do arquivo AuthKey_XXXX.p8 (o texto inteiro, com BEGIN/END)
+#     APPLE_TEAM_ID        Team ID da conta de desenvolvedor (developer.apple.com › Membership)
+#   Nenhuma chave fica no código: tudo vem dos secrets e é apagado no fim.
+name: App iPhone
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", "index.html", "*.js", "art/**", "vendor/**", "privacidade.html", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Enviar para o TestFlight"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.testflight }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Escolher o Xcode mais novo
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Preparar o app (arquivos web + plugins)
+        working-directory: mobile
+        run: |
+          npm ci
+          node build-web.js
+          npx cap sync ios
+
+      - name: Conferir (compila para o simulador, sem assinatura)
+        if: ${{ !inputs.testflight }}
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Chave da API do App Store Connect
+        if: ${{ inputs.testflight }}
+        env:
+          P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+        run: |
+          if [ -z "$P8" ] || [ -z "$KEY_ID" ]; then echo "::error::Faltam os secrets APPSTORE_KEY_ID / APPSTORE_KEY_P8 / APPSTORE_ISSUER_ID / APPLE_TEAM_ID"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8"
+
+      - name: Montar e enviar para o TestFlight
+        if: ${{ inputs.testflight }}
+        working-directory: mobile/ios/App
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc/AuthKey_$KEY_ID.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
+          BUILD=$(( 100 + GITHUB_RUN_NUMBER ))
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD \
+            $AUTH archive | tail -40
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" $AUTH | tail -40
+          echo "Enviado: versão $(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/LAX.xcarchive/Info.plist") ($BUILD). Em alguns minutos aparece no TestFlight." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apagar a chave
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP/asc"

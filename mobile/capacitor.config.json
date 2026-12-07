@@ -2,8 +2,21 @@
   "appId": "com.laxassessor.app",
   "appName": "LAX",
   "webDir": "www",
-  "android": { "path": "android", "allowMixedContent": false, "backgroundColor": "#0d1410" },
+  "android": {
+    "path": "android",
+    "allowMixedContent": false,
+    "backgroundColor": "#0d1410"
+  },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_lax", "iconColor": "#22a457" }
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lax",
+      "iconColor": "#22a457"
+    }
+  },
+  "ios": {
+    "path": "ios",
+    "backgroundColor": "#0d1410",
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
   }
 }

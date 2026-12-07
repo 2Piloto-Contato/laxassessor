@@ -17,7 +17,7 @@ function fakeAndroid(opt) {
   window.__emit = (p, ev, d) => (L[p + ev] || []).forEach(f => f(d));
   let owned = !!opt.owned;
   const plugin = (p, impl) => new Proxy(impl, { get: (o, m) => m == "addListener" ? (ev, f) => on(p, ev, f) : o[m] ? (...a) => { log(p, m, a[0]); return o[m](...a) } : (...a) => { log(p, m, a[0]); return Promise.resolve({}) } });
-  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => opt.platform || "android", Plugins: {
     SpeechRecognition: plugin("SR", {
       checkPermissions: async () => ({ speechRecognition: "granted" }),
       start: async () => { setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80) }, 60) }
@@ -32,6 +32,7 @@ function fakeAndroid(opt) {
       billingDetails: async () => ({ items: [{ itemId: "lax_anual", price: { value: "139.9", currency: "BRL" } }, { itemId: "lax_trimestral", price: { value: "44.9", currency: "BRL" } }, { itemId: "lax_mensal", price: { value: "17.9", currency: "BRL" } }] }),
       billingPurchases: async () => ({ items: owned ? [{ itemId: "lax_anual", purchaseToken: "t" }] : [] }),
       billingBuy: async () => { owned = true },
+      billingRestore: async () => ({ items: (owned = !!opt.restorable) ? [{ itemId: "lax_mensal", purchaseToken: "1" }] : [] }),
       bioAvailable: async () => ({ ok: true }), bioAuth: async () => {}, setIcon: async () => {}
     })
   } };
@@ -95,6 +96,24 @@ test("assinatura: preço da Play, compra e libera", async b => {
   assert.deepEqual((await A.calls("Lax", "billingBuy"))[0].a, { sku: "lax_anual" });
   assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.sub")).ok), true, "assinatura ativa");
   assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), false);
+  assert.deepEqual(A.errors, []);
+});
+
+test("iPhone: assinatura pela App Store, Restaurar compras e sem botão de código", async b => {
+  const A = await app(b, { seed: false, owned: false, platform: "ios", restorable: true });
+  for (let i = 0; i < 6; i++) { await A.page.fill("#txt", "almoço " + (20 + i)); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(600); if (i < 5) await A.closeDialogs() }
+  assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), true);
+  assert.equal(await A.page.textContent("#subRestore"), "Restaurar compras");
+  assert.equal(await A.page.isVisible("#subCode"), false, "sem 'Tenho um código' no iPhone");
+  assert.match(await A.page.textContent("#subNote"), /conta Apple/);
+  assert.match(await A.page.textContent("#subDlg .sublinks"), /Termos de uso.*Política de privacidade/);
+  await A.page.click("#subRestore"); await A.page.waitForTimeout(800);
+  assert.equal((await A.calls("Lax", "billingRestore")).length, 1, "pediu à App Store");
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.sub")).ok), true, "assinatura restaurada");
+  assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), false);
+  await A.page.evaluate(() => { location.hash = "#ajustes" }); await A.page.waitForTimeout(500);
+  assert.match(await A.page.textContent("#subInfo"), /apps\.apple\.com|Gerenciar/);
+  assert.equal(await A.page.evaluate(() => document.getElementById("subInfo").querySelector("a").href), "https://apps.apple.com/account/subscriptions");
   assert.deepEqual(A.errors, []);
 });
 

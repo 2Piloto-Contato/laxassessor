@@ -1,8 +1,8 @@
 /* LAX no app (Capacitor): ponte entre o app web e o Android/iOS.
    Roda antes de tudo no index.html do app e troca o que o navegador fazia pelo que o celular faz:
    - ouvir (reconhecimento de voz do aparelho) e falar (voz do aparelho);
-   - assinatura pela Google Play (plugin "Lax", em Java);
-   - digital ou rosto (BiometricPrompt);
+   - assinatura pela Google Play ou pela App Store (plugin "Lax": LaxPlugin.java / LaxPlugin.swift);
+   - digital ou rosto (BiometricPrompt no Android, Face ID / Touch ID no iPhone);
    - avisos de contas e resumo da semana como notificações agendadas no próprio celular;
    - compartilhar e salvar arquivos (backup, planilha, PDF, agenda) pela folha de compartilhar;
    - atalhos do ícone, texto compartilhado com o Lax e toques nas notificações.
@@ -11,7 +11,7 @@
   const C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const P = C.Plugins, Lax = P.Lax;
-  const ANDROID = C.getPlatform() == "android";
+  const IOS = C.getPlatform() == "ios";
   try { sessionStorage.setItem("lax.twa", "1") } catch (e) {}   // liga a assinatura (Sub.on)
   const err = (name, msg) => { const e = new Error(msg || name); e.name = name; return e };
 
@@ -77,7 +77,7 @@
   }
 
   /* ---------------- assinatura: imita a Digital Goods API + Payment Request ---------------- */
-  if (Lax && ANDROID) {
+  if (Lax) {
     window.getDigitalGoodsService = async () => ({
       getDetails: async ids => (await Lax.billingDetails({ ids })).items || [],
       listPurchases: async () => (await Lax.billingPurchases()).items || []
@@ -93,7 +93,7 @@
   }
 
   /* ---------------- digital ou rosto: imita o WebAuthn que o código do PIN usa ---------------- */
-  if (Lax && ANDROID) {
+  if (Lax) {
     window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: () => Lax.bioAvailable().then(r => !!r.ok, () => false) };
     const auth = async title => { try { await Lax.bioAuth({ title }) } catch (e) { throw err("NotAllowedError", "não confirmou") } };
     Object.defineProperty(navigator, "credentials", { configurable: true, value: {
@@ -221,6 +221,9 @@
     setIcon: id => Lax && Lax.setIcon({ id }).catch(e => console.warn("ícone:", e)),
     schedule: (due, week) => { clearTimeout(schedT); schedT = setTimeout(() => schedule(due, week), 300) },
     notify: (title, body) => LN && perm == "granted" && LN.schedule({ notifications: [{ id: nid("now" + Date.now()), title, body, schedule: { at: new Date(Date.now() + 1500) } }] }).catch(() => {}),
+    store: IOS ? "apple" : "google",
+    /* "Restaurar compras" (exigido pela Apple): pergunta à loja de novo pelas assinaturas desta conta */
+    restore: () => Lax && IOS ? Lax.billingRestore().catch(e => { if (/cancel/i.test(String(e && e.message))) throw err("AbortError"); throw e }) : Promise.resolve(),
     shareFile, _semana: semana, _schedule: schedule
   };
 })();
