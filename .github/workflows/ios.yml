@@ -22,6 +22,11 @@ on:
         description: "Enviar para o TestFlight"
         type: boolean
         default: false
+      mac:
+        description: "Tipo de Mac (se ficar muito tempo na fila, troque)"
+        type: choice
+        options: [macos-15-intel, macos-26, macos-15]
+        default: macos-15-intel
 
 concurrency:
   group: ios-${{ github.ref }}-${{ inputs.testflight }}
@@ -29,7 +34,8 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    # Macs com chip da Apple às vezes ficam sem vaga; à mão o padrão é o Intel, que tem mais vagas
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 60
     # os secrets podem estar no repositório ou no ambiente "Secrets" (Settings › Environments)
     environment: Secrets
@@ -45,6 +51,8 @@ jobs:
           X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
           sudo xcode-select -s "$X"
           xcodebuild -version
+          V=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
+          if [ "$V" -lt 26 ]; then echo "::error::Este Mac só tem Xcode $V; a Apple exige 26 ou mais. Rode de novo escolhendo outro tipo de Mac."; exit 1; fi
 
       - name: Preparar o app (arquivos web + plugins)
         working-directory: mobile
