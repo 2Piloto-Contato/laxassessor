@@ -1329,6 +1329,22 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
 .lk-bio{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:10px 18px;border-radius:99px;border:0;background:#0c9e57;color:#fff;font:800 14.5px Manrope,sans-serif;cursor:pointer;box-shadow:0 10px 20px -12px rgba(12,158,87,.9)}
 .lk-bio svg{width:22px;height:22px}
 .set .bkpin .biosw{margin-top:12px!important;padding-top:12px!important;border-top:1px solid var(--p-line)}
+
+/* limites v3 */
+#lpNew{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(140deg,#0c9e57,#2fbf71);color:#fff;border:0;box-shadow:0 10px 20px -12px rgba(12,158,87,.9)}
+.lphero .lpstats>div{position:relative}
+.lphero .lpstats i{position:absolute;top:7px;left:8px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:900 11px/1 Manrope,sans-serif;font-style:normal;background:rgba(255,255,255,.9)}
+.lphero .lpstats .ok i{color:#0b8a46}.lphero .lpstats .warn i{color:#b07400}.lphero .lpstats .bad i{color:#d23a2e}
+.lpleg{display:flex;align-items:center;gap:8px;margin:-4px 4px 10px;font-size:12px;font-weight:600;color:var(--p-3)}
+.lpleg i{width:3px;height:14px;border-radius:2px;background:var(--p-ink);opacity:.7}
+.page button.lpr .lpday{display:flex;align-items:center;gap:8px}
+.lpday>svg,.lpday>.lxi{width:17px;height:17px;flex:none;opacity:.8}
+.page button.lpr.ok .lpday{background:color-mix(in srgb,#0c9e57 9%,var(--p-card));color:var(--p-ink)}
+.page button.lpr.warn .lpday{background:color-mix(in srgb,#f0a400 14%,var(--p-card))}
+.page button.lpr.bad .lpday{background:color-mix(in srgb,#e5484d 12%,var(--p-card))}
+.page button.lpr.bad .lpday>svg{color:#d23a2e;opacity:1}
+.lps{background:var(--p-card);border:1px dashed color-mix(in srgb,#0c9e57 40%,var(--p-line))!important;border-radius:16px;padding:10px 12px!important;margin-bottom:8px}
+.lpnote{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1556,11 +1572,12 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
 
 <main id="limites" class="page" hidden>
  <div class="wrap">
-  <div class="ptop"><h1 class="ptitle">Limites<small id="lpSub">Quanto você se permite gastar por mês</small></h1><button type="button" id="lpNew">Novo limite</button></div>
+  <div class="ptop"><h1 class="ptitle">Limites<small id="lpSub">Quanto você se permite gastar por mês</small></h1><button type="button" id="lpNew"><span class="asplus" aria-hidden="true">+</span>Novo limite</button></div>
   <section class="lphero" id="lpHero"></section>
   <div id="lpAlerts"></div>
   <section id="lpCard">
    <div class="lph"><h2>Seus limites</h2><span id="lpCount"></span></div>
+   <p class="lpleg"><i></i>o tracinho mostra onde o gasto deveria estar hoje</p>
    <div id="lpRows" class="lpgrid"></div>
   </section>
   <section id="lpSugCard" hidden>
@@ -1568,6 +1585,7 @@ body.dark-scene .glance a.gfc.up b{color:#7fe3a7}body.dark-scene .glance a.gfc.d
    <p class="lpsub">Onde você mais gasta e ainda não tem limite. O valor é a sua média com 10% de folga.</p>
    <div id="lpSug" class="lpsugs"></div>
   </section>
+  <div class="emnote lpnote" id="lpNote" hidden><span class="emni" id="lpNoteI" aria-hidden="true"></span><p><b>Também dá pra falar</b>“limite de 300 pro delivery”, “como estão meus limites?”.</p></div>
   <section class="card lphow" id="lpHow">
    <h2>Como funciona</h2>
    <ol>
@@ -3897,15 +3915,15 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 function limIcon(name,conta){const T=tree("gasto",conta),cat=catOfName(name,conta),col=T[cat]?T[cat].c:"#8a918c";
  return name==cat?LaxIcons.forCat(cat,col):LaxIcons.forItem({sub:name,cat,desc:""},col)}
 function monthPace(ym){if(ym!=today().slice(0,7))return 1;const d=new Date(),D=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()/D}
-function limRow(l,conta,ym){const st=stOf(l.pc),cat=catOfName(l.name,conta),rest=l.lim-l.t,n=daysLeft(ym),f=monthPace(ym),T=tree("gasto",conta),col=T[cat]?T[cat].c:"#8a918c";
+function limRow(l,conta,ym){const pm=limSpent(conta,l.name,shiftM(ym,-1)),st=stOf(l.pc),cat=catOfName(l.name,conta),rest=l.lim-l.t,n=daysLeft(ym),f=monthPace(ym),T=tree("gasto",conta),col=T[cat]?T[cat].c:"#8a918c";
  const ahead=l.pc<100&&l.pc/100>f+.1,pill=l.pc>=100?["bad","Estourou"]:ahead||l.pc>=80?["warn",ahead?"Acima do ritmo":"Perto do limite"]:["ok","No ritmo"];
  const C=2*Math.PI*17,pc=Math.min(100,l.pc);
  return `<button type="button" class="lpr ${st}" data-lim="${esc(l.name)}" style="--lc:${col}" aria-label="${esc(l.name)}: ${brl(l.t)} de ${brl(l.lim)}">
-  ${limIcon(l.name,conta)}<span class="lpn"><b>${esc(l.name)}</b><small>${cat!=l.name?esc(cat)+" · ":""}limite de ${brl(l.lim)}</small></span>
+  ${limIcon(l.name,conta)}<span class="lpn"><b>${esc(l.name)}</b><small>${cat!=l.name?esc(cat)+" · ":""}limite de ${brl(l.lim)}${pm?" · "+MES[+shiftM(ym,-1).slice(5)-1].slice(0,3)+" "+brl(pm).replace(/,\d\d$/,""):""}</small></span>
   <svg class="lpring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="p" cx="20" cy="20" r="17" stroke-dasharray="${(pc/100*C).toFixed(1)} ${C.toFixed(1)}"/><text x="20" y="24" text-anchor="middle">${Math.round(l.pc)}%</text></svg>
   <span class="lpb"><i style="width:${pc.toFixed(1)}%"></i><u style="left:${(f*100).toFixed(1)}%" title="Hoje"></u></span>
   <span class="lpfoot"><span class="lpv"><b>${brl(l.t)}</b> de ${brl(l.lim).replace(",00","")}</span><em class="pill ${pill[0]}">${pill[1]}</em></span>
-  <span class="lpday">${rest>0?(n>1?"Pode gastar <b>"+brl(Math.floor(rest/n*100)/100)+"</b> por dia · restam "+brl(rest):"Restam <b>"+brl(rest)+"</b>"):"Passou <b>"+brl(-rest)+"</b> do limite"}</span></button>`}
+  <span class="lpday">${LaxIcons.svg(rest>0?"calendar":"bell")}<span>${rest>0?(n>1?"Pode gastar <b>"+brl(Math.floor(rest/n*100)/100)+"</b> por dia · restam "+brl(rest):"Restam <b>"+brl(rest)+"</b>"):"Passou <b>"+brl(-rest)+"</b> do limite"}</span></span></button>`}
 function renderLimits(){
  const c=curConta(),ym=today().slice(0,7),n=daysLeft(ym),LL=limList(c,ym);sConta=c;
  $("lpSub").textContent=(prof.biz?contaName(c)+" · ":"")+cap(MES[+ym.slice(5)-1])+" · faltam "+n+(n>1?" dias":" dia");
@@ -3917,7 +3935,7 @@ function renderLimits(){
  $("lpHero").innerHTML=LL.length?`<div class="lpg"><svg viewBox="0 0 100 58" aria-hidden="true"><path class="tr" d="${arc(0,1)}"/>${gp>0?`<path class="v" d="${arc(0,Math.max(.01,gp))}"/>`:""}<line x1="${mk[0]}" y1="${mk[1]}" x2="${mk[2]}" y2="${mk[3]}"/></svg>
    <div class="lpgt"><b>${Math.round(TU/TL*100)}%</b><small>dos limites usados</small></div></div>
    <div class="lphx"><small>Gasto nos limites</small><b>${brl(TU)}</b><span>de ${brl(TL)} · ${rest>0?"restam "+brl(rest):"passou "+brl(TU-TL)}</span></div>
-   <div class="lpstats"><div class="ok"><b>${ok}</b><span>no controle</span></div><div class="warn"><b>${wr}</b><span>perto</span></div><div class="bad"><b>${bd}</b><span>${bd==1?"estourado":"estourados"}</span></div></div>
+   <div class="lpstats"><div class="ok"><i>✓</i><b>${ok}</b><span>no controle</span></div><div class="warn"><i>!</i><b>${wr}</b><span>perto</span></div><div class="bad"><i>×</i><b>${bd}</b><span>${bd==1?"estourado":"estourados"}</span></div></div>
    <p class="lpmsg">${bd?"Algum limite já passou. Segura um pouco nessas categorias até o mês virar.":gp>f+.1?"Você está gastando mais rápido que o mês está passando. O tracinho no medidor mostra onde deveria estar hoje.":wr?"Tem limite chegando perto. O Lax mostra quanto ainda dá por dia.":"Tudo dentro do combinado. O tracinho mostra onde o mês está: você está abaixo dele."}</p>`
   :`<div class="lpempty"><span class="lpbig">${LaxIcons.svg("tabLim")}</span><h2>Nenhum limite ainda</h2><p>Limite é um teto de gasto por mês. Você escolhe o valor, e o Lax avisa quando estiver chegando perto.</p><button type="button" id="lpFirst">Criar meu primeiro limite</button></div>`;
  $("lpFirst")?.addEventListener("click",openLimPick);
@@ -3925,12 +3943,12 @@ function renderLimits(){
  $("lpCard").hidden=!LL.length;$("lpCount").textContent=LL.length+(LL.length>1?" limites":" limite");
  $("lpRows").innerHTML=LL.map(l=>limRow(l,c,ym)).join("");
  const S=limSugs(c,ym);$("lpSugCard").hidden=!S.length;
- $("lpSug").innerHTML=S.map(o=>`<div class="lps">${limIcon(o.name,c)}<span class="lpn"><b>${esc(o.name)}</b><small>média de ${brl(o.avg)}/mês</small></span><button type="button" data-sug="${esc(o.name)}" data-v="${o.val}">${LaxIcons.svg("plus")}${brl(o.val).replace(",00","")}</button></div>`).join("");
- $("lpHow").hidden=LL.length>=3}
+ $("lpSug").innerHTML=S.map(o=>`<div class="lps">${(()=>{const T=tree("gasto",c);return LaxIcons.forItem({sub:o.name,cat:o.cat,desc:o.name},T[o.cat]?T[o.cat].c:"#8a918c")})()}<span class="lpn"><b>${esc(o.name)}</b><small>média de ${brl(o.avg)}/mês</small></span><button type="button" data-sug="${esc(o.name)}" data-v="${o.val}">${LaxIcons.svg("plus")}${brl(o.val).replace(",00","")}</button></div>`).join("");
+ $("lpHow").hidden=LL.length>=3;$("lpNote").hidden=LL.length<3}
 function limSugs(c,ym){const L=load("lax.limits",{}),has=n=>L[c+"|"+n]>0,by={};
  for(const x of items)if(x.tipo=="gasto"&&contaOf(x)==c&&!FIXC.test(x.cat)&&x.cat!="Outros"){const k=x.data.slice(0,7);if(k>ym||k<shiftM(ym,-3))continue;(by[x.sub]=by[x.sub]||{cat:x.cat,m:{}}).m[k]=(by[x.sub].m[k]||0)+x.val}
  return Object.entries(by).filter(([sb,o])=>!has(sb)&&!has(o.cat)).map(([sb,o])=>{const past=[1,2,3].map(i=>o.m[shiftM(ym,-i)]||0).filter(v=>v>0),avg=past.length?past.reduce((a,v)=>a+v,0)/past.length:o.m[ym]||0;
-  return{name:sb,avg,val:Math.max(50,Math.ceil(avg*1.1/50)*50)}}).filter(o=>o.avg>=30).sort((a,b)=>b.avg-a.avg).slice(0,3)}
+  return{name:sb,cat:o.cat,avg,val:Math.max(50,Math.ceil(avg*1.1/50)*50)}}).filter(o=>o.avg>=30).sort((a,b)=>b.avg-a.avg).slice(0,3)}
 $("lpRows").addEventListener("click",e=>{const b=e.target.closest("[data-lim]");if(b)openLim(b.dataset.lim)});
 $("lpSug").addEventListener("click",e=>{const b=e.target.closest("[data-sug]");if(!b)return;limits[curConta()+"|"+b.dataset.sug]=+b.dataset.v;store("lax.limits",limits);checkAch();buzz(12);renderLimits();paintActs()});
 $("lpNew").addEventListener("click",openLimPick);
@@ -4314,7 +4332,7 @@ $("empresa").addEventListener("click",e=>{const t=e.target;let b;
  if(b=t.closest("[data-new]")){const k=b.dataset.new;buzz(8);if(k=="pdf"){nav("#extrato");setTimeout(()=>$("repBtn").click(),300);return}
   openBiz(k,null,b.dataset.cli?{cli:b.dataset.cli}:b.dataset.sup?{sup:b.dataset.sup}:b.dataset.prod?{prod:b.dataset.prod}:null)}});
 $("empSale").addEventListener("click",()=>openBiz("sale"));$("empLogo").innerHTML=LaxIcons.svg("briefcase");$("emNoteI").innerHTML=LaxIcons.svg("mic");for(const a of document.querySelectorAll(".set .links a[data-ic]"))a.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(a.dataset.ic)}</span>`);
-{const u=()=>{const t=$("rTime").value||"21:00",days=$("rDays").value=="week"?" · seg a sex":"";$("rPrevT").textContent="· "+t+days};$("rTime").addEventListener("input",u);$("rDays").addEventListener("change",u);u()}$("mtNoteI").innerHTML=LaxIcons.svg("mic");$("achTI").innerHTML=LaxIcons.svg("trophy");
+{const u=()=>{const t=$("rTime").value||"21:00",days=$("rDays").value=="week"?" · seg a sex":"";$("rPrevT").textContent="· "+t+days};$("rTime").addEventListener("input",u);$("rDays").addEventListener("change",u);u()}$("mtNoteI").innerHTML=LaxIcons.svg("mic");$("lpNoteI").innerHTML=LaxIcons.svg("mic");$("achTI").innerHTML=LaxIcons.svg("trophy");
 {const I={resumo:"chart",equipe:"people",clientes:"person",fornec:"truck",produtos:"tag"};for(const b of $("eTabs").children)b.insertAdjacentHTML("afterbegin",LaxIcons.svg(I[b.dataset.et]))}
 /* voz: "cadastrar funcionária Maria", "novo cliente Padaria Central", "nova cobrança" */
 function bizVoice(v){const n=norm(v);
