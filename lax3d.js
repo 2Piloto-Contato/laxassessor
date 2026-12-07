@@ -513,7 +513,7 @@ function init() {
     console.info("Lax 3D lento neste aparelho; usando o desenho.");
     window.dispatchEvent(new Event("lax3d-off"));
   };
-  renderer.setAnimationLoop(() => {
+  const loop = () => {
     const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
     if (home.hidden) { perf.last = 0; return }
     perf.tick(t);
@@ -600,13 +600,18 @@ function init() {
     const lift = lax.position.y;
     shadow.scale.setScalar(Math.max(0.55, 1 / (1 + lift * 0.9)) / Math.sqrt(st.sY));
     renderer.render(scene, cam);
-  });
+  };
 
-  box.appendChild(renderer.domElement);
-  box.classList.add("is3d");
-  window.lax3d = api;
-  try { const c = JSON.parse(localStorage.getItem("lax.profile") || "{}").color; if (c) api.setColor(c) } catch (e) {}
-  window.dispatchEvent(new Event("lax3d-ready"));
+  /* prepara os gráficos sem travar a tela (o celular faz isso aos poucos) e só então troca o desenho pelo 3D */
+  const go3d = () => {
+    renderer.setAnimationLoop(loop);
+    box.appendChild(renderer.domElement);
+    box.classList.add("is3d");
+    window.lax3d = api;
+    try { const c = JSON.parse(localStorage.getItem("lax.profile") || "{}").color; if (c) api.setColor(c) } catch (e) {}
+    window.dispatchEvent(new Event("lax3d-ready"));
+  };
+  if (renderer.compileAsync) renderer.compileAsync(scene, cam).then(go3d, go3d); else go3d();
 }
 
 /* se o 3D já travou aqui, fica no desenho por 7 dias (ou sempre, se a pessoa escolheu) e depois tenta de novo (o app ou o celular podem ter melhorado) */
