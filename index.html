@@ -1018,7 +1018,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .emav.ic svg,.emav.ic .lxi{width:21px;height:21px}
 .dk .emav{background:color-mix(in srgb,var(--av) 26%,var(--p-card));color:color-mix(in srgb,var(--av) 55%,#fff)}
 .emt{min-width:0}.emt b{display:block;font:700 15px Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emt small{display:block;color:var(--p-3);font-size:12.5px;font-weight:600;line-height:1.35}
-.emt .chip{font-style:normal;font-size:11px;font-weight:800;vertical-align:2px;margin-left:4px;background:var(--lil);border-radius:6px;padding:0 5px;color:var(--p-2)}
+.emt .emnm{display:flex;align-items:center;gap:6px}.emnm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.emt .ctag{flex:none;font:800 10.5px/1.5 Manrope,sans-serif;font-style:normal;background:var(--lil);border-radius:6px;padding:0 6px;color:var(--p-2)}
 .emv{font:800 14px Manrope,sans-serif;white-space:nowrap;text-align:right}.emr .emgo{align-self:center}.emv.in{color:var(--c-in)}
 .page .emgo{min-height:34px;padding:0 12px;border-radius:99px;font-size:13px;background:var(--p-ink);color:var(--p-bg)}
 .page .emgo.ok{background:var(--c-ok);color:#fff}.page .emgo.q{background:var(--lil);color:var(--p-ink)}
@@ -3923,7 +3923,7 @@ function renderEmpresa(){const ym=ymNow(),I=empItems(ym),fat=I.filter(x=>x.tipo=
  /* equipe */
  const pagos=BZ.team.filter(m=>teamPaid(m,ym)).length;
  $("eqSum").innerHTML=`<div><small>Folha por mês</small><b>${brl(folha)}</b></div><div><small>Pagos em ${MES[+ym.slice(5)-1]}</small><b>${pagos} de ${BZ.team.length}</b></div>`;
- $("eqList").innerHTML=BZ.team.slice().sort((a,b)=>(+a.day||5)-(+b.day||5)).map(m=>{const pd=teamPaid(m,ym);return `<div class="emr${pd?" done":""}"><button type="button" class="emmain" data-edit="team:${m.id}">${avatar(m.name)}<span class="emt"><b>${esc(m.name)} <i class="chip">${esc(m.tipo||"CLT")}</i></b><small>${esc(m.role||"Sem função")} · paga dia ${m.day||5}</small></span><span class="emv">${brl(+m.val)}</span></button>${pd?`<span class="empaid">${ICO.ok}Pago</span>`:rowBtn("",`data-payt="${m.id}"`,"Pagar")}</div>`}).join("")+addCard("team","Cadastrar colaborador","Funcionário, PJ, freelancer ou estagiário");
+ $("eqList").innerHTML=BZ.team.slice().sort((a,b)=>(+a.day||5)-(+b.day||5)).map(m=>{const pd=teamPaid(m,ym);return `<div class="emr${pd?" done":""}"><button type="button" class="emmain" data-edit="team:${m.id}">${avatar(m.name)}<span class="emt"><b class="emnm"><span>${esc(m.name)}</span><i class="ctag">${esc(m.tipo||"CLT")}</i></b><small>${esc(m.role||"Sem função")} · paga dia ${m.day||5}</small></span><span class="emv">${brl(+m.val)}</span></button>${pd?`<span class="empaid">${ICO.ok}Pago</span>`:rowBtn("",`data-payt="${m.id}"`,"Pagar")}</div>`}).join("")+addCard("team","Cadastrar colaborador","Funcionário, PJ, freelancer ou estagiário");
  /* clientes */
  const recM=I.filter(x=>x.tipo=="receita").reduce((a,x)=>a+x.val,0);
  $("clSum").innerHTML=`<div><small>A receber</small><b>${brl(aR)}</b></div><div><small>Recebido em ${MES[+ym.slice(5)-1]}</small><b>${brl(recM)}</b></div>`;
