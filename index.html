@@ -560,7 +560,7 @@ body.dark-scene #moodFx .zz{color:#c9d4ff}
 /* conquistas como medalhas */
 .achs.medals,.achs{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
 @media(min-width:640px){.achs{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.page button.medal{display:grid;justify-items:center;gap:4px;background:none;color:var(--p-ink);padding:6px 2px;min-height:0;font-weight:400;border-radius:14px;text-align:center}
+.page button.medal{align-self:start;align-content:start;white-space:normal;overflow:visible;min-width:0;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;background:none;color:var(--p-ink);padding:6px 2px;min-height:0;font-weight:400;border-radius:14px;text-align:center}
 .medal .md{position:relative;width:68px;height:68px;display:grid;place-items:center}
 .medal .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .medal .ring circle{fill:none;stroke:var(--p-line);stroke-width:4}.medal .ring .p{stroke:var(--lx2,#2fbf71);stroke-linecap:round}
@@ -570,9 +570,10 @@ body.dark-scene #moodFx .zz{color:#c9d4ff}
 .medal.done .ring circle{stroke:color-mix(in srgb,var(--lx2,#2fbf71) 35%,transparent)}
 .medal .lk{position:absolute;right:2px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--p-card);display:grid;place-items:center;color:var(--p-3);box-shadow:0 0 0 1px var(--p-line)}
 .medal .lk .lxi{width:13px;height:13px}
-.medal b{font-size:12.5px;font-weight:700;line-height:1.2}.medal:not(.done) b{color:var(--p-2)}
-.medal small{font-size:11px;color:var(--p-3);display:flex;align-items:center;gap:4px;line-height:1.2}
-.medal small .sw8{width:9px;height:9px;border-radius:3px;flex:none}
+.medal b{font-size:12.5px;font-weight:700;line-height:1.2;max-width:100%;white-space:normal;overflow-wrap:break-word;text-wrap:balance}.medal:not(.done) b{color:var(--p-2)}
+.medal small{font-size:11px;color:var(--p-3);display:block;max-width:100%;line-height:1.25;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+.medal small .sw8{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.medal small>svg,.medal small .lxi{display:inline-block;width:11px;height:11px;margin-right:3px;vertical-align:-1px}
 .medal .new{font-size:9.5px;font-weight:800;background:#f2b705;color:#1a1a1a;border-radius:6px;padding:0 5px;text-transform:uppercase}
 .medal.fresh .md{animation:pop 1.2s ease 2}@keyframes pop{30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(.97)}}
 .achbig{display:grid;place-items:center;margin:8px 0 12px}.achbig .mi{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--lil);color:var(--p-3)}
