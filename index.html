@@ -1253,6 +1253,28 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 .emnote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 0;padding:14px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,#2f4c86 10%,var(--p-card)),var(--p-card) 65%);border:1px solid var(--p-line)}
 #emNoteI{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#1d2a4a,#3f67b0)}#emNoteI svg,#emNoteI .lxi{width:20px;height:20px}
 .emnote p{margin:0;font-size:13px;color:var(--p-2);line-height:1.45}.emnote p b{display:block;color:var(--p-ink);font-size:14px}
+
+/* metas v3 */
+#gNew{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(140deg,#0c9e57,#2fbf71);color:#fff;border:0;box-shadow:0 10px 20px -12px rgba(12,158,87,.9)}
+.streak{position:relative;background:linear-gradient(150deg,color-mix(in srgb,#f2911b 14%,var(--p-card)),var(--p-card) 70%);border-color:color-mix(in srgb,#f2911b 25%,var(--p-line))}
+.skf{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#ffb03a,#f06a1b);box-shadow:0 10px 20px -10px rgba(240,106,27,.8);flex:none}
+.sk-n .skf svg{width:30px;height:30px;fill:#fff}
+.streak .sk-n>span{padding-right:56px}
+.skrec{position:absolute;right:14px;top:14px;font:800 11.5px Manrope,sans-serif;font-style:normal;background:light-dark(#fff1dc,#3a2a12);color:#b25a00;padding:4px 9px;border-radius:99px}
+.dk .skrec{color:#ffc27a}
+.week{width:100%;justify-content:space-between}
+.wd i{width:32px;height:32px;display:grid;place-items:center}.wd i svg{width:17px;height:17px}
+.wd.on i{background:linear-gradient(145deg,#ffb03a,#f06a1b);box-shadow:0 6px 12px -8px rgba(240,106,27,.9)}
+.wd.now i{outline-color:#f06a1b}
+.ghead b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.achhead{background:linear-gradient(150deg,color-mix(in srgb,#f6c93b 16%,var(--p-card)),var(--p-card) 70%);border:1px solid var(--p-line);border-radius:20px;padding:14px 16px 6px}
+.achhead h2{display:flex;align-items:center;gap:10px}
+.achti{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#f7c948,#e59f00)}.achti svg,.achti .lxi{width:19px;height:19px}
+#achCount{font:800 13px Manrope,sans-serif;background:light-dark(#fff3cc,#3a3112);color:#8a6400;padding:3px 10px;border-radius:99px}
+.dk #achCount{color:#ffd98a}
+.emni{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#0c9e57,#2fbf71)}.emni svg,.emni .lxi{width:20px;height:20px}
+[data-mp=metas] .emnote{margin-top:16px;background:linear-gradient(150deg,color-mix(in srgb,#0c9e57 9%,var(--p-card)),var(--p-card) 65%)}
+.chgrid .chal .ab button{background:linear-gradient(140deg,#ffb03a,#f06a1b);color:#fff;border:0}
 </style>
 </head>
 <body>
@@ -1452,13 +1474,13 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 
 <main id="metas" class="page" hidden>
  <div class="wrap" data-mt="metas">
-  <div class="ptop"><h1 class="ptitle">Metas<small>Seus objetivos e conquistas</small></h1><button id="gNew">Nova meta</button></div>
+  <div class="ptop"><h1 class="ptitle">Metas<small>Seus objetivos e conquistas</small></h1><button id="gNew"><span class="asplus" aria-hidden="true">+</span>Nova meta</button></div>
   <section class="streak" id="streak"></section>
   <div class="seg mtabs" id="mTabs" role="tablist"><button type="button" role="tab" data-mt="metas">Metas<em id="mtN1"></em></button><button type="button" role="tab" data-mt="desafios">Desafios<em id="mtN2"></em></button><button type="button" role="tab" data-mt="conquistas">Conquistas<em id="mtN3"></em></button></div>
   <div data-mp="metas">
    <section class="ghero" id="gHero"></section>
    <div class="goals" id="goals"></div>
-   <p class="pnote">Você também pode falar pro Lax: “guardei 100 reais pra viagem”.</p>
+   <div class="emnote"><span class="emni" id="mtNoteI" aria-hidden="true"></span><p><b>Também dá pra falar</b>“guardei 100 reais pra viagem”, “tirei 50 da reserva”.</p></div>
   </div>
   <div data-mp="desafios">
    <div class="chals" id="chalOn"></div>
@@ -1469,7 +1491,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
    <p class="pnote" id="chalNote"></p>
   </div>
   <div data-mp="conquistas">
-   <section class="achhead"><div class="sec-h"><h2>Conquistas</h2><span id="achCount"></span></div><div class="achbar"><i id="achBar"></i></div>
+   <section class="achhead"><div class="sec-h"><h2><span class="achti" id="achTI" aria-hidden="true"></span>Conquistas</h2><span id="achCount"></span></div><div class="achbar"><i id="achBar"></i></div>
    <p class="csub">Cada conquista destrava uma cor, um cenário ou um ícone novo. Toque numa medalha para ver como ganhar.</p></section>
    <div class="achs" id="achs"></div>
   </div>
@@ -3479,8 +3501,8 @@ const MILE=[3,7,14,21,30,45,60,90,100,180,365];
 
 function renderAch(){
  ST=streakInfo();
- const wk=[];for(let i=6;i>=0;i--){const d=today(i),dt=new Date(d+"T12:00:00");wk.push(`<span class="wd${ST.S.has(d)?" on":""}${i==0?" now":""}"><i></i>${dt.toLocaleDateString("pt-BR",{weekday:"narrow"})}</span>`)}
- $("streak").innerHTML=`<div class="sk-n"><svg viewBox="0 0 24 24" aria-hidden="true">${ACH_ICON.flame}</svg><b>${ST.cur}</b><span>${ST.cur==1?"dia seguido":"dias seguidos"}<small>${ST.hasToday?"Hoje já conta.":ST.cur?"Anote algo hoje para não perder a sequência.":"Anote algo hoje para começar."} Recorde: ${ST.best} dia${ST.best==1?"":"s"}.</small></span></div><div class="week" aria-label="Últimos 7 dias">${wk.join("")}</div>`;
+ const wk=[];for(let i=6;i>=0;i--){const d=today(i),dt=new Date(d+"T12:00:00");wk.push(`<span class="wd${ST.S.has(d)?" on":""}${i==0?" now":""}"><i>${ST.S.has(d)?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</i>${dt.toLocaleDateString("pt-BR",{weekday:"narrow"})}</span>`)}
+ $("streak").innerHTML=`<em class="skrec">🏆 Recorde ${ST.best}</em><div class="sk-n"><span class="skf"><svg viewBox="0 0 24 24" aria-hidden="true">${ACH_ICON.flame}</svg></span><b>${ST.cur}</b><span>${ST.cur==1?"dia seguido":"dias seguidos"}<small>${ST.hasToday?"Hoje já conta.":ST.cur?"Anote algo hoje para não perder a sequência.":"Anote algo hoje para começar."}</small></span></div><div class="week" aria-label="Últimos 7 dias">${wk.join("")}</div>`;
  const n=ACH.filter(a=>achv[a.id]).length;$("achCount").textContent=n+" de "+ACH.length;$("achBar").style.width=(n/ACH.length*100).toFixed(1)+"%";
  $("achs").innerHTML=ACH.map(a=>{const done=!!achv[a.id],p=a.prog&&!done?a.prog():null,fresh=done&&(Date.parse(today())-Date.parse(achv[a.id]))/864e5<3;
   const rw=a.reward[0]=="color"?`<i class="sw8" style="background:${a.reward[1]}"></i>`:`<i class="sw8 sc" style="background-image:url(${a.reward[0]=="icon"?APPICONS[a.reward[1]].big:LaxScenes.thumb(a.reward[1])})"></i>`;
@@ -4176,7 +4198,7 @@ $("empresa").addEventListener("click",e=>{const t=e.target;let b;
  if(b=t.closest("[data-edit]")){const [k,id]=b.dataset.edit.split(":"),o=BZ[BK[k].list].find(x=>x.id==id);if(o)openBiz(k,o);return}
  if(b=t.closest("[data-new]")){const k=b.dataset.new;buzz(8);if(k=="pdf"){nav("#extrato");setTimeout(()=>$("repBtn").click(),300);return}
   openBiz(k,null,b.dataset.cli?{cli:b.dataset.cli}:b.dataset.sup?{sup:b.dataset.sup}:b.dataset.prod?{prod:b.dataset.prod}:null)}});
-$("empSale").addEventListener("click",()=>openBiz("sale"));$("empLogo").innerHTML=LaxIcons.svg("briefcase");$("emNoteI").innerHTML=LaxIcons.svg("mic");
+$("empSale").addEventListener("click",()=>openBiz("sale"));$("empLogo").innerHTML=LaxIcons.svg("briefcase");$("emNoteI").innerHTML=LaxIcons.svg("mic");$("mtNoteI").innerHTML=LaxIcons.svg("mic");$("achTI").innerHTML=LaxIcons.svg("trophy");
 {const I={resumo:"chart",equipe:"people",clientes:"person",fornec:"truck",produtos:"tag"};for(const b of $("eTabs").children)b.insertAdjacentHTML("afterbegin",LaxIcons.svg(I[b.dataset.et]))}
 /* voz: "cadastrar funcionária Maria", "novo cliente Padaria Central", "nova cobrança" */
 function bizVoice(v){const n=norm(v);
