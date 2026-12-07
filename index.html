@@ -914,6 +914,9 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .sheetdlg .del{background:none;color:var(--p-neg);border:1px solid var(--p-line)}
 .sheetdlg .ok{background:var(--p-ink);color:var(--p-bg)}
 .sheetdlg .hint{font-size:12.5px;color:var(--p-3);margin-top:12px}
+.payopts{display:flex;flex-direction:column;gap:10px;margin-top:8px}.payopts button{min-height:52px;border-radius:14px;font:700 16px Manrope,sans-serif}
+.payopts .alt{background:none;color:var(--p-ink);border:1px solid var(--p-line)}
+#payDelta.up{color:var(--p-neg)}#payDelta.dn{color:#1f9d55}
 .splitbtn{margin-top:16px;width:100%;min-height:44px;border-radius:12px;background:none;color:var(--p-ink);border:1px dashed var(--p-line);font:700 14px Manrope,sans-serif}
 .splitbox{margin-top:12px;padding:14px;border-radius:14px;background:var(--p-bg)}
 .splitbox input[type=range]{min-height:0;padding:0;border:0;background:none;accent-color:var(--p-acc)}
@@ -2043,6 +2046,21 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   </div>
   <label for="gSaved">Já guardado</label><input id="gSaved" inputmode="decimal" placeholder="R$ 0,00">
   <div class="acts"><button type="button" class="del" id="gDel">Excluir</button><button class="ok" value="ok">Salvar</button></div>
+ </form>
+</dialog>
+
+<dialog id="payDlg" class="sheetdlg" aria-label="Pagar conta fixa">
+ <div class="grab"></div>
+ <form method="dialog" id="payForm">
+  <h2 id="payT">Paguei</h2>
+  <p class="said" id="payQ"></p>
+  <div class="payopts" id="payOpts"><button type="button" class="ok" id="paySame">Paguei esse valor</button><button type="button" class="alt" id="payDiff">Veio diferente</button></div>
+  <div id="payNew" hidden>
+   <label for="payVal">Valor deste mês</label><div class="rmoney"><span aria-hidden="true">R$</span><input id="payVal" class="money" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+   <p class="hint" id="payDelta"></p>
+   <label class="sw"><span>Usar esse valor nos próximos meses<small>Se não marcar, os próximos meses continuam com o valor de sempre</small></span><input type="checkbox" id="payKeep"></label>
+   <div class="acts"><button type="button" class="del" id="payBack">Voltar</button><button class="ok" value="ok">Salvar</button></div>
+  </div>
  </form>
 </dialog>
 
@@ -3561,7 +3579,7 @@ function paintDues(){
  const r=L[0];$("dues").innerHTML=r?`<div class="due glass${dueIn(r,k)<dNow()?" late":""}">${LaxIcons.forCat(r.cat,catC(r.cat)).replace('class="lxb"','class="lxb sm"')}<div class="dt"><b>${esc(r.desc)} · ${brl(r.val)}</b><small>${dueText(r,k)}</small></div>${L.length>1?`<button type="button" class="more" data-more="1" aria-label="Ver as outras contas">+${L.length-1}</button>`:""}<button type="button" data-pay="${r.id}">${r.tipo=="receita"?"Recebi":"Paguei"}</button></div>`:"";oneRow()}
 $("dues").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.more){nav("#extrato");goTab("contas");return}const r=recs.find(x=>x.id==(b.dataset.pay||b.dataset.skip));if(!r)return;
  if(b.dataset.skip){r.skip=(r.skip||[]).concat(ymNow());saveRecs();paintDues();bubble.innerHTML="<p>Ok, "+esc(r.desc.toLowerCase())+" fica fora deste mês.</p>";return}
- record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true})});
+ askPay(r,today(),val=>record({tipo:r.tipo,val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true}))});
 
 /* ---------- início: atalhos de um toque ---------- */
 let qList=[];
@@ -3634,9 +3652,27 @@ function renderPlan(){
 /* pagar / receber direto da lista */
 $("recList").addEventListener("click",e=>{const b=e.target.closest("[data-pay]");if(!b)return;e.stopPropagation();const r=recs.find(x=>x.id==b.dataset.pay);if(!r)return;
  const k=month,dt=k==ymNow()?today():k+"-"+String(Math.min(r.day,daysIn(k))).padStart(2,"0");
- const it={id:Date.now(),tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:dt,orig:"",conta:r.conta||"pessoal",rec:r.id};
+ askPay(r,dt,val=>{
+ const it={id:Date.now(),tipo:r.tipo,val,cat:r.cat,sub:r.sub,desc:r.desc,data:dt,orig:"",conta:r.conta||"pessoal",rec:r.id};
  items.unshift(it);save();paintChip();paintHome();logDay();checkAch();buzz([12,40,12]);fxFlash=r.id;renderSheet();
- toastMsg((r.tipo=="receita"?"Recebido: ":"Pago: ")+r.desc+", "+brl(r.val)+".",()=>{items=items.filter(x=>x!==it);save();paintChip();paintHome();renderSheet()})});
+ toastMsg((r.tipo=="receita"?"Recebido: ":"Pago: ")+r.desc+", "+brl(val)+(val!=r.val?" (o normal é "+brl(r.val)+")":"")+".",()=>{items=items.filter(x=>x!==it);save();paintChip();paintHome();renderSheet()})})});
+/* "Paguei": confirma se foi o valor de sempre ou se veio diferente (luz, água, gás mudam todo mês) */
+let payCb=null,payR=null;
+function askPay(r,dt,cb){payR=r;payCb=cb;const rec=r.tipo=="receita";
+ $("payT").textContent=r.desc+(dt.slice(0,7)==ymNow()?" deste mês":" de "+MES[+dt.slice(5,7)-1]);
+ $("payQ").textContent=(rec?"Recebeu ":"Pagou ")+brl(r.val)+" ou veio um valor diferente?";
+ $("paySame").textContent=(rec?"Recebi ":"Paguei ")+brl(r.val);$("payDiff").textContent=rec?"Veio outro valor":"Veio diferente";
+ $("payOpts").hidden=false;$("payNew").hidden=true;$("payVal").value="";$("payKeep").checked=false;$("payDelta").textContent="";$("payDelta").className="hint";
+ $("payDlg").showModal()}
+const payDone=v=>{const cb=payCb;payCb=null;$("payDlg").close();if(cb&&v>0)cb(Math.round(v*100)/100)};
+$("paySame").addEventListener("click",()=>payDone(+payR.val));
+$("payDiff").addEventListener("click",()=>{$("payOpts").hidden=true;$("payNew").hidden=false;$("payVal").value=(+payR.val).toFixed(2).replace(".",",");setTimeout(()=>{$("payVal").focus();$("payVal").select()},60)});
+$("payBack").addEventListener("click",()=>{$("payOpts").hidden=false;$("payNew").hidden=true});
+$("payVal").addEventListener("input",()=>{const v=pn($("payVal").value.replace(/[^\d.,]/g,"")||"0"),d=v-(+payR.val),el=$("payDelta");
+ el.textContent=!(v>0)||Math.abs(d)<.005?"":(d>0?"Veio "+brl(d)+" a mais que o normal.":"Veio "+brl(-d)+" a menos que o normal.");el.className="hint "+(d>0?"up":"dn")});
+$("payForm").addEventListener("submit",e=>{e.preventDefault();const v=pn($("payVal").value.replace(/[^\d.,]/g,"")||"0");if(!(v>0)){$("payVal").focus();return}
+ if($("payKeep").checked&&payR){payR.val=Math.round(v*100)/100;saveRecs()}payDone(v)});
+$("payDlg").addEventListener("close",()=>{payCb=null});
 $("fxTime").addEventListener("click",e=>{const b=e.target.closest("[data-pin]");if(!b)return;const row=$("recList").querySelector(`[data-row="${b.dataset.pin}"]`);if(!row)return;
  row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.remove("flash");void row.offsetWidth;row.classList.add("flash");buzz(6)});
 let batchAsk=false;$("recVoice").addEventListener("click",()=>{batchAsk=true;location.hash=""});

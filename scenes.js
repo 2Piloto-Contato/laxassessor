@@ -25,8 +25,10 @@
     const s = S[name], img = new Image();
     document.documentElement.style.setProperty("--scene-bg", s.bg);
     document.body.classList.toggle("dark-scene", s.dark);
-    img.onload = () => { if (current === name) { el.style.backgroundImage = `url("${src(name)}")`; el.classList.add("on") } };
-    el.classList.remove("on"); img.src = src(name);
+    /* decodifica a imagem fora da tela antes de trocar (evita o engasgo de decodificar 1200x1800 no meio da animação) */
+    const show = () => { if (current === name) { el.style.backgroundImage = `url("${src(name)}")`; el.classList.add("on") } };
+    img.decoding = "async"; img.src = src(name); el.classList.remove("on");
+    (img.decode ? img.decode() : new Promise(r => { img.onload = r })).then(show, show);
     if (!temp) try { localStorage.setItem("lax.scene", name) } catch (e) {}
     window.lax3d && window.lax3d.setScene(name);
     align();

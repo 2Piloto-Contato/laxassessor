@@ -100,6 +100,37 @@ test("previsão: compra grande entra uma vez só, não vira ritmo diário", asyn
   assert.deepEqual(errors, []);
 });
 
+test("conta fixa: Paguei pergunta se veio diferente e guarda o valor do mês", async b => {
+  const { page, errors } = await newApp(b, { init: () => {
+    if (!localStorage.getItem("lax.recs")) localStorage.setItem("lax.recs", JSON.stringify([{ id: "luz1", desc: "Luz", val: 200, cat: "Moradia", sub: "Energia", tipo: "gasto", conta: "pessoal", day: new Date().getDate() }]));
+  } });
+  await open(page);
+  await page.click('#dues [data-pay="luz1"]');
+  await page.waitForSelector("#payDlg[open]");
+  assert.match(await page.textContent("#payQ"), /200,00/);
+  await page.click("#payDiff");
+  await page.fill("#payVal", "254"); await page.waitForTimeout(100);
+  assert.match(await page.textContent("#payDelta"), /54,00 a mais/);
+  await page.click('#payForm button.ok[value="ok"]'); await page.waitForTimeout(900);
+  const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L[0].val, 254); assert.equal(L[0].rec, "luz1");
+  const R = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.recs")));
+  assert.equal(R[0].val, 200, "sem marcar, o valor de sempre continua 200");
+  /* no Extrato, marcando "usar nos próximos meses", o valor da conta muda */
+  await page.evaluate(() => { const L = JSON.parse(localStorage.getItem("lax.items")); L.shift(); localStorage.setItem("lax.items", JSON.stringify(L)) });
+  await page.reload(); await page.waitForTimeout(1500);
+  await page.evaluate(() => { location.hash = "#extrato" }); await page.waitForTimeout(400);
+  await page.click("#sTabs [data-tab=contas]"); await page.waitForTimeout(300);
+  await page.click('#recList [data-pay="luz1"]');
+  await page.waitForSelector("#payDlg[open]");
+  await page.click("#payDiff"); await page.fill("#payVal", "230"); await page.check("#payKeep");
+  await page.click('#payForm button.ok[value="ok"]'); await page.waitForTimeout(600);
+  const L2 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L2[0].val, 230);
+  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem("lax.recs"))))[0].val, 230);
+  assert.deepEqual(errors, []);
+});
+
 /* ---------------------------------------------------------------- PIN */
 test("pin: início e anotar ficam livres; saldo e outras telas pedem o PIN", async b => {
   const { page, errors } = await newApp(b, { init: p => { if (!localStorage.getItem("lax.pin")) localStorage.setItem("lax.pin", JSON.stringify(p)) }, arg: pinRecord() });

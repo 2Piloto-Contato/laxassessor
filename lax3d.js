@@ -235,13 +235,19 @@ function init() {
   const ma = anchorAt(0.02, 0.98, 0.018);
   const mouthM = new THREE.MeshBasicMaterial({ color: 0x2b0b1c, side: THREE.DoubleSide });
   const tongueM = new THREE.MeshBasicMaterial({ color: 0xff6f8e, side: THREE.DoubleSide });
-  const mouth = mesh(new THREE.BufferGeometry(), mouthM, ma);
-  const tongue = mesh(new THREE.BufferGeometry(), tongueM, ma, null, [0, 0, 0.003]);
+  /* boca e língua: malhas de tamanho fixo, só os vértices mudam (antes criava geometria nova a cada quadro
+     enquanto o Lax falava, o que gerava lixo e engasgos no celular) */
+  const NM = 20, TI0 = Math.round(NM * 0.22), TI1 = NM - TI0, NT = TI1 - TI0 + 1;
+  const strip = cols => { const ix = []; for (let i = 0; i < cols - 1; i++) { const t = i, b = cols + i; ix.push(t, b, t + 1, t + 1, b, b + 1) } return ix };
+  const fixedGeo = cols => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(cols * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(strip(cols)); return g };
+  const mouth = mesh(fixedGeo(NM + 1), mouthM, ma);
+  const tongue = mesh(fixedGeo(NT), tongueM, ma, null, [0, 0, 0.003]);
+  mouth.frustumCulled = tongue.frustumCulled = false;
   let lastKey = "";
   function buildMouth(w, curve, open, round, asym) {
     const key = [w * 400, curve * 100, open * 100, round * 100, asym * 200].map(Math.round).join();
     if (key === lastKey) return; lastKey = key;
-    const N = 20, top = [], bot = [];
+    const N = NM, top = [], bot = [];
     const rx = 0.055 + open * 0.025, ry = 0.025 + open * 0.07, cy = -0.035 * open;
     for (let i = 0; i <= N; i++) {
       const u = -1 + 2 * i / N, b = 1 - u * u, a = Math.PI * (1 - i / N);
@@ -252,17 +258,17 @@ function init() {
       top.push([xt + (ex - xt) * round, yt + (eyt - yt) * round]);
       bot.push([xt + (ex - xt) * round, yb + (eyb - yb) * round]);
     }
-    const sh = new THREE.Shape();
-    sh.moveTo(...top[0]); for (const p of top.slice(1)) sh.lineTo(...p);
-    for (const p of bot.slice().reverse()) sh.lineTo(...p);
-    mouth.geometry.dispose(); mouth.geometry = new THREE.ShapeGeometry(sh);
+    { const P = mouth.geometry.attributes.position, a = P.array;
+      for (let i = 0; i <= N; i++) { a[i * 3] = top[i][0]; a[i * 3 + 1] = top[i][1]; a[i * 3 + 2] = 0;
+        const j = (N + 1 + i) * 3; a[j] = bot[i][0]; a[j + 1] = bot[i][1]; a[j + 2] = 0 }
+      P.needsUpdate = true }
     tongue.visible = open > 0.3;
     if (tongue.visible) {
-      const ts = new THREE.Shape(), i0 = Math.round(N * 0.22), i1 = N - i0, hump = 0.045 * open;
-      ts.moveTo(bot[i0][0], bot[i0][1] + 0.004);
-      for (let i = i0 + 1; i <= i1; i++) ts.lineTo(bot[i][0], bot[i][1] + 0.004);
-      for (let i = i1; i >= i0; i--) { const u = (i - N / 2) / (N / 2 - i0); ts.lineTo(bot[i][0], bot[i][1] + 0.004 + hump * (1 - u * u)) }
-      tongue.geometry.dispose(); tongue.geometry = new THREE.ShapeGeometry(ts);
+      const P = tongue.geometry.attributes.position, a = P.array, hump = 0.045 * open;
+      for (let k = 0; k < NT; k++) { const i = TI0 + k, u = (i - N / 2) / (N / 2 - TI0), x = bot[i][0], y = bot[i][1] + 0.004;
+        a[k * 3] = x; a[k * 3 + 1] = y + hump * (1 - u * u); a[k * 3 + 2] = 0;
+        const j = (NT + k) * 3; a[j] = x; a[j + 1] = y; a[j + 2] = 0 }
+      P.needsUpdate = true;
     }
   }
 
