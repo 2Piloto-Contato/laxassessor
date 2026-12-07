@@ -1,0 +1,7 @@
+<resources>
+    <color name="theme">#22A457</color>
+    <color name="background">#F2EEFB</color>
+    <color name="splash_bg">#000B11</color>
+    <color name="icon_bg">#012824</color>
+    <color name="icon_bg_moedas">#022620</color>
+</resources>

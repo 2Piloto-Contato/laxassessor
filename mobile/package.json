@@ -1,0 +1,24 @@
+{
+  "name": "lax-mobile",
+  "private": true,
+  "version": "1.4.0",
+  "description": "LAX como app de verdade (Capacitor): os arquivos do app vão dentro dele, sem depender do site.",
+  "scripts": {
+    "web": "node build-web.js",
+    "sync": "node build-web.js && npx cap sync android",
+    "aab": "node build-web.js && npx cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

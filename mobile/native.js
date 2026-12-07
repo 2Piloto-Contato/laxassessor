@@ -1,0 +1,226 @@
+/* LAX no app (Capacitor): ponte entre o app web e o Android/iOS.
+   Roda antes de tudo no index.html do app e troca o que o navegador fazia pelo que o celular faz:
+   - ouvir (reconhecimento de voz do aparelho) e falar (voz do aparelho);
+   - assinatura pela Google Play (plugin "Lax", em Java);
+   - digital ou rosto (BiometricPrompt);
+   - avisos de contas e resumo da semana como notificações agendadas no próprio celular;
+   - compartilhar e salvar arquivos (backup, planilha, PDF, agenda) pela folha de compartilhar;
+   - atalhos do ícone, texto compartilhado com o Lax e toques nas notificações.
+   No navegador comum este arquivo nem é carregado. */
+(function () {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  const P = C.Plugins, Lax = P.Lax;
+  const ANDROID = C.getPlatform() == "android";
+  try { sessionStorage.setItem("lax.twa", "1") } catch (e) {}   // liga a assinatura (Sub.on)
+  const err = (name, msg) => { const e = new Error(msg || name); e.name = name; return e };
+
+  /* ---------------- ouvir: imita o SpeechRecognition do navegador ---------------- */
+  const SRP = P.SpeechRecognition;
+  let srActive = null;
+  if (SRP) {
+    SRP.addListener("partialResults", d => { const r = srActive; if (!r || !d || !d.matches || !d.matches.length) return; r._last = d.matches[0]; r._emit(false) });
+    SRP.addListener("listeningState", d => { const r = srActive; if (!r) return;
+      if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
+      if (d.status == "stopped") r._end() });
+    class LaxSR {
+      constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = true; this.maxAlternatives = 1; this._last = ""; this._done = false; this._started = false }
+      _emit(fin) { if (this._done || !this._last) return; const x = [{ transcript: this._last, confidence: 1 }]; x.isFinal = fin; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) }
+      _end() { if (this._done) return; this._done = true; if (srActive == this) srActive = null; this._emit(false); if (this._last) { const x = [{ transcript: this._last }]; x.isFinal = true; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) } this.onend && this.onend() }
+      _fail(code) { if (this._done) return; this.onerror && this.onerror({ error: code }); this._done = true; if (srActive == this) srActive = null; this.onend && this.onend() }
+      async start() {
+        srActive = this;
+        try {
+          let p = await SRP.checkPermissions();
+          if (p.speechRecognition != "granted") p = await SRP.requestPermissions();
+          if (p.speechRecognition != "granted") return this._fail("not-allowed");
+          if (this._done) return;
+          await SRP.start({ language: this.lang || "pt-BR", maxResults: 1, partialResults: true, popup: false });
+          if (!this._started) { this._started = true; this.onstart && this.onstart() }
+        } catch (e) {
+          const m = String(e && e.message || e);
+          this._fail(/permission/i.test(m) ? "not-allowed" : /match|speech|timeout/i.test(m) ? "no-speech" : "network");
+        }
+      }
+      stop() { SRP.stop().catch(() => {}) }
+      abort() { this._done = true; if (srActive == this) srActive = null; SRP.stop().catch(() => {}) }
+    }
+    window.SpeechRecognition = window.webkitSpeechRecognition = LaxSR;
+  }
+
+  /* ---------------- falar: imita o speechSynthesis do navegador ---------------- */
+  const TTS = P.TextToSpeech;
+  if (TTS) {
+    let voices = [], cur = null, run = 0, beat = null;
+    const evs = {};
+    const fire = t => (evs[t] || []).forEach(f => { try { f() } catch (e) {} });
+    const loadVoices = () => TTS.getSupportedVoices().then(r => { voices = (r.voices || []).map((v, i) => ({ ...v, _i: i })); fire("voiceschanged") }).catch(() => {});
+    setTimeout(loadVoices, 50);
+    class Utt { constructor(t) { this.text = t || ""; this.lang = "pt-BR"; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null } }
+    const synth = {
+      get speaking() { return !!cur }, pending: false, paused: false,
+      getVoices: () => voices,
+      addEventListener: (t, f) => { (evs[t] = evs[t] || []).push(f) }, removeEventListener: (t, f) => { evs[t] = (evs[t] || []).filter(x => x != f) },
+      speak(u) {
+        const my = ++run; cur = u; clearInterval(beat);
+        u.onstart && u.onstart({});
+        beat = setInterval(() => { if (my == run && u.onboundary) u.onboundary({}) }, 170);
+        const done = ok => { if (my != run) return; clearInterval(beat); cur = null; (ok ? u.onend : u.onerror || u.onend) && (ok ? u.onend : u.onerror || u.onend)({}) };
+        TTS.speak({ text: u.text, lang: u.lang || "pt-BR", rate: Math.max(0.3, Math.min(2, u.rate || 1)), pitch: u.pitch || 1, volume: u.volume == null ? 1 : u.volume,
+          voice: u.voice && u.voice._i != null ? u.voice._i : undefined, queueStrategy: 0 }).then(() => done(true), () => done(false));
+      },
+      cancel() { run++; clearInterval(beat); cur = null; TTS.stop().catch(() => {}) },
+      pause() {}, resume() {}
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+    window.SpeechSynthesisUtterance = Utt;
+  }
+
+  /* ---------------- assinatura: imita a Digital Goods API + Payment Request ---------------- */
+  if (Lax && ANDROID) {
+    window.getDigitalGoodsService = async () => ({
+      getDetails: async ids => (await Lax.billingDetails({ ids })).items || [],
+      listPurchases: async () => (await Lax.billingPurchases()).items || []
+    });
+    window.PaymentRequest = class {
+      constructor(methods) { this.sku = methods && methods[0] && methods[0].data && methods[0].data.sku }
+      async show() {
+        try { await Lax.billingBuy({ sku: this.sku }) }
+        catch (e) { throw /cancel/i.test(String(e && e.message)) ? err("AbortError", "cancelado") : e }
+        return { complete: async () => {} };
+      }
+    };
+  }
+
+  /* ---------------- digital ou rosto: imita o WebAuthn que o código do PIN usa ---------------- */
+  if (Lax && ANDROID) {
+    window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: () => Lax.bioAvailable().then(r => !!r.ok, () => false) };
+    const auth = async title => { try { await Lax.bioAuth({ title }) } catch (e) { throw err("NotAllowedError", "não confirmou") } };
+    Object.defineProperty(navigator, "credentials", { configurable: true, value: {
+      create: async () => { await auth("Ativar digital no LAX"); return { rawId: crypto.getRandomValues(new Uint8Array(16)).buffer } },
+      get: async () => { await auth("Abrir o LAX"); const d = new Uint8Array(37); d[32] = 5; return { response: { authenticatorData: d.buffer } } }
+    } });
+  }
+
+  /* ---------------- compartilhar e salvar arquivos ---------------- */
+  const Share = P.Share, FS = P.Filesystem;
+  const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(blob) });
+  async function shareFile(blob, name, title) {
+    const path = "lax/" + (name || "arquivo").replace(/[^\w.\-]+/g, "-");
+    const w = await FS.writeFile({ path, data: await b64(blob), directory: "CACHE", recursive: true });
+    await Share.share({ title: title || name, files: [w.uri], dialogTitle: "Salvar ou enviar" });
+  }
+  if (Share && FS) {
+    navigator.canShare = () => true;
+    navigator.share = async d => {
+      d = d || {};
+      try {
+        if (d.files && d.files.length) { const f = d.files[0]; return await shareFile(f, f.name, d.title) }
+        await Share.share({ title: d.title, text: [d.text, d.url].filter(Boolean).join("\n"), dialogTitle: d.title || "Compartilhar" });
+      } catch (e) { if (/cancel/i.test(String(e && e.message))) throw err("AbortError"); throw e }
+    };
+    /* <a download> não funciona dentro do app: vira "salvar ou enviar" */
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download && /^(blob|data):/.test(this.href)) {
+        const name = this.download, href = this.href;
+        fetch(href).then(r => r.blob()).then(b => shareFile(b, name)).catch(e => { if (!/cancel/i.test(String(e && e.message))) console.warn("salvar arquivo:", e) });
+        return;
+      }
+      return click.call(this);
+    };
+  }
+
+  /* ---------------- notificações agendadas no celular ---------------- */
+  const LN = P.LocalNotifications;
+  let perm = "default";
+  if (LN) {
+    LN.checkPermissions().then(r => { perm = r.display == "granted" ? "granted" : r.display == "denied" ? "denied" : "default" }).catch(() => {});
+    window.Notification = { get permission() { return perm },
+      requestPermission: async () => { try { const r = await LN.requestPermissions(); perm = r.display == "granted" ? "granted" : "denied" } catch (e) { perm = "denied" } return perm } };
+    LN.registerActionTypes({ types: [
+      { id: "lax-conta", actions: [{ id: "paguei", title: "Já paguei" }, { id: "ver", title: "Ver contas" }] },
+      { id: "lax-contas", actions: [{ id: "ver", title: "Ver contas" }] }] }).catch(() => {});
+    LN.addListener("localNotificationActionPerformed", e => {
+      const x = (e.notification && e.notification.extra) || {}, u = (e.actionId == "paguei" && x.pay) || x.url || "";
+      open(u);
+    });
+  }
+  const brl = v => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const at9 = s => new Date(s + "T09:00:00");
+  const quando = n => n == 0 ? "hoje" : n == 1 ? "amanhã" : "em " + n + " dias";
+  const nid = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 || 1 };
+  const loadJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
+  /* mesmas contas do resumo do service worker: semana que terminou no domingo antes de "seg" contra a anterior */
+  function semana(w, seg) {
+    const soma = (a, b) => { let t = 0; const c = {}; for (const k in w.days || {}) { const n = Math.round((seg - new Date(k + "T12:00:00")) / 864e5); if (n >= a && n <= b) { t += w.days[k].t; for (const q in w.days[k].c) c[q] = (c[q] || 0) + w.days[k].c[q] } } return { t: Math.round(t * 100) / 100, c } };
+    const A = soma(1, 7), B = soma(8, 14);
+    if (!A.t) return { body: "Nenhum gasto anotado na semana passada. Que tal contar pro Lax o que saiu? Leva 5 segundos.", url: "./?a=falar" };
+    const pc = B.t ? Math.round(Math.abs(A.t - B.t) / B.t * 100) : 0, menos = A.t <= B.t, top = Object.entries(A.c).sort((a, b) => b[1] - a[1])[0];
+    const body = w.hide ? (B.t ? "Sua semana fechou " + (pc ? pc + "% " + (menos ? "abaixo" : "acima") + " da anterior" : "igual à anterior") + ". Abra o Lax para ver os valores." : "Sua semana fechou. Abra o Lax para ver os valores.")
+      : "Você gastou " + brl(A.t) + (B.t ? (pc ? ", " + pc + "% " + (menos ? "menos" : "mais") + " que na semana anterior" : ", igual à semana anterior") : "") + "." + (top ? " O que mais pesou: " + top[0].toLowerCase() + " (" + brl(top[1]) + ")." : "") + (B.t && menos && pc >= 5 ? " Boa!" : "");
+    return { body, url: "./?a=semana" };
+  }
+  let schedT = 0;
+  async function schedule(due, week) {
+    if (!LN) return;
+    const now = new Date(), hoje = ymd(now), N = [];
+    const sent = loadJ("lax.nSent", {});
+    if (due && due.list) {
+      const grupos = {};
+      for (const x of due.list) {
+        const d = at9(x.due); d.setDate(d.getDate() - (due.ahead || 0));
+        if (x.due < hoje) continue;
+        let when = d; const key = x.kind + x.id + "|" + x.due;
+        if (when <= now) { if (sent[key]) continue; when = new Date(now.getTime() + 60e3); sent[key] = hoje }   // a hora já passou hoje: avisa já
+        const g = ymd(when) + (when.getHours() == 9 ? "" : "*");
+        (grupos[g] = grupos[g] || { when, L: [] }).L.push({ ...x, n: Math.round((new Date(x.due + "T12:00:00") - new Date(ymd(when) + "T12:00:00")) / 864e5) });
+      }
+      for (const g in grupos) {
+        const { when, L } = grupos[g], one = L.length == 1, x = L[0];
+        N.push({ id: nid("due" + g), schedule: { at: when, allowWhileIdle: true },
+          title: one ? x.desc + " vence " + quando(x.n) : L.length + " contas vencem em breve",
+          body: one ? (due.hide ? "Abra o Lax para ver o valor." : brl(x.val) + ". Quando pagar, toque em Já paguei.") : L.slice(0, 4).map(y => y.desc + " " + quando(y.n) + (due.hide ? "" : " · " + brl(y.val))).join("\n"),
+          largeBody: one ? undefined : L.slice(0, 6).map(y => y.desc + " " + quando(y.n) + (due.hide ? "" : " · " + brl(y.val))).join("\n"),
+          actionTypeId: one ? "lax-conta" : "lax-contas",
+          extra: { url: one && x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : "./?a=contas", pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null } });
+      }
+      for (const k in sent) if ((now - new Date(sent[k] + "T12:00:00")) / 864e5 > 70) delete sent[k];
+      try { localStorage.setItem("lax.nSent", JSON.stringify(sent)) } catch (e) {}
+    }
+    if (week) {
+      const seg = new Date(now); seg.setHours(9, 0, 0, 0); seg.setDate(seg.getDate() + ((8 - seg.getDay()) % 7));
+      if (seg <= now) seg.setDate(seg.getDate() + 7);
+      const s = semana(week, new Date(seg.getFullYear(), seg.getMonth(), seg.getDate(), 12));
+      N.push({ id: 9001, title: "Sua semana no Lax", body: s.body, largeBody: s.body, schedule: { at: seg, allowWhileIdle: true }, extra: { url: s.url } });
+    }
+    const old = loadJ("lax.nIds", []);
+    if (old.length) await LN.cancel({ notifications: old.map(id => ({ id })) }).catch(() => {});
+    if (N.length && perm == "granted") await LN.schedule({ notifications: N.slice(0, 48) }).catch(e => console.warn("agendar avisos:", e));
+    try { localStorage.setItem("lax.nIds", JSON.stringify(N.map(n => n.id))) } catch (e) {}
+  }
+
+  /* ---------------- atalhos, texto compartilhado e toques em notificação ---------------- */
+  function open(u) {
+    if (!u) return;
+    const q = new URLSearchParams(String(u).replace(/^[^?]*\?/, "")), go = () => {
+      if (q.get("h")) location.hash = "#" + q.get("h");
+      if (q.get("text") && window.laxShared) window.laxShared(q.get("text"));
+      if (q.get("a") && window.laxAction) window.laxAction(q.get("a"), q.get("r"));
+    };
+    if (window.laxAction) go(); else addEventListener("load", () => setTimeout(go, 50));
+  }
+  if (Lax) {
+    Lax.addListener("intent", d => open(d && d.url));
+    addEventListener("load", () => Lax.pending().then(d => open(d && d.url)).catch(() => {}));
+  }
+
+  window.LaxNative = {
+    platform: C.getPlatform(),
+    setIcon: id => Lax && Lax.setIcon({ id }).catch(e => console.warn("ícone:", e)),
+    schedule: (due, week) => { clearTimeout(schedT); schedT = setTimeout(() => schedule(due, week), 300) },
+    notify: (title, body) => LN && perm == "granted" && LN.schedule({ notifications: [{ id: nid("now" + Date.now()), title, body, schedule: { at: new Date(Date.now() + 1500) } }] }).catch(() => {}),
+    shareFile, _semana: semana, _schedule: schedule
+  };
+})();

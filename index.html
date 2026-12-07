@@ -2924,7 +2924,8 @@ const iconOpen=id=>id=="lax"||ACH.some(a=>achv[a.id]&&a.reward[0]=="icon"&&a.rew
 const curIcon=()=>{const i=load("lax.icon","lax");return APPICONS[i]&&iconOpen(i)?i:"lax"};
 function applyIcon(id){const ic=APPICONS[id]||APPICONS.lax;for(const l of document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]'))l.href=ic.src;for(const im of document.querySelectorAll(".appIcon"))im.src=ic.src}
 function setAppIcon(id){if(!APPICONS[id]||!iconOpen(id))return;store("lax.icon",id);applyIcon(id);paintIcons();buzz(10);
- if(sessionStorage.getItem("lax.twa")=="1"){location.href="intent://icone?i="+id+"#Intent;scheme=laxapp;package=com.laxassessor.app;end";$("iconName").textContent=APPICONS[id].name+". O ícone da tela inicial muda em alguns segundos."}
+ if(window.LaxNative){LaxNative.setIcon(id);$("iconName").textContent=APPICONS[id].name+". O ícone da tela inicial muda em alguns segundos."}
+ else if(sessionStorage.getItem("lax.twa")=="1"){location.href="intent://icone?i="+id+"#Intent;scheme=laxapp;package=com.laxassessor.app;end";$("iconName").textContent=APPICONS[id].name+". O ícone da tela inicial muda em alguns segundos."}
  else $("iconName").textContent=APPICONS[id].name+". No app da Play Store o ícone da tela inicial muda também; aqui no navegador muda só dentro do app."}
 function paintIcons(){const cur=curIcon();$("iconName").textContent="";$("appIcons").innerHTML=Object.entries(APPICONS).map(([id,ic])=>`<button type="button" data-icon="${id}" class="${iconOpen(id)?"":"lock"}" aria-pressed="${id==cur}"><div class="thumb" style="background-image:url(${ic.big})"></div>${esc(ic.name)}</button>`).join("")}
 $("appIcons").addEventListener("click",e=>{const b=e.target.closest("[data-icon]");if(!b)return;const id=b.dataset.icon;
@@ -4837,7 +4838,8 @@ function dueList(){const t=today(),k0=t.slice(0,7),out=[];
 let dueT=0;
 function dueMirror(){clearTimeout(dueT);dueT=setTimeout(()=>{const c=dueCfg(),hide=!!localStorage.getItem("lax.pin");
  LaxIDB.set("due",c.on?{ahead:+c.ahead||0,hide,list:dueList(),at:Date.now()}:null).catch(()=>{});
- LaxIDB.set("week",wkCfg().on?{hide,days:wkDays(),at:Date.now()}:null).catch(()=>{})},400)}
+ LaxIDB.set("week",wkCfg().on?{hide,days:wkDays(),at:Date.now()}:null).catch(()=>{});
+ if(window.LaxNative)LaxNative.schedule(c.on?{ahead:+c.ahead||0,hide,list:dueList()}:null,wkCfg().on?{hide,days:wkDays()}:null)},400)}
 /* resumo da semana: total gasto por dia (pessoal) nos últimos 21 dias, com as categorias */
 const wkCfg=()=>load("lax.weekly",{on:false});
 function wkDays(){const t=today(),o={};for(const x of items){if(x.tipo!="gasto"||contaOf(x)!="pessoal"||!x.data||x.data>t||dayDiff(x.data,t)>21)continue;
@@ -4845,7 +4847,7 @@ function wkDays(){const t=today(),o={};for(const x of items){if(x.tipo!="gasto"|
 window.dueMirror=dueMirror;
 const swReg=()=>"serviceWorker" in navigator?navigator.serviceWorker.getRegistration().then(r=>r||null,()=>null):Promise.resolve(null);
 const anyAlert=()=>dueCfg().on||wkCfg().on;
-async function dueRegister(){try{const reg=await swReg();if(!reg||!("periodicSync" in reg))return false;
+async function dueRegister(){if(window.LaxNative)return true;try{const reg=await swReg();if(!reg||!("periodicSync" in reg))return false;
  await reg.periodicSync.register("lax-contas",{minInterval:12*36e5});return true}catch(e){return false}}
 const dueWhen=n=>n==0?"vence hoje":n==1?"vence amanhã":"vence em "+n+" dias";
 function paintDue(){const c=dueCfg();$("dueOn").checked=!!c.on;$("dueAhead").value=String(c.ahead??1);$("dueAhead").closest(".field").hidden=!c.on;
@@ -4857,17 +4859,18 @@ function paintDue(){const c=dueCfg();$("dueOn").checked=!!c.on;$("dueAhead").val
   c.bg?"Ligado. O celular confere as contas uma vez por dia, mesmo com o app fechado.":"Ligado. Neste aparelho o Lax confere quando você abre o app. Para avisar com o app fechado, instale o app ou ponha as contas na agenda."}
 $("dueOn").addEventListener("change",async()=>{const on=$("dueOn").checked,c=dueCfg();
  if(!on){store("lax.dueAlert",{...c,on:false});if(!anyAlert())try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}dueMirror();paintDue();return}
- if(typeof Notification=="undefined"||!("serviceWorker" in navigator)){$("dueOn").checked=false;alert("Este navegador não mostra notificações. Use “Pôr as contas na agenda”.");return}
+ if(!window.LaxNative&&(typeof Notification=="undefined"||!("serviceWorker" in navigator))){$("dueOn").checked=false;alert("Este navegador não mostra notificações. Use “Pôr as contas na agenda”.");return}
  const p=await Notification.requestPermission();
  if(p!="granted"){$("dueOn").checked=false;paintDue();$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue avisar. Libere nas configurações do celular, ou ponha as contas na agenda.";return}
  const bg=await dueRegister();store("lax.dueAlert",{on:true,ahead:+$("dueAhead").value||1,bg});dueMirror();paintDue();
- try{(await swReg())?.showNotification("Avisos de contas ligados",{body:"O Lax vai te avisar "+(dueCfg().ahead==0?"no dia":dueCfg().ahead==1?"1 dia antes":dueCfg().ahead+" dias antes")+" de cada conta vencer.",icon:"icon-192.png",badge:"icon-192.png",tag:"lax-contas-on"})}catch(e){}});
+ if(window.LaxNative)LaxNative.notify("Avisos de contas ligados","O Lax vai te avisar "+(dueCfg().ahead==0?"no dia":dueCfg().ahead==1?"1 dia antes":dueCfg().ahead+" dias antes")+" de cada conta vencer.");
+ else try{(await swReg())?.showNotification("Avisos de contas ligados",{body:"O Lax vai te avisar "+(dueCfg().ahead==0?"no dia":dueCfg().ahead==1?"1 dia antes":dueCfg().ahead+" dias antes")+" de cada conta vencer.",icon:"icon-192.png",badge:"icon-192.png",tag:"lax-contas-on"})}catch(e){}});
 function paintWk(){const on=!!wkCfg().on;$("wkOn").checked=on;$("wkPrev").hidden=!on;
  const D=wkDays(),t=today();let a=0,b=0;for(const d in D){const n=dayDiff(d,t);if(n<7)a+=D[d].t;else if(n<14)b+=D[d].t}
  $("wkPS").textContent=localStorage.getItem("lax.pin")?"Abra o Lax para ver os valores da semana.":a?"Você gastou "+brl(a)+(b?", "+Math.abs(Math.round((a-b)/b*100))+"% "+(a<=b?"menos":"mais")+" que na semana anterior.":"."):"Você gastou R$ 640,00, 12% menos que na semana anterior."}
 $("wkOn").addEventListener("change",async()=>{const on=$("wkOn").checked;
  if(!on){store("lax.weekly",{on:false});if(!anyAlert())try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}paintWk();return}
- if(typeof Notification=="undefined"||!("serviceWorker" in navigator)){$("wkOn").checked=false;alert("Este navegador não mostra notificações.");return}
+ if(!window.LaxNative&&(typeof Notification=="undefined"||!("serviceWorker" in navigator))){$("wkOn").checked=false;alert("Este navegador não mostra notificações.");return}
  if(await Notification.requestPermission()!="granted"){$("wkOn").checked=false;$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue mandar o resumo. Libere nas configurações do celular.";return}
  const bg=await dueRegister();store("lax.weekly",{on:true,bg});paintWk();toastMsg(bg?"Pronto! Toda segunda chega o resumo da sua semana.":"Ligado. O resumo chega quando o celular deixar o Lax conferir; no app instalado é toda segunda.")});
 $("dueAhead").addEventListener("change",()=>{store("lax.dueAlert",{...dueCfg(),ahead:+$("dueAhead").value});dueMirror();paintDue()});
@@ -4883,7 +4886,7 @@ $("dueIcs").addEventListener("click",()=>{const t=today(),k=t.slice(0,7),now=new
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="contas-do-lax.ics";document.body.appendChild(a);a.click();a.remove();
  $("dueInfo").textContent="Abriu o arquivo da agenda: confirme em “Adicionar”. Cada conta vira um evento todo mês, com alarme às 9h do dia anterior."});
 /* ao abrir: atualiza a cópia e, se o celular não confere sozinho, confere agora */
-setTimeout(()=>{const c=dueCfg();if(!anyAlert())return;dueMirror();
+setTimeout(()=>{const c=dueCfg();if(!anyAlert())return;dueMirror();if(window.LaxNative)return;
  if(!(c.bg||wkCfg().bg))setTimeout(()=>navigator.serviceWorker?.controller?.postMessage({t:"lax-contas"}),1500);else dueRegister()},3000);
 /* ---------- novidades da versão: aparece uma vez para quem já usava o app ---------- */
 const NEWS_V="1.4";
@@ -4950,20 +4953,24 @@ if(localStorage.getItem("lax.achv")==null){checkAch();achQueue=[];store("lax.ach
 chalMsgs.push(...checkChal());
 mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
 /* compartilhou uma notificação ou comprovante com o Lax (share target do app instalado) */
-{const q=new URLSearchParams(location.search),txt=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();
- if(txt){history.replaceState(null,"",location.pathname);
+function laxShared(txt){txt=(txt||"").trim();if(!txt)return;
   const L=fromNotice(txt,curConta());diag("share",txt,L.length+" itens","");
-  if(L.length)reviewAdd(L,txt);else setTimeout(()=>handle(txt.replace(/\n+/g,". ")),900)}}
+  if(L.length)reviewAdd(L,txt);else setTimeout(()=>handle(txt.replace(/\n+/g,". ")),900)}
+window.laxShared=laxShared;
+{const q=new URLSearchParams(location.search),txt=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n").trim();
+ if(txt){history.replaceState(null,"",location.pathname);laxShared(txt)}}
 /* atalhos do ícone do app (segurar o ícone): ?a=falar | gasto | entrada */
-{const q=new URLSearchParams(location.search),a=q.get("a"),rid=q.get("r");
- if(a){q.delete("a");q.delete("r");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+function laxAction(a,rid){if(!a)return;
   const go=()=>{if(a=="falar"){if(SR){say("Pode falar, tô ouvindo!",null,"happy");try{listen()}catch(e){}}else $("txt").focus()}
    else if(a=="gasto"||a=="entrada"){const b=$("hActs").querySelector(`[data-a=${a}]`);b&&b.click()}
    else if(a=="contas"){nav("#extrato");goTab("contas")}
    else if(a=="semana")converse({kind:"summary",period:"semana"});
    else if(a=="paguei"){const r=recs.find(x=>String(x.id)==rid);if(r&&!paidItem(r,ymNow()))record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true});else if(r)say(r.desc+" já está paga este mês.",null,"happy")}
    else if(a=="casa"){nav("#casal");const b=CS&&CS.s.bills.find(x=>x.id==rid);if(b&&!pinLocked())setTimeout(()=>csOpen(null,{k:"g",desc:b.desc,val:b.val,bill:b.id,src:"cx"}),400)}};
-  const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}}
+  const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}
+window.laxAction=laxAction;
+{const q=new URLSearchParams(location.search),a=q.get("a"),rid=q.get("r");
+ if(a){q.delete("a");q.delete("r");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);laxAction(a,rid)}}
 route();
 /* primeira vez: 3 passos de boas-vindas */
 {const was=load("lax.welcome",false);if(!was||items.length==0)store("lax.news",NEWS_V);

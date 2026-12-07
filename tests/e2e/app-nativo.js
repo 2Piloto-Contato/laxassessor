@@ -1,0 +1,150 @@
+/* Testes do LAX como app (Capacitor), sem celular: abre mobile/www no Chromium em https://localhost
+   (o mesmo endereço do app) com um "Android de mentira" no lugar dos plugins do Capacitor.
+   Confere: nada vem da internet, a voz, a assinatura da Play, os avisos agendados, salvar arquivo
+   e os atalhos do ícone.
+   Antes: node mobile/build-web.js   Rodar: node tests/e2e/app-nativo.js */
+const fs = require("fs"), path = require("path"), assert = require("assert/strict");
+const { playwright } = require("./lib.js");
+const WWW = path.join(__dirname, "..", "..", "mobile", "www");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".css": "text/css", ".woff2": "font/woff2" };
+const T = []; const test = (name, fn) => T.push({ name, fn });
+
+/* o "Android de mentira": registra cada chamada em window.__calls */
+function fakeAndroid(opt) {
+  const calls = window.__calls = [], L = {};
+  const log = (p, m, a) => calls.push({ p, m, a: JSON.parse(JSON.stringify(a ?? null)) });
+  const on = (p, ev, f) => { (L[p + ev] = L[p + ev] || []).push(f); return Promise.resolve({ remove() {} }) };
+  window.__emit = (p, ev, d) => (L[p + ev] || []).forEach(f => f(d));
+  let owned = !!opt.owned;
+  const plugin = (p, impl) => new Proxy(impl, { get: (o, m) => m == "addListener" ? (ev, f) => on(p, ev, f) : o[m] ? (...a) => { log(p, m, a[0]); return o[m](...a) } : (...a) => { log(p, m, a[0]); return Promise.resolve({}) } });
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {
+    SpeechRecognition: plugin("SR", {
+      checkPermissions: async () => ({ speechRecognition: "granted" }),
+      start: async () => { setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80) }, 60) }
+    }),
+    TextToSpeech: plugin("TTS", { getSupportedVoices: async () => ({ voices: [{ name: "pt-br-x-afs", lang: "pt-BR", voiceURI: "pt-br-x-afs", localService: true, default: true }] }), speak: () => new Promise(r => setTimeout(r, 300)) }),
+    LocalNotifications: plugin("LN", { checkPermissions: async () => ({ display: "granted" }), requestPermissions: async () => ({ display: "granted" }) }),
+    Filesystem: plugin("FS", { writeFile: async o => ({ uri: "file:///cache/" + o.path }) }),
+    Share: plugin("Share", {}),
+    App: plugin("App", {}),
+    Lax: plugin("Lax", {
+      pending: async () => ({ url: opt.launch || undefined }),
+      billingDetails: async () => ({ items: [{ itemId: "lax_anual", price: { value: "139.9", currency: "BRL" } }, { itemId: "lax_trimestral", price: { value: "44.9", currency: "BRL" } }, { itemId: "lax_mensal", price: { value: "17.9", currency: "BRL" } }] }),
+      billingPurchases: async () => ({ items: owned ? [{ itemId: "lax_anual", purchaseToken: "t" }] : [] }),
+      billingBuy: async () => { owned = true },
+      bioAvailable: async () => ({ ok: true }), bioAuth: async () => {}, setIcon: async () => {}
+    })
+  } };
+}
+
+async function app(b, opt = {}) {
+  if (opt.owned == null) opt.owned = true;   // já assinante, para a tela de planos não atrapalhar
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), fora = [];
+  await ctx.route("**/*", r => {
+    const u = new URL(r.request().url());
+    if (u.origin != "https://localhost") { fora.push(u.href); return r.fulfill({ status: 404, body: "" }) }
+    const f = path.join(WWW, decodeURIComponent(u.pathname == "/" ? "/index.html" : u.pathname));
+    if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: "" });
+    r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || "application/octet-stream" });
+  });
+  await ctx.addInitScript(() => { if (sessionStorage.getItem("e2e")) return; sessionStorage.setItem("e2e", "1");
+    localStorage.setItem("lax.no3d", "1"); localStorage.setItem("lax.welcome", "true"); localStorage.setItem("lax.news", JSON.stringify("1.4")); localStorage.setItem("lax.retroSeen", JSON.stringify("2099-01")); localStorage.setItem("lax.bkAsk", String(Date.now())) });
+  await ctx.addInitScript(fakeAndroid, opt);
+  if (opt.seed !== false) await ctx.addInitScript(require("./seed.js"));
+  if (opt.init) await ctx.addInitScript(opt.init);
+  const page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => { if (m.type() == "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()) });
+  await page.goto("https://localhost/");
+  await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 20000 });
+  await page.waitForTimeout(600);
+  const calls = (p, m) => page.evaluate(([p, m]) => window.__calls.filter(c => c.p == p && (!m || c.m == m)), [p, m]);
+  return { page, errors, fora, calls, closeDialogs: async () => { for (const d of await page.$$("dialog[open]")) await page.evaluate(x => x.close(), d) } };
+}
+
+test("abre sem buscar nada na internet e sem erro", async b => {
+  const A = await app(b);
+  await A.closeDialogs();
+  for (const h of ["#extrato", "#metas", "#limites", "#mais", "#ajustes", "#casal"]) { await A.page.evaluate(h => { location.hash = h }, h); await A.page.waitForTimeout(350) }
+  assert.deepEqual(A.fora, [], "pediu coisa da internet");
+  assert.equal(await A.page.evaluate(() => document.fonts.check("700 16px Manrope")), true, "fonte Manrope veio de dentro do app");
+  assert.equal(await A.page.evaluate(() => typeof gsap), "object", "GSAP veio de dentro do app");
+  assert.equal(await A.page.evaluate(() => !!navigator.serviceWorker?.controller), false, "sem service worker no app");
+  assert.deepEqual(A.errors, []);
+});
+
+test("voz: ouve pelo reconhecimento do celular e anota", async b => {
+  const A = await app(b); await A.closeDialogs();
+  const n0 = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(400);
+  await A.page.click("#micBtn");   // toca de novo: terminou de falar
+  await A.page.waitForTimeout(3200);
+  const L = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L.length, n0 + 1, "anotou o que ouviu"); assert.equal(L[0].val, 35);
+  assert.ok((await A.calls("SR", "start")).length >= 1);
+  assert.ok((await A.calls("TTS", "speak")).length >= 1, "o Lax respondeu com a voz do celular");
+  assert.deepEqual(A.errors, []);
+});
+
+test("assinatura: preço da Play, compra e libera", async b => {
+  const A = await app(b, { seed: false, owned: false });
+  for (let i = 0; i < 6; i++) { await A.page.fill("#txt", "almoço " + (20 + i)); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(600); if (i < 5) await A.closeDialogs() }
+  assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), true, "tela de planos no 6º lançamento");
+  assert.match(await A.page.textContent("#subPlans"), /139,90/, "preço que veio da Google Play");
+  await A.page.click("#subBuy"); await A.page.waitForTimeout(800);
+  assert.deepEqual((await A.calls("Lax", "billingBuy"))[0].a, { sku: "lax_anual" });
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.sub")).ok), true, "assinatura ativa");
+  assert.equal(await A.page.evaluate(() => document.getElementById("subDlg").open), false);
+  assert.deepEqual(A.errors, []);
+});
+
+test("avisos: contas e resumo da semana viram notificações agendadas no celular", async b => {
+  const A = await app(b, { init: () => { const t = new Date(); t.setDate(t.getDate() + 3);
+    localStorage.setItem("lax.recs", JSON.stringify([{ id: "r9", desc: "Luz", val: 180, cat: "Moradia", sub: "Luz", tipo: "gasto", conta: "pessoal", day: t.getDate() }])) } });
+  await A.closeDialogs();
+  await A.page.evaluate(() => { location.hash = "#ajustes/lembrete" }); await A.page.waitForTimeout(500);
+  await A.page.click("label:has(#dueOn)"); await A.page.waitForTimeout(400);
+  await A.page.click("label:has(#wkOn)"); await A.page.waitForTimeout(1500);
+  assert.match(await A.page.textContent("#dueInfo"), /celular confere/);
+  const S = (await A.calls("LN", "schedule")).map(c => c.a.notifications).flat();
+  const luz = S.find(n => /Luz vence/.test(n.title)), sem = S.find(n => n.id == 9001);
+  assert.ok(luz, "agendou o aviso da Luz"); assert.equal(luz.actionTypeId, "lax-conta"); assert.equal(luz.extra.pay, "./?a=paguei&r=r9");
+  assert.ok(sem && new Date(sem.schedule.at).getDay() == 1 && new Date(sem.schedule.at).getHours() == 9, "resumo na segunda às 9h");
+  // tocar em "Já paguei" na notificação
+  await A.page.evaluate(n => window.__emit("LN", "localNotificationActionPerformed", { actionId: "paguei", notification: n }), luz);
+  await A.page.waitForTimeout(1500);
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).filter(x => x.rec == "r9").length), 1);
+  assert.deepEqual(A.errors, []);
+});
+
+test("salvar backup abre o salvar/enviar do celular", async b => {
+  const A = await app(b); await A.closeDialogs();
+  await A.page.evaluate(() => { location.hash = "#ajustes/dados" }); await A.page.waitForTimeout(500);
+  await A.page.click("#bkSave"); await A.page.waitForTimeout(1200);
+  const w = await A.calls("FS", "writeFile"), s = await A.calls("Share", "share");
+  assert.ok(w.length && /lax\/.*\.json$/.test(w[0].a.path), "gravou o arquivo do backup");
+  assert.ok(s.length && s[0].a.files && /\.json$/.test(s[0].a.files[0]));
+  assert.deepEqual(A.errors, []);
+});
+
+test("atalho do ícone e texto compartilhado chegam no app", async b => {
+  const A = await app(b, { launch: "./?a=gasto" });
+  await A.page.waitForTimeout(1200);
+  assert.equal(await A.page.evaluate(() => document.getElementById("edit").open), true, "abriu o formulário de gasto");
+  await A.closeDialogs();
+  await A.page.evaluate(() => window.__emit("Lax", "intent", { url: "./?h=extrato" })); await A.page.waitForTimeout(500);
+  assert.equal(await A.page.evaluate(() => location.hash), "#extrato");
+  assert.deepEqual(A.errors, []);
+});
+
+(async () => {
+  if (!fs.existsSync(path.join(WWW, "index.html"))) { console.error("Rode antes: node mobile/build-web.js"); process.exit(2) }
+  const b = await playwright().chromium.launch(), filtro = process.argv[2] || "";
+  let ok = 0, fail = 0;
+  for (const t of T.filter(t => t.name.includes(filtro))) {
+    const t0 = Date.now();
+    try { await t.fn(b); ok++; console.log(`✓ ${t.name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`) }
+    catch (e) { fail++; console.log(`✗ ${t.name}\n    ${String(e.message || e).split("\n").join("\n    ")}`) }
+  }
+  await b.close(); console.log(`\n${ok} ok, ${fail} com problema`); process.exit(fail ? 1 : 0);
+})();

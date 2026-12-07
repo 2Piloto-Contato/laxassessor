@@ -29,10 +29,15 @@ Falta para tudo ficar verde:
 - Depois responder Público-alvo (18+) e Segurança dos dados.
 
 ## Versão do app para enviar
-- Envie o **LAX-1.3.0.aab** (versão 1.3.0, código 5). Além do que a 1.2.0 tinha (ícone novo, abertura escura, ícone "Chuva de moedas"), ela traz os atalhos ao segurar o ícone: Falar com o Lax, Anotar gasto, Anotar entrada e Ver extrato. Se já tiver enviado uma versão antiga, essa substitui sem problema.
+- Envie o **LAX-1.4.0.aab** (versão 1.4.0, código 6). **Não envie mais a 1.3.0.**
+- A 1.4.0 é o LAX como app de verdade (Capacitor): tudo vai dentro do app, abre sem internet e não depende do site. Mesmo pacote (`com.laxassessor.app`) e mesma chave, então substitui a 1.3.0 normalmente.
+- Traz tudo de dezembro: metas e voz do casal, resumo da semana, Fale com a gente, 5 lançamentos grátis, código de testador.
+- **Quem já usava o app antigo** (Thiago e esposa): os dados do app antigo ficavam no Chrome e **não passam sozinhos** para o app novo. Antes de atualizar: Ajustes → Dados → **Salvar backup**. Depois, no app novo: Ajustes → Dados → Abrir backup.
+- **Segurança dos dados:** continua igual. O app pede o microfone, mas o áudio vai para o reconhecimento de voz do próprio Android, não para o app nem para nós.
+- **Notas da versão (pt-BR):** "Novo LAX: agora funciona sem internet, mais rápido. Metas do casal, resumo da semana e o botão Fale com a gente."
 
 ## Teste fechado (12 testadores por 14 dias)
 - Guia e mensagem pronta para os testadores: `play/TESTADORES.md`. Página pública com o passo a passo: https://2piloto-contato.github.io/laxassessor/testar.html
 - O app já aceita o **código de testador** (vale até 31/03/2027). Ele não fica no repositório; foi passado ao Thiago no chat.
 - Os testadores mandam problemas pelo próprio app (Mais → Fale com a gente), que chega no e-mail de suporte.
-- As melhorias de dezembro (metas e voz do casal, resumo da semana, Fale com a gente, 5 lançamentos grátis antes da assinatura) estão no site, e o app Android carrega o site: **não precisa de .aab novo** para elas.
+- Os testadores devem receber a **1.4.0** (app de verdade). Mandar a 1.4.0 para o teste fechado **antes** de pagar os testadores.

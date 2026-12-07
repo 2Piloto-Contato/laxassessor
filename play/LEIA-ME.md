@@ -1,11 +1,12 @@
 # LAX – Assistente Financeiro na Play Store: roteiro
 
-O app Android é o próprio site aberto em tela cheia (Trusted Web Activity).
-Tudo o que for publicado no site chega sozinho ao app. Só é preciso mandar versão nova
-para a loja quando mudar ícone, nome ou permissões do Android.
+Desde a versão 1.4.0 o LAX é um **app de verdade** (Capacitor): os arquivos do app vão dentro dele,
+ele abre e funciona sem internet e não depende do site. Por isso **toda mudança no app precisa de
+uma versão nova na loja** (o site não atualiza mais o app sozinho).
+Até a 1.3.0 o app era o site aberto em tela cheia (Trusted Web Activity), na pasta antiga `android/`.
 
 - Identificador do app: `com.laxassessor.app` (não muda nunca depois de publicado)
-- Projeto Android: pasta `android/` deste repositório
+- Projeto do app: pasta `mobile/` (Android em `mobile/android/`). A pasta `android/` é o app antigo (TWA), só para consulta.
 - Imagens da loja: pasta `play/imagens/`
 - Arquivos do site raiz (`2piloto-contato.github.io`): pasta `play/site-raiz/`
 
@@ -184,15 +185,24 @@ Android, e não para o app.
 
 ---
 
-## Gerar uma versão nova do app (só se mudar ícone, nome ou permissões)
+## Gerar uma versão nova do app
 
-1. Aumente `versionCode` (e `versionName`) em `android/app/build.gradle`.
-2. Crie `android/keystore.properties` (nunca vai para o git) com:
+Toda mudança no app (index.html, os .js, imagens) só chega a quem usa o app numa versão nova da loja.
+
+1. Aumente `versionCode` (e `versionName`) em `mobile/android/app/build.gradle`.
+2. Crie `mobile/android/keystore.properties` (nunca vai para o git) com:
    ```
    storeFile=/caminho/para/laxassessor-upload.jks
    storePassword=SENHA
    keyAlias=upload
    keyPassword=SENHA
    ```
-3. Com o Android SDK instalado, rode `gradle bundleRelease` dentro de `android/`.
-   O arquivo sai em `android/app/build/outputs/bundle/release/app-release.aab`.
+3. Precisa de Node 24, Java 21 e o Android SDK. Dentro de `mobile/`:
+   ```
+   npm install
+   node build-web.js          # copia o app para mobile/www, com fontes e bibliotecas dentro
+   npx cap sync android
+   cd android && ./gradlew bundleRelease
+   ```
+   O arquivo sai em `mobile/android/app/build/outputs/bundle/release/app-release.aab`.
+4. Antes de mandar, rode os testes: `node tests/e2e/app-nativo.js` (e os outros do README).

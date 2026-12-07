@@ -53,6 +53,7 @@ As frases que o app guarda em Ajustes › "Ajudar a melhorar o Lax" (correções
 npm i -D playwright && npx playwright install chromium   # uma vez só
 node tests/e2e/telas.js        # todos (uns 2 minutos)
 node tests/e2e/telas.js pin    # só os que têm "pin" no nome
+node mobile/build-web.js && node tests/e2e/app-nativo.js   # o app nativo (Capacitor) com um Android simulado
 ```
 
 Rode antes de publicar uma mudança grande. Quem mexer numa tela e quebrar algo vê o ✗ com o motivo.
@@ -67,3 +68,10 @@ Rode antes de publicar uma mudança grande. Quem mexer numa tela e quebrar algo 
 - **Relatório para o contador** (Extrato, conta da empresa): faturamento, custos por categoria, pró-labore e todos os lançamentos do mês, pronto para imprimir ou salvar em PDF.
 - **MEI** (Ajustes): lembrete do DAS todo dia 20 e acompanhamento do limite de faturamento do ano (R$ 81.000, ajustável), com aviso a partir de 80%.
 - **Pró-labore e retiradas**: "tirei 3 mil de pró-labore" anota a saída na empresa e a entrada no pessoal de uma vez.
+
+## App para celular (Android e, depois, iPhone)
+
+Desde a 1.4.0 o app da loja é feito com Capacitor, na pasta `mobile/`: os arquivos do app vão dentro dele
+(funciona sem internet e não depende do site). `mobile/native.js` é a ponte com o celular (voz, assinatura da
+Google Play, avisos agendados, digital, compartilhar) e `mobile/android/.../LaxPlugin.java` é a parte em Java.
+Como gerar o .aab: veja `play/LEIA-ME.md`.
