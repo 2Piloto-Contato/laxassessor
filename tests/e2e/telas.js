@@ -79,6 +79,27 @@ test("previsão do fim do mês aparece no extrato e por voz", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("previsão: compra grande entra uma vez só, não vira ritmo diário", async b => {
+  const { page, errors } = await newApp(b, { init: () => {
+    const d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const g = (id, val, cat, sub, desc) => ({ id, tipo: "gasto", conta: "pessoal", data: t, orig: desc, val, cat, sub, desc });
+    localStorage.setItem("lax.items", JSON.stringify([
+      { id: 1, tipo: "receita", conta: "pessoal", data: t, orig: "salário", val: 8000, cat: "Receitas", sub: "Salário", desc: "Salário" },
+      g(2, 30, "Alimentação", "Lanches & Doces", "Lanche"), g(3, 20, "Transporte", "App de corrida", "Uber"),
+      g(4, 25, "Alimentação", "Padaria & Café", "Pães"), g(5, 40, "Alimentação", "Mercado", "Mercado"), g(6, 35, "Alimentação", "Restaurante", "Almoço"),
+      g(7, 3500, "Compras", "Eletrônicos", "Notebook"), g(8, 900, "Moradia", "Aluguel", "Aluguel")]));
+    localStorage.setItem("lax.recs", "[]");
+  } });
+  await open(page, "#extrato");
+  const d = new Date(), left = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
+  if (left < 1) return;
+  const t = await page.innerText("#fcCard");
+  const per = (150 / d.getDate()).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  assert.match(t, new RegExp("R\\$\\s?" + per.replace(".", "\\.") + " por dia"), "o ritmo deveria contar só os gastos comuns:\n" + t);
+  assert.match(t, /Gastos grandes do mês/); assert.match(t, /Notebook/); assert.match(t, /Aluguel/);
+  assert.deepEqual(errors, []);
+});
+
 /* ---------------------------------------------------------------- PIN */
 test("pin: início e anotar ficam livres; saldo e outras telas pedem o PIN", async b => {
   const { page, errors } = await newApp(b, { init: p => { if (!localStorage.getItem("lax.pin")) localStorage.setItem("lax.pin", JSON.stringify(p)) }, arg: pinRecord() });

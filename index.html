@@ -2529,7 +2529,7 @@ function handle(v){
  v=v.trim();if(!v)return;
  if(!waiting&&!batch&&!review&&/^(quero |me )?(compar(ar|a|e)|comparativo)\b/.test(norm(v))){say("Abri o comparativo. Escolha os meses ou um período.",null,"happy");setTimeout(()=>nav("#comparar"),700);return}
  if(!waiting&&!batch&&!review&&/(quanto (vai|vou|deve) (sobrar|ficar|ter|faltar)|previs[aã]o|(fim|final) do m[eê]s|(terminar|fechar|acabar) o m[eê]s|vai sobrar|vai faltar)/.test(norm(v)))return needPin(()=>{const F=forecast(curConta());
-  say(!F.ok?"Ainda não tenho lançamentos deste mês pra prever. Me conta seus gastos e entradas que eu calculo.":fcLine(F)+(F.fxOut?" Já contei "+brl(F.fxOut)+" de contas fixas que faltam.":"")+" Gastos do dia a dia: uns "+brl(F.perDay)+" por dia.",null,F.proj>=0?"happy":"worried",{listenAfter:true})});
+  say(!F.ok?"Ainda não tenho lançamentos deste mês pra prever. Me conta seus gastos e entradas que eu calculo.":fcLine(F)+(F.fxOut?" Já contei "+brl(F.fxOut)+" de contas fixas que faltam.":"")+" Gastos do dia a dia: uns "+brl(F.perDay)+" por dia."+(F.big.length?" Os gastos grandes do mês, "+brl(F.bigV)+", contei uma vez só.":""),null,F.proj>=0?"happy":"worried",{listenAfter:true})});
  {const q=!waiting&&!batch&&!review&&intent(v);if(q&&q.kind!="setLimit")return converse(q)}
  if(!waiting&&!batch&&!review&&casalAsk(v))return;
  if(!gate())return;
@@ -2788,15 +2788,23 @@ function countTo(el,from,to){const t0=performance.now(),D=600;
 /* resumo rápido: hoje, quanto dá por dia, próxima conta */
 /* previsão do fim do mês: saldo de hoje + entradas fixas que ainda vão cair − contas fixas que faltam pagar
    − gastos do dia a dia no ritmo do mês (nos primeiros dias, usa a média dos 2 meses anteriores) */
+const FC_ONCE=/^(Aluguel|Condomínio|Investimentos|Empréstimos & Parcelas|Faculdade & Escola|Cartão & Taxas|Viagens)$/;
 function forecast(cs){cs=[].concat(cs);const t=today(),mo=t.slice(0,7),d0=+t.slice(8),nd=daysIn(mo),left=nd-d0,inC=x=>cs.includes(contaOf(x));
  const L=items.filter(x=>inC(x)&&x.data.slice(0,7)==mo),saldo=sumOf(L,"receita")-sumOf(L,"gasto");
  const R=recs.filter(r=>cs.includes(r.conta||"pessoal")&&!paidItem(r,mo)&&!skipped(r,mo)&&dueIn(r,mo)>=d0);
  const fxIn=R.filter(r=>r.tipo=="receita").reduce((a,r)=>a+(+r.val),0),fxOut=R.filter(r=>r.tipo!="receita").reduce((a,r)=>a+(+r.val),0);
- const varOf=k=>items.filter(x=>inC(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)==k).reduce((a,x)=>a+x.val,0);
+ /* ritmo do dia a dia: só gastos comuns. Compra grande e pontual (bem acima do normal) e contas do mês
+    (aluguel, investimento, parcela...) já estão no saldo e entram uma vez só, não viram "por dia" */
+ const pool=items.filter(x=>inC(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)>=shiftM(mo,-2)).map(x=>x.val).sort((a,b)=>a-b);
+ const med=pool.length>=5?pool[pool.length>>1]:0,lim=Math.max(300,med*4);
+ const isBig=x=>x.val>=lim||FC_ONCE.test(x.sub||"");
+ const vAll=k=>items.filter(x=>inC(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)==k);
+ const varOf=k=>vAll(k).filter(x=>!isBig(x)).reduce((a,x)=>a+x.val,0);
+ const big=vAll(mo).filter(isBig).sort((a,b)=>b.val-a.val),bigV=big.reduce((a,x)=>a+x.val,0);
  let perDay=varOf(mo)/Math.max(d0,1),base="mes";
  if(d0<7){const p1=shiftM(mo,-1),p2=shiftM(mo,-2),h=varOf(p1)+varOf(p2),dd=(varOf(p1)?daysIn(p1):0)+(varOf(p2)?daysIn(p2):0);if(dd){perDay=h/dd;base="hist"}}
  const vr=perDay*left,proj=saldo+fxIn-fxOut-vr;
- return{ok:L.length>0||R.length>0,saldo,fxIn,fxOut,perDay,vr,left,proj,base,nIn:R.filter(r=>r.tipo=="receita").length,nOut:R.filter(r=>r.tipo!="receita").length}}
+ return{ok:L.length>0||R.length>0,saldo,fxIn,fxOut,perDay,vr,left,proj,base,big,bigV,nIn:R.filter(r=>r.tipo=="receita").length,nOut:R.filter(r=>r.tipo!="receita").length}}
 function fcLine(f){return f.proj>=0?"No ritmo de hoje, você termina o mês com uns "+brl(Math.round(f.proj))+" sobrando.":"No ritmo de hoje, o mês fecha uns "+brl(Math.round(-f.proj))+" no vermelho."}
 function paintGlance(){
  const g=$("glance");if(!g)return;const c=curConta(),t=today(),mo=t.slice(0,7);
@@ -3160,6 +3168,7 @@ function renderSheet(){
     +row("Saldo até hoje",F.saldo,"")+(F.fxIn?row("Entradas fixas que ainda vão cair",F.fxIn,"in",F.nIn+(F.nIn>1?" entradas":" entrada")):"")
     +(F.fxOut?row("Contas fixas que faltam pagar",-F.fxOut,"out",F.nOut+(F.nOut>1?" contas":" conta")):"")
     +row("Gastos do dia a dia",-F.vr,"out",brl(F.perDay)+" por dia × "+F.left+(F.base=="hist"?" (média dos últimos meses)":""))
+    +(F.big.length?`<p class="fcn fcbig">Gastos grandes do mês (${brl(F.bigV)}) já estão no saldo e não entram no ritmo do dia a dia: ${F.big.slice(0,3).map(x=>esc(x.desc)+" "+brl(x.val)).join(", ")}${F.big.length>3?" e mais "+(F.big.length-3):""}.</p>`:"")
     +`<div class="fcr tot ${F.proj>=0?"up":"dn"}"><span>Previsão</span><b>${F.proj<0?"−":""} ${brl(Math.abs(F.proj))}</b></div>`
     +`<p class="fcn">${F.proj>=0?"Se quiser guardar uma parte, dá pra mandar pra uma meta agora.":"Pra virar o jogo, segurar uns "+brl(Math.ceil(-F.proj/Math.max(F.left,1)))+" por dia já resolve."}</p>`}}
  const lastM=items.reduce((a,x)=>mk(x.data)>a?mk(x.data):a,now);
