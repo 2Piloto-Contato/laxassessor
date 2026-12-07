@@ -38,6 +38,8 @@ Para rodar:
 ```
 node tests/run.js        # mostra só o que falhou
 node tests/run.js -v     # mostra tudo
+node tests/sync.js       # sincronização e Contas a dois (criptografia e junção)
+node tests/avisos.js     # avisos de contas a vencer (service worker)
 node tests/importer.js   # leitura dos extratos de exemplo em tests/extratos
 ```
 

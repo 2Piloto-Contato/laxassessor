@@ -1423,6 +1423,19 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 .cstile .ti{grid-row:span 2;width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center}.cstile .ti svg{width:26px;height:26px}
 .cstile b{font:800 16px Manrope,sans-serif}.cstile small{font:600 13px/1.35 Manrope,sans-serif;opacity:.95}
 .cstile em{grid-row:span 2;font:800 13px Manrope,sans-serif;font-style:normal;background:#fff;color:#a21caf;padding:8px 12px;border-radius:99px}
+
+/* novidades */
+.sheetdlg.news{padding-top:10px}
+.nwhead{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:16px;border-radius:20px;color:#fff;background:linear-gradient(140deg,#0f9d58,#22b8a0 60%,#3b82f6)}
+.nwhead img{border-radius:15px;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+.nwhead small{display:block;font:700 12.5px Manrope,sans-serif;opacity:.92;letter-spacing:.02em}.nwhead h2{margin:2px 0 0!important;font:800 21px/1.15 Manrope,sans-serif!important;color:#fff!important}
+.nwlist{outline:none;display:grid;gap:10px;max-height:min(52vh,460px);overflow:auto;margin:0 -4px;padding:0 4px}
+.nwi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--p-line);border-radius:16px;background:var(--p-card);animation:nwIn .45s cubic-bezier(.2,.8,.3,1) both}
+@keyframes nwIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nwi .ni{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--nc)}.nwi .ni svg{width:23px;height:23px}
+.nwi b{display:block;font:800 15px Manrope,sans-serif;color:var(--p-ink)}.nwi small{display:block;font:500 13px/1.45 Manrope,sans-serif;color:var(--p-3);margin-top:2px}
+.sheetdlg .nwi button{margin-top:8px;min-height:32px;padding:0 12px;border-radius:99px;border:0;background:color-mix(in srgb,var(--nc) 14%,transparent);color:var(--nc);font:800 13px Manrope,sans-serif;width:auto}
+#nwOpen{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -1866,6 +1879,15 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <div class="foot" style="margin-top:6px"><button id="rIcs">Adicionar à agenda</button><button class="q" id="rGoogle">Google Agenda</button></div>
    <p class="note" id="rInfo"></p>
   </section>
+  <section data-g="lembrete" id="avisos">
+   <h2>Avisos de contas a vencer</h2>
+   <p class="note" style="margin:0 0 12px">O Lax avisa no celular quando uma conta fixa, assinatura ou conta da casa está pra vencer. Quem confere é o próprio celular: nada vai pro servidor.</p>
+   <label class="sw"><span>Avisar contas a vencer<small id="dueTxt">Notificação com o nome da conta, o valor e o botão “Já paguei”</small></span><input type="checkbox" id="dueOn"></label>
+   <label class="field">Quando avisar<select id="dueAhead"><option value="0">No dia</option><option value="1" selected>1 dia antes</option><option value="3">3 dias antes</option></select></label>
+   <div class="rprev" aria-hidden="true"><small class="rpl">Assim vai aparecer no celular</small><div class="rpn"><img src="icon-192.png" alt="" width="38" height="38"><div><b id="duePT">Luz vence amanhã</b><small id="duePS">R$ 180,00 · toque em Já paguei quando pagar</small></div></div></div>
+   <div class="foot" style="margin-top:6px"><button class="q" id="dueIcs">Pôr as contas na agenda</button></div>
+   <p class="note" id="dueInfo"></p>
+  </section>
   <section data-g="dados">
    <h2>Dados</h2>
    <div class="bk" data-ic="download">
@@ -1890,7 +1912,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <h2>Sobre</h2>
    <div class="about">
     <img src="icon-192.png" alt="" width="56" height="56" class="appIcon">
-    <div><b>LAX – Assistente Financeiro</b><small id="appVer"></small><small>Você fala. O LAX organiza.</small></div>
+    <div><b>LAX – Assistente Financeiro</b><small id="appVer"></small><small><a href="#" id="nwOpen">O que há de novo</a></small><small>Você fala. O LAX organiza.</small></div>
    </div>
    <p class="note" id="subInfo" hidden></p>
    <details class="revbox"><summary>Código de acesso</summary><form id="revForm"><input id="revIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: LAX-XXXX-XXXX-XXXX" aria-label="Código de acesso"><button>Liberar</button></form><small>Para quem recebeu um código da equipe do LAX (por exemplo, a revisão da loja).</small></details>
@@ -2107,6 +2129,12 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  </form>
 </dialog>
 
+<dialog id="newsDlg" class="sheetdlg news" aria-label="Novidades">
+ <div class="grab"></div>
+ <div class="nwhead"><img src="icon-192.png" alt="" width="52" height="52"><div><small id="nwV">Novidades</small><h2>O LAX ficou ainda melhor</h2></div></div>
+ <div class="nwlist" id="nwList"></div>
+ <div class="acts"><button type="button" class="ok" id="nwOk">Entendi</button></div>
+</dialog>
 <dialog id="limPick" class="sheetdlg" aria-label="Novo limite">
  <div class="grab"></div>
  <form method="dialog">
@@ -2136,7 +2164,7 @@ const $=id=>document.getElementById(id);
 const buzz=(ms=12)=>{try{if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&load("lax.haptics",true))navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
 /* marca quando cada dado mudou (a sincronização usa isso para saber qual versão é a mais nova) */
 function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
  if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
@@ -4299,7 +4327,7 @@ function setStat(g){try{
 function paintSetHero(g){const o=SETS.find(x=>x.g==g),h=$("setHero");h.hidden=!o;$("setTop").hidden=!!o;if(!o)return;const [c1,c2]=SETC[g]||SETC.sobre;
  h.style.setProperty("--h1",c1);h.style.setProperty("--h2",c2);$("ajustes").style.setProperty("--g1",c1);$("ajustes").style.setProperty("--g2",c2);
  h.innerHTML=`<span class="shi">${LaxIcons.svg(o.ic)}</span><div><h1>${o.t}</h1><p>${o.d}</p>${setStat(g).map(t=>`<em>${t}</em>`).join("")}</div>`}
-{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave"};
+{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave",dueOn:"bell"};
  for(const l of $("ajustes").querySelectorAll("label.sw,label.pick")){const i=l.querySelector("input,select"),k=i&&IC[i.id];if(k)l.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(k)}</span>`)}
  for(const b of $("ajustes").querySelectorAll(".bk[data-ic]"))b.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(b.dataset.ic)}</span>`);
  for(const v of $("ajustes").querySelectorAll(".opt")){const x=v.querySelector("input").value;v.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(x=="off"?"minus":x=="tranquila"?"moon":"wave")}</span>`)}
@@ -4658,6 +4686,70 @@ $("csCfgForm").addEventListener("submit",()=>{const now=Date.now(),nm=$("csMyNam
 $("csCfgX").addEventListener("click",()=>$("csCfgDlg").close());
 for(const d of ["csDlg","csBillDlg","csCfgDlg"])$(d).addEventListener("click",e=>{if(e.target==$(d))$(d).close()});
 document.body.classList.toggle("cs-on",!!CS);if(CS)setTimeout(()=>csSync(),2500);
+/* ---------- avisos de contas a vencer ----------
+   O celular confere sozinho (Periodic Background Sync, no app instalado) usando uma cópia guardada
+   no próprio aparelho (IndexedDB, que o service worker consegue ler). Nada vai pro servidor.
+   Onde o celular não deixa conferir em segundo plano, dá pra pôr as contas na agenda (.ics). */
+const LaxIDB=(()=>{let p;const db=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open("lax-avisos",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+ const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction("kv",m),q=f(t.objectStore("kv"));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+ return {get:k=>tx("readonly",s=>s.get(k)),set:(k,v)=>tx("readwrite",s=>s.put(v,k))}})();
+const dueCfg=()=>load("lax.dueAlert",{on:false,ahead:1});
+function dueList(){const t=today(),k0=t.slice(0,7),out=[];
+ for(const k of [k0,shiftM(k0,1)]){
+  for(const r of recs){if(r.tipo=="receita"||paidItem(r,k)||skipped(r,k))continue;const d=k+"-"+String(dueIn(r,k)).padStart(2,"0");if(d>=t)out.push({id:String(r.id),kind:"rec",desc:r.desc,val:r.val,due:d})}
+  try{if(CS)for(const b of CS.s.bills){if(csBillPaid(b,k))continue;const d=k+"-"+String(Math.min(b.day,dimOf(k))).padStart(2,"0");if(d>=t)out.push({id:b.id,kind:"casal",desc:b.desc+" (casa)",val:b.val,due:d})}}catch(e){}}
+ return out.sort((a,b)=>a.due<b.due?-1:1).slice(0,40)}
+let dueT=0;
+function dueMirror(){clearTimeout(dueT);dueT=setTimeout(()=>{const c=dueCfg();
+ LaxIDB.set("due",c.on?{ahead:+c.ahead||0,hide:!!localStorage.getItem("lax.pin"),list:dueList(),at:Date.now()}:null).catch(()=>{})},400)}
+window.dueMirror=dueMirror;
+const swReg=()=>"serviceWorker" in navigator?navigator.serviceWorker.getRegistration().then(r=>r||null,()=>null):Promise.resolve(null);
+async function dueRegister(){try{const reg=await swReg();if(!reg||!("periodicSync" in reg))return false;
+ await reg.periodicSync.register("lax-contas",{minInterval:12*36e5});return true}catch(e){return false}}
+const dueWhen=n=>n==0?"vence hoje":n==1?"vence amanhã":"vence em "+n+" dias";
+function paintDue(){const c=dueCfg();$("dueOn").checked=!!c.on;$("dueAhead").value=String(c.ahead??1);$("dueAhead").closest(".field").hidden=!c.on;
+ const L=dueList(),x=L[0]||{desc:"Luz",val:180},n=+c.ahead||0;
+ $("duePT").textContent=x.desc+" "+dueWhen(n);$("duePS").textContent=(localStorage.getItem("lax.pin")?"Abra o Lax para ver o valor":brl(x.val))+" · toque em Já paguei quando pagar";
+ const perm=typeof Notification=="undefined"?"none":Notification.permission;
+ $("dueInfo").textContent=!c.on?(L.length?"Você tem "+L.length+(L.length==1?" conta":" contas")+" nos próximos dois meses.":"Cadastre contas fixas ou assinaturas pra receber os avisos."):
+  perm!="granted"?"O celular bloqueou as notificações do Lax. Libere nas configurações do celular e ligue de novo.":
+  c.bg?"Ligado. O celular confere as contas uma vez por dia, mesmo com o app fechado.":"Ligado. Neste aparelho o Lax confere quando você abre o app. Para avisar com o app fechado, instale o app ou ponha as contas na agenda."}
+$("dueOn").addEventListener("change",async()=>{const on=$("dueOn").checked,c=dueCfg();
+ if(!on){store("lax.dueAlert",{...c,on:false});try{(await swReg())?.periodicSync?.unregister("lax-contas")}catch(e){}dueMirror();paintDue();return}
+ if(typeof Notification=="undefined"||!("serviceWorker" in navigator)){$("dueOn").checked=false;alert("Este navegador não mostra notificações. Use “Pôr as contas na agenda”.");return}
+ const p=await Notification.requestPermission();
+ if(p!="granted"){$("dueOn").checked=false;paintDue();$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue avisar. Libere nas configurações do celular, ou ponha as contas na agenda.";return}
+ const bg=await dueRegister();store("lax.dueAlert",{on:true,ahead:+$("dueAhead").value||1,bg});dueMirror();paintDue();
+ try{(await swReg())?.showNotification("Avisos de contas ligados",{body:"O Lax vai te avisar "+(dueCfg().ahead==0?"no dia":dueCfg().ahead==1?"1 dia antes":dueCfg().ahead+" dias antes")+" de cada conta vencer.",icon:"icon-192.png",badge:"icon-192.png",tag:"lax-contas-on"})}catch(e){}});
+$("dueAhead").addEventListener("change",()=>{store("lax.dueAlert",{...dueCfg(),ahead:+$("dueAhead").value});dueMirror();paintDue()});
+$("dueIcs").addEventListener("click",()=>{const t=today(),k=t.slice(0,7),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",ev=[];
+ const add=(id,desc,val,day)=>{let d=k+"-"+String(Math.min(day,dimOf(k))).padStart(2,"0");if(d<t){const k1=shiftM(k,1);d=k1+"-"+String(Math.min(day,dimOf(k1))).padStart(2,"0")}
+  ev.push("BEGIN:VEVENT","UID:lax-conta-"+id+"@laxassessor","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+d.replace(/-/g,""),"RRULE:FREQ=MONTHLY;BYMONTHDAY="+(day>=31?-1:day),
+   "SUMMARY:Vence: "+desc+(localStorage.getItem("lax.pin")?"":" ("+brl(val)+")"),"DESCRIPTION:Quando pagar, toque em Paguei no LAX: "+APP_URL,"URL:"+APP_URL,
+   "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+desc+" vence amanhã","TRIGGER:-PT15H","END:VALARM","END:VEVENT")};
+ for(const r of recs)if(r.tipo!="receita")add(r.id,r.desc,r.val,r.day);
+ try{if(CS)for(const b of CS.s.bills)add(b.id,b.desc+" (casa)",b.val,b.day)}catch(e){}
+ if(!ev.length){alert("Você ainda não tem contas fixas ou assinaturas cadastradas.");return}
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LAX Assistente Financeiro//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH",...ev,"END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="contas-do-lax.ics";document.body.appendChild(a);a.click();a.remove();
+ $("dueInfo").textContent="Abriu o arquivo da agenda: confirme em “Adicionar”. Cada conta vira um evento todo mês, com alarme às 9h do dia anterior."});
+/* ao abrir: atualiza a cópia e, se o celular não confere sozinho, confere agora */
+setTimeout(()=>{const c=dueCfg();if(!c.on)return;dueMirror();
+ if(!c.bg)setTimeout(()=>navigator.serviceWorker?.controller?.postMessage({t:"lax-contas"}),1500);else dueRegister()},3000);
+/* ---------- novidades da versão: aparece uma vez para quem já usava o app ---------- */
+const NEWS_V="1.4";
+const NEWS=[["heart","#ff4f8b","Contas a dois","Um espaço separado para as contas do casal, com código próprio. O pessoal e a empresa de cada um continuam só de cada um.","Conhecer",()=>nav("#casal")],
+ ["bell","#f59e0b","Avisos de contas a vencer","O Lax avisa no celular antes de cada conta fixa, assinatura ou conta da casa vencer, com o botão “Já paguei”.","Ligar avisos",()=>{nav("#ajustes/lembrete");setTimeout(()=>$("avisos").scrollIntoView({behavior:"smooth",block:"start"}),350)}],
+ ["calendar","#3b82f6","Previsão do fim do mês","Veja hoje quanto vai sobrar quando o mês acabar, já contando as contas fixas.","Ver previsão",()=>nav("#extrato")],
+ ["lock","#10b981","Digital ou rosto","Proteja o saldo com PIN e destrave com a digital ou o rosto. Anotar gastos continua livre.","Ativar",()=>{nav("#ajustes/dados");setTimeout(()=>document.querySelector(".bkpin")?.scrollIntoView({behavior:"smooth",block:"center"}),350)}],
+ ["sparkle","#8b5cf6","Atalhos no ícone","Segure o ícone do LAX na tela do celular para anotar um gasto ou falar com o Lax direto.",null,null]];
+function openNews(){$("nwV").textContent="Novidades da versão "+NEWS_V;
+ $("nwList").innerHTML=NEWS.map((n,i)=>`<div class="nwi" style="--nc:${n[1]};animation-delay:${80+i*70}ms"><span class="ni">${LaxIcons.svg(n[0])}</span><div><b>${n[2]}</b><small>${n[3]}</small>${n[4]?`<button type="button" data-nw="${i}">${n[4]} ›</button>`:""}</div></div>`).join("");
+ store("lax.news",NEWS_V);$("newsDlg").showModal()}
+$("nwList").addEventListener("click",e=>{const b=e.target.closest("[data-nw]");if(!b)return;buzz(8);$("newsDlg").close();NEWS[+b.dataset.nw][5]()});
+$("nwOk").addEventListener("click",()=>$("newsDlg").close());
+$("newsDlg").addEventListener("click",e=>{if(e.target==$("newsDlg"))$("newsDlg").close()});
+$("nwOpen").addEventListener("click",e=>{e.preventDefault();openNews()});
 function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa","casal"].includes(r))r="home";
  if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
@@ -4676,7 +4768,7 @@ function route(){requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  if(r=="mais")renderMais();
  if(r=="casal"){renderCasal();csSync()}
  if(r=="ajustes")setGroup(g);
- if(r=="ajustes"){paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
+ if(r=="ajustes"){paintDue();paintSrv();paintBk();paintSync();paintPin();paintRemind();paintProfile();paintColors();paintScenes();paintIcons();syncPrefs();paintSetHero(g)}}
 $("chipI").innerHTML=LaxIcons.svg("wallet");
 $("tabbar").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();
  if(a.dataset.r=="home")history.pushState(null,"",location.pathname);else history.pushState(null,"","#"+a.dataset.r);route()});
@@ -4691,13 +4783,18 @@ mood=calcMood();bubble.innerHTML="<p>"+esc(moodLine()||invite())+"</p>";
   const L=fromNotice(txt,curConta());diag("share",txt,L.length+" itens","");
   if(L.length)reviewAdd(L,txt);else setTimeout(()=>handle(txt.replace(/\n+/g,". ")),900)}}
 /* atalhos do ícone do app (segurar o ícone): ?a=falar | gasto | entrada */
-{const q=new URLSearchParams(location.search),a=q.get("a");
- if(a){q.delete("a");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+{const q=new URLSearchParams(location.search),a=q.get("a"),rid=q.get("r");
+ if(a){q.delete("a");q.delete("r");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
   const go=()=>{if(a=="falar"){if(SR){say("Pode falar, tô ouvindo!",null,"happy");try{listen()}catch(e){}}else $("txt").focus()}
-   else if(a=="gasto"||a=="entrada"){const b=$("hActs").querySelector(`[data-a=${a}]`);b&&b.click()}};
+   else if(a=="gasto"||a=="entrada"){const b=$("hActs").querySelector(`[data-a=${a}]`);b&&b.click()}
+   else if(a=="contas"){nav("#extrato");goTab("contas")}
+   else if(a=="paguei"){const r=recs.find(x=>String(x.id)==rid);if(r&&!paidItem(r,ymNow()))record({tipo:r.tipo,val:r.val,cat:r.cat,sub:r.sub,desc:r.desc,data:today(),orig:"",conta:r.conta,rec:r.id},{noAsk:true,change:true});else if(r)say(r.desc+" já está paga este mês.",null,"happy")}
+   else if(a=="casa"){nav("#casal");const b=CS&&CS.s.bills.find(x=>x.id==rid);if(b&&!pinLocked())setTimeout(()=>csOpen(null,{k:"g",desc:b.desc,val:b.val,bill:b.id,src:"cx"}),400)}};
   const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}}
 route();
 /* primeira vez: 3 passos de boas-vindas */
+{const was=load("lax.welcome",false);if(!was||items.length==0)store("lax.news",NEWS_V);
+ else if(load("lax.news","")!=NEWS_V&&!location.search){const w=()=>document.getElementById("splash")||document.querySelector("dialog[open]")?setTimeout(w,700):setTimeout(()=>{if(!document.querySelector("dialog[open]")&&$("home").hidden==false)openNews()},1400);w()}}
 if(!load("lax.welcome",false)&&!items.length&&!review&&!location.search){let st=0;const S=[...$("wlSlides").children];
  $("wlIcons").innerHTML=[["Mercado","Alimentação"],["Combustível","Transporte"],["Farmácia","Saúde"],["Streaming","Contas & Assinaturas"],["Aluguel","Moradia"],["Cinema & Passeios","Lazer"],["Salário","Receitas"],["Pet","Pets"]]
   .map(([sb,c],i)=>LaxIcons.forItem({sub:sb,cat:c,tipo:c=="Receitas"?"receita":"gasto"},(tree(c=="Receitas"?"receita":"gasto","pessoal")[c]||{}).c).replace('class="lxb"',`data-d="${i}" class="lxb"`)).join("");

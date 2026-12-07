@@ -197,6 +197,30 @@ test("contas a dois: criar, entrar com o código e ver o mesmo espaço, sem o pe
   assert.deepEqual([...A.errors, ...B.errors], []);
 });
 
+/* ---------------------------------------------------------------- novidades e avisos */
+test("novidades: aparece uma vez para quem já usava e leva aos avisos de contas", async b => {
+  const { page, errors } = await newApp(b, { init: () => {
+    if (!sessionStorage.getItem("nw")) { sessionStorage.setItem("nw", "1"); localStorage.setItem("lax.news", JSON.stringify("1.3")) }
+    window.Notification = { permission: "granted", requestPermission: async () => "granted" };
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    localStorage.setItem("lax.recs", JSON.stringify([{ id: "r9", desc: "Luz", val: 180, cat: "Moradia", sub: "Luz", tipo: "gasto", conta: "pessoal", day: t.getDate() }]));
+  } });
+  await open(page, "", "", true); await page.waitForTimeout(2500);
+  assert.equal(await page.evaluate(() => document.getElementById("newsDlg").open), true, "novidades deveria abrir");
+  await page.click("[data-nw='1']"); await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => location.hash), "#ajustes/lembrete");
+  await page.click("#avisos label.sw"); await page.waitForTimeout(900);
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("lax.dueAlert"))).on, true);
+  const due = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open("lax-avisos", 1); r.onsuccess = () => { const q = r.result.transaction("kv").objectStore("kv").get("due"); q.onsuccess = () => ok(q.result) } }));
+  assert.ok(due && due.list.some(x => x.desc == "Luz"), "a lista de contas fica guardada no aparelho para o aviso");
+  await page.reload(); await page.waitForTimeout(3500);
+  assert.equal(await page.evaluate(() => document.getElementById("newsDlg").open), false, "não abre de novo");
+  // "Já paguei" da notificação
+  await open(page, "", "?a=paguei&r=r9", true); await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).filter(x => x.rec == "r9").length), 1);
+  assert.deepEqual(errors, []);
+});
+
 /* ---------------------------------------------------------------- roda */
 (async () => {
   const b = await playwright().chromium.launch();
