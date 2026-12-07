@@ -1149,6 +1149,35 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
 .setlist{border-radius:20px;box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
 .setrow .si{background:color-mix(in srgb,var(--sc) 14%,var(--p-card));color:var(--sc)}
 .dk .setrow .si{background:color-mix(in srgb,var(--sc) 30%,var(--p-card));color:color-mix(in srgb,var(--sc) 45%,#fff)}
+
+/* comparar (novo visual) */
+.page .cpmode button{display:inline-flex;align-items:center;justify-content:center;gap:7px}.cpmi svg,.cpmi .lxi{width:17px;height:17px;display:block}
+.cpsel{border-radius:20px}
+#cpSelMes .cppick{align-items:stretch}
+#cpSelMes .cppick label{background:var(--lil);border-radius:16px;padding:10px 12px;gap:2px;position:relative}
+#cpSelMes .cppick label>span{font-size:11px}
+#cpSelMes .cppick select{appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;min-height:30px;font:800 18px Manrope,sans-serif;color:var(--p-ink);cursor:pointer;width:100%;text-overflow:ellipsis;padding-right:18px}
+#cpSelMes .cppick label::after{content:"";position:absolute;right:12px;bottom:17px;width:7px;height:7px;border-right:2px solid var(--p-3);border-bottom:2px solid var(--p-3);transform:rotate(45deg);pointer-events:none}
+#cpSelMes .cppick label:has(#cpB){background:color-mix(in srgb,var(--c-out) 12%,var(--p-card))}
+.cpswap{align-self:center;border-radius:50%!important;width:42px;min-height:42px!important;padding:0!important}
+#cpSelMes .sw{margin-top:10px;padding-top:12px;border-top:1px solid var(--p-line)}
+.cphero{position:relative;overflow:hidden;border-radius:24px}
+.cphero::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.cphero>*{position:relative;z-index:1}
+.cpbadge{position:absolute!important;right:16px;top:16px;font:800 14px Manrope,sans-serif;font-style:normal;background:rgba(255,255,255,.22);padding:5px 11px;border-radius:99px}
+.cphero small{padding-right:70px}
+.cpbars{display:grid;gap:8px;margin:12px 0 6px}
+.cpbars>div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:10px;font:700 12.5px Manrope,sans-serif}
+.cpbars span{opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpbars i{display:block;height:12px;border-radius:9px;background:rgba(255,255,255,.45);min-width:4px}.cpbars .b i{background:#fff}
+.cpbars b{font:800 13.5px Manrope,sans-serif;white-space:nowrap}
+#cpMetCard,#cpChartCard,#cpCatCard{border-radius:20px}
+.cpr:not(.cph):nth-child(even){background:color-mix(in srgb,var(--lil) 55%,transparent)}
+.cpr{padding-left:8px;padding-right:6px;border-radius:10px;border-top:0}
+.cph{border-bottom:1px solid var(--p-line);border-radius:0}
+.page button.cpc{border-top:0;background:var(--p-card);border:1px solid var(--p-line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.page button.cpc:first-child{margin-top:2px}
+.cptipc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:linear-gradient(150deg,color-mix(in srgb,#0f8a9e 10%,var(--p-card)),var(--p-card) 60%);border-radius:20px}
+.cpti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#0f8f8a,#1a5fd0);color:#fff}.cpti svg,.cpti .lxi{width:21px;height:21px}
 </style>
 </head>
 <body>
@@ -1420,7 +1449,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
  <div class="wrap">
   <button type="button" class="backbtn" id="cpBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
   <div class="ptop"><h1 class="ptitle">Comparar<small>Meses e períodos lado a lado</small></h1></div>
-  <div class="seg cpmode" id="cpMode" role="tablist"><button type="button" data-m="mes" role="tab">Mês x mês</button><button type="button" data-m="per" role="tab">Período</button></div>
+  <div class="seg cpmode" id="cpMode" role="tablist"><button type="button" data-m="mes" role="tab"><span class="cpmi" data-ic="calendar"></span>Mês x mês</button><button type="button" data-m="per" role="tab"><span class="cpmi" data-ic="compare"></span>Período</button></div>
   <section class="card cpsel" id="cpSelMes">
    <div class="cppick">
     <label><span><i class="cpk a"></i>Antes</span><select id="cpA" aria-label="Mês de antes"></select></label>
@@ -1453,7 +1482,7 @@ body.biz-mode .mhero{background:linear-gradient(145deg,#1d2a4a,#2f4c86 70%,#3f67
    <p class="csub">Ordenado pelo que mais mudou. Toque para ver as subcategorias.</p>
    <div id="cpCats"></div>
   </section>
-  <section class="card astip"><h2>O que o Lax viu</h2><p id="cpTip"></p></section>
+  <section class="card astip cptipc"><span class="cpti" id="cpTipI" aria-hidden="true"></span><div><h2>O que o Lax viu</h2><p id="cpTip"></p></div></section>
  </div>
 </main>
 
@@ -3742,7 +3771,7 @@ function renderComp(){
  for(const b of $("cpMode").children){const on=b.dataset.m==CP.m;b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-selected",String(on))}
  $("cpSelMes").hidden=CP.m!="mes";$("cpSelPer").hidden=CP.m!="per";
  const ms=[];for(let k=now;k>=shiftM(first<now?first:now,-1)&&ms.length<60;k=shiftM(k,-1))ms.push(k);
- const opt=sel=>ms.map(k=>`<option value="${k}"${k==sel?" selected":""}>${mLabel(k)}${k==now?" (este mês)":""}</option>`).join("");
+ const opt=sel=>ms.map(k=>`<option value="${k}"${k==sel?" selected":""}>${cap(MES[+k.slice(5)-1].slice(0,3))} ${k.slice(0,4)}</option>`).join("");
  $("cpA").innerHTML=opt(CP.a);$("cpB").innerHTML=opt(CP.b);
  const hasNow=CP.a==now||CP.b==now;$("cpSameWrap").hidden=!hasNow;if(!hasNow)CP.same=false;$("cpSame").checked=!!CP.same;
  if(hasNow)$("cpSameTxt").textContent="Compara só até o dia "+(+today().slice(8))+" nos dois meses, pra ser justo com o mês que ainda não acabou";
@@ -3761,7 +3790,10 @@ function renderComp(){
   else{
   const big=!va?`Sem ${W} no período de antes`:Math.abs(p)<1?"Gastou praticamente igual":`Gastou ${Math.abs(p).toFixed(0)}% ${less?"a menos":"a mais"}`;
   $("cpHero").className="cphero "+(!va||Math.abs(p)<1?"eq":less?"good":"bad");
-  $("cpHero").innerHTML=`<small>${esc(RB.full)}<br>comparado com ${esc(RA.full)}</small><b>${big}</b><span>${usaMedia?`Média de <strong>${brl(B.avg)}</strong> por dia, contra ${brl(A.avg)} antes`:`${brl(B.g)} contra ${brl(A.g)}`}${va?` · ${less?"economia":"diferença"} de ${brl(Math.abs((usaMedia?(vb-va)*B.dias:vb-va)))}`:""}.</span>`}}
+  const mx=Math.max(va,vb,1),fv=usaMedia?(v=>brl(v)+"/dia"):brl;
+  $("cpHero").innerHTML=`<small>${esc(RB.full)}<br>comparado com ${esc(RA.full)}</small><b>${big}</b>${va&&Math.abs(p)>=1?`<em class="cpbadge">${less?"▼":"▲"} ${Math.abs(p).toFixed(0)}%</em>`:""}
+   <div class="cpbars"><div><span>${esc(RA.label)}</span><i style="width:${(va/mx*100).toFixed(1)}%"></i><b>${fv(va)}</b></div><div class="b"><span>${esc(RB.label)}</span><i style="width:${(vb/mx*100).toFixed(1)}%"></i><b>${fv(vb)}</b></div></div>
+   <span>${va?`${less?"Economia":"Diferença"} de <strong>${brl(Math.abs((usaMedia?(vb-va)*B.dias:vb-va)))}</strong>${usaMedia?" no período":""}.`:""}</span>`}}
  /* 2. tabela de números */
  const row=(nm,a,b,good,f,hint)=>`<div class="cpr" role="row"><span role="cell" class="cpn">${nm}${hint&&!noA?`<small>${hint}</small>`:""}</span><span role="cell" class="cpa">${f(a)}</span><span role="cell" class="cpb">${f(b)}</span><span role="cell" class="cpa">${noA?"":vBadge(a,b,good,f==bt)}</span></div>`;
  const n0=v=>String(Math.round(v)),bt=v=>(v<0?"−":"")+"R$ "+(Math.abs(v)>=1000?Math.round(Math.abs(v)).toLocaleString("pt-BR"):Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));
@@ -3815,6 +3847,7 @@ $("cpDe").addEventListener("change",e=>{if(!e.target.value)return;CP.de=e.target
 $("cpAte").addEventListener("change",e=>{if(!e.target.value)return;CP.ate=e.target.value;CP.pre=null;if(CP.ate<CP.de)CP.de=CP.ate;renderComp()});
 $("cpVs").addEventListener("change",e=>{CP.vs=e.target.value;renderComp()});
 $("cpCats").addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;CP.open=CP.open==b.dataset.cc?null:b.dataset.cc;renderComp()});
+for(const x of $("cpMode").querySelectorAll(".cpmi"))x.innerHTML=LaxIcons.svg(x.dataset.ic);$("cpTipI").innerHTML=LaxIcons.svg("sparkle");
 $("cpBack").addEventListener("click",()=>{if(history.length>1)history.back();else nav("#extrato")});
 $("monComp").addEventListener("click",()=>{CP.m="mes";CP.b=month;CP.a=shiftM(month,-1);CP.same=null;nav("#comparar")});
 
