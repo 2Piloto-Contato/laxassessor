@@ -20,7 +20,7 @@ function fakeAndroid(opt) {
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => opt.platform || "android", Plugins: {
     SpeechRecognition: plugin("SR", {
       checkPermissions: async () => ({ speechRecognition: "granted" }),
-      start: async () => { if (opt.srOnce && window.__srN++) return; setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80) }, 60) }
+      start: async () => { if (opt.srOnce && window.__srN++) return; setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80); if (opt.tarde) setTimeout(() => window.__emit("SR", "partialResults", { matches: [opt.tarde] }), 500) }, 60) }
     }),
     TextToSpeech: plugin("TTS", { getSupportedVoices: async () => ({ voices: [{ name: "pt-br-x-afs", lang: "pt-BR", voiceURI: "pt-br-x-afs", localService: true, default: true }] }), speak: () => new Promise(r => setTimeout(r, 300)) }),
     LocalNotifications: plugin("LN", { checkPermissions: async () => ({ display: "granted" }), requestPermissions: async () => ({ display: "granted" }) }),
@@ -80,7 +80,7 @@ test("voz: ouve pelo reconhecimento do celular e anota", async b => {
   const n0 = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
   await A.page.click("#micBtn"); await A.page.waitForTimeout(400);
   await A.page.click("#micBtn");   // toca de novo: terminou de falar
-  await A.page.waitForTimeout(3200);
+  await A.page.waitForTimeout(4500);
   const L = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
   assert.equal(L.length, n0 + 1, "anotou o que ouviu"); assert.equal(L[0].val, 35);
   assert.ok((await A.calls("SR", "start")).length >= 1);
@@ -97,9 +97,17 @@ test("voz do Lax começa ligada para todo mundo (uma vez) e a escolha depois fic
   assert.deepEqual(A.errors, []);
 });
 
+test("voz: a última palavra chega depois do 'parou' e mesmo assim entra (paguei 30 reais de padaria)", async b => {
+  const A = await app(b, { fala: "paguei 30 reais de", tarde: "paguei 30 reais de padaria", srOnce: true }); await A.closeDialogs();
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(400); await A.page.click("#micBtn"); await A.page.waitForTimeout(4000);
+  const L = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L[0].val, 30); assert.match(L[0].orig || "", /padaria/i, "pegou a frase inteira: " + L[0].orig); assert.match(L[0].sub, /Padaria/);
+  assert.deepEqual(A.errors, []);
+});
+
 test("voz do aparelho: quem escolheu Natural ouve a voz do celular", async b => {
   const A = await app(b, { init: () => localStorage.setItem("lax.voice", JSON.stringify({ mode: "natural", v2: 1, v3: 1 })) }); await A.closeDialogs();
-  await A.page.click("#micBtn"); await A.page.waitForTimeout(400); await A.page.click("#micBtn"); await A.page.waitForTimeout(3200);
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(400); await A.page.click("#micBtn"); await A.page.waitForTimeout(4500);
   assert.ok((await A.calls("TTS", "speak")).length >= 1, "o Lax respondeu com a voz do celular");
   assert.deepEqual(A.errors, []);
 });
@@ -192,7 +200,7 @@ test("lembrete do dia, fatura do cartão e alerta de limite viram notificações
 
 test("widget: recebe o resumo do dia e o microfone dele anota e volta pra tela inicial", async b => {
   const A = await app(b, { launch: "./?a=falar&r=w", srOnce: true, fala: "padaria 12" });
-  await A.page.waitForTimeout(9000);
+  await A.page.waitForTimeout(12000);
   const W = await A.calls("Lax", "widget");
   assert.ok(W.length, "mandou dados pro widget");
   const d = W[W.length - 1].a.data;

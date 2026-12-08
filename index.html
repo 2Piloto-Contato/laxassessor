@@ -3020,7 +3020,10 @@ function listen(auto){
  const text=()=>joinF(S.prev.concat(S.cur,[S.interim])).join(" ").replace(/\s+/g," ").trim();
  const stop=()=>{S.done=true;clearTimeout(S.timer);clearTimeout(S.maxT);live=false;if(lsn==S)lsn=null;hear(false);try{rec&&rec.abort()}catch(e){}};
  const arm=()=>{clearTimeout(S.timer);S.timer=setTimeout(S.finish,S.spoke?(batch?SIL_BATCH:SIL_AFTER):Math.max(500,SIL_FIRST-(Date.now()-S.t0)))};
- S.finish=()=>{if(S.done)return;stop();const t=text();
+ /* terminar: pede pro reconhecimento parar e espera a frase final (a última palavra costuma chegar só nela) */
+ S.finish=()=>{if(S.done||S.closing)return;if(!live||!rec)return fin();S.closing=true;clearTimeout(S.timer);hear(false);
+  try{rec.stop()}catch(e){return fin()}S.closeT=setTimeout(fin,1500)};
+ const fin=()=>{if(S.done)return;clearTimeout(S.closeT);stop();const t=text();
   if(t)heardPreview(t);else{bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>";if(V.mode=="lax"&&V.clip("erro#5"))M().react("confused")}};
  const fail=msg=>{if(S.done)return;stop();keyboard(msg)};
  S.cancel=()=>{if(!S.done)stop()};
@@ -3039,7 +3042,7 @@ function listen(auto){
    if(e.error=="not-allowed"||e.error=="service-not-allowed")if(V.mode=="lax")V.clip("erro#4");return fail("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.");
    if(e.error!="no-speech"&&e.error!="aborted")S.err=e.error};
   // o navegador desliga o microfone sozinho depois de uma pausa: religa e continua juntando o que você fala
-  r.onend=()=>{if(S.done||rec!==r)return;
+  r.onend=()=>{if(S.done||rec!==r)return;if(S.closing)return fin();
    if(S.err&&!S.spoke)return fail("Deu um probleminha pra ouvir ("+S.err+"). Tenta de novo ou escreve aqui embaixo.");
    if(S.err||Date.now()-S.t0>=LSN_MAX||S.restarts>=40)return S.finish();
    S.restarts++;setTimeout(()=>{if(!S.done)start()},150)};

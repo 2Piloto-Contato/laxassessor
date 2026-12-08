@@ -19,17 +19,20 @@
   const SRP = P.SpeechRecognition;
   let srActive = null;
   if (SRP) {
-    SRP.addListener("partialResults", d => { const r = srActive; if (!r || !d || !d.matches || !d.matches.length) return; r._last = d.matches[0]; r._emit(false) });
+    /* o Android avisa "parou" ANTES de mandar a frase final (a última palavra, tipo "iptu", só vem nela):
+       depois do "parou", espera o resultado final um pouco antes de encerrar */
+    SRP.addListener("partialResults", d => { const r = srActive; if (!r || !d || !d.matches || !d.matches.length) return; r._last = d.matches[0]; r._emit(false);
+      if (r._stopping) { clearTimeout(r._endT); r._endT = setTimeout(() => r._end(), 150) } });
     SRP.addListener("listeningState", d => { const r = srActive; if (!r) return;
       if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
-      if (d.status == "stopped") r._end() });
+      if (d.status == "stopped" && !r._stopping) { r._stopping = true; r._endT = setTimeout(() => r._end(), 1000) } });
     /* iPhone: depois de ouvir, devolve o áudio para "tocar" no alto-falante (senão a voz do Lax sai muda) */
     const audioBack = () => { if (Lax && Lax.audioPlayback) Lax.audioPlayback().catch(() => {}) };
     class LaxSR {
       constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = true; this.maxAlternatives = 1; this._last = ""; this._done = false; this._started = false }
       _emit(fin) { if (this._done || !this._last) return; const x = [{ transcript: this._last, confidence: 1 }]; x.isFinal = fin; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) }
-      _end() { if (this._done) return; this._done = true; audioBack(); if (srActive == this) srActive = null; this._emit(false); if (this._last) { const x = [{ transcript: this._last }]; x.isFinal = true; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) } this.onend && this.onend() }
-      _fail(code) { audioBack(); if (this._done) return; this.onerror && this.onerror({ error: code }); this._done = true; if (srActive == this) srActive = null; this.onend && this.onend() }
+      _end() { clearTimeout(this._endT); if (this._done) return; this._done = true; audioBack(); if (srActive == this) srActive = null; this._emit(false); if (this._last) { const x = [{ transcript: this._last }]; x.isFinal = true; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) } this.onend && this.onend() }
+      _fail(code) { audioBack(); if (this._done) return; if (this._last) return this._end(); this.onerror && this.onerror({ error: code }); this._done = true; if (srActive == this) srActive = null; this.onend && this.onend() }
       async start() {
         srActive = this;
         try {
@@ -44,7 +47,7 @@
           this._fail(/permission/i.test(m) ? "not-allowed" : /match|speech|timeout/i.test(m) ? "no-speech" : "network");
         }
       }
-      stop() { SRP.stop().catch(() => {}) }
+      stop() { if (!this._stopping) { this._stopping = true; clearTimeout(this._endT); this._endT = setTimeout(() => this._end(), 1000) } SRP.stop().catch(() => {}) }
       abort() { this._done = true; if (srActive == this) srActive = null; SRP.stop().catch(() => {}) }
     }
     window.SpeechRecognition = window.webkitSpeechRecognition = LaxSR;
