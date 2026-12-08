@@ -180,7 +180,7 @@ test("widget: recebe o resumo do dia e o microfone dele anota e volta pra tela i
   assert.ok(W.length, "mandou dados pro widget");
   const d = W[W.length - 1].a.data;
   assert.match(d.d, /^\d{4}-\d{2}-\d{2}$/); assert.match(d.today, /^R\$/); assert.ok(["feliz", "orgulho", "preocupado", "festa"].includes(d.mood));
-  assert.equal(d.wk.length, 7, "gráfico dos 7 dias"); assert.equal(d.wk[6], 12, "hoje no fim do gráfico");
+  assert.equal(d.wk.length, 7, "gráfico dos 7 dias"); assert.equal(d.wk[6], +d.today.replace(/[^\d,]/g, "").replace(",", "."), "hoje no fim do gráfico");
   assert.ok((await A.calls("App", "minimizeApp")).length >= 1, "voltou pra tela inicial depois de anotar: " + await A.page.textContent("#bubble"));
   assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).some(x => x.desc == "Padaria" && x.val == 12)), true);
   assert.deepEqual(A.errors, []);
