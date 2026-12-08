@@ -1,8 +1,10 @@
 import UIKit
 import Capacitor
+import AVFoundation
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        LaxPlugin.playback()   // a voz do Lax toca mesmo com a chave de silencioso ligada
         return true
     }
 

@@ -4,6 +4,7 @@ import Capacitor
 import StoreKit
 import LocalAuthentication
 import WidgetKit
+import AVFoundation
 
 /*
  Plugin "Lax" do iPhone: o mesmo contrato do LaxPlugin.java do Android, para o native.js tratar os dois igual.
@@ -28,7 +29,8 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "billingRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetCount", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "widgetPin", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "widgetPin", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "audioPlayback", returnType: CAPPluginReturnPromise)
     ]
 
     /* ---------------- o que chega de fora ---------------- */
@@ -94,6 +96,18 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func widgetPin(_ call: CAPPluginCall) { call.resolve(["ok": false]) }
+
+    /* depois de ouvir, o microfone deixa o áudio em modo de gravação: volta para "tocar",
+       no alto-falante e mesmo com a chave de silencioso ligada (a voz do Lax é o app falando) */
+    @objc func audioPlayback(_ call: CAPPluginCall) {
+        LaxPlugin.playback()
+        call.resolve(["ok": true])
+    }
+    static func playback() {
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? s.setActive(true)
+    }
 
     /* ---------------- ícone da tela inicial ---------------- */
     @objc func setIcon(_ call: CAPPluginCall) {

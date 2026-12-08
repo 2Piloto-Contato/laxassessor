@@ -23,11 +23,13 @@
     SRP.addListener("listeningState", d => { const r = srActive; if (!r) return;
       if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
       if (d.status == "stopped") r._end() });
+    /* iPhone: depois de ouvir, devolve o áudio para "tocar" no alto-falante (senão a voz do Lax sai muda) */
+    const audioBack = () => { if (Lax && Lax.audioPlayback) Lax.audioPlayback().catch(() => {}) };
     class LaxSR {
       constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = true; this.maxAlternatives = 1; this._last = ""; this._done = false; this._started = false }
       _emit(fin) { if (this._done || !this._last) return; const x = [{ transcript: this._last, confidence: 1 }]; x.isFinal = fin; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) }
-      _end() { if (this._done) return; this._done = true; if (srActive == this) srActive = null; this._emit(false); if (this._last) { const x = [{ transcript: this._last }]; x.isFinal = true; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) } this.onend && this.onend() }
-      _fail(code) { if (this._done) return; this.onerror && this.onerror({ error: code }); this._done = true; if (srActive == this) srActive = null; this.onend && this.onend() }
+      _end() { if (this._done) return; this._done = true; audioBack(); if (srActive == this) srActive = null; this._emit(false); if (this._last) { const x = [{ transcript: this._last }]; x.isFinal = true; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) } this.onend && this.onend() }
+      _fail(code) { audioBack(); if (this._done) return; this.onerror && this.onerror({ error: code }); this._done = true; if (srActive == this) srActive = null; this.onend && this.onend() }
       async start() {
         srActive = this;
         try {

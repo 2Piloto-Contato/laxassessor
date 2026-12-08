@@ -40,10 +40,11 @@ function fakeAndroid(opt) {
 
 async function app(b, opt = {}) {
   if (opt.owned == null) opt.owned = true;   // já assinante, para a tela de planos não atrapalhar
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), fora = [];
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), fora = [], voz = [];
   await ctx.route("**/*", r => {
     const u = new URL(r.request().url());
     if (u.origin != "https://localhost") { fora.push(u.href); return r.fulfill({ status: 404, body: "" }) }
+    if (u.pathname.startsWith("/voz/")) voz.push(u.pathname.slice(5));
     const f = path.join(WWW, decodeURIComponent(u.pathname == "/" ? "/index.html" : u.pathname));
     if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: "" });
     r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || "application/octet-stream" });
@@ -60,7 +61,7 @@ async function app(b, opt = {}) {
   await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 20000 });
   await page.waitForTimeout(600);
   const calls = (p, m) => page.evaluate(([p, m]) => window.__calls.filter(c => c.p == p && (!m || c.m == m)), [p, m]);
-  return { page, errors, fora, calls, closeDialogs: async () => { for (const d of await page.$$("dialog[open]")) await page.evaluate(x => x.close(), d) } };
+  return { page, errors, fora, voz, calls, closeDialogs: async () => { for (const d of await page.$$("dialog[open]")) await page.evaluate(x => x.close(), d) } };
 }
 
 test("abre sem buscar nada na internet e sem erro", async b => {
@@ -83,6 +84,14 @@ test("voz: ouve pelo reconhecimento do celular e anota", async b => {
   const L = await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
   assert.equal(L.length, n0 + 1, "anotou o que ouviu"); assert.equal(L[0].val, 35);
   assert.ok((await A.calls("SR", "start")).length >= 1);
+  assert.ok(A.voz.length >= 1, "o Lax respondeu com a fala gravada");
+  assert.ok((await A.calls("Lax", "audioPlayback")).length >= 1, "depois de ouvir, o áudio volta para o alto-falante");
+  assert.deepEqual(A.errors, []);
+});
+
+test("voz do aparelho: quem escolheu Natural ouve a voz do celular", async b => {
+  const A = await app(b, { init: () => localStorage.setItem("lax.voice", JSON.stringify({ mode: "natural", v2: 1 })) }); await A.closeDialogs();
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(400); await A.page.click("#micBtn"); await A.page.waitForTimeout(3200);
   assert.ok((await A.calls("TTS", "speak")).length >= 1, "o Lax respondeu com a voz do celular");
   assert.deepEqual(A.errors, []);
 });

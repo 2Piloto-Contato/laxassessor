@@ -157,11 +157,45 @@
     const p = clipPick(id); if (!p) return null;
     playClip(p, opts); return p;
   }
+  /* iPhone: o som só pode começar dentro de um toque. A resposta chega depois (o microfone é assíncrono),
+     então a cada toque o áudio é "destravado": o AudioContext volta a rodar e um <audio> fica liberado
+     como reserva. E "playback" faz a voz tocar mesmo com a chave de silencioso ligada (iOS 17+). */
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback" } catch (e) {}
+  const getCtx = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
+  let el = null, elOk = false;
+  const unlock = () => {
+    try {
+      const a = getCtx();
+      if (a.state !== "running") { a.resume().catch(() => {}); const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0) }
+    } catch (e) {}
+    if (!elOk) {
+      try {
+        el = el || new Audio(); el.muted = true; el.src = "voz/ouvindo_3.mp3";
+        const pr = el.play(); if (pr) pr.then(() => { if (el.muted) { el.pause(); el.muted = false } elOk = true }).catch(() => {});
+      } catch (e) {}
+    }
+  };
+  for (const ev of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  const running = async () => {
+    const a = getCtx(); if (a.state === "running") return true;
+    try { await Promise.race([a.resume(), new Promise(r => setTimeout(r, 300))]) } catch (e) {}
+    return a.state === "running";
+  };
+  /* reserva: toca pelo <audio> destravado (a boca mexe pelo ritmo, sem medir volume) */
+  function playEl(p, opts, my) {
+    if (!el) { el = new Audio() }
+    el.muted = false; el.src = "voz/" + p.file;
+    const done = () => { clearInterval(beat); if (my !== token) return; speaking = false; opts.onEnd && opts.onEnd() };
+    const beat = setInterval(() => { lastBoundary = performance.now() / 1000 }, 200);
+    el.onended = done; el.onerror = done;
+    const pr = el.play(); speaking = true; opts.onStart && opts.onStart();
+    if (pr) pr.catch(e => { console.warn("iPhone bloqueou o som", e); done() });
+  }
   async function playClip(p, opts) {
     stop(); const my = token;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") await actx.resume();
+      getCtx();
+      if (!(await running())) { if (my === token) playEl(p, opts, my); return }
       if (!an) { an = actx.createAnalyser(); an.fftSize = 512; an.connect(actx.destination); buf = new Uint8Array(an.fftSize) }
       const data = await (clips[p.file] || (clips[p.file] = fetch("voz/" + p.file).then(r => { if (!r.ok) throw new Error("fala " + r.status); return r.arrayBuffer() }).then(b => actx.decodeAudioData(b))));
       if (my !== token) return;
@@ -178,7 +212,7 @@
     }
   }
 
-  function stop() { token++; cloudOn = false; if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
+  function stop() { token++; cloudOn = false; if (el && !el.paused && !el.muted) { try { el.pause() } catch (e) {} } if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
     get mode() { return cfg.mode },
