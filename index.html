@@ -1920,7 +1920,8 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <label class="sw"><span>Voz de IA, mais humana<small id="aiInfo">Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.</small></span><input type="checkbox" id="optAI"></label>
    <div class="aibar" id="aiBar" hidden><i></i></div>
    <label class="pick" id="pickWrap"><span>Voz do aparelho<small>As marcadas com ★ são as mais humanas</small></span><select id="pickVoice"></select></label>
-   <label class="sw"><span>Ler as citações em voz alta<small>Além da resposta, ele lê a frase do livro</small></span><input type="checkbox" id="optQuotes"></label>
+   <label class="sw"><span>Dicas do Lax<small>No máximo uma por dia, e nunca depois de conta essencial</small></span><input type="checkbox" id="optTips"></label>
+   <label class="sw"><span>Ler as dicas em voz alta<small>Além da resposta, ele lê a dica</small></span><input type="checkbox" id="optQuotes"></label>
    <label class="sw"><span>Conversa contínua<small>Depois de responder, ele volta a te ouvir</small></span><input type="checkbox" id="optKeep"></label>
    <label class="sw"><span>Mostrar o que ouvi antes de anotar<small>Por 2 segundos, com um botão pra corrigir se o microfone ouviu errado</small></span><input type="checkbox" id="optPreview"></label>
    <p class="note">A voz de IA usa o Piper, um modelo de voz aberto (voz pt-BR “Faber”), gerado no seu aparelho. No iPhone, as vozes “Aprimoradas” em Ajustes › Acessibilidade › Conteúdo Falado também soam bem.</p>
@@ -2469,7 +2470,7 @@ function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoraç�
   if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
  let cw=cdT?cardSay(it):"";if(!cdT&&p.pay=="cred"&&!cards.length&&!load("lax.ccTip",false)){store("lax.ccTip",true);cw=" Dica: cadastre seu cartão em Extrato › Contas que eu monto a fatura e aviso antes de vencer."}
  if(quickOn())quickExit=true;
- say(reply(it)+moved+cw+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true,fala:falaFor(it,lw,cdT)});
+ say(reply(it)+moved+cw+lw+ow+rt+sk,opt.noQuote?null:LaxQuotes.forItem(it,contaOf(it)=="empresa"),kind,{listenAfter:true,fala:falaFor(it,lw,cdT)});
  afterRecord(it,opt);
  /* o resto fica para o próximo quadro: assim o balão e a comemoração aparecem na hora, sem engasgo */
  const tail=()=>{paintChip();paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200);else setTimeout(wkInvite,6000)};
@@ -3127,7 +3128,7 @@ const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]),{fala:"marca",force:true});M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
-function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
+function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optTips").checked=LaxQuotes.on;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
  fillVoices();paintAI()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2||m=="lax";
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
@@ -3138,6 +3139,7 @@ $("optTalk").addEventListener("change",e=>{V.talk=e.target.checked?"comunicativo
 $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]");if(!b)return;e.preventDefault();const m=b.dataset.try;
  V.mode=m;lastVoice=m;syncPrefs();paintMute();if(m=="lax"){const c=V.clip("primeira",{force:true});M().react("hello");return}V.speak(m=="natural"?"Oi, eu sou o Lax. Me conta o que você gastou hoje, que eu anoto.":"Oi. Eu sou o Lax. Sem pressa: me conta o que você gastou hoje.")});
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
+$("optTips").addEventListener("change",e=>{LaxQuotes.on=e.target.checked;lastMood=""});
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 $("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
 function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
@@ -3401,7 +3403,7 @@ function renderSheet(){
   :mood=="good"?"Entrou mais do que saiu este mês. Sobraram "+brl(b)+".":"Este mês saiu "+brl(-b)+" a mais do que entrou. "+(ks0?"O que mais pesou foi "+ks0.toLowerCase()+".":"");
  if(mood+sConta!==lastMood){lastMood=mood+sConta;
   const q=LaxQuotes.forTags([mood=="idle"?"inicio":mood=="good"?"saldo_pos":"saldo_neg"]);
-  $("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";
+  $("mquote").hidden=!q;if(q)$("mquote").innerHTML="“"+esc(q.text)+"”<cite>"+(q.lax?"Dica do Lax":esc(q.author)+(q.source?", "+esc(q.source):""))+"</cite>";
   if(mood!="idle")setTimeout(()=>miniLax.react(mood=="good"?"celebrate":"worried"),350)}
  renderViz(vis,g,r,biz);renderPlan();requestAnimationFrame(fitNums);
  const hasR=month<now&&items.some(x=>mk(x.data)==month&&(!prof.biz||contaOf(x)=="pessoal"));$("retroBtn").hidden=!hasR;if(hasR)$("retroBtn").textContent="Ver a retrospectiva de "+MES[+month.slice(5)-1];
@@ -4889,7 +4891,7 @@ function setStat(g){try{
 function paintSetHero(g){const o=SETS.find(x=>x.g==g),h=$("setHero");h.hidden=!o;$("setTop").hidden=!!o;if(!o)return;const [c1,c2]=SETC[g]||SETC.sobre;
  h.style.setProperty("--h1",c1);h.style.setProperty("--h2",c2);$("ajustes").style.setProperty("--g1",c1);$("ajustes").style.setProperty("--g2",c2);
  h.innerHTML=`<span class="shi">${LaxIcons.svg(o.ic)}</span><div><h1>${o.t}</h1><p>${o.d}</p>${setStat(g).map(t=>`<em>${t}</em>`).join("")}</div>`}
-{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave",dueOn:"bell",wkOn:"chart"};
+{const IC={pBiz:"briefcase",pMei:"receipt",pNight:"moon",pLax3d:"cube",pHc:"contrast",pHap:"vibrate",optAI:"sparkle",optQuotes:"quote",optTips:"quote",optKeep:"repeat",optPreview:"eye",optAIParse:"sparkle",optCloud:"cloud",pinOn:"lock",bioOn:"eye",pickVoice:"wave",dueOn:"bell",wkOn:"chart"};
  for(const l of $("ajustes").querySelectorAll("label.sw,label.pick")){const i=l.querySelector("input,select"),k=i&&IC[i.id];if(k)l.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(k)}</span>`)}
  for(const b of $("ajustes").querySelectorAll(".bk[data-ic]"))b.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(b.dataset.ic)}</span>`);
  for(const v of $("ajustes").querySelectorAll(".opt")){const x=v.querySelector("input").value;v.insertAdjacentHTML("afterbegin",`<span class="si">${LaxIcons.svg(x=="off"?"minus":x=="tranquila"?"moon":"wave")}</span>`)}
