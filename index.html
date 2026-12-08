@@ -1925,7 +1925,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   </section>
   <section id="servidor" data-g="ia">
    <h2>Servidor do Lax</h2>
-   <p class="note" style="margin:0 0 12px">Opcional. Com o servidor ligado, o Lax usa IA para entender frases difíceis e pode falar com uma voz bem humana (ElevenLabs). As chaves ficam só no servidor.</p>
+   <p class="note" style="margin:0 0 12px">Já vem ligado. Com ele, o Lax usa IA para entender frases difíceis (só a frase vai, nunca seu histórico) e pode falar com uma voz bem humana (ElevenLabs). As chaves ficam só no servidor. Para não usar, desligue a IA abaixo.</p>
    <label class="field">Endereço do servidor<input id="srvUrl" type="url" inputmode="url" placeholder="https://lax-servidor.seu-nome.workers.dev" autocomplete="off"></label>
    <div class="foot" style="margin-top:4px"><button class="q" id="srvTest">Testar conexão</button></div>
    <p class="note" id="srvInfo"></p>
@@ -2674,7 +2674,9 @@ function handle(v){
  if(!waiting&&((p.unsure||[]).length||dupOf(p)))return reviewAdd([{...p,...(recOpt?{recDay:recOpt.day}:{})}],v);
  waiting=null;record(p,recOpt||{})}
 /* ---------- IA para frases difíceis (pelo servidor do Lax) ---------- */
-const srvCfg=()=>load("lax.server",{url:"",ai:false}),srvUrl=()=>(srvCfg().url||"").replace(/\/+$/,"");
+/* o servidor do Lax já vem configurado, com a IA ligada; quem preferir pode desligar ou trocar o endereço em Ajustes */
+const SRV0="https://lax-servidor.laxassessor.workers.dev";
+const srvCfg=()=>load("lax.server",{url:SRV0,ai:true}),srvUrl=()=>(srvCfg().url||"").replace(/\/+$/,"");
 const aiOn=()=>!!(srvCfg().ai&&srvUrl()&&navigator.onLine!==false);
 function catsPayload(){const o={},cs=prof.biz?["pessoal","empresa"]:["pessoal"];
  for(const c of cs){o[c]={};for(const tp of["gasto","receita"]){const T=tree(tp,c);o[c][tp]={};for(const k in T)o[c][tp][k]=Object.keys(T[k].s)}}return o}
