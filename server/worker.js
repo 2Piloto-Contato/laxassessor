@@ -1,6 +1,8 @@
 /* Servidor do Lax (Cloudflare Worker)
    POST /understand  {text, hoje, conta, categorias}  -> {items:[...]}   frase difícil -> lançamentos (Claude)
    POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
+   POST /voz/design  {description, text}  (admin)    -> {previews:[...]}  cria opções de voz (Voice Design)
+   POST /voz/salvar  {id, name, description} (admin)  -> {voice_id}        guarda a opção escolhida
    GET  /health                                       -> {ok, ia, voz, sync}
    GET  /sync/<id>    PUT /sync/<id>  {iv, ct, z}     -> pacote criptografado no aparelho (KV)
    A sincronização guarda só um pacote cifrado com uma chave que nasce do código de
@@ -68,6 +70,12 @@ export default {
     if (req.method == "OPTIONS") return new Response(null, { status: okOrigin ? 204 : 403, headers: h });
     if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY, sync: !!env.SYNC }, 200, h);
     if (!okOrigin) return json({ error: "origem não permitida" }, 403, h);
+    if (url.pathname.startsWith("/voz/")) {
+      // rotas de produção da voz: só com o token de administrador (secret ADMIN_TOKEN)
+      if (!env.ADMIN_TOKEN || req.headers.get("x-admin") !== env.ADMIN_TOKEN) return json({ error: "não autorizado" }, 401, h);
+      let b; try { b = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
+      return await voz(url.pathname, b, env, h);
+    }
     const isSync = url.pathname.startsWith("/sync/");
     if (!isSync && req.method != "POST") return json({ error: "use POST" }, 405, h);
 
@@ -84,7 +92,7 @@ export default {
 
     try {
       if (url.pathname == "/understand") return await understand(body, env, h);
-      if (url.pathname == "/tts") return await tts(body, env, h, ctx);
+      if (url.pathname == "/tts") return await tts(body, env, h, ctx, req.headers.get("x-admin") === env.ADMIN_TOKEN && !!env.ADMIN_TOKEN);
     } catch (e) {
       console.error(e);
       if (e instanceof Anthropic.RateLimitError) return json({ error: "IA ocupada, tenta de novo" }, 429, h);
@@ -138,16 +146,40 @@ async function understand(body, env, h) {
   return json({ items }, 200, h);
 }
 
-async function tts(body, env, h, ctx) {
+// ajustes do guia de voz: estabilidade 55%, similaridade 80%, estilo 15%, speaker boost
+const VOZ = { stability: 0.55, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0 };
+
+async function voz(path, b, env, h) {
+  if (!env.ELEVENLABS_API_KEY) return json({ error: "voz não configurada" }, 501, h);
+  const hk = { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json" };
+  let r;
+  if (path == "/voz/design") {
+    r = await fetch("https://api.elevenlabs.io/v1/text-to-voice/design?output_format=mp3_44100_128", {
+      method: "POST", headers: hk,
+      body: JSON.stringify({ voice_description: String(b.description || "").slice(0, 1000), text: String(b.text || "").slice(0, 1000),
+        model_id: b.model || "eleven_multilingual_ttv_v2", guidance_scale: b.guidance ?? 5, loudness: 0.5, ...(b.seed != null ? { seed: b.seed } : {}) }),
+    });
+  } else if (path == "/voz/salvar") {
+    r = await fetch("https://api.elevenlabs.io/v1/text-to-voice", {
+      method: "POST", headers: hk,
+      body: JSON.stringify({ voice_name: String(b.name || "Lax"), voice_description: String(b.description || "").slice(0, 1000), generated_voice_id: String(b.id || "") }),
+    });
+  } else return json({ error: "não encontrado" }, 404, h);
+  const t = await r.text();
+  return new Response(t, { status: r.ok ? 200 : 502, headers: { ...h, "content-type": "application/json" } });
+}
+
+async function tts(body, env, h, ctx, admin = false) {
   if (!env.ELEVENLABS_API_KEY) return json({ error: "voz não configurada" }, 501, h);
   const text = String(body.text || "").slice(0, MAX_TTS).trim();
   if (!text) return json({ error: "sem texto" }, 400, h);
   const voice = /^[A-Za-z0-9]{10,40}$/.test(body.voice || "") ? body.voice : env.ELEVENLABS_VOICE_ID;
   if (!voice) return json({ error: "sem voz definida" }, 501, h);
-  const model = env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
+  const model = (admin && /^eleven_[a-z0-9_]+$/.test(body.model || "")) ? body.model : (env.ELEVENLABS_MODEL || "eleven_multilingual_v2");
+  const settings = admin && body.settings ? { ...VOZ, ...body.settings } : VOZ;
 
   // a mesma frase com a mesma voz sai do cache (economiza créditos: "Anotado." se repete muito)
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(voice + "|" + model + "|" + text));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(voice + "|" + model + "|" + JSON.stringify(settings) + "|" + text));
   const key = new Request("https://lax-cache/tts/" + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join(""));
   const cache = caches.default;
   const hit = await cache.match(key);
@@ -156,7 +188,7 @@ async function tts(body, env, h, ctx) {
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: model, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35 } }),
+    body: JSON.stringify({ text, model_id: model, voice_settings: settings }),
   });
   if (!r.ok) { console.error("elevenlabs", r.status, await r.text()); return json({ error: "erro na voz (" + r.status + ")" }, 502, h) }
   const audio = await r.arrayBuffer();
