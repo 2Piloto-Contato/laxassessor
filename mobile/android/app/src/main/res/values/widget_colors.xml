@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cores do widget da tela inicial (claro); o escuro fica em values-night -->
+<resources>
+    <color name="wg_bg_top">#FFFFFFFF</color>
+    <color name="wg_bg_bot">#FFEFF6F1</color>
+    <color name="wg_glow">#3322A457</color>
+    <color name="wg_text">#FF14201B</color>
+    <color name="wg_sub">#FF5E6E66</color>
+    <color name="wg_tile">#0D0B3D2A</color>
+    <color name="wg_line">#140B3D2A</color>
+    <color name="wg_pos_bg">#FFDDF4E6</color>
+    <color name="wg_pos_tx">#FF0B7A3E</color>
+    <color name="wg_neg_bg">#FFFDE6E3</color>
+    <color name="wg_neg_tx">#FFC2392B</color>
+    <color name="wg_btn">#FF14201B</color>
+    <color name="wg_btn_tx">#FFFFFFFF</color>
+</resources>

@@ -70,6 +70,37 @@ public class LaxPlugin extends Plugin {
         return null;
     }
 
+    /* ---------------- widget da tela inicial ---------------- */
+    /** O app manda o resumo já formatado (hoje, fim do mês, fatura, humor do Lax); o widget só desenha. */
+    @PluginMethod
+    public void widget(PluginCall call) {
+        JSObject d = call.getObject("data", new JSObject());
+        getContext().getSharedPreferences(LaxWidget.PREFS, android.content.Context.MODE_PRIVATE).edit().putString("data", d.toString()).apply();
+        LaxWidget.refresh(getContext());
+        call.resolve();
+    }
+
+    /** Tem widget na tela inicial? (para o app não oferecer de novo) */
+    @PluginMethod
+    public void widgetCount(PluginCall call) {
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+        JSObject o = new JSObject();
+        o.put("n", m.getAppWidgetIds(new ComponentName(getContext(), LaxWidget.class)).length);
+        o.put("canPin", android.os.Build.VERSION.SDK_INT >= 26 && m.isRequestPinAppWidgetSupported());
+        call.resolve(o);
+    }
+
+    /** Pede ao celular para pôr o widget na tela inicial (o próprio Android mostra a confirmação). */
+    @PluginMethod
+    public void widgetPin(PluginCall call) {
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+        boolean ok = android.os.Build.VERSION.SDK_INT >= 26 && m.isRequestPinAppWidgetSupported()
+            && m.requestPinAppWidget(new ComponentName(getContext(), LaxWidget.class), null, null);
+        JSObject o = new JSObject();
+        o.put("ok", ok);
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void pending(PluginCall call) {
         JSObject o = new JSObject();

@@ -4,7 +4,7 @@
    - Imagens (cenários, ícones): do cache, que é mais rápido.
    - Bibliotecas e fontes de CDN: ficam no cache depois da primeira vez.
    O servidor do Lax (IA e voz) e o modelo de voz nunca passam por aqui. */
-const V = "lax-v48";
+const V = "lax-v49";
 const CORE = ["./", "index.html", "manifest.json", "parser.js", "importer.js", "icons.js", "quotes.js", "laxai.js", "voice.js",
   "laxsvg.js", "scenes.js", "charts.js", "laxsync.js", "lax3d.js", "icon-192.png", "icon-512.png", "art/abertura.webp", "art/scenes/padrao.webp", "privacidade.html"];
 const CDN = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -71,10 +71,10 @@ async function avisarContas() {
   const title = one ? x.desc + " vence " + quando(x.n) : L.length + " contas vencem em breve";
   const body = one ? (d.hide ? "Abra o Lax para ver o valor." : brl(x.val) + ". Quando pagar, toque em Já paguei.")
     : L.slice(0, 4).map(y => y.desc + " " + quando(y.n) + (d.hide ? "" : " · " + brl(y.val))).join("\n");
-  const url = one ? (x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : "./?a=contas") : "./?a=contas";
+  const url = one ? (x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : x.kind == "card" ? "./?a=cartoes&r=" + encodeURIComponent(x.id) : "./?a=contas") : "./?a=contas";
   await self.registration.showNotification(title, {
     body, icon: "icon-192.png", badge: "icon-192.png", tag: "lax-contas", renotify: true,
-    data: { url, pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null },
+    data: { url, pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : x.kind == "card" ? "./?a=fatura&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null },
     actions: one ? [{ action: "paguei", title: "Já paguei" }, { action: "ver", title: "Ver contas" }] : [{ action: "ver", title: "Ver contas" }]
   });
 }

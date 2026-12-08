@@ -8,7 +8,7 @@ O app do iPhone é o mesmo app do Android (pasta `mobile/`, Capacitor), com a pa
 - Para mandar ao **TestFlight**: Actions › App iPhone › **Run workflow** › marcar **Enviar para o TestFlight** › Run.
   Em uns 15 minutos a versão aparece no App Store Connect e, depois do processamento, no app TestFlight.
 
-Só iPhone (sem iPad). Versão 1.4.7. Identificador (bundle ID): `com.laxassessor.app`.
+Só iPhone (sem iPad). Versão 1.5.0. Identificador (bundle ID): `com.laxassessor.app`.
 
 ---
 
@@ -58,7 +58,7 @@ Sem isso as assinaturas não funcionam, nem no teste.
 4. Localização (Português): nome de exibição `LAX Anual` / `LAX Trimestral` / `LAX Mensal`, descrição `Acesso completo ao LAX`.
 5. **Captura de tela para revisão**: use `apple/imagens/revisao-assinatura.png` (a tela de planos).
 
-## 4. Página do app (Distribuição › versão 1.4.7)
+## 4. Página do app (Distribuição › versão 1.5.0)
 
 **Nome** (até 30): `LAX – Assistente Financeiro`
 

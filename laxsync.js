@@ -6,7 +6,7 @@
      apagados ficam marcados para não voltarem; o resto vale a versão mais recente. */
 (function (root) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O, 1/I
-  const KEYS = ["lax.items", "lax.goals", "lax.recs", "lax.limits", "lax.profile", "lax.learn", "lax.chal", "lax.achv", "lax.days", "lax.recNo", "lax.del", "lax.retroSeen", "lax.biz"];
+  const KEYS = ["lax.items", "lax.goals", "lax.recs", "lax.limits", "lax.profile", "lax.learn", "lax.chal", "lax.achv", "lax.days", "lax.recNo", "lax.del", "lax.retroSeen", "lax.biz", "lax.cards", "lax.cardPaid"];
   const te = new TextEncoder(), td = new TextDecoder();
   const b64 = u => { let s = ""; const b = new Uint8Array(u); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s) };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));

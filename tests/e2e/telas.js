@@ -79,6 +79,51 @@ test("previsão do fim do mês aparece no extrato e por voz", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("cartão de crédito: cadastra, anota no crédito, fatura na previsão e paga por voz", async b => {
+  const { page, errors } = await newApp(b, { init: () => {
+    if (localStorage.getItem("e2e.cc")) return; localStorage.setItem("e2e.cc", "1");
+    const t = new Date(), k = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0");
+    const I = JSON.parse(localStorage.getItem("lax.items") || "[]");
+    /* compra do mês passado num cartão que vence no último dia deste mês */
+    I.unshift({ id: 5, tipo: "gasto", val: 640, cat: "Compras", sub: "Roupas & Calçados", desc: "Casaco", data: k + "-01", orig: "", conta: "pessoal", card: "cI", fat: k });
+    localStorage.setItem("lax.items", JSON.stringify(I));
+    localStorage.setItem("lax.cards", JSON.stringify([{ id: "cI", name: "Inter", close: 22, due: 31, lim: 0, color: "#ff7a00" }]));
+  } });
+  await open(page, "#extrato");
+  await page.click("#sTabs [data-tab=contas]"); await page.waitForTimeout(300);
+  assert.match(await page.innerText("#ccCard"), /Inter/);
+  await page.click("#ccNew"); await page.waitForTimeout(300);
+  await page.click('#cdSug [data-bank="Nubank"]'); await page.selectOption("#cdClose", "3"); await page.selectOption("#cdDue", "10");
+  await page.click("label:has(#cdMain)"); await page.click("#cardForm .ok"); await page.waitForTimeout(300);
+  const C = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.cards")));
+  assert.equal(C.length, 2); assert.equal(C.find(c => c.main).name, "Nubank", "o novo virou o principal");
+  await page.evaluate(() => { location.hash = "" }); await page.waitForTimeout(300);
+  await page.fill("#txt", "mercado 200 no crédito"); await page.press("#txt", "Enter"); await page.waitForTimeout(800);
+  assert.match(await page.textContent("#bubble"), /No Nubank: vai na fatura de/);
+  await page.fill("#txt", "farmácia 40 no cartão do inter"); await page.press("#txt", "Enter"); await page.waitForTimeout(800);
+  const I = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).slice(0, 2));
+  assert.equal(I[0].card, "cI"); assert.equal(I[0].desc, "Farmácia"); assert.equal(I[1].card, C.find(c => c.main).id); assert.equal(I[1].desc, "Mercado");
+  /* a fatura do Inter que vence este mês entra na previsão */
+  await page.evaluate(() => { location.hash = "#extrato" }); await page.waitForTimeout(400);
+  await page.click("#sTabs [data-tab=resumo]"); await page.waitForTimeout(300);
+  if (await page.isVisible("#fcCard")) assert.match(await page.innerText("#fcCard"), /Fatura do Inter\s+vence dia/);
+  /* pagar a fatura falando: não lança gasto de novo */
+  const n0 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+  await page.evaluate(() => { location.hash = "" }); await page.waitForTimeout(300);
+  await page.fill("#txt", "paguei a fatura do inter"); await page.press("#txt", "Enter"); await page.waitForTimeout(800);
+  assert.match(await page.textContent("#bubble"), /como paga/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length), n0, "não duplicou");
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("lax.cardPaid"))).length), 1);
+  /* editar: trocar para débito tira da fatura */
+  await page.evaluate(() => { location.hash = "#extrato" }); await page.waitForTimeout(300);
+  await page.click("#sTabs [data-tab=lanc]"); await page.waitForTimeout(300);
+  await page.click('#rows .tx:has-text("Mercado"):has-text("200,00") >> nth=0'); await page.waitForTimeout(300);
+  assert.equal(await page.isVisible("#eCard"), true);
+  await page.selectOption("#eCard", ""); await page.click("#eOk"); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).find(x => x.desc == "Mercado" && x.val == 200).card), undefined);
+  assert.deepEqual(errors, []);
+});
+
 test("previsão: compra grande entra uma vez só, não vira ritmo diário", async b => {
   const { page, errors } = await newApp(b, { init: () => {
     const d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");

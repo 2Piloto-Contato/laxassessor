@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fundo do widget: degradê suave e um brilho verde atrás do Lax -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="26dp" />
+            <gradient android:angle="270" android:startColor="@color/wg_bg_top" android:endColor="@color/wg_bg_bot" />
+        </shape>
+    </item>
+    <item android:left="-40dp" android:top="-60dp" android:width="200dp" android:height="200dp" android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="100dp" android:startColor="@color/wg_glow" android:endColor="#0022A457" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="26dp" />
+            <stroke android:width="1dp" android:color="@color/wg_line" />
+        </shape>
+    </item>
+</layer-list>

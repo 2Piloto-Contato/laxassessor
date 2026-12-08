@@ -140,9 +140,10 @@
       requestPermission: async () => { try { const r = await LN.requestPermissions(); perm = r.display == "granted" ? "granted" : "denied" } catch (e) { perm = "denied" } return perm } };
     LN.registerActionTypes({ types: [
       { id: "lax-conta", actions: [{ id: "paguei", title: "Já paguei" }, { id: "ver", title: "Ver contas" }] },
-      { id: "lax-contas", actions: [{ id: "ver", title: "Ver contas" }] }] }).catch(() => {});
+      { id: "lax-contas", actions: [{ id: "ver", title: "Ver contas" }] },
+      { id: "lax-dia", actions: [{ id: "falar", title: "Anotar agora" }, { id: "nada", title: "Hoje não gastei" }] }] }).catch(() => {});
     LN.addListener("localNotificationActionPerformed", e => {
-      const x = (e.notification && e.notification.extra) || {}, u = (e.actionId == "paguei" && x.pay) || x.url || "";
+      const x = (e.notification && e.notification.extra) || {}, u = (e.actionId == "paguei" && x.pay) || (e.actionId == "nada" && "./?a=semgasto") || x.url || "";
       open(u);
     });
   }
@@ -163,7 +164,21 @@
     return { body, url: "./?a=semana" };
   }
   let schedT = 0;
-  async function schedule(due, week) {
+  /* lembrete do dia: os próximos 7 dias no horário escolhido; hoje fica de fora se já tem algo anotado */
+  const DIA = ["Hoje ainda não tem nada anotado. Gastou alguma coisa? É só falar.", "Fechando o dia: conta pro Lax o que saiu hoje. Leva 10 segundos.",
+    "Passa aqui rapidinho? Anotar o dia deixa o fim do mês sem susto.", "Como foi hoje? Se não gastou nada, também vale anotar.", "Dois minutos pro seu dinheiro: o que saiu hoje?"];
+  function daily(d, now) {
+    const out = [], [h, m] = String(d.time || "21:00").split(":").map(Number);
+    for (let i = 0; i < 8 && out.length < 7; i++) {
+      const at = new Date(now); at.setDate(at.getDate() + i); at.setHours(h, m || 0, 0, 0);
+      if (at <= now || (i == 0 && d.done) || (d.days == "week" && (at.getDay() == 0 || at.getDay() == 6))) continue;
+      const body = i == 0 && d.streak >= 2 ? "Não deixa a sequência de " + d.streak + " dias quebrar: me conta o de hoje." : i == 1 && !d.done && d.streak >= 2 ? "Bora recomeçar a sequência? Me conta o que saiu hoje." : DIA[(at.getDate() + i) % DIA.length];
+      out.push({ id: 9100 + i, title: (d.name ? d.name.split(" ")[0] + ", " : "") + (i == 0 && d.streak >= 2 ? "sua sequência tá esperando" : "hora de anotar o dia"), body, largeBody: body,
+        schedule: { at, allowWhileIdle: true }, actionTypeId: "lax-dia", extra: { url: "./?a=falar" } });
+    }
+    return out;
+  }
+  async function schedule(due, week, more) {
     if (!LN) return;
     const now = new Date(), hoje = ymd(now), N = [];
     const sent = loadJ("lax.nSent", {});
@@ -184,7 +199,7 @@
           body: one ? (due.hide ? "Abra o Lax para ver o valor." : brl(x.val) + ". Quando pagar, toque em Já paguei.") : L.slice(0, 4).map(y => y.desc + " " + quando(y.n) + (due.hide ? "" : " · " + brl(y.val))).join("\n"),
           largeBody: one ? undefined : L.slice(0, 6).map(y => y.desc + " " + quando(y.n) + (due.hide ? "" : " · " + brl(y.val))).join("\n"),
           actionTypeId: one ? "lax-conta" : "lax-contas",
-          extra: { url: one && x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : "./?a=contas", pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null } });
+          extra: { url: one && x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : one && x.kind == "card" ? "./?a=cartoes&r=" + encodeURIComponent(x.id) : "./?a=contas", pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : x.kind == "card" ? "./?a=fatura&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null } });
       }
       for (const k in sent) if ((now - new Date(sent[k] + "T12:00:00")) / 864e5 > 70) delete sent[k];
       try { localStorage.setItem("lax.nSent", JSON.stringify(sent)) } catch (e) {}
@@ -195,6 +210,8 @@
       const s = semana(week, new Date(seg.getFullYear(), seg.getMonth(), seg.getDate(), 12));
       N.push({ id: 9001, title: "Sua semana no Lax", body: s.body, largeBody: s.body, schedule: { at: seg, allowWhileIdle: true }, extra: { url: s.url } });
     }
+    if (more && more.daily) N.push(...daily(more.daily, now));
+    if (more && more.alerts) for (const a of more.alerts) { const at = new Date(a.at + "T09:00:00"); if (at > now) N.push({ id: nid(a.id), title: a.title, body: a.body, largeBody: a.body, schedule: { at, allowWhileIdle: true }, extra: { url: "./?h=limites" } }) }
     const old = loadJ("lax.nIds", []);
     if (old.length) await LN.cancel({ notifications: old.map(id => ({ id })) }).catch(() => {});
     if (N.length && perm == "granted") await LN.schedule({ notifications: N.slice(0, 48) }).catch(e => console.warn("agendar avisos:", e));
@@ -219,11 +236,16 @@
   window.LaxNative = {
     platform: C.getPlatform(),
     setIcon: id => Lax && Lax.setIcon({ id }).catch(e => console.warn("ícone:", e)),
-    schedule: (due, week) => { clearTimeout(schedT); schedT = setTimeout(() => schedule(due, week), 300) },
+    schedule: (due, week, more) => { clearTimeout(schedT); schedT = setTimeout(() => schedule(due, week, more), 300) },
     notify: (title, body) => LN && perm == "granted" && LN.schedule({ notifications: [{ id: nid("now" + Date.now()), title, body, schedule: { at: new Date(Date.now() + 1500) } }] }).catch(() => {}),
     store: IOS ? "apple" : "google",
     /* "Restaurar compras" (exigido pela Apple): pergunta à loja de novo pelas assinaturas desta conta */
     restore: () => Lax && IOS ? Lax.billingRestore().catch(e => { if (/cancel/i.test(String(e && e.message))) throw err("AbortError"); throw e }) : Promise.resolve(),
+    /* widget da tela inicial (só Android): o resumo já formatado; minimizar volta pra tela inicial */
+    widget: d => Lax && !IOS ? Lax.widget({ data: d }).catch(() => {}) : Promise.resolve(),
+    widgetInfo: () => Lax && !IOS ? Lax.widgetCount() : Promise.resolve(null),
+    widgetPin: () => Lax && !IOS ? Lax.widgetPin() : Promise.resolve({ ok: false }),
+    minimize: () => P.App && P.App.minimizeApp ? P.App.minimizeApp().catch(() => {}) : null,
     shareFile, _semana: semana, _schedule: schedule
   };
 })();

@@ -11,7 +11,7 @@ const T = []; const test = (name, fn) => T.push({ name, fn });
 
 /* o "Android de mentira": registra cada chamada em window.__calls */
 function fakeAndroid(opt) {
-  const calls = window.__calls = [], L = {};
+  const calls = window.__calls = [], L = {}; window.__srN = 0; if (opt.fala) window.__fala = opt.fala;
   const log = (p, m, a) => calls.push({ p, m, a: JSON.parse(JSON.stringify(a ?? null)) });
   const on = (p, ev, f) => { (L[p + ev] = L[p + ev] || []).push(f); return Promise.resolve({ remove() {} }) };
   window.__emit = (p, ev, d) => (L[p + ev] || []).forEach(f => f(d));
@@ -20,7 +20,7 @@ function fakeAndroid(opt) {
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => opt.platform || "android", Plugins: {
     SpeechRecognition: plugin("SR", {
       checkPermissions: async () => ({ speechRecognition: "granted" }),
-      start: async () => { setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80) }, 60) }
+      start: async () => { if (opt.srOnce && window.__srN++) return; setTimeout(() => { window.__emit("SR", "listeningState", { status: "started" }); window.__emit("SR", "partialResults", { matches: ["almoço"] }); window.__emit("SR", "partialResults", { matches: [window.__fala || "almoço 35"] }); setTimeout(() => window.__emit("SR", "listeningState", { status: "stopped" }), 80) }, 60) }
     }),
     TextToSpeech: plugin("TTS", { getSupportedVoices: async () => ({ voices: [{ name: "pt-br-x-afs", lang: "pt-BR", voiceURI: "pt-br-x-afs", localService: true, default: true }] }), speak: () => new Promise(r => setTimeout(r, 300)) }),
     LocalNotifications: plugin("LN", { checkPermissions: async () => ({ display: "granted" }), requestPermissions: async () => ({ display: "granted" }) }),
@@ -49,7 +49,7 @@ async function app(b, opt = {}) {
     r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || "application/octet-stream" });
   });
   await ctx.addInitScript(() => { if (sessionStorage.getItem("e2e")) return; sessionStorage.setItem("e2e", "1");
-    localStorage.setItem("lax.no3d", "1"); localStorage.setItem("lax.welcome", "true"); localStorage.setItem("lax.news", JSON.stringify("1.4")); localStorage.setItem("lax.retroSeen", JSON.stringify("2099-01")); localStorage.setItem("lax.bkAsk", String(Date.now())) });
+    localStorage.setItem("lax.no3d", "1"); localStorage.setItem("lax.welcome", "true"); localStorage.setItem("lax.news", JSON.stringify("1.5")); localStorage.setItem("lax.retroSeen", JSON.stringify("2099-01")); localStorage.setItem("lax.bkAsk", String(Date.now())) });
   await ctx.addInitScript(fakeAndroid, opt);
   if (opt.seed !== false) await ctx.addInitScript(require("./seed.js"));
   if (opt.init) await ctx.addInitScript(opt.init);
@@ -134,6 +134,54 @@ test("avisos: contas e resumo da semana viram notificações agendadas no celula
   await A.page.evaluate(n => window.__emit("LN", "localNotificationActionPerformed", { actionId: "paguei", notification: n }), luz);
   await A.page.waitForTimeout(1500);
   assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).filter(x => x.rec == "r9").length), 1);
+  assert.deepEqual(A.errors, []);
+});
+
+test("lembrete do dia, fatura do cartão e alerta de limite viram notificações", async b => {
+  const A = await app(b, { init: () => { const t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 2);
+    localStorage.setItem("lax.cards", JSON.stringify([{ id: "cN", name: "Nubank", close: d.getDate() <= 7 ? 28 : d.getDate() - 7, due: d.getDate(), lim: 0, color: "#820ad1", main: true }]));
+    const ym = t.toISOString().slice(0, 7), fy = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), I = JSON.parse(localStorage.getItem("lax.items") || "[]").filter(x => x.data != t.toISOString().slice(0, 10));
+    localStorage.setItem("e2e.fat", fy);
+    I.unshift({ id: 77, tipo: "gasto", val: 430, cat: "Compras", sub: "Roupas & Calçados", desc: "Tênis", data: ym + "-01", orig: "", conta: "pessoal", card: "cN", fat: fy });
+    localStorage.setItem("lax.items", JSON.stringify(I));
+    localStorage.setItem("lax.limits", JSON.stringify({ "pessoal|Mercado": 50 }));
+    localStorage.setItem("lax.dueAlert", JSON.stringify({ on: true, ahead: 1 })) } });
+  await A.closeDialogs();
+  await A.page.evaluate(() => { location.hash = "#ajustes/lembrete" }); await A.page.waitForTimeout(500);
+  assert.equal(await A.page.isVisible("#rIcs"), false, "no app não usa a agenda");
+  await A.page.fill("#rTime", "23:59"); await A.page.click("label:has(#rNat)"); await A.page.waitForTimeout(1500);
+  let S = (await A.calls("LN", "schedule")).map(c => c.a.notifications).flat();
+  const dia = S.filter(n => n.id >= 9100 && n.id < 9110), fat = S.find(n => /Fatura Nubank/.test(n.title)), lim = S.find(n => /Mercado/.test(n.title));
+  assert.ok(dia.length >= 5, "lembretes dos próximos dias"); assert.equal(dia[0].actionTypeId, "lax-dia"); assert.equal(dia[0].extra.url, "./?a=falar");
+  assert.ok(dia.every(n => new Date(n.schedule.at).getHours() == 23), "no horário escolhido");
+  const fy = await A.page.evaluate(() => localStorage.getItem("e2e.fat"));
+  assert.ok(fat && fat.extra.pay == "./?a=fatura&r=" + encodeURIComponent("cN|" + fy), "aviso da fatura com Já paguei");
+  assert.ok(lim && new Date(lim.schedule.at).getHours() == 9, "alerta do limite na manhã seguinte");
+  // anotou hoje: o lembrete de hoje some
+  const n0 = dia.filter(n => new Date(n.schedule.at).toDateString() == new Date().toDateString()).length;
+  await A.page.evaluate(() => { location.hash = "" }); await A.page.waitForTimeout(400);
+  await A.page.fill("#txt", "café 6"); await A.page.press("#txt", "Enter"); await A.page.waitForTimeout(2200);
+  S = (await A.calls("LN", "schedule")).slice(-1).map(c => c.a.notifications).flat();
+  assert.equal(S.filter(n => n.id >= 9100 && n.id < 9110 && new Date(n.schedule.at).toDateString() == new Date().toDateString()).length, 0, "hoje já anotado: sem lembrete hoje");
+  assert.ok(n0 <= 1);
+  // "Já paguei" na notificação da fatura abre a confirmação do valor
+  await A.page.evaluate(n => window.__emit("LN", "localNotificationActionPerformed", { actionId: "paguei", notification: n }), fat);
+  await A.page.waitForTimeout(1800);
+  assert.equal(await A.page.evaluate(() => document.getElementById("payDlg").open), true, "perguntou o valor da fatura");
+  await A.page.click("#paySame"); await A.page.waitForTimeout(500);
+  assert.ok(await A.page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("lax.cardPaid"))).length == 1), "fatura paga");
+  assert.deepEqual(A.errors, []);
+});
+
+test("widget: recebe o resumo do dia e o microfone dele anota e volta pra tela inicial", async b => {
+  const A = await app(b, { launch: "./?a=falar&r=w", srOnce: true, fala: "padaria 12" });
+  await A.page.waitForTimeout(9000);
+  const W = await A.calls("Lax", "widget");
+  assert.ok(W.length, "mandou dados pro widget");
+  const d = W[W.length - 1].a.data;
+  assert.match(d.d, /^\d{4}-\d{2}-\d{2}$/); assert.match(d.today, /^R\$/); assert.ok(["feliz", "orgulho", "preocupado", "festa"].includes(d.mood));
+  assert.ok((await A.calls("App", "minimizeApp")).length >= 1, "voltou pra tela inicial depois de anotar: " + await A.page.textContent("#bubble"));
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).some(x => x.desc == "Padaria" && x.val == 12)), true);
   assert.deepEqual(A.errors, []);
 });
 

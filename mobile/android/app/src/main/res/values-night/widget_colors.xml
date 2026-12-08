@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wg_bg_top">#FF1E2925</color>
+    <color name="wg_bg_bot">#FF0D1412</color>
+    <color name="wg_glow">#4D22A457</color>
+    <color name="wg_text">#FFF2F7F4</color>
+    <color name="wg_sub">#FFA3B3AC</color>
+    <color name="wg_tile">#12FFFFFF</color>
+    <color name="wg_line">#1AFFFFFF</color>
+    <color name="wg_pos_bg">#FF183F2C</color>
+    <color name="wg_pos_tx">#FF7FEFAE</color>
+    <color name="wg_neg_bg">#FF472220</color>
+    <color name="wg_neg_tx">#FFFF9C8E</color>
+    <color name="wg_btn">#FFF2F7F4</color>
+    <color name="wg_btn_tx">#FF14201B</color>
+</resources>

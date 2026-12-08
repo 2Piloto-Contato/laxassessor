@@ -12,4 +12,6 @@
     <string name="at_entrada_c">Entrada</string>
     <string name="at_extrato">Ver extrato</string>
     <string name="at_extrato_c">Extrato</string>
+    <string name="widget_label">Lax: seu dia</string>
+    <string name="widget_desc">Quanto saiu hoje, quanto deve sobrar no fim do mês, a próxima fatura e o microfone para anotar.</string>
 </resources>

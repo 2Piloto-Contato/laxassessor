@@ -304,7 +304,29 @@ function ondeOf(orig,cl){
  if(m2&&!ONDE_NAO.has(norm(m2[3])))return m2[1][0].toUpperCase()+m2[1].slice(1)+" "+m2[2]+" "+m2[3];
  if(cl&&cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100))return brandName(cl.kw);
  return ""}
+/* ---------- como pagou: "no crédito", "no cartão do Nubank", "no débito" ----------
+   Devolve {pay:"cred"|"deb"|null, bank, clean}: clean é a frase sem esse pedaço (pra descrição não virar "Almoço no crédito").
+   Banco sozinho ("no nubank") não é tirado aqui: o app decide se é um cartão cadastrado. */
+const BANKS="nubank|nu|inter|itau|bradesco|santander|caixa|c6|c6 bank|picpay|mercado pago|banco do brasil|bb|ourocard|next|neon|original|sicoob|sicredi|pagbank|btg|xp|will|porto|porto seguro|carrefour|atacadao|renner|riachuelo|magalu|amazon|digio|pan|bmg|credicard|elo|visa|master|mastercard|hipercard|banrisul|brb|safra|ame|iti|mercadopago";
+const PAY_CRED0="(^|\\s)(?:(?:pago|paguei|passei|comprei|foi)\\s+)?(?:no|na|pelo|pela|com o|com a|com|em|via)\\s+(?:(?:meu|minha|o|a)\\s+)?(?:cartao(?:\\s+de\\s+credito)?|credito|cc)";
+const PAY_CRED=new RegExp(PAY_CRED0+"(?:\\s+(?:(?:do|da|de|no)\\s+((?:"+BANKS+")(?=\\s|$)|\\S+)|("+BANKS+")(?=\\s|$)))?(?=\\s|$)","i"),PAY_CRED_NB=new RegExp(PAY_CRED0+"(?=\\s|$)","i");
+const PAY_DEB=/(^|\s)(?:(?:pago|paguei|passei|foi)\s+)?(?:no|na|pelo|com o|com|em|via)\s+(?:(?:meu|o)\s+)?(?:cartao\s+de\s+)?debito(?=\s|$)/i;
+const BANK_ALONE=new RegExp("(?:^|\\s)(?:no|na|pelo|pela|com o|com a|com)\\s+(?:meu\\s+|minha\\s+)?("+BANKS+")(?=\\s|$)","i");
+function payOf(orig){
+ const o=String(orig||""),n=norm(o);let pay=null,bank=null,cut=null;
+ const strip=(m)=>{if(!m)return o;const st=m.index+m[1].length,len=m[0].length-m[1].length;
+  /* o mesmo trecho na frase original (norm não muda o tamanho, exceto º/ª, raros aqui) */
+  return n.length==o.length?(o.slice(0,st)+" "+o.slice(st+len)).replace(/\s+/g," ").trim():o};
+ let m=n.match(PAY_CRED);
+ if(m){pay="cred";bank=m[2]||m[3]||null;
+  if(bank&&!new RegExp("^(?:"+BANKS+")$").test(bank)){/* "no cartão da minha mãe": tira só "no cartão" */
+   bank=null;cut=strip(n.match(PAY_CRED_NB)||m)}
+  else cut=strip(m)}
+ else if((m=n.match(PAY_DEB))){pay="deb";cut=strip(m)}
+ else{const b=n.match(BANK_ALONE);if(b)bank=b[1]}
+ return{pay,bank,clean:cut==null?o:cut}}
 function parse(orig,contaPadrao){
+ const PY=payOf(orig);if(PY.pay)orig=PY.clean;
  const n=hearFix(norm(orig).replace(/[!?;:]/g," ").replace(/,(?!\d)|\.(?!\d)/g," ").replace(/\s+/g," "));
  const t=wordsToDigits(n);
  const wh=whenOf(t),tv=wh?(" "+t+" ").replace(DATE_RE," ").trim():t;
@@ -314,7 +336,7 @@ function parse(orig,contaPadrao){
  const ai=amountInfo(t9),val=ai.v;const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=wh?wh.data:today();
  const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null&&!ai.tag)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
- return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",onde:ondeOf(orig,cl),unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{})}}
+ return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",onde:ondeOf(orig,cl),unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{}),...(PY.pay||PY.bank?{pay:PY.pay,bank:PY.bank}:{})}}
 
 
 /* ---------- vários lançamentos numa frase só: "30 no almoço, 20 de uber e 15 no café" ---------- */
@@ -475,4 +497,4 @@ function fromNotice(text,contaPadrao){
   const wh=whenOf(n.replace(/\d{1,2}:\d{2}/g," "));
   out.push({orig:line.trim(),tipo,val,cat:b.cat,sub:b.sub,kw:b.kw,desc:b.desc,data:wh?wh.data:today(),conta:contaPadrao||"pessoal",unsure:b.cat=="Outros"?["cat"]:[]})}
  return out}
-if(typeof module!="undefined")module.exports={ondeOf,parse,understand,splitMany,intent,fromNotice,fromBankText,classify,norm,pn,whenOf,today};
+if(typeof module!="undefined")module.exports={payOf,ondeOf,parse,understand,splitMany,intent,fromNotice,fromBankText,classify,norm,pn,whenOf,today};
