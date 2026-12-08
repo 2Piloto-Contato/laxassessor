@@ -8,13 +8,14 @@
 (function () {
   const synth = window.speechSynthesis;
   const KEY = "lax.voice";
-  const def = { mode: "lax", talk: "discreto", v2: 1, quotes: false, keepListening: false, pick: {}, ai: false, cloud: false };
+  const def = { mode: "lax", talk: "discreto", quotes: false, keepListening: false, pick: {}, ai: false, cloud: false };
   let cfg = def;
   try { cfg = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) {}
   if (cfg.mode === "animado") cfg.mode = "natural";          // modos antigos
   if (cfg.mode === "tranquilo") cfg.mode = "tranquila";
   cfg.pick = cfg.pick || {};
-  if (!cfg.v2) { if (cfg.mode === "natural") cfg.mode = "lax"; cfg.v2 = 1; try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} }
+  /* a voz oficial do Lax começa ligada para todo mundo, uma vez; depois vale o que a pessoa escolher em Ajustes › Voz */
+  if (!cfg.v3) { cfg.mode = "lax"; cfg.v2 = cfg.v3 = 1; try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} };
 
   const PROFILES = {

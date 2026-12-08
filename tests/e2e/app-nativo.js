@@ -89,8 +89,16 @@ test("voz: ouve pelo reconhecimento do celular e anota", async b => {
   assert.deepEqual(A.errors, []);
 });
 
+test("voz do Lax começa ligada para todo mundo (uma vez) e a escolha depois fica", async b => {
+  const A = await app(b, { init: () => { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); localStorage.setItem("lax.voice", JSON.stringify({ mode: "off", v2: 1 })) } } }); await A.closeDialogs();
+  assert.equal(await A.page.evaluate(() => LaxVoice.mode), "lax", "quem estava sem voz passa para a voz do Lax: " + await A.page.evaluate(() => localStorage.getItem("lax.voice")));
+  await A.page.evaluate(() => { LaxVoice.mode = "off" }); await A.page.reload(); await A.page.waitForTimeout(1500);
+  assert.equal(await A.page.evaluate(() => LaxVoice.mode), "off", "depois de desligar, continua desligada");
+  assert.deepEqual(A.errors, []);
+});
+
 test("voz do aparelho: quem escolheu Natural ouve a voz do celular", async b => {
-  const A = await app(b, { init: () => localStorage.setItem("lax.voice", JSON.stringify({ mode: "natural", v2: 1 })) }); await A.closeDialogs();
+  const A = await app(b, { init: () => localStorage.setItem("lax.voice", JSON.stringify({ mode: "natural", v2: 1, v3: 1 })) }); await A.closeDialogs();
   await A.page.click("#micBtn"); await A.page.waitForTimeout(400); await A.page.click("#micBtn"); await A.page.waitForTimeout(3200);
   assert.ok((await A.calls("TTS", "speak")).length >= 1, "o Lax respondeu com a voz do celular");
   assert.deepEqual(A.errors, []);
