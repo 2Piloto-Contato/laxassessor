@@ -9,6 +9,7 @@ O app do iPhone é o mesmo app do Android (pasta `mobile/`, Capacitor), com a pa
   Em uns 15 minutos a versão aparece no App Store Connect e, depois do processamento, no app TestFlight.
 
 Só iPhone (sem iPad). Versão 1.5.0. Identificador (bundle ID): `com.laxassessor.app`.
+O widget (tela inicial e tela de bloqueio) vai dentro do app, com o ID `com.laxassessor.app.widget`: o envio ao TestFlight registra esse ID sozinho. Ele recebe os dados do app pelo chaveiro do iPhone (grupo `TEAMID.com.laxassessor.shared`), então não é preciso criar App Group.
 
 ---
 

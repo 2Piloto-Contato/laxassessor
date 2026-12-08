@@ -3831,7 +3831,7 @@ function glanceFat(){let best=null;for(const c of cards){const f=fatNow(c);if(f.
   if(!best||(f.st!="aberta")>(best.st!="aberta")||(f.st!="aberta")==(best.st!="aberta")&&f.due<best.due)best=f}return best}
 $("glance").addEventListener("click",e=>{const a=e.target.closest("[data-ccid]");if(!a)return;e.preventDefault();openCards(a.dataset.ccid)});
 
-/* ================= widget da tela inicial (Android) =================
+/* ================= widget da tela inicial (Android e iPhone) =================
    O app calcula e formata tudo; o widget (LaxWidget.java) só desenha. Com PIN, os valores ficam escondidos. */
 let wgT=0;
 function laxWidget(){if(!window.LaxNative||!LaxNative.widget)return;clearTimeout(wgT);wgT=setTimeout(()=>{try{
@@ -3859,7 +3859,7 @@ function quickBye(ms){clearTimeout(byeT);byeT=setTimeout(()=>{quickW=0;if(!docum
 document.addEventListener("pointerdown",()=>{if(quickW){quickW=0;quickExit=false;clearTimeout(byeT)}},true);
 async function widgetAdd(){const W=window.LaxNative&&LaxNative.widgetInfo?await LaxNative.widgetInfo().catch(()=>null):null;
  if(W&&W.canPin){const r=await LaxNative.widgetPin().catch(()=>null);if(r&&r.ok){toastMsg("Confirme no aviso do celular para pôr o Lax na tela inicial.");return}}
- alert("Para pôr o widget: segure o dedo num espaço vazio da tela inicial, toque em Widgets, procure LAX e arraste para onde quiser.")}
+ alert(LaxNative.platform=="ios"?"Para pôr o widget: segure o dedo num espaço vazio da tela inicial até os ícones tremerem, toque em Editar › Adicionar widget, procure LAX e escolha o tamanho. Na tela de bloqueio também tem: segure a tela bloqueada › Personalizar › Tela Bloqueada › Adicionar widgets.":"Para pôr o widget: segure o dedo num espaço vazio da tela inicial, toque em Widgets, procure LAX e arraste para onde quiser.")}
 
 /* ---------- início: contas a vencer ---------- */
 function dueText(r,k){const d=dueIn(r,k)-dNow(),w=r.tipo=="receita"?["cai hoje","cai amanhã","caiu dia ","cai dia "]:["vence hoje","vence amanhã","venceu dia ","vence dia "];
@@ -4850,7 +4850,7 @@ function limAlerts(){const t=today(),ym=t.slice(0,7),N=load("lax.limN",{}),Q=loa
     body:hide?"Abra o Lax para ver os detalhes.":lv>=100?"Já foi "+brl(L.t)+" de "+brl(L.lim)+" este mês. Daqui pra frente, cada gasto em "+nm.toLowerCase()+" pesa mais: dá pra segurar até o fim do mês?":"Restam "+brl(L.lim-L.t)+" pra "+(left+1)+" dias: uns "+brl((L.lim-L.t)/(left+1))+" por dia."})}
   for(const k in N)if(!k.endsWith(ym))delete N[k];store("lax.limN",N)}
  store("lax.limQ",Q.slice(-8));return Q}
-if(window.LaxNative&&LaxNative.platform=="android"){$("wgSec").hidden=false;$("wgAdd").addEventListener("click",widgetAdd)}
+if(window.LaxNative&&/^(android|ios)$/.test(LaxNative.platform)){$("wgSec").hidden=false;$("wgAdd").addEventListener("click",widgetAdd)}
 $("limN").addEventListener("change",async()=>{if($("limN").checked&&await Notification.requestPermission()!="granted"){$("limN").checked=false;$("dueInfo").textContent="Sem a permissão de notificações o Lax não consegue avisar. Libere nas configurações do celular.";return}
  store("lax.limAlert",$("limN").checked);dueMirror()});
 
@@ -5291,7 +5291,7 @@ setTimeout(()=>{const c=dueCfg();if(!anyAlert()&&!window.LaxNative)return;dueMir
 const NEWS_V="1.5";
 const NEWS=[["card","#820ad1","Cartão de crédito","Cadastre seus cartões e fale “mercado 200 no crédito”. O Lax monta a fatura, avisa antes de vencer e a previsão do mês passa a contar com ela.","Cadastrar cartão",()=>openCards()],
  ["bell","#f59e0b","Avisos de contas e faturas","O Lax avisa no celular antes de cada conta fixa, fatura do cartão ou conta da casa vencer, com o botão “Já paguei”."+(window.LaxNative?" E agora também lembra de anotar o dia (só se você ainda não anotou) e avisa quando um limite está perto de estourar.":""),"Ligar avisos",()=>{nav("#ajustes/lembrete");setTimeout(()=>$(window.LaxNative?"lembrete":"avisos").scrollIntoView({behavior:"smooth",block:"start"}),350)}],
- ...(window.LaxNative&&LaxNative.platform=="android"?[["sparkle","#16a34a","Widget na tela inicial","Veja quanto saiu hoje e quanto deve sobrar no fim do mês sem abrir o app. Toque no microfone, fale o gasto e pronto: o Lax anota e volta pra tela inicial.","Pôr na tela inicial",()=>widgetAdd()]]:[]),
+ ...(window.LaxNative&&/^(android|ios)$/.test(LaxNative.platform)?[["sparkle","#16a34a","Widget na tela inicial","Veja quanto saiu hoje e quanto deve sobrar no fim do mês sem abrir o app. Toque no microfone, fale o gasto e pronto: o Lax anota"+(LaxNative.platform=="ios"?". No iPhone também dá pra pôr na tela de bloqueio.":" e volta pra tela inicial."),"Pôr na tela inicial",()=>widgetAdd()]]:[]),
  ["heart","#ff4f8b","Contas a dois","Um espaço só do casal, com caixa, contas da casa e metas juntos. Dá até pra falar: “gastei 120 no mercado da casa”. O pessoal de cada um continua só de cada um.","Conhecer",()=>nav("#casal")],
  ["chart","#0ea5e9","Resumo da semana","Toda segunda o Lax conta quanto você gastou e se foi mais ou menos que na semana anterior.","Ligar resumo",()=>{nav("#ajustes/lembrete");setTimeout(()=>$("wkOn").closest("label").scrollIntoView({behavior:"smooth",block:"center"}),350)}],
  ["calendar","#3b82f6","Previsão do fim do mês","Veja hoje quanto vai sobrar quando o mês acabar, já contando as contas fixas.","Ver previsão",()=>nav("#extrato")],

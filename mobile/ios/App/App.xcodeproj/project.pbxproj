@@ -14,15 +14,50 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		59525DCC043949220B1F8EF5 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 332E05E4B9DD2000D0D48DF2 /* SwiftUI.framework */; };
+		659F73DBC13EF544409A3CBE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C48155DA7DC45E60792DEEBD /* WidgetKit.framework */; };
+		70CC0DAFCFC801024E3A2633 /* LaxShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A56CA321FC80F5E905AABFA /* LaxShared.swift */; };
+		924DDA6E6A00401819ED9A6C /* LaxWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C8F4DCEEC1309091366A60CF /* LaxWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		A3A3512FBB63FCBDA7C82421 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 31886BAE8C01D228D998A996 /* Foundation.framework */; };
 		AA11C0DE0000000000000001 /* LaxPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11C0DE0000000000000002 /* LaxPlugin.swift */; };
 		AA11C0DE0000000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA11C0DE0000000000000004 /* PrivacyInfo.xcprivacy */; };
+		BD75DFA33AC5EDE08E633A60 /* LaxWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4CE8BF0A838648EE6C10C9 /* LaxWidget.swift */; };
+		C0F9AFE76567BD79E87DEE19 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 801B82C1A3C56B604641B7C4 /* Assets.xcassets */; };
+		CFF945B4FDC158945679F594 /* LaxShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A56CA321FC80F5E905AABFA /* LaxShared.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BAC5C53A43015D63C2B06E84 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B6B3A15A707E67FF92728160;
+			remoteInfo = LaxWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5E05145AEB6869D59EA36892 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				924DDA6E6A00401819ED9A6C /* LaxWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		31886BAE8C01D228D998A996 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		332E05E4B9DD2000D0D48DF2 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
+		3A4CE8BF0A838648EE6C10C9 /* LaxWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaxWidget.swift; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -30,11 +65,18 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		6A56CA321FC80F5E905AABFA /* LaxShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaxShared.swift; sourceTree = "<group>"; };
+		801B82C1A3C56B604641B7C4 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A88DC386545E9AE78C06C1F6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA11C0DE0000000000000002 /* LaxPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaxPlugin.swift; sourceTree = "<group>"; };
 		AA11C0DE0000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C48155DA7DC45E60792DEEBD /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		C8F4DCEEC1309091366A60CF /* LaxWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LaxWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D17DAC653D747721F35E6DA8 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		D89D05720B6AB77C48996DA1 /* LaxWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LaxWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,14 +88,48 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A13E9ACCD5B6A8CB3767261E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3A3512FBB63FCBDA7C82421 /* Foundation.framework in Frameworks */,
+				659F73DBC13EF544409A3CBE /* WidgetKit.framework in Frameworks */,
+				59525DCC043949220B1F8EF5 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		05F47C2823CFFE295400A030 /* LaxWidget */ = {
+			isa = PBXGroup;
+			children = (
+				3A4CE8BF0A838648EE6C10C9 /* LaxWidget.swift */,
+				801B82C1A3C56B604641B7C4 /* Assets.xcassets */,
+				A88DC386545E9AE78C06C1F6 /* Info.plist */,
+				D89D05720B6AB77C48996DA1 /* LaxWidget.entitlements */,
+			);
+			name = LaxWidget;
+			path = LaxWidget;
+			sourceTree = "<group>";
+		};
+		2AB2A929C3BC8B1DB228B01D /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				31886BAE8C01D228D998A996 /* Foundation.framework */,
+				C48155DA7DC45E60792DEEBD /* WidgetKit.framework */,
+				332E05E4B9DD2000D0D48DF2 /* SwiftUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				CFC363C99512EAAAACF5D779 /* Frameworks */,
+				05F47C2823CFFE295400A030 /* LaxWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -61,6 +137,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				C8F4DCEEC1309091366A60CF /* LaxWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,8 +157,18 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				6A56CA321FC80F5E905AABFA /* LaxShared.swift */,
+				D17DAC653D747721F35E6DA8 /* App.entitlements */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		CFC363C99512EAAAACF5D779 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2AB2A929C3BC8B1DB228B01D /* iOS */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -94,10 +181,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				5E05145AEB6869D59EA36892 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				280AAF56A61EEA29CB072FB6 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -106,6 +195,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B6B3A15A707E67FF92728160 /* LaxWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC485C33006B80922D0A7C4A /* Build configuration list for PBXNativeTarget "LaxWidget" */;
+			buildPhases = (
+				04A2210C85C467717B58FF76 /* Sources */,
+				A13E9ACCD5B6A8CB3767261E /* Frameworks */,
+				E8E0EED8D5C9E0E81A289FE7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LaxWidget;
+			productName = LaxWidget;
+			productReference = C8F4DCEEC1309091366A60CF /* LaxWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -140,6 +246,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B6B3A15A707E67FF92728160 /* LaxWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -158,9 +265,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E8E0EED8D5C9E0E81A289FE7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0F9AFE76567BD79E87DEE19 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		04A2210C85C467717B58FF76 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD75DFA33AC5EDE08E633A60 /* LaxWidget.swift in Sources */,
+				CFF945B4FDC158945679F594 /* LaxShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -170,10 +294,20 @@
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				AA11C0DE0000000000000001 /* LaxPlugin.swift in Sources */,
+				70CC0DAFCFC801024E3A2633 /* LaxShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		280AAF56A61EEA29CB072FB6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LaxWidget;
+			target = B6B3A15A707E67FF92728160 /* LaxWidget */;
+			targetProxy = BAC5C53A43015D63C2B06E84 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -300,6 +434,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = IconeMoedas;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -323,6 +458,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = IconeMoedas;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -337,6 +473,61 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E88AFF70EF9644DE7F8D4501 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = LaxWidget/LaxWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = LaxWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.laxassessor.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F587EA2E8967A6BE4A6AF90B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = LaxWidget/LaxWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = LaxWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.laxassessor.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -357,6 +548,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CC485C33006B80922D0A7C4A /* Build configuration list for PBXNativeTarget "LaxWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F587EA2E8967A6BE4A6AF90B /* Release */,
+				E88AFF70EF9644DE7F8D4501 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

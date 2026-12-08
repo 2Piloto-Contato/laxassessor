@@ -3,6 +3,7 @@ import UIKit
 import Capacitor
 import StoreKit
 import LocalAuthentication
+import WidgetKit
 
 /*
  Plugin "Lax" do iPhone: o mesmo contrato do LaxPlugin.java do Android, para o native.js tratar os dois igual.
@@ -10,6 +11,7 @@ import LocalAuthentication
  - setIcon: troca o ícone da tela inicial (ícone alternativo)
  - bioAvailable / bioAuth: Face ID ou Touch ID
  - billingDetails / billingPurchases / billingBuy / billingRestore: assinatura pela App Store (StoreKit 2)
+ - widget / widgetCount / widgetPin: resumo do dia para o widget (LaxShared) e quantos estão na tela
 */
 @objc(LaxPlugin)
 public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -23,7 +25,10 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "billingDetails", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "billingPurchases", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "billingBuy", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "billingRestore", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "billingRestore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetCount", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetPin", returnType: CAPPluginReturnPromise)
     ]
 
     /* ---------------- o que chega de fora ---------------- */
@@ -67,6 +72,28 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
         LaxPlugin.pendingUrl = nil
         call.resolve(o)
     }
+
+    /* ---------------- widget ---------------- */
+    /** Guarda o resumo do dia (já formatado pelo app web) e pede ao iPhone para redesenhar os widgets. */
+    @objc func widget(_ call: CAPPluginCall) {
+        let o: [String: Any] = (call.getObject("data") ?? [:]).mapValues { $0 as Any }
+        guard JSONSerialization.isValidJSONObject(o), let d = try? JSONSerialization.data(withJSONObject: o) else {
+            call.reject("resumo inválido"); return
+        }
+        LaxShared.save(d)
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
+    }
+
+    /** Quantos widgets do LAX estão na tela. O iPhone não deixa o app pôr o widget sozinho (canPin falso). */
+    @objc func widgetCount(_ call: CAPPluginCall) {
+        WidgetCenter.shared.getCurrentConfigurations { r in
+            let n = (try? r.get())?.count ?? 0
+            call.resolve(["n": n, "canPin": false])
+        }
+    }
+
+    @objc func widgetPin(_ call: CAPPluginCall) { call.resolve(["ok": false]) }
 
     /* ---------------- ícone da tela inicial ---------------- */
     @objc func setIcon(_ call: CAPPluginCall) {

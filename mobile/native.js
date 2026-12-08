@@ -241,11 +241,11 @@
     store: IOS ? "apple" : "google",
     /* "Restaurar compras" (exigido pela Apple): pergunta à loja de novo pelas assinaturas desta conta */
     restore: () => Lax && IOS ? Lax.billingRestore().catch(e => { if (/cancel/i.test(String(e && e.message))) throw err("AbortError"); throw e }) : Promise.resolve(),
-    /* widget da tela inicial (só Android): o resumo já formatado; minimizar volta pra tela inicial */
-    widget: d => Lax && !IOS ? Lax.widget({ data: d }).catch(() => {}) : Promise.resolve(),
-    widgetInfo: () => Lax && !IOS ? Lax.widgetCount() : Promise.resolve(null),
+    /* widget da tela inicial (Android e iPhone): o resumo já formatado; minimizar volta pra tela inicial (só Android) */
+    widget: d => Lax ? Lax.widget({ data: d }).catch(() => {}) : Promise.resolve(),
+    widgetInfo: () => Lax ? Lax.widgetCount() : Promise.resolve(null),
     widgetPin: () => Lax && !IOS ? Lax.widgetPin() : Promise.resolve({ ok: false }),
-    minimize: () => P.App && P.App.minimizeApp ? P.App.minimizeApp().catch(() => {}) : null,
+    minimize: () => !IOS && P.App && P.App.minimizeApp ? P.App.minimizeApp().catch(() => {}) : null,
     shareFile, _semana: semana, _schedule: schedule
   };
 })();

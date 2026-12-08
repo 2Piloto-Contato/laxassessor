@@ -95,6 +95,35 @@ jobs:
             echo "::error::O conteúdo de APPSTORE_KEY_P8 não é uma chave válida (${#B} caracteres no miolo; o normal é 200). Abra o arquivo AuthKey_....p8 no Bloco de Notas, copie tudo (Ctrl+A, Ctrl+C) e cole de novo no secret."; exit 1; fi
           echo "Chave da Apple válida."
 
+      - name: Registrar o ID do widget (com.laxassessor.app.widget)
+        if: ${{ inputs.testflight }}
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          # o widget é um pacote à parte e precisa do próprio ID na conta da Apple; se já existe, não faz nada
+          python3 -m pip install -q --disable-pip-version-check pyjwt cryptography 2>/dev/null || python3 -m pip install -q --break-system-packages pyjwt cryptography
+          python3 - <<'PY'
+          import os, time, json, urllib.request, urllib.error, jwt
+          kid = "".join(os.environ["KEY_ID"].split()); iss = "".join(os.environ["ISSUER"].split())
+          key = open(os.environ["RUNNER_TEMP"] + "/asc/AuthKey.p8").read()
+          t = int(time.time())
+          tok = jwt.encode({"iss": iss, "iat": t, "exp": t + 900, "aud": "appstoreconnect-v1"}, key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          H = {"Authorization": "Bearer " + tok, "Content-Type": "application/json"}
+          ID = "com.laxassessor.app.widget"
+          def call(method, path, body=None):
+              r = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, method=method, headers=H, data=json.dumps(body).encode() if body else None)
+              with urllib.request.urlopen(r) as f: return json.load(f)
+          found = [b for b in call("GET", "/v1/bundleIds?limit=200&filter[identifier]=" + ID)["data"] if b["attributes"]["identifier"] == ID]
+          if found: print("ID do widget já registrado.")
+          else:
+              try:
+                  call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {"identifier": ID, "name": "LAX Widget", "platform": "IOS"}}})
+                  print("ID do widget registrado.")
+              except urllib.error.HTTPError as e:
+                  print("::warning::Não consegui registrar o ID do widget (" + str(e.code) + "): " + e.read().decode()[:400])
+          PY
+
       - name: Montar e enviar para o TestFlight
         if: ${{ inputs.testflight }}
         working-directory: mobile/ios/App
@@ -116,6 +145,15 @@ jobs:
             archive | tail -40
           # o arquivo sai sem assinatura (assim não precisa de iPhone cadastrado para perfil de desenvolvimento);
           # a assinatura de distribuição da App Store é feita na exportação, pela própria Apple (cloud signing)
+          # Antes, uma assinatura "ad hoc" só para levar os direitos (o grupo do chaveiro que o app divide com o widget);
+          # a exportação lê esses direitos e põe na assinatura de verdade
+          APP="$RUNNER_TEMP/LAX.xcarchive/Products/Applications/App.app"
+          ent() { sed "s/\$(AppIdentifierPrefix)/$TEAM./" "$1" > "$2"; }
+          ent App/App.entitlements "$RUNNER_TEMP/app.ent"; ent LaxWidget/LaxWidget.entitlements "$RUNNER_TEMP/widget.ent"
+          find "$APP" -depth \( -name "*.framework" -o -name "*.dylib" \) -print0 | xargs -0 -I{} codesign -f -s - {}
+          codesign -f -s - --entitlements "$RUNNER_TEMP/widget.ent" "$APP/PlugIns/LaxWidget.appex"
+          codesign -f -s - --entitlements "$RUNNER_TEMP/app.ent" "$APP"
+          echo "Direitos no arquivo:"; codesign -d --entitlements - --xml "$APP/PlugIns/LaxWidget.appex" 2>/dev/null | plutil -p - || true
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -127,6 +165,16 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           EOF
+          # confere numa exportação local se o widget ficou com o grupo do chaveiro (senão ele mostraria tudo zerado)
+          sed 's#<string>upload</string>#<string>export</string>#' "$RUNNER_TEMP/export.plist" > "$RUNNER_TEMP/check.plist"
+          if xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LAX.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/check.plist" \
+               -exportPath "$RUNNER_TEMP/check" "${AUTH[@]}" > "$RUNNER_TEMP/check.log" 2>&1; then
+            (cd "$RUNNER_TEMP/check" && unzip -q -o *.ipa)
+            for b in "$RUNNER_TEMP/check/Payload/App.app" "$RUNNER_TEMP/check/Payload/App.app/PlugIns/LaxWidget.appex"; do
+              echo "== $(basename "$b")"; codesign -d --entitlements - --xml "$b" 2>/dev/null | plutil -p - | grep -A3 -i "keychain\|application-identifier" || true
+              codesign -d --entitlements - --xml "$b" 2>/dev/null | grep -q "com.laxassessor.shared" || echo "::warning::$(basename "$b") saiu sem o grupo do chaveiro: o widget não vai receber os dados do app."
+            done
+          else tail -30 "$RUNNER_TEMP/check.log"; fi
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LAX.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" 2>&1 | tee "$RUNNER_TEMP/export.log" | tail -60 || {
             if grep -qi "cloud\|certificate\|permission\|not allowed\|forbidden" "$RUNNER_TEMP/export.log"; then
