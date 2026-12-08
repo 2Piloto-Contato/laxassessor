@@ -444,10 +444,17 @@ function intent(orig){
  if(/ (meus limites|os limites|como (estao|tao|anda|andam) (os )?(meus )?limites|quanto (ainda )?(posso|da pra) gastar|quanto (falta|resta) (pro|para o|do) limite)/.test(t))return{kind:"limits",cat:catIn()};
  if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn(),t};
  if(/ quanto (eu )?(ja )?(recebi|ganhei|entrou|caiu) /.test(t))return{kind:"earned",period};
+ // "meu saldo no banco é 1.200", "tenho 500 na conta", "minha conta tá com 80 reais": quanto tem de verdade agora
+ {const t3=" "+wordsToDigits(norm(orig).replace(/[!?;:]/g," ").replace(/r\$/g," ").replace(/(\d)\.(\d{3})\b/g,"$1$2").replace(/(\d),(\d{1,2})\b/g,"$1.$2").replace(/[,](\s|$)/g," ").replace(/\s+/g," ").trim())+" ";
+  const N="(\\d+(?:\\.\\d{1,2})?)( mil)?(?: reais| real| conto| pila)?";
+  const m=t3.match(new RegExp(" (?:meu |o )?saldo (?:(?:no|do|na|da) (?:banco|conta|nubank|itau|bradesco|caixa|inter|santander|c6|picpay|mercado pago) )?(?:atual |agora |hoje )?(?:e|ta|esta|ficou|agora e|e de|ta em|esta em|ficou em|de) (?:de |em |com )?"+N+" "))
+   ||t3.match(new RegExp(" (?:eu )?(?:tenho|to com|tou com|estou com|fiquei com|sobrou|sobraram|restou|restaram|ainda tenho) (?:so |apenas |ainda )?"+N+" (?:na|no) (?:minha |meu )?(?:conta|banco|nubank|itau|bradesco|caixa|inter|santander|c6|picpay|mercado pago)( |$)"))
+   ||t3.match(new RegExp(" (?:minha )?conta (?:do banco )?(?:tem|ta com|esta com|ficou com) (?:so |apenas )?"+N+" "));
+  if(m){const v=parseFloat(m[1])*(m[2]?1000:1);if(isFinite(v)&&v>=0)return{kind:"setBalance",val:Math.round(v*100)/100}}}
  // "zerei minha conta", "não tenho mais saldo", "gastei tudo que tinha", "tô liso": o saldo real chegou a zero
  if(!/\d/.test(t)&&/ (zerei|zerou|zerad[oa]|no zero)\b(?! (a |o )?(fatura|cartao|divida|parcela|limite|meta))| (nao tenho|nao tem|to sem|tou sem|estou sem|fiquei sem|ficamos sem|sem) (mais )?(nenhum )?(saldo|dinheiro|grana|um (real|centavo|tostao))| (gastei|gastamos|torrei|torramos|foi) tudo( (o )?que (eu |a gente )?(tinha|tinhamos|sobrou|recebi|ganhei))?( |$)| (acabou|acabaram|sumiu|foi embora) (o |meu |todo o |todo meu |minha )?(saldo|dinheiro|grana|salario)| (nao sobrou|nao restou|nao ficou) (nada|nenhum|um centavo)| (to|tou|estou|fiquei|ficamos|tamo|estamos) (lis[oa]s?|dur[oa]s?|quebrad[oa]s?|zerad[oa]s?|a zero|no zero|sem nada)( |$)/.test(t)
   &&!/ (de luz|de agua|da luz|da agua|de gas|do cartao|da fatura|de internet|de telefone)/.test(t))return{kind:"zeroed",period:"mes"};
- if(/ (meu saldo|qual (e |o )?(o )?saldo|quanto (me )?sobrou|como (estao|tao|anda|andam) (as )?(minhas )?(contas|financas)) /.test(t))return{kind:"balance",period};
+ if(/ (meu saldo|qual (e |o )?(o )?saldo|quanto (me )?sobrou|quanto (eu )?(ainda )?tenho( de saldo| na conta| no banco)?|como (estao|tao|anda|andam) (as )?(minhas )?(contas|financas)) /.test(t))return{kind:"balance",period};
  if(/ (maior gasto|onde (eu )?mais gastei|com (o )?que (eu )?mais gastei|no que (eu )?mais gastei) /.test(t))return{kind:"biggest",period};
  if(/\d/.test(t))return null;
  if(/ (o que (voce|vc) faz|como (voce |vc )?funciona|me ajuda|ajuda) /.test(t))return{kind:"help"};

@@ -1,5 +1,6 @@
 /* Servidor do Lax (Cloudflare Worker)
    POST /understand  {text, hoje, conta, categorias}  -> {items:[...]}   frase difícil -> lançamentos (Claude)
+   POST /intent      {text}                           -> {acao, periodo, valor, categoria}  o que a pessoa quis (frase sem lançamento)
    POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
    POST /voz/design  {description, text}  (admin)    -> {previews:[...]}  cria opções de voz (Voice Design)
    POST /voz/salvar  {id, name, description} (admin)  -> {voice_id}        guarda a opção escolhida
@@ -48,6 +49,59 @@ Regras:
 - conta: "empresa" só se a pessoa disser que foi da empresa, do CNPJ, do negócio ou de cliente; senão use a conta padrão informada.
 - Corrija erros óbvios de transcrição ("ai food" = iFood, "uber" etc.), mas não invente gastos.`;
 
+const ACOES = ["gastos", "entradas", "saldo", "maior_gasto", "resumo", "previsao", "limites", "assinaturas",
+  "conta_zerada", "saldo_banco", "desfazer", "ajuda", "oi", "tchau", "obrigado", "nenhuma"];
+const INTENT_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["acao", "periodo", "valor", "categoria"],
+  properties: {
+    acao: { type: "string", enum: ACOES },
+    periodo: { type: "string", enum: ["hoje", "ontem", "semana", "mes", "ano"] },
+    valor: { anyOf: [{ type: "number" }, { type: "null" }] },
+    categoria: { anyOf: [{ type: "string" }, { type: "null" }] },
+  },
+};
+const INTENT_SYSTEM = `Você é o Lax, assistente de finanças pessoais por voz (português do Brasil, transcrição às vezes com erros).
+A frase NÃO foi entendida como lançamento. Diga o que a pessoa quis, escolhendo UMA acao:
+- gastos: quer saber quanto gastou (categoria: o assunto, se houver, ex. "mercado"; senão null)
+- entradas: quanto recebeu/entrou
+- saldo: quanto sobrou, como estão as contas
+- maior_gasto: com o que mais gastou
+- resumo: resumo da semana ou do mês
+- previsao: como vai fechar o mês, se vai sobrar
+- limites: como estão os limites, quanto ainda pode gastar
+- assinaturas: quais assinaturas paga
+- conta_zerada: diz que o dinheiro ACABOU, a conta zerou, está sem saldo, gastou tudo, está liso/duro
+- saldo_banco: diz QUANTO tem na conta agora (valor = esse número em reais)
+- desfazer: quer apagar/desfazer o último lançamento
+- ajuda: pergunta o que o Lax faz ou como usar
+- oi / tchau / obrigado: cumprimento, despedida, agradecimento
+- nenhuma: nada disso, ou não dá para saber
+periodo: o que a pessoa disse (hoje, ontem, semana, mes, ano); se não disse, "mes".
+valor: só para saldo_banco ("mil e duzentos" = 1200); senão null. Não invente.`;
+
+async function intentOf(body, env, h) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "IA não configurada" }, 501, h);
+  const text = String(body.text || "").slice(0, 300).trim();
+  if (!text) return json({ acao: "nenhuma" }, 200, h);
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
+  const reserva = /haiku/.test(model) ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
+  const res = await client.beta.messages.create({
+    model, max_tokens: 300, ...reserva,
+    output_config: { effort: "low", format: { type: "json_schema", schema: INTENT_SCHEMA } },
+    system: INTENT_SYSTEM,
+    messages: [{ role: "user", content: `A pessoa falou: """${text}"""` }],
+  });
+  const block = res.stop_reason == "end_turn" && res.content.find(b => b.type == "text");
+  let o = {}; try { o = block ? JSON.parse(block.text) : {} } catch {}
+  const acao = ACOES.includes(o.acao) ? o.acao : "nenhuma";
+  return json({
+    acao, periodo: ["hoje", "ontem", "semana", "mes", "ano"].includes(o.periodo) ? o.periodo : "mes",
+    valor: acao == "saldo_banco" && typeof o.valor == "number" && isFinite(o.valor) && o.valor >= 0 ? Math.round(o.valor * 100) / 100 : null,
+    categoria: typeof o.categoria == "string" ? o.categoria.slice(0, 40) : null,
+  }, 200, h);
+}
+
 function cors(origin) {
   return {
     "access-control-allow-origin": origin,
@@ -92,6 +146,7 @@ export default {
 
     try {
       if (url.pathname == "/understand") return await understand(body, env, h);
+      if (url.pathname == "/intent") return await intentOf(body, env, h);
       if (url.pathname == "/tts") return await tts(body, env, h, ctx, req.headers.get("x-admin") === env.ADMIN_TOKEN && !!env.ADMIN_TOKEN);
     } catch (e) {
       console.error(e);

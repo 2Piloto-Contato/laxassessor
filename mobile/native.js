@@ -171,14 +171,14 @@
   let schedT = 0;
   /* lembrete do dia: os próximos 7 dias no horário escolhido; hoje fica de fora se já tem algo anotado */
   const DIA = ["Hoje ainda não tem nada anotado. Gastou alguma coisa? É só falar.", "Fechando o dia: conta pro Lax o que saiu hoje. Leva 10 segundos.",
-    "Passa aqui rapidinho? Anotar o dia deixa o fim do mês sem susto.", "Como foi hoje? Se não gastou nada, também vale anotar.", "Dois minutos pro seu dinheiro: o que saiu hoje?"];
+    "Passa aqui rapidinho? Anotar o dia deixa o fim do mês sem susto.", "Como foi hoje? Se lembrar de algum gasto, é só me contar.", "Dois minutos pro seu dinheiro: o que saiu hoje?"];
   function daily(d, now) {
     const out = [], [h, m] = String(d.time || "21:00").split(":").map(Number);
     for (let i = 0; i < 8 && out.length < 7; i++) {
       const at = new Date(now); at.setDate(at.getDate() + i); at.setHours(h, m || 0, 0, 0);
       if (at <= now || (i == 0 && d.done) || (d.days == "week" && (at.getDay() == 0 || at.getDay() == 6))) continue;
-      const body = i == 0 && d.streak >= 2 ? "Não deixa a sequência de " + d.streak + " dias quebrar: me conta o de hoje." : i == 1 && !d.done && d.streak >= 2 ? "Bora recomeçar a sequência? Me conta o que saiu hoje." : DIA[(at.getDate() + i) % DIA.length];
-      out.push({ id: 9100 + i, title: (d.name ? d.name.split(" ")[0] + ", " : "") + (i == 0 && d.streak >= 2 ? "sua sequência tá esperando" : "hora de anotar o dia"), body, largeBody: body,
+      const body = DIA[(at.getDate() + i) % DIA.length]   // sem pressão de sequência: só um convite leve;
+      out.push({ id: 9100 + i, title: (d.name ? d.name.split(" ")[0] + ", " : "") + "hora de anotar o dia", body, largeBody: body,
         schedule: { at, allowWhileIdle: true }, actionTypeId: "lax-dia", extra: { url: "./?a=falar" } });
     }
     return out;

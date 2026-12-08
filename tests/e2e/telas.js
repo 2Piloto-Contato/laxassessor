@@ -79,6 +79,35 @@ test("'zerei minha conta' é entendido e oferece lançar a diferença", async b 
   assert.deepEqual(errors, []);
 });
 
+test("saldo do banco: 'meu saldo é X' guarda, acompanha e oferece lançar a diferença", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  const say = async f => { await page.fill("#txt", f); await page.press("#txt", "Enter"); await page.waitForTimeout(700); return page.textContent("#bubble") };
+  assert.match(await say("meu saldo no banco é 1.000"), /Anotado: R\$\s?1\.000,00 na conta/);
+  await say("almoço 40");
+  assert.match(await say("quanto tenho na conta"), /devem ter uns R\$\s?960,00/);
+  assert.match(await say("tenho 900 na conta"), /teria R\$\s?960,00.*Faltam R\$\s?60,00/);
+  const n0 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+  await page.click(".bact button >> text=/^Lançar/"); await page.waitForTimeout(800);
+  const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L.length, n0 + 1); assert.equal(L[0].desc, "Gastos não anotados"); assert.equal(L[0].val, 60);
+  assert.match(await say("tenho 900 na conta"), /Bate certinho/);
+  assert.deepEqual(errors, []);
+});
+
+test("IA entende frase sem número (intenção) e o Lax responde", async b => {
+  const { page, errors } = await newApp(b, { init: () => localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })) });
+  const R = { "a grana acabou de vez": { acao: "conta_zerada" }, "e o mercado como tá nessa semana": { acao: "gastos", periodo: "semana", categoria: "mercado" }, "tira aquele último": { acao: "desfazer" }, "xyz qwe": { acao: "nenhuma" } };
+  await page.context().route("https://srv.test/**", r => { const t = JSON.parse(r.request().postData()).text; r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ periodo: "mes", valor: null, categoria: null, ...(R[t] || { acao: "nenhuma" }) }) }) });
+  await open(page);
+  const say = async f => { await page.fill("#txt", f); await page.press("#txt", "Enter"); await page.waitForTimeout(1200); return page.textContent("#bubble") };
+  assert.match(await say("a grana acabou de vez"), /sua conta zerou/);
+  assert.match(await say("e o mercado como tá nessa semana"), /mercado|Nada/i);
+  assert.match(await say("tira aquele último"), /O último foi .* Apago\?/);
+  assert.match(await say("xyz qwe"), /Não entendi|não peguei/);
+  assert.deepEqual(errors, []);
+});
+
 test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
   const { page, errors } = await newApp(b);
   await open(page);

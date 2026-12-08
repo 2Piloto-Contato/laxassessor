@@ -2388,6 +2388,15 @@ let lastSayAt=0;
 /* fala "de fundo" (conquista, retrospectiva) espera a conversa acalmar */
 const later=(fn,n=0)=>{if($("home").hidden)return;if((batch||lsn||review||pv)&&n<240)return setTimeout(()=>later(fn,n+1),2500);if(Date.now()-lastSayAt<5000&&n<20)return setTimeout(()=>later(fn,n+1),2500);fn()};
 let sayPrefix="";
+/* ao abrir: mês novo, volta depois de uns dias ou conta vencendo hoje (uma vez por dia, só se nada mais falou) */
+function openGreet(){const t=today(),last=load("lax.lastOpen","");if(last==t)return;store("lax.lastOpen",t);
+ if(!last||!items.length||$("home").hidden||document.querySelector("dialog[open]")||lastSayAt||review||batch)return;
+ const due=dueList().filter(x=>x.due==t);let id=null,msg=null;
+ if(last.slice(0,7)!=t.slice(0,7)){id="novo_mes";msg="Mês novo, planejamento novo! Bora organizar as contas desse mês?"}
+ else if(dayDiff(last,t)>=3){id="volta";msg="Opa, de volta! Me conta o principal desses dias que eu coloco em dia."}
+ else if(due.length){id="conta_hoje";msg=due.length>1?"Ei, tem "+due.length+" contas vencendo hoje. Dá uma olhada em Contas.":"Ei, "+due[0].desc+" vence hoje."+(pinLocked()?"":" São "+brl(due[0].val)+".")}
+ if(id)say(msg,null,null,{fala:id})}
+(window.laxAfterSplash||(f=>f()))(()=>setTimeout(openGreet,1800));
 /* qual fala gravada combina com o lançamento (o detalhe fica escrito no balão) */
 function falaFor(it,lw,cdT){
  if(/passou do limite/.test(lw))return"lim100";if(/limite/.test(lw))return"lim80";
@@ -2399,6 +2408,8 @@ function falaFor(it,lw,cdT){
  if(it.val>=500)return"gasto_grande";if(it.val<=15&&Math.random()<.4)return"gasto_peq";
  return Math.random()<.12?"marca#4,10":"gasto"}
 const olaFala=()=>{const h=new Date().getHours();return h<5?"ola#7,8":h<12?"ola#1,2,3":h<18?"ola#4,5,6":"ola#7,8"};
+/* só a fala gravada, sem mexer no balão (para avisos que já aparecem em outro lugar, como os toasts) */
+const falaSo=(id,kind)=>{if(V.mode!="lax")return;const c=V.clip(id);if(c)M().react(kind||EMO2K[c.emo]||"happy")};
 /* emoção da fala gravada -> reação do Lax 3D (a expressão acompanha o áudio) */
 const EMO2K={alegre:"happy",festa:"celebrate",orgulho:"proud",atento:"worried",curioso:"confused",concentrado:"thinking",surpreso:"surprised"};
 function say(msg,q,kind,{listenAfter=false,fala=null}={}){lastSayAt=Date.now();if(sayPrefix){msg=sayPrefix+msg;sayPrefix=""}
@@ -2452,7 +2463,7 @@ function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoraç�
   if(y>=M.lim&&b<M.lim)lw+=" Atenção: com isso o faturamento do ano passou do limite do MEI ("+brl(M.lim)+"). Fale com o contador.";
   else if(y>=M.lim*.8&&b<M.lim*.8)lw+=" Já foi "+Math.round(y/M.lim*100)+"% do limite do MEI no ano.";}
  let sk="";if(logDay()){ST=streakInfo();if(MILE.includes(ST.cur))sk=" São "+ST.cur+" dias seguidos anotando!";
-  if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia, pra não quebrar a sequência?";opt.remind=true}}
+  if(ST.cur>=3&&!load("lax.remind",null)&&!load("lax.remindAsk",false)){sk+=" Quer que eu te lembre todo dia de anotar?";opt.remind=true}}
  const rt=opt.makeRec?" E vou te lembrar todo dia "+(opt.day||+it.data.slice(8))+".":"";
  let ow="";if(!pinLocked()&&it.onde&&it.tipo=="gasto"&&norm(it.onde)!=norm(it.desc)){const k=norm(it.onde),L=items.filter(x=>x.tipo=="gasto"&&x.onde&&norm(x.onde)==k&&contaOf(x)==contaOf(it)&&x.data.slice(0,7)==it.data.slice(0,7));
   if(L.length>=2)ow=" "+it.onde+" já soma "+brl(L.reduce((a,x)=>a+x.val,0))+" este mês, em "+L.length+" vezes.";}
@@ -2461,7 +2472,7 @@ function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoraç�
  say(reply(it)+moved+cw+lw+ow+rt+sk,contaOf(it)=="empresa"||opt.noQuote?null:LaxQuotes.forItem(it),kind,{listenAfter:true,fala:falaFor(it,lw,cdT)});
  afterRecord(it,opt);
  /* o resto fica para o próximo quadro: assim o balão e a comemoração aparecem na hora, sem engasgo */
- const tail=()=>{paintChip();paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200)};
+ const tail=()=>{paintChip();paintHome();if(checkAch().length)setTimeout(()=>later(announce),4200);else setTimeout(wkInvite,6000)};
  if(document.hidden||$("home").hidden)tail();else requestAnimationFrame(()=>setTimeout(tail,30))}
 
 /* ---------- perguntas e papo ---------- */
@@ -2477,6 +2488,16 @@ function paceTxt(rest,ym){const n=daysLeft(ym);if(n<2||rest<=0)return "";const p
 const andL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
 function catOfName(name,conta){const T=tree("gasto",conta);for(const c in T)if(c==name||T[c].s[name]!=null)return c;return name}
 
+/* saldo do banco: a pessoa diz quanto tem de verdade; daí em diante o Lax acompanha com o que for anotado.
+   Guarda a referência (valor dito) e o saldo anotado naquele momento: estimativa = ref + (anotado agora - base) */
+const allBal=c=>{const t=today();let b=0;for(const x of items)if(contaOf(x)==c&&x.data<=t)b+=x.tipo=="receita"?x.val:-x.val;return Math.round(b*100)/100};
+const bankOf=c=>load("lax.bank",{})[c]||null;
+const bankEst=c=>{const B=bankOf(c);return B?Math.round((B.ref+allBal(c)-B.base)*100)/100:null};
+const bankSet=(c,v)=>{const A=load("lax.bank",{});A[c]={ref:v,base:allBal(c),at:today()};store("lax.bank",A)};
+function bankAdjust(c,v,diff){   // diff = dito - estimado: < 0 faltam gastos; > 0 entrou algo não anotado
+ const it=diff<0?{tipo:"gasto",val:-diff,cat:"Outros",sub:"A classificar",desc:"Gastos não anotados"}
+  :{tipo:"receita",val:diff,cat:c=="empresa"?"Faturamento":"Receitas",sub:"Outras receitas",desc:"Entrada não anotada"};
+ record({...it,data:today(),orig:"ajuste de saldo",conta:c},{noAsk:true,noQuote:true,noCard:true});bankSet(c,v)}
 function converse(n){if(pinLocked())return needPin(()=>converse(n),()=>say("Tudo bem. Sem o PIN eu só anoto. Pra ver seus números é só me perguntar de novo.",null,"happy",{fala:"pin#2"}));
  const k=n.kind,c0=curConta(),onB=prof.biz&&c0=="empresa"?" na empresa":"";
  const sum=(tp,f=()=>true)=>items.filter(x=>x.tipo==tp&&contaOf(x)==c0&&inPeriod(x.data,n.period)&&f(x)).reduce((a,b)=>a+b.val,0);
@@ -2522,14 +2543,22 @@ function converse(n){if(pinLocked())return needPin(()=>converse(n),()=>say("Tudo
  if(k=="earned"){const v=sum("receita");return say(v?"Entrou "+brl(v)+onB+" "+PER[n.period]+".":"Não tenho nenhuma entrada anotada"+onB+" "+PER[n.period]+".",null,v?"happy":"thinking",{listenAfter:true,fala:v?"pergunta#1,2,3":"pergunta#4"})}
  /* "zerei minha conta", "gastei tudo que tinha": o saldo de verdade chegou a zero. Se pelo que foi anotado
     ainda sobraria dinheiro, faltam gastos no app: oferece lançar a diferença para a conta bater */
+ if(k=="setBalance"){const v=n.val,est=bankEst(c0);
+  if(est==null){bankSet(c0,v);say("Anotado: "+brl(v)+" na conta"+onB+". Daqui pra frente eu acompanho seu saldo com o que você me contar. Quando quiser conferir, me diz quanto tem.",null,"proud",{listenAfter:true,fala:"gasto#1,2,3"});return}
+  const diff=Math.round((v-est)*100)/100;
+  if(Math.abs(diff)<1){bankSet(c0,v);say("Bate certinho! Pelas minhas contas também dava "+brl(est)+".",null,"celebrate",{listenAfter:true,fala:"marca#7"});return}
+  say("Pelas minhas contas teria "+brl(est)+". "+(diff<0?"Faltam "+brl(-diff)+" em gastos que não foram anotados. Quer que eu lance como gastos não anotados?":"Tem "+brl(diff)+" a mais. Entrou algum dinheiro que você não me contou? Quer que eu lance como entrada?"),null,"thinking",{fala:"confere#1"});
+  actions([{label:"Lançar "+brl(Math.abs(diff)),fn:()=>bankAdjust(c0,v,diff)},
+   {label:"Só atualizar o saldo",q:1,fn:()=>{bankSet(c0,v);bubble.innerHTML="<p>Pronto, seu saldo agora é "+esc(brl(v))+".</p>";requestAnimationFrame(LaxScenes.align)}}]);return}
+ if(k=="zeroed"&&bankOf(c0))return converse({kind:"setBalance",val:0});
  if(k=="zeroed"){const r=sum("receita"),g=sum("gasto"),b=Math.round((r-g)*100)/100;
   if(!r&&!g){say("Entendi, sua conta zerou. Ainda não tenho nada anotado este mês. Me conta o que entrou e o que saiu, que eu organizo.",null,"thinking",{listenAfter:true,fala:"pergunta#4"});return}
   if(b<=0){say("Entendi, sua conta zerou. Pelo que você me contou, bate: este mês entrou "+brl(r)+" e saiu "+brl(g)+(b<0?", "+brl(-b)+" a mais do que entrou":"")+".",null,"thinking",{listenAfter:true,fala:"pergunta#1,2,3"});return}
   say("Entendi, sua conta zerou. Pelo que você me contou este mês, ainda sobrariam "+brl(b)+". Deve ter gasto que não foi anotado. Quer que eu lance "+brl(b)+" como gastos não anotados, pra conta bater com zero?",null,"thinking",{fala:"confere#1"});
-  actions([{label:"Lançar "+brl(b),fn:()=>record({tipo:"gasto",val:b,cat:"Outros",sub:"A classificar",desc:"Gastos não anotados",data:today(),orig:"ajuste: conta zerada",conta:c0},{noAsk:true,noQuote:true,noCard:true})},
-   {label:"Ver o extrato",q:1,fn:()=>{location.hash="#extrato"}},{label:"Deixa assim",q:1,fn:()=>{bubble.innerHTML="<p>Combinado, deixei como está.</p>"}}]);return}
+  actions([{label:"Lançar "+brl(b),fn:()=>{record({tipo:"gasto",val:b,cat:"Outros",sub:"A classificar",desc:"Gastos não anotados",data:today(),orig:"ajuste: conta zerada",conta:c0},{noAsk:true,noQuote:true,noCard:true});bankSet(c0,0)}},
+   {label:"Ver o extrato",q:1,fn:()=>{location.hash="#extrato"}},{label:"Deixa assim",q:1,fn:()=>{bankSet(c0,0);bubble.innerHTML="<p>Combinado, deixei como está. Daqui pra frente eu acompanho seu saldo a partir do zero.</p>"}}]);return}
  if(k=="balance"){const r=sum("receita"),g=sum("gasto"),b=r-g;
-  return say(!r&&!g?"Ainda não tenho nada anotado"+onB+" "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Sobrou "+brl(b)+onB+" "+PER[n.period]+". Entrou "+brl(r)+" e saiu "+brl(g)+".":"Saiu "+brl(-b)+" a mais do que entrou"+onB+" "+PER[n.period]+". Quer ver no extrato onde pesou mais?",
+  return say((!r&&!g?"Ainda não tenho nada anotado"+onB+" "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Sobrou "+brl(b)+onB+" "+PER[n.period]+". Entrou "+brl(r)+" e saiu "+brl(g)+".":"Saiu "+brl(-b)+" a mais do que entrou"+onB+" "+PER[n.period]+". Quer ver no extrato onde pesou mais?")+(bankEst(c0)!=null?" Na conta do banco devem ter uns "+brl(bankEst(c0))+".":""),
    LaxQuotes.forTags([b>=0?"saldo_pos":"saldo_neg"]),b>=0?"proud":"worried",{listenAfter:true,fala:"pergunta#1,2,3"})}
  if(k=="biggest"){const g=items.filter(x=>x.tipo=="gasto"&&contaOf(x)==c0&&inPeriod(x.data,n.period)),by={};for(const x of g)by[x.cat]=(by[x.cat]||0)+x.val;
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
@@ -2692,7 +2721,8 @@ function handle(v){
  if(p.val==null&&fatVoice(p))return;
  if(p.val==null){
   if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"&&aiOn()&&/\d|reais|real|conto|mil\b/.test(norm(v)))return aiTry(v,()=>{diag("não entendeu",v);say("Não entendi. Tenta assim: gastei 30 reais no almoço.",null,"confused",{fala:"naoentendi",listenAfter:true})});
-  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){diag("não entendeu",v);say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true});return}
+  if(p.cat=="Outros"&&!p.kw&&p.tipo!="receita"){const nope=()=>{diag("não entendeu",v);say(pick(["Não entendi. Tenta assim: gastei 30 reais no almoço.","Hmm, essa eu não peguei. Me fala o valor e com o quê, tipo: 50 de gasolina."]),null,"confused",{listenAfter:true,fala:"naoentendi"})};
+   if(aiOn())return aiIntent(v,nope);nope();return}
   waiting=p;
   if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true,fala:"valor"});
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true,fala:"valor"});
@@ -2725,8 +2755,34 @@ async function aiTry(v,fallback){
   if(!L.length)throw new Error("ia vazia");
   diag("ia",v,"parser incerto",L.map(x=>x.desc+" "+x.val+" "+x.sub).join("; "));
   reviewAdd(L,v)}
- catch(e){console.warn("IA indisponível",e);fallback()}
- finally{clearTimeout(to);aiBusy=false}}
+ catch(e){console.warn("IA indisponível",e);var vazio=/vazia/.test(e&&e.message)}
+ finally{clearTimeout(to);aiBusy=false}
+ if(vazio!==undefined)vazio?aiIntent(v,fallback,true):fallback()}
+/* frase sem lançamento que o Lax não entendeu: a IA diz o que a pessoa quis (pergunta, saldo, desfazer...)
+   e o Lax responde como se a pessoa tivesse falado do jeito que ele conhece */
+async function aiIntent(v,fallback,quiet){
+ if(aiBusy||!aiOn())return fallback();aiBusy=true;
+ if(!quiet)say(pick(["Hmm, deixa eu ver…","Peraí que eu entendo…"]),null,"thinking",{fala:"processando#5"});
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);let o=null;
+ try{const r=await fetch(srvUrl()+"/intent",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,body:JSON.stringify({text:v})});
+  if(r.ok)o=await r.json()}catch(e){console.warn("IA indisponível",e)}
+ finally{clearTimeout(to);aiBusy=false}
+ const a=o&&o.acao,per={hoje:"hoje",ontem:"ontem",semana:"essa semana",ano:"esse ano"}[o&&o.periodo]||"esse mes",cat=o&&o.categoria?" com "+o.categoria:"";
+ const frase={gastos:"quanto gastei"+cat+" "+per,entradas:"quanto recebi "+per,saldo:"qual o saldo "+per,maior_gasto:"onde mais gastei "+per,
+  resumo:o&&o.periodo=="semana"?"resumo da semana":"resumo do mes",limites:"meus limites",assinaturas:"minhas assinaturas"}[a];
+ diag("ia intenção",v,"não entendeu",a||"sem resposta");
+ if(frase){const n=intent(frase);if(n)return converse(n)}
+ if(a=="previsao")return handle("previsão do mês");
+ if(a=="conta_zerada")return converse({kind:"zeroed",period:"mes"});
+ if(a=="saldo_banco"&&o.valor!=null)return converse({kind:"setBalance",val:o.valor});
+ if(a=="desfazer")return undoLastAsk();
+ if(a=="ajuda"||a=="oi"||a=="tchau"||a=="obrigado")return converse({kind:{ajuda:"help",oi:"hello",tchau:"bye",obrigado:"thanks"}[a]});
+ fallback()}
+/* "apaga o último": mostra qual é e pede confirmação */
+function undoLastAsk(){const it=items.filter(x=>contaOf(x)==curConta()).sort((a,b)=>b.id-a.id)[0];
+ if(!it)return say("Ainda não tem nenhum lançamento pra apagar.",null,"thinking");
+ say("O último foi "+it.desc+" de "+brl(it.val)+", "+dFmt(it.data,true)+". Apago?",null,"thinking",{fala:"confere#3"});
+ actions([{label:"Apagar",fn:()=>{items=items.filter(x=>x.id!==it.id);save();paintChip();paintHome();say("Apaguei. Pode falar de novo.",null,"thinking",{fala:"desfez#2"})}},{label:"Não",q:1,fn:()=>{bubble.innerHTML="<p>Beleza, deixei como está.</p>"}}])}
 /* ---------- vários lançamentos de uma vez ---------- */
 function recordMany(list){
  const done=[],base=Date.now();
@@ -3473,7 +3529,7 @@ $("editForm").addEventListener("submit",()=>{
  {const cv=it.tipo=="gasto"&&!$("eCardWrap").hidden?$("eCard").value:"",G=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):[it];
   for(const x of G.includes(it)?G:G.concat(it)){if(cv){if(x.card!=cv)delete x.fat;x.card=cv}else{delete x.card;delete x.fat}}}
  if(editing.isNew)items.unshift(it);if(moved&&!editing.isNew)teach(it);
- if(was&&!same(was,it))diag("corrigido no extrato",it.orig,was,brief(it));
+ if(was&&!same(was,it)){diag("corrigido no extrato",it.orig,was,brief(it));falaSo("corrigiu")}
  const hasRec=it.rec&&recs.find(r=>r.id==it.rec);
  if($("eRec").checked&&!hasRec&&!it.parc)makeRec(it);
  else if(!$("eRec").checked&&hasRec){recs=recs.filter(r=>r!==hasRec);saveRecs()}
@@ -3579,7 +3635,7 @@ $("impForm").addEventListener("submit",e=>{
  if(sel.length){const m=sel[0].data.slice(0,7);if(sel.every(r=>r.data.slice(0,7)==m))month=m}
  renderSheet();paintHome();checkAch();
  const ids=new Set(sel.map((r,i)=>id-sel.length+i));
- toastMsg(sel.length==1?"1 lançamento importado":sel.length+" lançamentos importados",()=>{items=items.filter(x=>!ids.has(x.id));save();paintChip();renderSheet();paintHome()});imp=null});
+ falaSo("importa#2");toastMsg(sel.length==1?"1 lançamento importado":sel.length+" lançamentos importados",()=>{items=items.filter(x=>!ids.has(x.id));save();paintChip();renderSheet();paintHome()});imp=null});
 $("csv").addEventListener("click",csv);$("csv2").addEventListener("click",csv);
 
 /* ================= metas ================= */
@@ -3627,7 +3683,7 @@ $("gNew").addEventListener("click",()=>openGoal());
 $("goals").addEventListener("click",e=>{const s=e.target.closest("[data-sug]");if(s)return openGoal(null,s.dataset.sug);
  const c=e.target.closest(".goal");if(!c)return;const g=goals.find(x=>x.id==c.dataset.g);if(!g)return;
  const qd=e.target.closest("[data-qd]");if(qd){const v=+qd.dataset.qd,was=g.saved;g.saved+=v;saveGoals();gFlash=g.id;renderGoals();checkAch();buzz([10,40,10]);
-  if(was<g.target&&g.saved>=g.target){toastMsg("Meta "+g.name+" completa! Parabéns!");confettiAt(c)}else toastMsg("Guardei "+brl(v)+" em "+g.name+".",()=>{g.saved=was;saveGoals();renderGoals()});return}
+  if(was<g.target&&g.saved>=g.target){falaSo("meta_ok");toastMsg("Meta "+g.name+" completa! Parabéns!");confettiAt(c)}else{falaSo(was<g.target/2&&g.saved>=g.target/2?"meta_meio":"meta_dep");toastMsg("Guardei "+brl(v)+" em "+g.name+".",()=>{g.saved=was;saveGoals();renderGoals()})}return}
  if(!e.target.closest("[data-dep],[data-edit]"))return;
  if(e.target.closest("[data-dep]")){gDep=g;$("dTitle").textContent=g.name;$("dInfo").textContent="Guardado: "+brl(g.saved)+" de "+brl(g.target)+".";$("dVal").value="";$("depDlg").showModal();$("dVal").focus()}
  else if(e.target.closest("[data-edit]"))openGoal(g)
@@ -3638,7 +3694,7 @@ function confettiAt(el){const r=el.getBoundingClientRect(),C=["#ffd447","#ff6b9a
   const a=Math.random()*Math.PI*2,v=80+Math.random()*140;d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}}
 $("goalForm").addEventListener("submit",()=>{const name=$("gName").value.trim(),t=pn($("gTarget").value.replace(/[^\d.,]/g,"")||"0");if(!name||!(t>0))return;
  const s=pn($("gSaved").value.replace(/[^\d.,]/g,"")||"0")||0,due=$("gDue").value;
- if(gEdit)Object.assign(gEdit,{name,target:t,saved:s,due});else goals.push({id:Date.now(),name,target:t,saved:s,due});saveGoals();renderGoals()});
+ if(gEdit)Object.assign(gEdit,{name,target:t,saved:s,due});else{goals.push({id:Date.now(),name,target:t,saved:s,due});falaSo("meta_nova")}saveGoals();renderGoals()});
 $("gDel").addEventListener("click",()=>{if(gEdit&&confirm("Excluir a meta "+gEdit.name+"?")){goals=goals.filter(x=>x!=gEdit);saveGoals();renderGoals()}$("goalDlg").close()});
 const depMove=sign=>{const v=pn($("dVal").value.replace(/[^\d.,]/g,"")||"0");if(!gDep||!(v>0))return;gDep.saved=Math.max(0,gDep.saved+sign*v);saveGoals();renderGoals()};
 $("depForm").addEventListener("submit",()=>depMove(1));
@@ -3854,7 +3910,7 @@ $("cardForm").addEventListener("submit",e=>{const nm=$("cdName").value.trim().sl
  const i=cards.findIndex(x=>x.id==c.id);if(i>=0)cards[i]=c;else cards.push(c);
  if(!cards.some(x=>x.main))cards[0].main=true;
  saveCards();ccSel=c.id;ccK=null;renderSheet();dueMirror();laxWidget();
- if(cdEdit.isNew){buzz(12);toastMsg("Cartão "+nm+" salvo. Agora é só falar “no crédito” quando comprar.")}});
+ if(cdEdit.isNew){buzz(12);falaSo("cartao_novo");toastMsg("Cartão "+nm+" salvo. Agora é só falar “no crédito” quando comprar.")}});
 $("cdDel").addEventListener("click",()=>{const c=cardOf(cdEdit.id);if(!c)return;const n=items.filter(x=>x.card==c.id).length;
  if(!confirm("Excluir o cartão "+c.name+"?"+(n?" As "+n+" compras continuam no extrato, só deixam de ir para uma fatura.":"")))return;
  for(const x of items)if(x.card==c.id){delete x.card;delete x.fat}save();cards=cards.filter(x=>x!==c);if(cards.length&&!cards.some(x=>x.main))cards[0].main=true;saveCards();
@@ -5169,7 +5225,7 @@ $("csIntro").addEventListener("click",e=>{const b=e.target.closest("[data-cs],[d
 $("csIntro").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
  if(f.id=="csCreate"){const name=$("csNm").value.trim().slice(0,24);if(!name)return;const me=csRid(),now=Date.now();
   CS={code:LaxSync.casalNew(),me,s:{v:1,members:{[me]:{name,aporte:pn(($("csAp").value||"").replace(/[^\d.,]/g,"")||"0")||0,t:now,t0:now}},items:[],bills:[],goals:[],del:[]}};
-  csStep=null;csSave();csTouch();renderCasal();toastMsg("Espaço criado! Agora mande o código pra quem divide as contas com você.")}
+  csStep=null;csSave();csTouch();renderCasal();falaSo("casal_ent#1");toastMsg("Espaço criado! Agora mande o código pra quem divide as contas com você.")}
  else if(f.id=="csJoin"){const c=$("csCode").value;
   if(!LaxSync.casalValid(c)){alert(/^\s*[a-z0-9]{4}[-\s]?[a-z0-9]{4}/i.test(c)&&!/^\s*casal/i.test(c)?"Esse parece o código da sincronização pessoal. O do casal começa com CASAL.":"Esse código não parece certo. Ele começa com CASAL e tem mais 16 letras e números.");return}
   if(!srvUrl()){alert("Para entrar num espaço criado em outro aparelho, ligue antes o servidor do Lax em Ajustes → Servidor.");return}
@@ -5229,7 +5285,7 @@ let csGEdit=null,csMtG=null,csMtW=0;
 function csGoalOpen(g){csGEdit=g||null;$("csGT").textContent=g?"Editar meta":"Nova meta do casal";$("csGName").value=g?g.name:"";$("csGVal").value=g?g.target.toFixed(2).replace(".",","):"";$("csGDate").value=g&&g.ate||"";$("csGDel").hidden=!g;$("csGoalDlg").showModal();if(!g)$("csGName").focus()}
 $("csGoalForm").addEventListener("submit",()=>{const name=$("csGName").value.trim().slice(0,40),v=pn($("csGVal").value.replace(/[^\d.,]/g,"")||"0");if(!name||!(v>0))return;
  const o={id:csGEdit?csGEdit.id:csRid(),name,target:Math.round(v*100)/100,t0:csGEdit?csGEdit.t0:Date.now()};if($("csGDate").value)o.ate=$("csGDate").value;
- csPut("goals",o);csTouch();renderCasal();if(!csGEdit)toastMsg("Meta criada! Toque em Guardar quando separarem um dinheiro pra ela.")});
+ csPut("goals",o);csTouch();renderCasal();if(!csGEdit){falaSo("meta_nova");toastMsg("Meta criada! Toque em Guardar quando separarem um dinheiro pra ela.")}});
 $("csGDel").addEventListener("click",()=>{if(csGEdit&&confirm("Excluir a meta "+csGEdit.name+"? O que foi guardado nela pela caixa volta pra caixa.")){
   for(const x of CS.s.items.filter(i=>i.k=="mt"&&i.goal==csGEdit.id))csDrop("items",x.id);csDrop("goals",csGEdit.id);csTouch();renderCasal()}$("csGoalDlg").close()});
 function csMt(g,w){csMtG=g;csMtW=w?1:0;const G=csGoal(g),M=csMem();
@@ -5277,7 +5333,14 @@ function dueMirror(){clearTimeout(dueT);dueT=setTimeout(()=>{const c=dueCfg(),hi
  LaxIDB.set("week",wkCfg().on?{hide,days:wkDays(),at:Date.now()}:null).catch(()=>{});
  if(window.LaxNative)LaxNative.schedule(c.on?{ahead:+c.ahead||0,hide,list:dueList()}:null,wkCfg().on?{hide,days:wkDays()}:null,{daily:dailyArg(),alerts:limAlerts(),hide});laxWidget()},400)}
 /* resumo da semana: total gasto por dia (pessoal) nos últimos 21 dias, com as categorias */
-const wkCfg=()=>load("lax.weekly",{on:false});
+/* no app instalado o resumo da semana já vem ligado (só chega se a pessoa liberar as notificações) */
+const wkCfg=()=>load("lax.weekly",{on:!!window.LaxNative});
+/* convite, uma vez, depois de alguns lançamentos: "toda segunda eu te mando o resumo da semana" */
+function wkInvite(){if(load("lax.wkAsk",false)||items.length<6||$("home").hidden)return;
+ const perm=typeof Notification!="undefined"?Notification.permission:"default";if(wkCfg().on&&perm=="granted"){store("lax.wkAsk",true);return}
+ if(perm=="denied")return;store("lax.wkAsk",true);
+ later(()=>{say("Toda segunda eu posso te mandar um resumo da semana: quanto saiu e o que mais pesou. Quer?",null,"happy",{fala:"analise#2"});
+  actions([{label:"Quero",fn:()=>{$("wkOn").checked=true;$("wkOn").dispatchEvent(new Event("change"))}},{label:"Agora não",q:1,fn:()=>{bubble.innerHTML="<p>Tudo bem. Se mudar de ideia, fica em Ajustes › Lembretes.</p>"}}])})}
 function wkDays(){const t=today(),o={};for(const x of items){if(x.tipo!="gasto"||contaOf(x)!="pessoal"||!x.data||x.data>t||dayDiff(x.data,t)>21)continue;
   const d=o[x.data]||(o[x.data]={t:0,c:{}});d.t=Math.round((d.t+x.val)*100)/100;d.c[x.cat]=Math.round(((d.c[x.cat]||0)+x.val)*100)/100}return o}
 window.dueMirror=dueMirror;
