@@ -226,7 +226,7 @@ struct MediumView: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(alignment: .center, spacing: 10) {
-                LaxFace(mood: e.mood, h: 64)
+                LaxFace(mood: e.mood, h: 58)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Gastei hoje").font(.system(size: 12, weight: .semibold)).foregroundColor(W.sub)
                     Text(e.today).font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
@@ -240,16 +240,16 @@ struct MediumView: View {
                     else { Text("anote uma entrada").font(.system(size: 11)).foregroundColor(W.sub).lineLimit(1) }
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if e.line.isEmpty {
                     Link(destination: W.falar) { MicPill() }
                     Spacer(minLength: 0)
                 } else {
                     Link(destination: e.isCard ? W.cartoes : W.contas) { LineBox(e: e) }
-                    Link(destination: W.falar) { RoundBtn(icon: "mic.fill", size: 36, filled: true) }
+                    Link(destination: W.falar) { RoundBtn(icon: "mic.fill", size: 34, filled: true) }
                 }
-                Link(destination: W.gasto) { RoundBtn(icon: "minus", size: 36) }
-                Link(destination: W.entrada) { RoundBtn(icon: "plus", size: 36) }
+                Link(destination: W.gasto) { RoundBtn(icon: "minus", size: 34) }
+                Link(destination: W.entrada) { RoundBtn(icon: "plus", size: 34) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
