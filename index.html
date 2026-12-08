@@ -3849,7 +3849,10 @@ function laxWidget(){if(!window.LaxNative||!LaxNative.widget)return;clearTimeout
  const mood=inc?"festa":fimOk&&F.proj<0?"preocupado":!g.length&&new Date().getHours()>=17?"orgulho":"feliz";
  const msg=inc?"Entrou dinheiro hoje! Que tal já separar um pouco pra uma meta?":fimOk&&F.proj<0?"No ritmo de hoje, o mês fecha no vermelho. Dá pra virar!":
   S.cur>=3&&S.hasToday?"São "+S.cur+" dias seguidos anotando. Tá voando!":!g.length?(new Date().getHours()>=17?"Nenhum gasto hoje até agora. Boa!":"Gastou alguma coisa? Toque em Falar."):fimOk?"Mês no azul até aqui. Bora manter!":"Me conta tudo que sai e entra, que eu faço as contas.";
- LaxNative.widget({d:t,hide,today:hide?"R$ •••":brl(gv),todayN:g.length?g.length+" gasto"+(g.length>1?"s":""):"nada ainda",
+ /* últimos 7 dias (do mais antigo até hoje) e quanto da renda do mês já saiu: o gráfico e o anel do widget */
+ const wk=hide?null:[6,5,4,3,2,1,0].map(n=>{const dd=today(n);return Math.round(sumOf(items.filter(x=>P(x)&&x.data==dd&&x.tipo=="gasto"),"gasto")*100)/100});
+ const inc0=r+(F.fxIn||0),gm=sumOf(items.filter(x=>P(x)&&mk(x.data)==mo&&x.data<=t),"gasto"),pct=!hide&&inc0>0?Math.min(1,gm/inc0):null;
+ LaxNative.widget({d:t,hide,wk,pct,pctL:pct==null?"":"gastou "+Math.round(pct*100)+"% da renda",today:hide?"R$ •••":brl(gv),todayN:g.length?g.length+" gasto"+(g.length>1?"s":""):"nada ainda",
   fim:fimOk?(hide?"•••":(F.proj>=0?"+ ":"− ")+R0(F.proj)):"",fimS:fimOk?(F.proj>=0?"sobra ":"falta ")+(hide?"•••":R0(F.proj)):"",fimPos:!fimOk||F.proj>=0,fimL:F.proj>=0?"deve sobrar":"deve faltar",
   line,lineK,mood,msg:hide?"Toque para abrir o Lax.":msg,hi:first?"Oi, "+first+"!":"Oi!"})}catch(e){console.warn("widget:",e)}},700)}
 /* microfone do widget: ouve, anota, fala o resumo e volta pra tela inicial (se a pessoa não mexer no app) */
