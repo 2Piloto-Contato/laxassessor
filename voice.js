@@ -2,16 +2,19 @@
    Sem distorcer o tom (é isso que deixa a voz robótica): cada modo escolhe a voz mais
    natural instalada e muda só o ritmo. "natural" = conversa normal; "tranquila" = calma, pausada.
    O texto é dito frase por frase, com pausas, e valores em reais viram fala ("30 reais e 50 centavos").
+   Modo "lax" (padrão): a voz oficial do Lax, gravada uma vez (voz/*.mp3, catálogo em falas.js).
+   Ele só fala as frases prontas de cada situação; o resto (valores, nomes) fica escrito no balão.
    LaxVoice.mouth(t) devolve quanto a boca deve abrir agora (0 a 1), para o Lax "falar". */
 (function () {
   const synth = window.speechSynthesis;
   const KEY = "lax.voice";
-  const def = { mode: "natural", quotes: false, keepListening: false, pick: {}, ai: false, cloud: false };
+  const def = { mode: "lax", talk: "discreto", v2: 1, quotes: false, keepListening: false, pick: {}, ai: false, cloud: false };
   let cfg = def;
   try { cfg = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) {}
   if (cfg.mode === "animado") cfg.mode = "natural";          // modos antigos
   if (cfg.mode === "tranquilo") cfg.mode = "tranquila";
   cfg.pick = cfg.pick || {};
+  if (!cfg.v2) { if (cfg.mode === "natural") cfg.mode = "lax"; cfg.v2 = 1; try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)) } catch (e) {} };
 
   const PROFILES = {
@@ -61,6 +64,7 @@
 
   let speaking = false, lastBoundary = 0, token = 0, endTimer = null;
   function speak(text, opts = {}) {
+    if (cfg.mode === "lax") { const c = clip(opts.fala, opts); if (!c && opts.onEnd) opts.onEnd(); return !!c }
     if (cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
     const srv = server();
     if (cfg.cloud && srv) { cloudSpeak(srv, text, opts); return true }   // voz ElevenLabs, pelo servidor do Lax
@@ -135,6 +139,45 @@
   }
   const cloudLevel = () => { if (!an || !cloudOn) return 0; an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += ((v - 128) / 128) ** 2; return Math.min(1, Math.sqrt(s / buf.length) * 5) };
 
+  /* ---- voz do Lax gravada: sorteia uma frase da situação, sem repetir as últimas ---- */
+  /* fora do modo discreto ficam só no comunicativo: saudações, despedidas, dicas, bordões */
+  const CHATTY = /^(ola|volta|tchau|dica|marca|seq|gasto_peq|retro|processando)$/;
+  const recent = {}, clips = {};
+  /* id = "grupo" (qualquer frase) ou "grupo#1,3" (só essas frases do grupo, contando de 1) */
+  function clipPick(full) {
+    const [id, only] = String(full).split("#"), L = (window.LaxFalas || {})[id]; if (!L || !L.length) return null;
+    const pool = only ? only.split(",").map(n => +n - 1).filter(i => L[i]) : L.map((x, i) => i); if (!pool.length) return null;
+    const r = recent[id] || (recent[id] = []), lim = Math.min(5, pool.length - 1), last = r.slice(Math.max(0, r.length - lim));
+    const c = pool.filter(i => !lim || !last.includes(i)), i = c[Math.floor(Math.random() * c.length)];
+    r.push(i); if (r.length > 8) r.shift();
+    return { id, emo: L[i][0], text: L[i][1], file: L[i][2] };
+  }
+  function clip(id, opts = {}) {
+    if (!id || cfg.mode === "off" || (cfg.talk !== "comunicativo" && CHATTY.test(String(id).split("#")[0]) && !opts.force)) return null;
+    const p = clipPick(id); if (!p) return null;
+    playClip(p, opts); return p;
+  }
+  async function playClip(p, opts) {
+    stop(); const my = token;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") await actx.resume();
+      if (!an) { an = actx.createAnalyser(); an.fftSize = 512; an.connect(actx.destination); buf = new Uint8Array(an.fftSize) }
+      const data = await (clips[p.file] || (clips[p.file] = fetch("voz/" + p.file).then(r => { if (!r.ok) throw new Error("fala " + r.status); return r.arrayBuffer() }).then(b => actx.decodeAudioData(b))));
+      if (my !== token) return;
+      await new Promise(res => {
+        src = actx.createBufferSource(); src.buffer = data; src.connect(an);
+        src.onended = res; cloudOn = true; src.start();
+        opts.onStart && opts.onStart();
+      });
+      if (my !== token) return;
+      cloudOn = false; opts.onEnd && opts.onEnd();
+    } catch (e) {
+      delete clips[p.file]; cloudOn = false; console.warn("fala gravada falhou", e);
+      if (my === token) opts.onEnd && opts.onEnd();
+    }
+  }
+
   function stop() { token++; cloudOn = false; if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
@@ -143,6 +186,8 @@
     get quotes() { return cfg.quotes }, set quotes(b) { cfg.quotes = !!b; save() },
     get ai() { return cfg.ai }, set ai(b) { cfg.ai = !!b; save() },
     get cloud() { return cfg.cloud }, set cloud(b) { cfg.cloud = !!b; save() },
+    get talk() { return cfg.talk }, set talk(t) { cfg.talk = t === "comunicativo" ? "comunicativo" : "discreto"; save() },
+    clip, chatty: id => CHATTY.test(id),
     get keepListening() { return cfg.keepListening }, set keepListening(b) { cfg.keepListening = !!b; save() },
     available: !!synth || !!window.AudioContext,
     profiles: PROFILES,

@@ -3,7 +3,7 @@
 Passo a passo detalhado e textos prontos: `apple/LEIA-ME.md`.
 
 ## Pronto (feito no código)
-- [x] App iPhone (Capacitor) com a mesma base do Android, só iPhone, versão 1.5.1
+- [x] App iPhone (Capacitor) com a mesma base do Android, só iPhone, versão 1.6.0
 - [x] Assinatura pela App Store (StoreKit 2): planos, comprar, **Restaurar compras**, renovação e cancelamento explicados na tela
 - [x] Links de **Termos de uso** e **Política de privacidade** na tela de assinatura
 - [x] Sem "Tenho um código" no iPhone (a Apple exige que o acesso pago passe pela compra dela)

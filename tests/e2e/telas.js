@@ -40,6 +40,27 @@ test("anotar um gasto por texto entra no extrato", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("voz do Lax: anotar toca a fala gravada certa, o valor fica só escrito", async b => {
+  const { page, errors } = await newApp(b, { init: () => { if (!localStorage.getItem("lax.voice")) localStorage.setItem("lax.voice", JSON.stringify({ mode: "lax", talk: "discreto", v2: 1 })) } });
+  const got = []; page.on("request", r => { const m = r.url().match(/\/voz\/([a-z_]+)_\d+\.mp3$/); if (m) got.push(m[1]) });
+  await open(page);
+  assert.equal(await page.evaluate(() => LaxVoice.mode), "lax");
+  const until = async f => { for (let i = 0; i < 30 && !f(); i++) await page.waitForTimeout(100) };
+  await page.fill("#txt", "almoço 35"); await page.press("#txt", "Enter"); await until(() => got.length);
+  assert.match(await page.textContent("#bubble"), /35,00/);
+  assert.ok(got.some(g => /^(gasto|gasto_peq|marca)$/.test(g)), "deveria tocar uma fala de gasto, tocou: " + got.join(","));
+  got.length = 0;
+  await page.fill("#txt", "recebi o salário 3000"); await page.press("#txt", "Enter"); await until(() => got.includes("salario"));
+  assert.ok(got.includes("salario"), "deveria tocar a fala de salário, tocou: " + got.join(","));
+  // todo arquivo do catálogo existe
+  const falta = await page.evaluate(async () => { const out = []; for (const L of Object.values(LaxFalas)) for (const f of L) { const r = await fetch("voz/" + f[2], { method: "HEAD" }); if (!r.ok) out.push(f[2]) } return out });
+  assert.deepEqual(falta, []);
+  // no modo discreto, saudação não fala; no comunicativo, fala
+  assert.equal(await page.evaluate(() => !!LaxVoice.clip("ola")), false);
+  assert.equal(await page.evaluate(() => { LaxVoice.talk = "comunicativo"; return !!LaxVoice.clip("ola#1") }), true);
+  assert.deepEqual(errors.filter(e => !/decode|EncodingError|Unable to decode/i.test(e)), []);
+});
+
 test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
   const { page, errors } = await newApp(b);
   await open(page);
@@ -425,7 +446,7 @@ test("novidades: aparece uma vez para quem já usava e leva aos avisos de contas
   } });
   await open(page, "", "", true); await page.waitForTimeout(2500);
   assert.equal(await page.evaluate(() => document.getElementById("newsDlg").open), true, "novidades deveria abrir");
-  await page.click("[data-nw='1']"); await page.waitForTimeout(800);
+  await page.click("[data-nw='2']"); await page.waitForTimeout(800);
   assert.equal(await page.evaluate(() => location.hash), "#ajustes/lembrete");
   await page.click("#avisos label.sw"); await page.waitForTimeout(900);
   assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("lax.dueAlert"))).on, true);

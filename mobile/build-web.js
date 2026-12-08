@@ -12,6 +12,7 @@ const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
 const files = fs.readdirSync(ROOT).filter(f => /\.(js|html|png|json)$/.test(f) && !["sw.js", "testar.html"].includes(f));
 for (const f of files) copy(path.join(ROOT, f), path.join(WWW, f));
 copy(path.join(ROOT, "art"), path.join(WWW, "art"));
+copy(path.join(ROOT, "voz"), path.join(WWW, "voz"));   // falas gravadas do Lax
 copy(path.join(__dirname, "vendor"), path.join(WWW, "vendor"));
 copy(path.join(__dirname, "native.js"), path.join(WWW, "native.js"));
 
