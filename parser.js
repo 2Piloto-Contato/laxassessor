@@ -444,6 +444,9 @@ function intent(orig){
  if(/ (meus limites|os limites|como (estao|tao|anda|andam) (os )?(meus )?limites|quanto (ainda )?(posso|da pra) gastar|quanto (falta|resta) (pro|para o|do) limite)/.test(t))return{kind:"limits",cat:catIn()};
  if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn(),t};
  if(/ quanto (eu )?(ja )?(recebi|ganhei|entrou|caiu) /.test(t))return{kind:"earned",period};
+ // "zerei minha conta", "não tenho mais saldo", "gastei tudo que tinha", "tô liso": o saldo real chegou a zero
+ if(!/\d/.test(t)&&/ (zerei|zerou|zerad[oa]|no zero)\b(?! (a |o )?(fatura|cartao|divida|parcela|limite|meta))| (nao tenho|nao tem|to sem|tou sem|estou sem|fiquei sem|ficamos sem|sem) (mais )?(nenhum )?(saldo|dinheiro|grana|um (real|centavo|tostao))| (gastei|gastamos|torrei|torramos|foi) tudo( (o )?que (eu |a gente )?(tinha|tinhamos|sobrou|recebi|ganhei))?( |$)| (acabou|acabaram|sumiu|foi embora) (o |meu |todo o |todo meu |minha )?(saldo|dinheiro|grana|salario)| (nao sobrou|nao restou|nao ficou) (nada|nenhum|um centavo)| (to|tou|estou|fiquei|ficamos|tamo|estamos) (lis[oa]s?|dur[oa]s?|quebrad[oa]s?|zerad[oa]s?|a zero|no zero|sem nada)( |$)/.test(t)
+  &&!/ (de luz|de agua|da luz|da agua|de gas|do cartao|da fatura|de internet|de telefone)/.test(t))return{kind:"zeroed",period:"mes"};
  if(/ (meu saldo|qual (e |o )?(o )?saldo|quanto (me )?sobrou|como (estao|tao|anda|andam) (as )?(minhas )?(contas|financas)) /.test(t))return{kind:"balance",period};
  if(/ (maior gasto|onde (eu )?mais gastei|com (o )?que (eu )?mais gastei|no que (eu )?mais gastei) /.test(t))return{kind:"biggest",period};
  if(/\d/.test(t))return null;

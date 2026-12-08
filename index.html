@@ -2520,6 +2520,14 @@ function converse(n){if(pinLocked())return needPin(()=>converse(n),()=>say("Tudo
   const tot=A.reduce((a,x)=>a+x.v,0);
   return say("Achei "+A.length+(A.length>1?" assinaturas":" assinatura")+": "+andL(A.slice(0,8).map(x=>x.d+" ("+brl(x.v)+")"))+". Dá "+brl(tot)+" por mês"+(A.length>1?", ou "+brl(tot*12)+" por ano. Tem alguma que você não usa mais?":"."),null,"thinking",{listenAfter:true,fala:"pergunta#1,2,3"})}
  if(k=="earned"){const v=sum("receita");return say(v?"Entrou "+brl(v)+onB+" "+PER[n.period]+".":"Não tenho nenhuma entrada anotada"+onB+" "+PER[n.period]+".",null,v?"happy":"thinking",{listenAfter:true,fala:v?"pergunta#1,2,3":"pergunta#4"})}
+ /* "zerei minha conta", "gastei tudo que tinha": o saldo de verdade chegou a zero. Se pelo que foi anotado
+    ainda sobraria dinheiro, faltam gastos no app: oferece lançar a diferença para a conta bater */
+ if(k=="zeroed"){const r=sum("receita"),g=sum("gasto"),b=Math.round((r-g)*100)/100;
+  if(!r&&!g){say("Entendi, sua conta zerou. Ainda não tenho nada anotado este mês. Me conta o que entrou e o que saiu, que eu organizo.",null,"thinking",{listenAfter:true,fala:"pergunta#4"});return}
+  if(b<=0){say("Entendi, sua conta zerou. Pelo que você me contou, bate: este mês entrou "+brl(r)+" e saiu "+brl(g)+(b<0?", "+brl(-b)+" a mais do que entrou":"")+".",null,"thinking",{listenAfter:true,fala:"pergunta#1,2,3"});return}
+  say("Entendi, sua conta zerou. Pelo que você me contou este mês, ainda sobrariam "+brl(b)+". Deve ter gasto que não foi anotado. Quer que eu lance "+brl(b)+" como gastos não anotados, pra conta bater com zero?",null,"thinking",{fala:"confere#1"});
+  actions([{label:"Lançar "+brl(b),fn:()=>record({tipo:"gasto",val:b,cat:"Outros",sub:"A classificar",desc:"Gastos não anotados",data:today(),orig:"ajuste: conta zerada",conta:c0},{noAsk:true,noQuote:true,noCard:true})},
+   {label:"Ver o extrato",q:1,fn:()=>{location.hash="#extrato"}},{label:"Deixa assim",q:1,fn:()=>{bubble.innerHTML="<p>Combinado, deixei como está.</p>"}}]);return}
  if(k=="balance"){const r=sum("receita"),g=sum("gasto"),b=r-g;
   return say(!r&&!g?"Ainda não tenho nada anotado"+onB+" "+PER[n.period]+". Me conta o primeiro gasto?":b>=0?"Sobrou "+brl(b)+onB+" "+PER[n.period]+". Entrou "+brl(r)+" e saiu "+brl(g)+".":"Saiu "+brl(-b)+" a mais do que entrou"+onB+" "+PER[n.period]+". Quer ver no extrato onde pesou mais?",
    LaxQuotes.forTags([b>=0?"saldo_pos":"saldo_neg"]),b>=0?"proud":"worried",{listenAfter:true,fala:"pergunta#1,2,3"})}

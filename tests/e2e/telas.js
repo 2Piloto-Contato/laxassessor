@@ -61,6 +61,24 @@ test("voz do Lax: anotar toca a fala gravada certa, o valor fica só escrito", a
   assert.deepEqual(errors.filter(e => !/decode|EncodingError|Unable to decode/i.test(e)), []);
 });
 
+test("'zerei minha conta' é entendido e oferece lançar a diferença", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  await page.fill("#txt", "recebi 1000 de salário"); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
+  for (const f of ["zerei minha conta", "não tenho mais saldo", "gastei tudo que tinha"]) {
+    await page.fill("#txt", f); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
+    assert.match(await page.textContent("#bubble"), /sua conta zerou/, f);
+  }
+  const b0 = await page.textContent("#bubble");
+  if (/sobrariam/.test(b0)) {
+    const n0 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).length);
+    await page.click(".bact button >> text=/^Lançar/"); await page.waitForTimeout(800);
+    const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+    assert.equal(L.length, n0 + 1); assert.equal(L[0].desc, "Gastos não anotados");
+  }
+  assert.deepEqual(errors, []);
+});
+
 test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
   const { page, errors } = await newApp(b);
   await open(page);
