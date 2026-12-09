@@ -42,8 +42,9 @@ test("anotar um gasto por texto entra no extrato", async b => {
 
 test("voz do Lax: anotar toca a fala gravada certa, o valor fica só escrito", async b => {
   const { page, errors } = await newApp(b, { init: () => { if (!localStorage.getItem("lax.voice")) localStorage.setItem("lax.voice", JSON.stringify({ mode: "lax", talk: "discreto", v2: 1 })) } });
-  const got = []; page.on("request", r => { const m = r.url().match(/\/voz\/([a-z_]+)_\d+\.mp3$/); if (m) got.push(m[1]) });
+  const got = [], G = {}; page.on("request", r => { const m = r.url().match(/\/voz\/([a-z_0-9]+\.mp3)$/); if (m) got.push(G[m[1]] || m[1].replace(/_\d+\.mp3$/, "")) });
   await open(page);
+  Object.assign(G, await page.evaluate(() => { const m = {}; for (const [g, L] of Object.entries(LaxFalas)) for (const x of L) m[x[2]] = m[x[2]] || g; return m }));
   assert.equal(await page.evaluate(() => LaxVoice.mode), "lax");
   const until = async f => { for (let i = 0; i < 30 && !f(); i++) await page.waitForTimeout(100) };
   await page.fill("#txt", "almoço 35"); await page.press("#txt", "Enter"); await until(() => got.length);
@@ -59,6 +60,30 @@ test("voz do Lax: anotar toca a fala gravada certa, o valor fica só escrito", a
   assert.equal(await page.evaluate(() => !!LaxVoice.clip("ola")), false);
   assert.equal(await page.evaluate(() => { LaxVoice.talk = "comunicativo"; return !!LaxVoice.clip("ola#1") }), true);
   assert.deepEqual(errors.filter(e => !/decode|EncodingError|Unable to decode/i.test(e)), []);
+});
+
+test("falas novas: todo grupo#n do app existe e as extras respeitam o modo e o assunto", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  // toda fala pedida no código aponta para frases que existem no catálogo
+  const ruins = await page.evaluate(async () => {
+    const src = await (await fetch("index.html")).text(), out = [];
+    for (const m of src.matchAll(/"([a-z_0-9]+)#([\d,]+)"/g)) { const L = LaxFalas[m[1]]; if (!L) { out.push(m[0]); continue } for (const n of m[2].split(",")) if (!L[+n - 1]) out.push(m[0]) }
+    for (const m of src.matchAll(/fala:"([a-z_0-9]+)"/g)) if (!LaxFalas[m[1]]) out.push(m[0]);
+    return out });
+  assert.deepEqual(ruins, []);
+  const r = await page.evaluate(() => {
+    const it = (o) => Object.assign({ tipo: "gasto", val: 40, cat: "Alimentação", sub: "Restaurantes", desc: "Almoço", data: today(), conta: "pessoal" }, o);
+    const o = {};
+    LaxVoice.talk = "discreto"; o.discreto = extraFala(it());
+    LaxVoice.talk = "comunicativo"; o.saude = extraFala(it({ cat: "Saúde", sub: "Farmácia", desc: "Remédio" }));
+    o.divida = extraFala(it({ desc: "Parcela do empréstimo", cat: "Financeiro", sub: "Empréstimos & Parcelas" }));
+    localStorage.removeItem("lax.falaDica"); o.dica = extraFala(it()); o.dica2 = extraFala(it({ cat: "Compras", sub: "Roupas" }));
+    localStorage.removeItem("lax.falaDica"); o.compra = extraFala(it({ cat: "Compras", sub: "Roupas" }));
+    return o });
+  assert.equal(r.discreto, null); assert.equal(r.saude, null); assert.equal(r.divida, null);
+  assert.match(r.dica, /^(reflexao|curiosidade)$/); assert.notEqual(r.dica2, "compras"); assert.equal(r.compra, "compras");
+  assert.deepEqual(errors, []);
 });
 
 test("'zerei minha conta' é entendido e oferece lançar a diferença", async b => {

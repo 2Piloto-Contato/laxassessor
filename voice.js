@@ -158,8 +158,9 @@
 
   /* ---- voz do Lax gravada: sorteia uma frase da situação, sem repetir as últimas ---- */
   /* fora do modo discreto ficam só no comunicativo: saudações, despedidas, dicas, bordões */
-  const CHATTY = /^(ola|volta|tchau|dica|marca|seq|gasto_peq|retro|processando)$/;
-  const recent = {}, clips = {};
+  const CHATTY = /^(ola|volta|tchau|dica|marca|seq|gasto_peq|retro|processando|geral|humor|reflexao|curiosidade|compras|negocio)$/;
+  /* as últimas frases de cada grupo ficam guardadas: nem depois de fechar e abrir o app ele repete a mesma */
+  const recent = (() => { try { return JSON.parse(localStorage.getItem("lax.falaRec")) || {} } catch (e) { return {} } })(), clips = {};
   /* id = "grupo" (qualquer frase) ou "grupo#1,3" (só essas frases do grupo, contando de 1) */
   function clipPick(full) {
     const [id, only] = String(full).split("#"), L = (window.LaxFalas || {})[id]; if (!L || !L.length) return null;
@@ -167,6 +168,7 @@
     const r = recent[id] || (recent[id] = []), lim = Math.min(5, pool.length - 1), last = r.slice(Math.max(0, r.length - lim));
     const c = pool.filter(i => !lim || !last.includes(i)), i = c[Math.floor(Math.random() * c.length)];
     r.push(i); if (r.length > 8) r.shift();
+    try { localStorage.setItem("lax.falaRec", JSON.stringify(recent)) } catch (e) {}
     return { id, emo: L[i][0], text: L[i][1], file: L[i][2] };
   }
   function clip(id, opts = {}) {
