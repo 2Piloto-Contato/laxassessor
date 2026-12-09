@@ -153,13 +153,27 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
         }
     }
     /* ---------------- ouvir ----------------
-       Cada escuta tem um número. O que chega de uma escuta antiga (o fim atrasado de quando o microfone
-       foi religado) é ignorado, em vez de derrubar a escuta nova como acontecia antes. */
+       Cada escuta tem um número; o que chega de uma escuta antiga é ignorado.
+       O iPhone, depois de uma pausa (ex.: logo após falar o valor), às vezes recomeça o texto do zero
+       ou encerra o trecho. Aqui os trechos vão sendo juntados (srDone) e, se o trecho acaba sem a
+       pessoa ter pedido pra parar, um novo começa no mesmo microfone, sem buraco no áudio. */
     private var srEngine: AVAudioEngine?
     private var srReq: SFSpeechAudioBufferRecognitionRequest?
     private var srTask: SFSpeechRecognitionTask?
+    private var srRec: SFSpeechRecognizer?
     private var srSession = 0
+    private var srTaskSeq = 0
     private var srLast = ""
+    private var srDone = ""
+    private var srCur = ""
+    private var srFirstTS: TimeInterval = -1
+    private var srStopping = false
+    private var srEmpty = 0
+    private var srFull: String { [srDone, srCur].filter { !$0.isEmpty }.joined(separator: " ") }
+    private func srCommit() {
+        if !srCur.isEmpty { srDone = srFull; srCur = "" }
+        srFirstTS = -1
+    }
     @objc func listenStart(_ call: CAPPluginCall) {
         let lang = call.getString("lang") ?? "pt-BR"
         DispatchQueue.main.async {
@@ -175,22 +189,13 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
                 try s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
                 try s.setActive(true, options: .notifyOthersOnDeactivation)
             } catch { call.reject("microfone ocupado", "busy"); return }
-            let eng = AVAudioEngine(), req = SFSpeechAudioBufferRecognitionRequest()
-            req.shouldReportPartialResults = true
+            let eng = AVAudioEngine()
             let input = eng.inputNode, fmt = input.outputFormat(forBus: 0)
             guard fmt.sampleRate > 0 && fmt.channelCount > 0 else { call.reject("microfone sem sinal", "busy"); return }
-            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { b, _ in req.append(b) }
-            self.srEngine = eng; self.srReq = req; self.srLast = ""
-            self.srTask = rec.recognitionTask(with: req) { [weak self] r, e in
-                DispatchQueue.main.async {
-                    guard let self = self, my == self.srSession else { return }
-                    if let r = r {
-                        let t = r.bestTranscription.formattedString
-                        if !t.isEmpty { self.srLast = t; self.notifyListeners("srResult", data: ["text": t, "final": r.isFinal, "session": my]) }
-                    }
-                    if e != nil || (r?.isFinal ?? false) { self.srEnd(my, error: e) }
-                }
-            }
+            self.srEngine = eng; self.srRec = rec
+            self.srLast = ""; self.srDone = ""; self.srCur = ""; self.srFirstTS = -1; self.srStopping = false; self.srEmpty = 0
+            self.srNewTask(my)
+            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] b, _ in self?.srReq?.append(b) }
             eng.prepare()
             do { try eng.start() } catch {
                 self.srSession += 1; self.srTeardown(); call.reject("microfone não ligou", "busy"); return
@@ -199,10 +204,47 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
             self.notifyListeners("srState", data: ["status": "started", "session": my])
         }
     }
+    /* um trecho de reconhecimento; quando acaba sozinho, o próximo continua no mesmo microfone */
+    private func srNewTask(_ my: Int) {
+        guard let rec = srRec else { return }
+        srTaskSeq += 1
+        let tk = srTaskSeq, req = SFSpeechAudioBufferRecognitionRequest()
+        req.shouldReportPartialResults = true
+        srReq = req
+        srTask = rec.recognitionTask(with: req) { [weak self] r, e in
+            DispatchQueue.main.async {
+                guard let self = self, my == self.srSession, tk == self.srTaskSeq else { return }
+                if let r = r {
+                    let t = r.bestTranscription.formattedString
+                    let ts = r.bestTranscription.segments.first?.timestamp ?? 0
+                    if !t.isEmpty {
+                        /* o iPhone recomeçou o texto depois de uma pausa: guarda o que já tinha */
+                        let a = self.srCur.lowercased(), b = t.lowercased()
+                        let fa = a.split(separator: " ").first.map(String.init) ?? "", fb = b.split(separator: " ").first.map(String.init) ?? ""
+                        /* sinais de recomeço: o primeiro pedaço começa bem depois, ou o texto ficou menor e com outra primeira palavra */
+                        let restarted = !a.isEmpty && ((self.srFirstTS > 0 && ts > self.srFirstTS + 0.4) || (b.count < a.count && fa != fb && !fa.hasPrefix(fb) && !fb.hasPrefix(fa)))
+                        if restarted { self.srCommit() }
+                        self.srCur = t; self.srFirstTS = ts; self.srEmpty = 0
+                        self.srLast = self.srFull
+                        self.notifyListeners("srResult", data: ["text": self.srLast, "final": false, "session": my])
+                    }
+                }
+                let ended = e != nil || (r?.isFinal ?? false)
+                if !ended { return }
+                self.srCommit()
+                if self.srStopping || self.srEngine == nil { self.srEnd(my, error: e); return }
+                /* acabou sozinho (pausa, limite do iPhone): continua ouvindo. Se só vier silêncio, para. */
+                if self.srLast.isEmpty { self.srEmpty += 1 }
+                if self.srEmpty >= 3 { self.srEnd(my, error: e); return }
+                self.srNewTask(my)
+            }
+        }
+    }
     /* parar de ouvir, mas esperar a frase final (a última palavra costuma vir só nela) */
     @objc func listenStop(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let my = self.srSession
+            self.srStopping = true
             if let e = self.srEngine, e.isRunning { e.stop(); e.inputNode.removeTap(onBus: 0) }
             self.srReq?.endAudio()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if my == self.srSession && self.srEngine != nil { self.srEnd(my, error: nil) } }
@@ -219,9 +261,11 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
     }
     private func srEnd(_ my: Int, error: Error?) {
         guard my == srSession else { return }
+        srCommit(); srLast = srFull
         srSession += 1   // o cancelamento abaixo chama de volta: com o número novo, é ignorado
         srTeardown()
         var d: [String: Any] = ["status": "stopped", "session": my]
+        if !srLast.isEmpty { d["text"] = srLast }
         if let e = error as NSError?, srLast.isEmpty { d["error"] = (e.code == 1110 || e.code == 203) ? "no-speech" : "network" }
         LaxPlugin.playback()   // devolve o som para o alto-falante (a voz do Lax volta a tocar alto)
         notifyListeners("srState", data: d)
@@ -229,7 +273,7 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
     private func srTeardown() {
         if let e = srEngine { if e.isRunning { e.stop() }; e.inputNode.removeTap(onBus: 0) }
         srReq?.endAudio(); srTask?.cancel()
-        srEngine = nil; srReq = nil; srTask = nil
+        srEngine = nil; srReq = nil; srTask = nil; srRec = nil
     }
 
     @objc func stopAudio(_ call: CAPPluginCall) {

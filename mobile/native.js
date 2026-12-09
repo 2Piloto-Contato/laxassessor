@@ -61,7 +61,7 @@
     Lax.addListener("srResult", d => { const r = cur; if (!mine(r, d)) return; r._last = d.text; r._emit(false) });
     Lax.addListener("srState", d => { const r = cur; if (!mine(r, d)) return;
       if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
-      if (d.status == "stopped") { if (d.error && !r._last) r._fail(d.error); else r._end() } });
+      if (d.status == "stopped") { if (d.text) r._last = d.text; if (d.error && !r._last) r._fail(d.error); else r._end() } });
     class IosSR {
       constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = true; this.maxAlternatives = 1; this._last = ""; this._done = false; this._started = false; this._sid = null }
       _emit(fin) { if (this._done || !this._last) return; const x = [{ transcript: this._last, confidence: 1 }]; x.isFinal = fin; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) }
