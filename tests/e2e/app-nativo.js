@@ -50,7 +50,7 @@ async function app(b, opt = {}) {
     r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || "application/octet-stream" });
   });
   await ctx.addInitScript(() => { if (sessionStorage.getItem("e2e")) return; sessionStorage.setItem("e2e", "1");
-    localStorage.setItem("lax.no3d", "1"); localStorage.setItem("lax.welcome", "true"); localStorage.setItem("lax.news", JSON.stringify("1.6")); localStorage.setItem("lax.retroSeen", JSON.stringify("2099-01")); localStorage.setItem("lax.bkAsk", String(Date.now())); if (!localStorage.getItem("lax.server")) localStorage.setItem("lax.server", JSON.stringify({ url: "", ai: false })) });
+    localStorage.setItem("lax.no3d", "1"); localStorage.setItem("lax.welcome", "true"); localStorage.setItem("lax.news", JSON.stringify("1.7")); localStorage.setItem("lax.retroSeen", JSON.stringify("2099-01")); localStorage.setItem("lax.bkAsk", String(Date.now())); if (!localStorage.getItem("lax.server")) localStorage.setItem("lax.server", JSON.stringify({ url: "", ai: false })) });
   await ctx.addInitScript(fakeAndroid, opt);
   if (opt.seed !== false) await ctx.addInitScript(require("./seed.js"));
   if (opt.init) await ctx.addInitScript(opt.init);

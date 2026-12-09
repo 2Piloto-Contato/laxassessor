@@ -585,7 +585,7 @@ test("novidades: aparece uma vez para quem já usava e leva aos avisos de contas
   } });
   await open(page, "", "", true); await page.waitForTimeout(2500);
   assert.equal(await page.evaluate(() => document.getElementById("newsDlg").open), true, "novidades deveria abrir");
-  await page.click("[data-nw='2']"); await page.waitForTimeout(800);
+  await page.click("[data-nw='5']"); await page.waitForTimeout(800);
   assert.equal(await page.evaluate(() => location.hash), "#ajustes/lembrete");
   await page.click("#avisos label.sw"); await page.waitForTimeout(900);
   assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("lax.dueAlert"))).on, true);
