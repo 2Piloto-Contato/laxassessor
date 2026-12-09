@@ -19,6 +19,9 @@
             android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp"
             android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp" android:gravity="center_vertical|start"
             android:letterSpacing="-0.02" />
+        <TextView android:id="@+id/wg_cabe" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="cabem R$ 85 hoje" android:textColor="@color/wg_sub" android:textSize="11.5sp"
+            android:fontFamily="sans-serif-medium" android:maxLines="1" android:visibility="gone" />
         <TextView android:id="@+id/wg_fim_pos" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:background="@drawable/wg_chip_pos" android:paddingStart="9dp"
             android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp"

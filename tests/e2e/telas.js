@@ -103,6 +103,29 @@ test("valor sem dizer com o quê: o Lax pergunta e completa; frase repetida cont
   assert.deepEqual(errors, []);
 });
 
+test("corrigir o último pela voz, conferência pendente e resumo da noite", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  const say = async f => { await page.fill("#txt", f); await page.press("#txt", "Enter"); await page.waitForTimeout(600); return page.textContent("#bubble") };
+  const last = () => page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).reduce((a, x) => +x.id > +a.id ? x : a));
+  await say("almoço 35");
+  assert.match(await say("não, foram 30"), /Corrigido/);
+  assert.equal((await last()).val, 30);
+  await say("na verdade foi na padaria");
+  let L = await last(); assert.equal(L.sub, "Padaria & Café"); assert.equal(L.val, 30);
+  await page.click("#bubble .bact button:has-text('Desfazer')"); await page.waitForTimeout(400); assert.notEqual((await last()).sub, "Padaria & Café");
+  // conferência com dúvida aberta + fala nova: pergunta antes de juntar
+  await say("xyzw 10");
+  assert.match(await say("uber 23"), /ainda tem 1 lançamento pra conferir/);
+  await page.click("#bubble .bact button:has-text('Salvar e seguir')"); await page.waitForTimeout(600);
+  const I = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.ok(I.some(x => x.val == 10) && I.some(x => x.val == 23 && x.sub != "A classificar"), "salvou os dois");
+  // resumo da noite
+  const t = await page.evaluate(() => { eveningSum("pessoal", JSON.parse(localStorage.getItem("lax.items")).filter(x => x.data == today())); return document.querySelector("#bubble").textContent });
+  assert.match(t, /Fechando o dia: saíram .* Faltou anotar alguma coisa\?/);
+  assert.deepEqual(errors, []);
+});
+
 test("'zerei minha conta' é entendido e oferece lançar a diferença", async b => {
   const { page, errors } = await newApp(b);
   await open(page);

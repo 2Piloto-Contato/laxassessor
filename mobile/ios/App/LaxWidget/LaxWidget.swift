@@ -28,7 +28,8 @@ struct LaxEntry: TimelineEntry {
     var has: Bool { !raw.isEmpty }
     var hide: Bool { b("hide", false) }
     var today: String { !has ? "R$ 0,00" : fresh ? s("today", "R$ 0,00") : (hide ? "R$ •••" : "R$ 0,00") }
-    var todayN: String { fresh ? s("todayN", "nada ainda") : "nada ainda" }
+    /* embaixo do valor de hoje: quanto ainda cabe gastar hoje (se o app calculou), senão quantos gastos */
+    var todayN: String { !fresh ? "nada ainda" : s("cabe", "").isEmpty ? s("todayN", "nada ainda") : s("cabe", "") }
     var mood: String {
         let m = fresh ? s("mood", "feliz") : "feliz"
         return ["feliz", "orgulho", "preocupado", "festa"].contains(m) ? m : "feliz"

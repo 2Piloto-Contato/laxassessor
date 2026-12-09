@@ -229,9 +229,19 @@ test("widget: recebe o resumo do dia e o microfone dele anota e volta pra tela i
   assert.ok(W.length, "mandou dados pro widget");
   const d = W[W.length - 1].a.data;
   assert.match(d.d, /^\d{4}-\d{2}-\d{2}$/); assert.match(d.today, /^R\$/); assert.ok(["feliz", "orgulho", "preocupado", "festa"].includes(d.mood));
+  assert.equal(typeof d.cabe, "string", "manda quanto cabe gastar hoje");
   assert.equal(d.wk.length, 7, "gráfico dos 7 dias"); assert.equal(d.wk[6], +d.today.replace(/[^\d,]/g, "").replace(",", "."), "hoje no fim do gráfico");
   assert.ok((await A.calls("App", "minimizeApp")).length >= 1, "voltou pra tela inicial depois de anotar: " + await A.page.textContent("#bubble"));
   assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).some(x => x.desc == "Padaria" && x.val == 12)), true);
+  assert.deepEqual(A.errors, []);
+});
+
+test("ouvindo: barrinha do tempo e botão Terminei encerram a escuta", async b => {
+  const A = await app(b, { platform: "ios", fala: "uber 19" }); await A.closeDialogs();
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(250);
+  assert.equal(await A.page.locator("#bubble .lsbar").count(), 1, "mostra a barrinha enquanto ouve");
+  await A.page.click("#bubble .lsend"); await A.page.waitForTimeout(4500);
+  assert.match(await A.page.textContent("#bubble"), /19,00/);
   assert.deepEqual(A.errors, []);
 });
 

@@ -84,7 +84,8 @@ public class LaxWidget extends AppWidgetProvider {
         String fim = d.optString("fim", "");
         boolean pos = d.optBoolean("fimPos", true), showFim = has && !fim.isEmpty();
         if (large) {
-            v.setTextViewText(R.id.wg_todayN, has ? todayN : "toque em Falar");
+            String cabe = fresh ? d.optString("cabe", "") : "";
+            v.setTextViewText(R.id.wg_todayN, !has ? "toque em Falar" : cabe.isEmpty() ? todayN : cabe);
             v.setTextViewText(R.id.wg_fimV_pos, showFim ? fim : "—");
             v.setTextViewText(R.id.wg_fimV_neg, fim);
             v.setViewVisibility(R.id.wg_fimV_pos, !showFim || pos ? View.VISIBLE : View.GONE);
@@ -98,6 +99,11 @@ public class LaxWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.wg_fim_neg, chip);
             v.setViewVisibility(R.id.wg_fim_pos, showFim && pos ? View.VISIBLE : View.GONE);
             v.setViewVisibility(R.id.wg_fim_neg, showFim && !pos ? View.VISIBLE : View.GONE);
+            if (!small) {   /* quanto ainda cabe gastar hoje, sem passar do ritmo do mês */
+                String cabe = fresh ? d.optString("cabe", "") : "";
+                v.setTextViewText(R.id.wg_cabe, cabe);
+                v.setViewVisibility(R.id.wg_cabe, cabe.isEmpty() ? View.GONE : View.VISIBLE);
+            }
         }
         if (!small) {
             String line = d.optString("line", "");
