@@ -138,6 +138,7 @@
 
   /* subcategoria -> ícone (pessoal e empresa) */
   const SUB = {
+    "Pensão & Mesada": "hand", "Babá & Empregada": "person", "Impostos": "gov", "Documentos & Cartório": "receipt", "Seguros": "shield", "Pix & Saques": "arrows",
     "Mercado": "cart", "Restaurante": "dish", "Delivery": "bike", "Lanches & Doces": "burger", "Padaria & Café": "coffee",
     "Suplementos": "jar", "Farmácia": "pill", "Academia & Esporte": "dumbbell", "Consultas & Exames": "steth",
     "Combustível": "fuel", "App de corrida": "pin", "Transporte público": "bus", "Estacionamento & Pedágio": "parking", "Manutenção do veículo": "wrench",
@@ -163,7 +164,7 @@
   const CAT = {
     "Alimentação": "food", "Saúde": "health", "Transporte": "transport", "Moradia": "home", "Contas & Assinaturas": "bills",
     "Lazer": "fun", "Compras": "shop", "Cuidados pessoais": "care", "Educação": "edu", "Pets": "pet", "Financeiro": "money",
-    "Doações": "heart", "Outros": "question", "Receitas": "in", "Faturamento": "in",
+    "Doações": "heart", "Família": "people", "Impostos & Documentos": "gov", "Seguros": "shield", "Transferências": "arrows", "Outros": "question", "Receitas": "in", "Faturamento": "in",
     "Operação": "box", "Equipe": "people", "Impostos": "gov", "Estrutura": "store", "Marketing": "megaphone", "Tecnologia": "code", "Serviços": "briefcase",
   };
 

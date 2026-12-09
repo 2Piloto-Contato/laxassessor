@@ -2369,6 +2369,9 @@ const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds]
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
 const tree=(tp,c)=>treeOf(tp,c||"pessoal");
+/* "lax.learn" é o que o Lax aprendeu com as correções. A permissão de mandar frases fica em "lax.learnOk"
+   (a versão de 9/12 guardava as duas no mesmo lugar: separa de novo) */
+{const v=load("lax.learn",{});if(typeof v!="object"||v===null||Array.isArray(v)){if(typeof v=="boolean")store("lax.learnOk",v);store("lax.learn",{})}}
 const teach=it=>{const k=norm(it.desc).trim();if(k.length<3)return;const L=learned();L[k]=it.cat+"|"+it.sub+"|"+it.tipo+"|"+contaOf(it);store("lax.learn",L)};
 const contaName=c=>c=="empresa"?(prof.bizName||"Empresa"):"Pessoal";
 
@@ -2485,13 +2488,13 @@ function learnSend(t,ia){const u=srvUrl();if(!u||navigator.onLine===false)return
 function learnHook(kind,said,before,after){
  const ia=kind=="não entendeu"?null:kind=="ia intenção"&&after&&after!="sem resposta"&&after!="nenhuma"?after:kind=="ia"?"lancamento":undefined;
  if(ia===undefined||kind=="ia intenção"&&!ia)return;const t=learnClean(said);if(t.length<3)return;
- const c=load("lax.learn",null);if(c===true)return learnSend(t,ia);if(c===false||kind!="não entendeu")return;
+ const c=load("lax.learnOk",null);if(c===true)return learnSend(t,ia);if(c===false||kind!="não entendeu")return;
  const Q=load("lax.learnQ",[]);Q.push(t);store("lax.learnQ",Q.slice(-5));
  if(learnHook.asked)return;learnHook.asked=true;
- setTimeout(()=>{if(!bubble||load("lax.learn",null)!==null)return;
+ setTimeout(()=>{if(!bubble||load("lax.learnOk",null)!==null)return;
   bubble.insertAdjacentHTML("beforeend","<p class=\"bsm\">Quer me ajudar a aprender? Eu mando só essa frase, com os números apagados, pra me ensinarem esse jeito de falar.</p>");
-  actions([{label:"Pode mandar",fn:()=>{store("lax.learn",true);for(const q of load("lax.learnQ",[]))learnSend(q,null);store("lax.learnQ",[]);bubble.innerHTML="<p>Valeu! Assim eu fico mais esperto. Dá pra desligar em Ajustes quando quiser.</p>";requestAnimationFrame(LaxScenes.align)}},
-   {label:"Não",q:1,fn:()=>{store("lax.learn",false);store("lax.learnQ",[]);bubble.querySelector(".bsm")?.remove();bubble.querySelector(".bact")?.remove()}}])},60)}
+  actions([{label:"Pode mandar",fn:()=>{store("lax.learnOk",true);for(const q of load("lax.learnQ",[]))learnSend(q,null);store("lax.learnQ",[]);bubble.innerHTML="<p>Valeu! Assim eu fico mais esperto. Dá pra desligar em Ajustes quando quiser.</p>";requestAnimationFrame(LaxScenes.align)}},
+   {label:"Não",q:1,fn:()=>{store("lax.learnOk",false);store("lax.learnQ",[]);bubble.querySelector(".bsm")?.remove();bubble.querySelector(".bact")?.remove()}}])},60)}
 /* ao abrir: mês novo, volta depois de uns dias ou conta vencendo hoje (uma vez por dia, só se nada mais falou) */
 function openGreet(){const t=today(),last=load("lax.lastOpen","");
  {const n=recs.length;recs=recs.filter(r=>!r.once||r.once>=t.slice(0,7));if(recs.length!=n)saveRecs()}
@@ -2506,6 +2509,13 @@ function openGreet(){const t=today(),last=load("lax.lastOpen","");
    say("Reparei que "+(C.length>1?C.length+" lançamentos se repetem":"um lançamento se repete")+" todo mês: "+and(nm)+(C.length>3?" e outros":"")+". Quer deixar como "+(C.length>1?"contas fixas":"conta fixa")+"? Assim eu já prevejo os próximos meses.",null,"thinking");
    actions([{label:"Ver quais",fn:()=>{nav("#extrato");sTab="contas";renderSheet();setTimeout(()=>{const e=$("recSugCard");e&&!e.hidden&&e.scrollIntoView({behavior:"smooth",block:"start"})},300)}},{label:"Agora não",q:1,fn:()=>{bubble.innerHTML="<p>Beleza. Fica em Extrato › Contas se quiser ver depois.</p>"}}]);return}}
  if(id)say(msg,null,null,{fala:id})}
+/* lançamentos que ficaram sem categoria: quando o Lax aprende palavras novas, tenta de novo (uma vez por versão) */
+function reclassOld(){const V=3;if(load("lax.reclassV",0)>=V)return;store("lax.reclassV",V);let n=0;
+ for(const it of items){if(it.cat!="Outros"||!it.desc)continue;
+  const p=parse((it.tipo=="receita"?"recebi ":"paguei ")+it.desc+" 1",prof.biz?contaOf(it):false);
+  if(p.tipo==it.tipo&&p.cat!="Outros"){it.cat=p.cat;it.sub=p.sub;n++}}
+ if(n){save();try{paintHome();if(!$("sheet").hidden)renderSheet()}catch(e){}toastMsg(n==1?"Organizei 1 lançamento que estava sem categoria.":"Organizei "+n+" lançamentos que estavam sem categoria.")}}
+(window.laxAfterSplash||(f=>f()))(()=>setTimeout(reclassOld,1200));
 (window.laxAfterSplash||(f=>f()))(()=>setTimeout(openGreet,1800));
 /* qual fala gravada combina com o lançamento (o detalhe fica escrito no balão) */
 function falaFor(it,lw,cdT){
@@ -2857,6 +2867,18 @@ function fromAI(x){
  if(!(T[cat]&&T[cat].s[sub])){const hit=Object.keys(T).find(k=>T[k].s[sub]);if(hit)cat=hit;else{cat=T.Outros?"Outros":Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}}
  const d=new Date();d.setDate(d.getDate()-(x.dias_atras||0));const data=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  return{tipo:x.tipo,val:x.valor,cat,sub,desc:x.descricao||sub,data,conta,unsure:cat=="Outros"?["cat"]:[]}}
+/* lançamento que ficou em "Outros": a IA tenta a categoria pela descrição e o Lax aprende para a próxima */
+async function aiCat(it){if(!aiOn()||it.cat!="Outros")return;
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
+ try{const r=await fetch(srvUrl()+"/understand",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,
+   body:JSON.stringify({text:(it.tipo=="receita"?"recebi ":"paguei ")+it.desc+" "+it.val,hoje:today(),conta:contaOf(it),categorias:catsPayload()})});
+  if(!r.ok)return;const x=((await r.json()).items||[])[0];if(!x)return;
+  const p=fromAI({...x,tipo:it.tipo,conta:contaOf(it)});
+  if(p.cat=="Outros"||it.cat!="Outros"||!items.includes(it))return;
+  it.cat=p.cat;it.sub=p.sub;save();teach(it);diag("ia categoria",it.desc,"Outros",p.sub);
+  try{paintHome();if(!$("sheet").hidden)renderSheet()}catch(e){}
+  toastMsg("Coloquei "+it.desc+" em "+p.sub.toLowerCase()+".",()=>{it.cat="Outros";it.sub="A classificar";save();try{paintHome();if(!$("sheet").hidden)renderSheet()}catch(e){}})}
+ catch(e){}finally{clearTimeout(to)}}
 let aiBusy=false;
 async function aiTry(v,fallback){
  if(aiBusy)return fallback();aiBusy=true;
@@ -3254,7 +3276,7 @@ const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]),{fala:"marca",force:true});M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
-function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optTips").checked=LaxQuotes.on;$("optHide").checked=HIDE;$("optLearn").checked=load("lax.learn",null)===true;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
+function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optTips").checked=LaxQuotes.on;$("optHide").checked=HIDE;$("optLearn").checked=load("lax.learnOk",null)===true;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
  fillVoices();paintAI()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2||m=="lax";
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
@@ -3267,7 +3289,7 @@ $("voiceOpts").addEventListener("click",e=>{const b=e.target.closest("[data-try]
 $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optTips").addEventListener("change",e=>{LaxQuotes.on=e.target.checked;lastMood=""});
 $("optHide").addEventListener("change",e=>hvSet(e.target.checked));
-$("optLearn").addEventListener("change",e=>store("lax.learn",e.target.checked));
+$("optLearn").addEventListener("change",e=>store("lax.learnOk",e.target.checked));
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 $("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
 function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
@@ -3397,7 +3419,7 @@ function renderViz(vis,g,r,biz){
    (()=>{if(d0<7||nd<=d0)return "";
    /* projeção: só o dia a dia vira "por dia". Contas do início do mês (fixas, aluguel, parcelas, fatura,
       escola, contas da casa) e compras grandes e pontuais entram uma vez só; somam as contas fixas que ainda faltam */
-   const FIX=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura|Financeiro)$/;
+   const FIX=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura|Financeiro|Família|Impostos & Documentos|Seguros|Transferências)$/;
    const pool=items.filter(x=>inConta(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)>=shiftM(month,-2)&&x.data.slice(0,7)<=month).map(x=>x.val).sort((a,b)=>a-b);
    const med=pool.length>=5?pool[pool.length>>1]:0,lim=Math.max(300,med*4);
    const vr=gastos.filter(x=>!x.rec&&!FIX.test(x.cat)&&!FC_ONCE.test(x.sub||"")&&x.val<lim).reduce((a,x)=>a+x.val,0);
@@ -3642,7 +3664,7 @@ const fillCats=()=>{const T=tree(editing.tipo,editing.conta);if(!T[editing.cat])
  $("eSplitBox").hidden=!editing.splitting;paintSplit()};
 function paintSplit(){if(!editing||!editing.splitting)return;const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0"),p=+$("eSplit").value;
  $("eSplitA").innerHTML=`${contaName(editing.conta)}<b>${brl(v*p/100)}</b>`;$("eSplitB").innerHTML=`${contaName(other(editing.conta))}<b>${brl(v*(100-p)/100)}</b>`}
-function openEdit(it,isNew){editing={...it,conta:contaOf(it),isNew,splitting:false};
+function openEdit(it,isNew){editing={...it,conta:contaOf(it),isNew,splitting:false,picked:!isNew&&it.cat!="Outros"};
  $("eTitle").textContent=isNew?"Novo lançamento":"Editar lançamento";
  $("eSaid").hidden=!it.orig;$("eSaid").textContent=it.orig?"Você disse: “"+it.orig+"”":"";
  $("eVal").value=it.val?it.val.toFixed(2).replace(".",","):"";$("eDesc").value=it.desc;$("eOnde").value=it.onde||"";$("ondeList").innerHTML=[...new Set(items.map(x=>x.onde).filter(Boolean))].slice(0,80).map(o=>`<option value="${esc(o)}">`).join("");$("eData").value=it.data;$("eDel").hidden=!!isNew;$("eSplit").value=50;
@@ -3653,8 +3675,14 @@ function openEdit(it,isNew){editing={...it,conta:contaOf(it),isNew,splitting:fal
  fillCats();$("edit").showModal();if(isNew)$("eVal").focus()}
 $("eTipo").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;editing.tipo=b.dataset.t;if(editing.tipo!="gasto")editing.splitting=false;fillCats()});
 $("eConta").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;editing.conta=b.dataset.c;fillCats()});
-$("eCat").addEventListener("change",e=>{editing.cat=e.target.value;editing.sub="";fillCats()});
-$("eSub").addEventListener("change",e=>editing.sub=e.target.value);
+$("eCat").addEventListener("change",e=>{editing.cat=e.target.value;editing.sub="";editing.picked=true;fillCats()});
+$("eSub").addEventListener("change",e=>{editing.sub=e.target.value;editing.picked=true});
+/* anotando à mão: a categoria segue a descrição ("Nubank cartão", "Água", "Pães"), até a pessoa escolher outra */
+function eGuess(){if(!editing||editing.picked)return false;const d=$("eDesc").value.trim();if(!d)return false;
+ const p=parse((editing.tipo=="receita"?"recebi ":"paguei ")+d+" 1",prof.biz?editing.conta:false);
+ if(p.tipo!=editing.tipo||p.cat=="Outros"||(editing.cat==p.cat&&editing.sub==p.sub))return false;
+ editing.cat=p.cat;editing.sub=p.sub;fillCats();return true}
+$("eDesc").addEventListener("input",()=>{clearTimeout(eGuess.t);eGuess.t=setTimeout(eGuess,250)});
 $("eSplitBtn").addEventListener("click",()=>{editing.splitting=!editing.splitting;fillCats()});
 $("eSplit").addEventListener("input",paintSplit);$("eVal").addEventListener("input",paintSplit);
 $("rows").addEventListener("click",e=>{const r=e.target.closest(".tx");if(!r||r.dataset.swiped)return;const it=items.find(x=>x.id==r.dataset.id);if(it)openEdit(it)});
@@ -3662,11 +3690,13 @@ $("add").addEventListener("click",()=>{if(!gate())return;const d=month==today().
 $("editForm").addEventListener("submit",()=>{
  const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0");
  const it=editing.isNew?{id:editing.id,orig:""}:items.find(x=>x.id==editing.id);if(!it||!(v>0))return;
+ if(editing.cat=="Outros")eGuess();
  const moved=it.cat!=editing.cat||it.sub!=editing.sub||it.tipo!=editing.tipo||contaOf(it)!=editing.conta,was=!editing.isNew&&it.orig?brief(it):null;
  Object.assign(it,{tipo:editing.tipo,cat:editing.cat,sub:editing.sub,val:v,conta:editing.conta,desc:$("eDesc").value.trim()||editing.sub,data:$("eData").value||it.data||today()});{const o=$("eOnde").value.trim().slice(0,40);if(o)it.onde=o;else delete it.onde}
  {const cv=it.tipo=="gasto"&&!$("eCardWrap").hidden?$("eCard").value:"",G=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):[it];
   for(const x of G.includes(it)?G:G.concat(it)){if(cv){if(x.card!=cv)delete x.fat;x.card=cv}else{delete x.card;delete x.fat}}}
  if(editing.isNew)items.unshift(it);if(moved&&!editing.isNew)teach(it);
+ if(it.cat=="Outros"&&it.desc&&!/^a classificar$/i.test(it.desc))setTimeout(()=>aiCat(it),50);
  if(was&&!same(was,it)){diag("corrigido no extrato",it.orig,was,brief(it));falaSo("corrigiu")}
  const hasRec=it.rec&&recs.find(r=>r.id==it.rec);
  if($("eRec").checked&&!hasRec&&!it.parc)makeRec(it);
@@ -4600,7 +4630,7 @@ function offerRetro(){const pk=shiftM(ymNow(),-1);if(load("lax.retroSeen","")>=p
  actions([{label:"Ver agora",fn:()=>openRetro(pk)},{label:"Depois",q:1,fn:()=>{store("lax.retroSeen",pk);bubble.innerHTML="<p>Tá bom. Fica no extrato, quando quiser.</p>"}}]);return true}
 
 /* ================= desafios curtos ================= */
-const FIXC=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura|Financeiro)$/;
+const FIXC=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura|Financeiro|Família|Impostos & Documentos|Seguros|Transferências)$/;
 const isVar=x=>x.tipo=="gasto"&&!x.rec&&!x.parc&&!FIXC.test(x.cat);
 const CHAL=[
  {id:"delivery",name:"Semana sem delivery",desc:"7 dias sem pedir comida por aplicativo.",days:7,icon:"notes",bad:x=>x.tipo=="gasto"&&(x.sub=="Delivery"||/ifood|rappi|delivery/.test(norm(x.desc+" "+(x.orig||""))))},

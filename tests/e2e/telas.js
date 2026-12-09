@@ -200,6 +200,29 @@ test("frases não entendidas: pede permissão uma vez e manda sem números", asy
   assert.deepEqual(errors, []);
 });
 
+test("categoria: anotar à mão segue a descrição, e os antigos sem categoria são organizados", async b => {
+  const { page, errors } = await newApp(b, { seed: false, init: () => {
+    if (sessionStorage.getItem("rc")) return; sessionStorage.setItem("rc", "1");
+    const t = new Date().toISOString().slice(0, 10), O = (id, desc) => ({ id, tipo: "gasto", val: 50, cat: "Outros", sub: "A classificar", desc, data: t, orig: "" });
+    localStorage.setItem("lax.items", JSON.stringify([O(1, "Nubank Cartão"), O(2, "Água"), O(3, "Itaú Cartão"), O(4, "Pães"), O(5, "xyz")]));
+    localStorage.setItem("lax.learn", "true") } });
+  await open(page); await page.waitForTimeout(1800);
+  const L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  const sub = d => L.find(x => x.desc == d).sub;
+  assert.equal(sub("Nubank Cartão"), "Cartão & Taxas"); assert.equal(sub("Itaú Cartão"), "Cartão & Taxas"); assert.equal(sub("Água"), "Água"); assert.equal(sub("Pães"), "Padaria & Café"); assert.equal(sub("xyz"), "A classificar");
+  assert.equal(await page.evaluate(() => localStorage.getItem("lax.learnOk")), "true", "a permissão foi para o lugar certo");
+  assert.equal(await page.evaluate(() => localStorage.getItem("lax.learn")), "{}");
+  await page.click("[data-a=gasto]"); await page.waitForTimeout(300);
+  await page.fill("#eVal", "120"); await page.fill("#eDesc", "Conta da Vivo"); await page.waitForTimeout(500);
+  assert.equal(await page.inputValue("#eCat"), "Contas & Assinaturas");
+  await page.fill("#eDesc", "Seguro de vida"); await page.waitForTimeout(500);
+  assert.equal(await page.inputValue("#eCat"), "Seguros");
+  await page.click("#eOk"); await page.waitForTimeout(400);
+  const N = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items"))[0]);
+  assert.equal(N.desc, "Seguro de vida"); assert.equal(N.sub, "Seguros");
+  assert.deepEqual(errors, []);
+});
+
 test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
   const { page, errors } = await newApp(b);
   await open(page);

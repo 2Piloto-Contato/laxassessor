@@ -81,11 +81,12 @@
     "Cabelo & Barba": "beleza", "Higiene & Cosméticos": "beleza", "Cursos": "educacao", "Livros & Material": "livro educacao", "Faculdade & Escola": "educacao",
     "Pet": "pet", "Cartão & Taxas": "cartao", "Empréstimos & Parcelas": "emprestimo divida", "Investimentos": "investimento poupar", "Doações": "doacao",
     "Salário": "salario receita", "Extras & Bônus": "extra receita", "Freelas & Serviços": "extra receita", "Vendas": "venda receita",
-    "Pix & Transferências": "transferencia receita", "Reembolsos": "reembolso receita", "Rendimentos": "rendimento receita", "Presentes & Mesada": "receita", "Outras receitas": "receita"
+    "Pix & Transferências": "transferencia receita", "Pix & Saques": "transferencia", "Pensão & Mesada": "geral", "Babá & Empregada": "geral", "Impostos": "geral", "Documentos & Cartório": "geral", "Seguros": "geral", "Reembolsos": "reembolso receita", "Rendimentos": "rendimento receita", "Presentes & Mesada": "receita", "Outras receitas": "receita"
   };
   /* despesas essenciais: depois delas o Lax só confirma, sem dica */
   const ESSENCIAL = new Set(["Mercado", "Farmácia", "Consultas & Exames", "Aluguel", "Condomínio", "Energia", "Água", "Gás", "Internet & TV", "Celular",
-    "Transporte público", "Combustível", "Faculdade & Escola", "Empréstimos & Parcelas", "Cartão & Taxas", "Manutenção da casa", "Manutenção do veículo", "Pet"]);
+    "Transporte público", "Combustível", "Faculdade & Escola", "Empréstimos & Parcelas", "Cartão & Taxas", "Manutenção da casa", "Manutenção do veículo", "Pet",
+    "Pensão & Mesada", "Babá & Empregada", "Impostos", "Documentos & Cartório", "Seguros", "Pix & Saques"]);
   function tagsFor(it, biz) {
     if (biz) return ["empresario"];
     const t = (SUBTAG[it.sub] || "").split(" ").filter(Boolean);
