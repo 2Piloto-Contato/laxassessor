@@ -1017,5 +1017,68 @@
     "sub": "Lanches & Doces"
    }
   ]
+ },
+ {
+  "f": "paguei 50 ontem no mercado",
+  "e": [
+   {
+    "val": 50,
+    "sub": "Mercado"
+   }
+  ]
+ },
+ {
+  "f": "gastei 25 onibus",
+  "e": [
+   {
+    "val": 25
+   }
+  ]
+ },
+ {
+  "f": "paguei 200 o aluguel",
+  "e": [
+   {
+    "val": 200,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "paguei 2 mil e 500 de aluguel",
+  "e": [
+   {
+    "val": 2500,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "gastei 15 reais e 50 no lanche",
+  "e": [
+   {
+    "val": 15.5
+   }
+  ]
+ },
+ {
+  "f": "gastei um real e cinquenta no chiclete",
+  "e": [
+   {
+    "val": 1.5
+   }
+  ]
+ },
+ {
+  "f": "gastei 30 reais no mercado e 20 na padaria",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Mercado"
+   },
+   {
+    "val": 20
+   }
+  ]
  }
 ]

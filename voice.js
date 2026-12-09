@@ -68,7 +68,7 @@
     if (cfg.mode === "lax") { const c = clip(opts.fala, opts); if (!c && opts.onEnd) opts.onEnd(); return !!c }
     if (cfg.mode === "off" || !text) { opts.onEnd && opts.onEnd(); return false }
     const srv = server();
-    if (cfg.cloud && srv) { cloudSpeak(srv, text, opts); return true }   // voz ElevenLabs, pelo servidor do Lax
+    if (cfg.cloud && srv && cloudOk()) { cloudSpeak(srv, text, opts); return true }   // voz ElevenLabs, pelo servidor do Lax
     const AI = window.LaxAI;
     if (cfg.ai && AI && AI.state === "ready") {   // voz de IA (Piper), quando baixada
       stop(); AI.speak(toSpeech(text).replace(/:\s/g, ". "), cfg.mode, opts).then(ok => { if (!ok) systemSpeak(text, opts) }); return true;
@@ -104,12 +104,23 @@
   const server = () => { try { return (JSON.parse(localStorage.getItem("lax.server") || "{}").url || "").replace(/\/+$/, "") } catch (e) { return "" } };
   let actx = null, an = null, src = null, buf = null, cloudOn = false;
   const chunks = t => { const out = []; let cur = ""; for (const s of sentences(t)) { if ((cur + " " + s).length > 380 && cur) { out.push(cur); cur = s } else cur = (cur + " " + s).trim() } if (cur) out.push(cur); return out.map(c => c.slice(0, 400)) };
+  /* servidor fora do ar ou créditos da voz acabaram: usa a voz do aparelho por um tempo, sem ficar esperando a cada frase */
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() };
+  let cloudFails = 0, cloudPauseTill = 0, failTok = -1;
+  const cloudOk = () => { try { if (localStorage.getItem("lax.vozCota") == today()) return false } catch (e) {} return Date.now() >= cloudPauseTill };
   async function getAudio(srv, text) {
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), 7000);
     try {
       const r = await fetch(srv + "/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: ac.signal });
-      if (!r.ok) throw new Error("tts " + r.status);
-      return await r.arrayBuffer();
+      if (!r.ok) {
+        let code = ""; try { code = (await r.json()).code || "" } catch (e) {}
+        if (code == "quota") { try { localStorage.setItem("lax.vozCota", today()) } catch (e) {} window.laxErr && window.laxErr("voz: sem créditos na nuvem", "aviso") }
+        throw new Error("tts " + r.status);
+      }
+      const b = await r.arrayBuffer(); cloudFails = 0; return b;
+    } catch (e) {
+      if (failTok !== token && (failTok = token, ++cloudFails >= 3)) {   cloudFails = 0; cloudPauseTill = Date.now() + 10 * 60e3; window.laxErr && window.laxErr("voz: servidor não respondeu 3 vezes", "aviso") }   // conta uma falha por frase, não por pedaço
+      throw e;
     } finally { clearTimeout(to) }
   }
   async function cloudSpeak(srv, text, opts) {
@@ -117,7 +128,7 @@
     if (!parts.length) { opts.onEnd && opts.onEnd(); return }
     if (nat() && !natOff) {
       try {
-        const audios = parts.map(t => getAudio(srv, t)); let started = false;
+        const audios = parts.map(t => { const a = getAudio(srv, t); a.catch(() => {}); return a }); let started = false;   // .catch: se parar no meio, os pedidos que sobraram não viram erro solto
         for (const a of audios) {
           const data = await a; if (my !== token) return;
           if (!started) { started = true; opts.onStart && opts.onStart() }
@@ -135,7 +146,7 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") await actx.resume();
       if (!an) { an = actx.createAnalyser(); an.fftSize = 512; an.connect(actx.destination); buf = new Uint8Array(an.fftSize) }
-      const audios = parts.map(t => getAudio(srv, t));   // pede tudo de uma vez, toca em ordem
+      const audios = parts.map(t => { const a = getAudio(srv, t); a.catch(() => {}); return a });   // pede tudo de uma vez, toca em ordem
       let started = false;
       for (const a of audios) {
         const data = await actx.decodeAudioData(await a);
@@ -207,7 +218,8 @@
   function playEl(p, opts, my) {
     if (!el) { el = new Audio() }
     el.muted = false; el.src = "voz/" + p.file;
-    const done = () => { clearInterval(beat); if (my !== token) return; speaking = false; opts.onEnd && opts.onEnd() };
+    let fired = false;
+    const done = () => { if (fired) return; fired = true; clearInterval(beat); if (my !== token) return; speaking = false; opts.onEnd && opts.onEnd() };
     const beat = setInterval(() => { lastBoundary = performance.now() / 1000 }, 200);
     el.onended = done; el.onerror = done;
     const pr = el.play(); speaking = true; opts.onStart && opts.onStart();

@@ -554,6 +554,9 @@ vec3 objectNormal = lxN;
   const keepStage = n => { try { localStorage.setItem("lax.perfStage", JSON.stringify({ n, at: Date.now() })) } catch (e) {} };
   let stage0 = 0;
   try { const k = JSON.parse(localStorage.getItem("lax.perfStage") || "null"); if (k && Date.now() - k.at < 14 * 864e5) stage0 = k.n } catch (e) {}
+  /* aparelho claramente fraco (poucos núcleos ou pouca memória): já começa com menos pixels, sem esperar travar */
+  const nv = navigator, weak = (nv.hardwareConcurrency && nv.hardwareConcurrency <= 4) || (nv.deviceMemory && nv.deviceMemory <= 3);
+  if (weak && stage0 < 1) stage0 = 1;
   if (localStorage.getItem("lax.keep3d")) stage0 = 0;
   if (stage0 >= 1) lite1(); if (stage0 >= 2) lite2();
   const perf = {

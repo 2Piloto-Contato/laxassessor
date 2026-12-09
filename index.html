@@ -1949,6 +1949,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <p class="note" id="srvInfo"></p>
    <label class="sw"><span>IA para frases difíceis<small>Quando o Lax fica em dúvida, ele pergunta pra IA e te mostra antes de salvar</small></span><input type="checkbox" id="optAIParse"></label>
    <label class="sw"><span>Ajudar o Lax a aprender<small>Quando ele não entende uma frase, manda só a frase, com os números apagados, pra gente ensinar esse jeito de falar. Nenhum outro dado sai do aparelho.</small></span><input type="checkbox" id="optLearn"></label>
+   <label class="sw"><span>Mandar erros automaticamente<small>Se algo der errado no app, manda só a mensagem do erro, a versão e o tipo de aparelho, pra gente corrigir. Sem valores, lançamentos ou nomes.</small></span><input type="checkbox" id="optErr"></label>
    <label class="sw"><span>Voz ElevenLabs<small>Voz natural gerada no servidor. Sem internet, volta para a voz do aparelho</small></span><input type="checkbox" id="optCloud"></label>
   </section>
   <section id="melhorar" data-g="melhorar">
@@ -2317,7 +2318,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 /* registro de erros: fica só neste aparelho; vai junto no "Fale com a gente" se a pessoa deixar */
 (function(){function add(m,at){try{m=String(m||"").slice(0,220);if(!m||/ResizeObserver loop|^Script error\.?$/.test(m))return;
  var L=JSON.parse(localStorage.getItem("lax.errlog")||"[]");if(L.length&&L[L.length-1].m==m){L[L.length-1].n=(L[L.length-1].n||1)+1}else L.push({t:Date.now(),m:m,at:at||"",r:location.hash||"#"});
- localStorage.setItem("lax.errlog",JSON.stringify(L.slice(-25)))}catch(e){}}
+ localStorage.setItem("lax.errlog",JSON.stringify(L.slice(-25)));if(window.laxErrUp)window.laxErrUp(m,at)}catch(e){}}
  addEventListener("error",function(e){add(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||0))});
  addEventListener("unhandledrejection",function(e){var r=e.reason;add(r&&r.message||r,"promessa")});window.laxErr=add})();
 /* registro de travadas: quando a tela congela, anota quanto tempo durou e o que o app estava fazendo naquela hora.
@@ -2354,7 +2355,31 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueM
 function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
  if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
 
+/* ---------- dados guardados por versões antigas (ou estragados): arruma o formato antes de qualquer tela usar.
+   Nada é jogado fora: um lançamento com valor em texto vira número; uma lista que não dá pra ler fica guardada à parte ("...bad"). ---------- */
+function laxFix(){const A=Array.isArray,O=v=>!!v&&typeof v=="object"&&!A(v),N=v=>{const n=typeof v=="number"?v:+String(v??"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",",".");return isFinite(n)?n:0},
+ D=/^\d{4}-\d{2}-\d{2}$/,S=v=>v==null?"":String(v);
+ const fix=(k,ok,def,each)=>{const r=localStorage.getItem(k);if(r==null)return;let v;try{v=JSON.parse(r)}catch(e){try{localStorage.setItem(k+".bad",r)}catch(_){}v=undefined}
+  if(!ok(v)){if(v!==undefined&&v!==null)try{localStorage.setItem(k+".bad",r)}catch(_){}v=def}
+  if(each){const o=JSON.stringify(v);v=each(v);if(JSON.stringify(v)==o&&r==o)return}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const ids=new Set();let nid=Date.now();
+ fix("lax.items",A,[],L=>L.filter(O).map(x=>{let id=x.id;if(id==null||id===""||ids.has(String(id)))id=nid++;ids.add(String(id));
+  const y={...x,id,tipo:x.tipo=="receita"?"receita":"gasto",val:Math.abs(N(x.val)),cat:S(x.cat)||(x.tipo=="receita"?"Receitas":"A classificar"),sub:S(x.sub),desc:S(x.desc),data:D.test(x.data)?x.data:today()};
+  if(y.orig==null)y.orig="";return y}));
+ fix("lax.goals",A,[],L=>L.filter(O).map((g,i)=>({...g,id:g.id??Date.now()+i,name:S(g.name)||"Meta",target:N(g.target),saved:N(g.saved)})));
+ const rids=new Set();fix("lax.recs",A,[],L=>L.filter(O).map((r,i)=>({...r,id:(x=>rids.has(x)||!x?"r"+(nid++):(rids.add(x),x))(S(r.id)),desc:S(r.desc)||"Conta",val:Math.abs(N(r.val)),tipo:r.tipo=="receita"?"receita":"gasto",cat:S(r.cat)||(r.tipo=="receita"?"Receitas":"Contas & Assinaturas"),sub:S(r.sub),day:Math.min(31,Math.max(1,Math.round(N(r.day))||1))})));
+ fix("lax.cards",A,[],L=>L.filter(O).map((c,i)=>({...c,id:S(c.id)||"c"+(Date.now()+i),name:S(c.name)||"Cartão",close:Math.min(31,Math.max(1,Math.round(N(c.close))||3)),due:Math.min(31,Math.max(1,Math.round(N(c.due))||10)),lim:N(c.lim),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:["#820ad1","#ff7a00","#cc092f","#1f5fbf","#1d1d1f","#0c9e57","#009ee3","#b8892c"][i%8]})));
+ fix("lax.limits",O,{},L=>{const o={};for(const[k,v]of Object.entries(L)){const n=N(v);if(n>0)o[k.includes("|")?k:"pessoal|"+k]=n}return o});
+ fix("lax.chal",O,{on:[],hist:[]},c=>({...c,on:A(c.on)?c.on.filter(x=>O(x)&&D.test(x.start)&&D.test(x.end)):[],hist:A(c.hist)?c.hist.filter(O):[]}));
+ fix("lax.profile",O,{});
+ for(const k of["lax.achv","lax.bank","lax.cardPaid"])fix(k,O,{});
+ for(const k of["lax.days","lax.del","lax.errlog","lax.perflog"])fix(k,A,[]);
+ fix("lax.casal",v=>v===null||O(v),null)}
+try{laxFix()}catch(e){console.warn("laxFix",e)}
 /* ---------- estado ---------- */
+/* número único para cada lançamento/conta nova, mesmo quando vários são criados no mesmo milésimo de segundo */
+const uid=()=>{const t=Date.now();uid.l=Math.max(t,(uid.l||0)+1);return uid.l};
 let items=load("lax.items",[]),goals=load("lax.goals",[]),lastDel=null,waiting=null,batch=null,sayTok=0,review=null,pv=null;
 const prof=Object.assign({name:"",biz:false,bizName:"",color:"#0c9e44",conta:"pessoal"},load("lax.profile",{}));
 let knownIds=new Set(items.map(x=>String(x.id)));
@@ -2368,6 +2393,8 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!="
 addEventListener("pagehide",flushItems);addEventListener("beforeunload",flushItems);
 const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds].filter(i=>!now.has(i));
  if(gone.length){const d=load("lax.del",[]),t=Date.now();for(const i of gone)d.push([i,t]);localStorage.setItem("lax.del",JSON.stringify(d.slice(-4000)))}
+ /* voltou (Desfazer): tira da lista de apagados, senão a sincronização apagaria de novo */
+ const back=[...now].filter(i=>!knownIds.has(i));if(back.length){const d=load("lax.del",[]),B=new Set(back),k=d.filter(x=>!B.has(String(x[0])));if(k.length!=d.length)localStorage.setItem("lax.del",JSON.stringify(k))}
  knownIds=now;clearTimeout(saveT);saveT=setTimeout(flushItems,250)},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
@@ -2462,7 +2489,7 @@ function fotoImg(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL
 function fromFoto(x){const p=fromAI({tipo:x.tipo,valor:x.valor,descricao:x.descricao,categoria:x.categoria,subcategoria:x.subcategoria,dias_atras:0,conta:x.conta});
  const t=today();if(x.data&&x.data<=t&&x.data>=shiftM(t.slice(0,7),-12)+"-01")p.data=x.data;p.orig="foto";return p}
 const ddmm=d=>d.slice(8)+"/"+d.slice(5,7);
-function boletoRec(p,v){const r={id:"r"+Date.now(),desc:p.desc,val:p.val,cat:p.cat,sub:p.sub,tipo:"gasto",conta:p.conta||"pessoal",day:+v.slice(8),once:v.slice(0,7)};
+function boletoRec(p,v){const r={id:"r"+uid(),desc:p.desc,val:p.val,cat:p.cat,sub:p.sub,tipo:"gasto",conta:p.conta||"pessoal",day:+v.slice(8),once:v.slice(0,7)};
  recs.push(r);saveRecs();paintHome();try{if(!$("sheet").hidden)renderSheet();dueMirror()}catch(e){}
  say("Combinado. "+p.desc+" ficou nas contas"+(v.slice(0,7)==ymNow()?" do mês":" de "+MES[+v.slice(5,7)-1])+", vencendo dia "+ddmm(v)+". Eu aviso antes. Quando pagar, é só tocar em Paguei.",null,"proud",{fala:"conta_nova#1"})}
 $("fotoIn").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -2590,7 +2617,7 @@ function reply(it){
 
 function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoração (entrada)":"anotar gasto");
  if(!p.rec&&!opt.noCard&&fatVoice(p))return;
- const it={id:Date.now(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
+ const it={id:uid(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc.replace(/^Ifood\b/,"iFood").replace(/^Tv\b/,"TV"),data:p.data,orig:p.orig,conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;
  if(p.rec)it.rec=p.rec;
  const cdT=p.rec||opt.noCard?null:cardTag(p,it);
  items.unshift(it);save();
@@ -2619,7 +2646,7 @@ function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoraç�
  if(document.hidden||$("home").hidden)tail();else requestAnimationFrame(()=>setTimeout(tail,30))}
 
 /* ---------- perguntas e papo ---------- */
-const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem"){const y=new Date(Date.now()-864e5);return d==y.toISOString().slice(0,10)}
+const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem")return d==today(1);
  if(p=="semana")return(Date.parse(t)-Date.parse(d))/864e5<7;if(p=="ano")return d.slice(0,4)==t.slice(0,4);return d.slice(0,7)==t.slice(0,7)};
 const PER={hoje:"hoje",ontem:"ontem",semana:"nos últimos sete dias",ano:"este ano",mes:"este mês"};
 /* ---------- limites: valem para uma categoria ("Alimentação") ou subcategoria ("Delivery") ---------- */
@@ -2746,8 +2773,10 @@ function casalVoice(v){if(!CS)return false;let t=norm(v);if(!CS_RX.test(t))retur
  toastMsg("Lançado no espaço do casal.",()=>{csDrop("items",o.id);csTouch();if(!$("casal").hidden)renderCasal()});return true}
 function goalByVoice(v){
  const t=" "+norm(v)+" ";if(!goals.length||!/ (guardei|separei|poupei|juntei|coloquei|depositei|botei|tirei|retirei|saquei) /.test(t))return false;
- const g=goals.map(g=>({g,w:norm(g.name).split(/\s+/).filter(w=>w.length>2)})).find(o=>o.w.some(w=>t.includes(" "+w)));
- const val=parse(v,false).val;if(!g||!val)return false;
+ const g=goals.map(g=>({g,w:norm(g.name).split(/\s+/).filter(w=>w.length>2)})).find(o=>o.w.some(w=>t.includes(" "+w+" ")));
+ const P=parse(v,false),val=P.val;if(!g||!val)return false;
+ /* "coloquei 100 de gasolina no carro" é gasto, não depósito na meta "Carro": verbo fraco só vale com "meta/poupança" ou sem cara de gasto */
+ if(/ (coloquei|botei|depositei|tirei) /.test(t)&&!/ (meta|poupanca|cofrinho|reserva|guardad)/.test(t)&&P.kw&&!g.w.some(w=>w.includes(P.kw)||P.kw.includes(w)))return false;
  const out=/ (tirei|retirei|saquei) /.test(t);g.g.saved=Math.max(0,g.g.saved+(out?-val:val));logDay();saveGoals();
  const falta=g.g.target-g.g.saved;
  say(out?"Tirei "+brl(val)+" da meta "+g.g.name+". Ficou "+brl(g.g.saved)+".":falta<=0?"Meta "+g.g.name+" completa! Você juntou "+brl(g.g.saved)+".":"Guardei "+brl(val)+" na meta "+g.g.name+". Faltam "+brl(falta)+".",null,out?"thinking":falta<=0?"celebrate":"proud",{listenAfter:true,fala:out?null:falta<=0?"meta_ok":pick(["meta_dep","obs#3,14"])});
@@ -2863,11 +2892,11 @@ function handle(v,voz){
  if(waitWhat){const w=waitWhat;waitWhat=null;
   if(Date.now()-w.at<180000&&!/\d/.test(v)){
    if(/^(nada|deixa|esquece|cancela|nao|nenhum)\b/.test(norm(v))){say("Tudo bem, não anotei.",null,"thinking",{fala:"desfez#2"});return}
-   handle.raw=true;try{return handle("gastei "+String(w.p.val).replace(".",",")+" reais "+v.replace(/^(foi |com |no |na |em )+/i,"com "))}finally{handle.raw=false}}}
+   handle.raw=true;handle.keep={data:w.p.data,conta:w.p.conta};try{return handle("gastei "+String(w.p.val).replace(".",",")+" reais "+v.replace(/^(foi |com |no |na |em )+/i,"com "))}finally{handle.raw=false;handle.keep=null}}}
  if(!waiting){const b=batchStart(v);if(b)return;
   const n=intent(v);if(n)return converse(n);if(bizVoice(v))return;if(goalByVoice(v))return;if(casalVoice(v))return;if(proLabore(v))return;
   const U=understand(v,prof.biz?prof.conta:false);
-  if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length)){const k=reviewSave(true);sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
+  if(review&&U.some(p=>p.val!=null)&&!review.rows.some(r=>r.warn.length||!(r.cur.val>0))){const k=reviewSave(true);if(k>0)sayPrefix=k>1?"Salvei os "+k+" de antes. ":"Salvei o de antes. "}
   /* ainda tem o que conferir: pergunta antes de juntar a fala nova na mesma lista */
   if(review&&U.some(p=>p.val!=null)){const n=review.rows.length;
    say("Antes, "+(n>1?"ainda tem "+n+" lançamentos":"ainda tem 1 lançamento")+" pra conferir: "+review.rows.slice(0,3).map(r=>r.cur.desc+(r.cur.val!=null?" "+brl(r.cur.val):"")).join(", ")+". Salvo ou descarto?",null,"thinking",{fala:"confere#1"});
@@ -2889,6 +2918,8 @@ function handle(v,voz){
   if(p.tipo=="receita")say(p.sub=="Extras & Bônus"?pick(["Um extra! De quanto?","Boa. Quanto entrou?"]):p.sub=="Salário"?"Caiu o salário? Quanto foi?":pick(["Entrou dinheiro? Quanto?","Boa. De quanto foi?"]),null,"surprised",{listenAfter:true,fala:"valor"});
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true,fala:"valor"});
   return}
+ /* resposta do "com o quê?": vale a data e a conta da primeira frase ("gastei 30 sexta passada") */
+ if(handle.keep){if(handle.keep.data&&(!p.data||p.data==today()))p.data=handle.keep.data;if(handle.keep.conta)p.conta=handle.keep.conta}
  if(!p.data)p.data=today();
  if(!waiting&&!recOpt&&!handle.raw&&!batch&&!review&&p.tipo=="gasto"&&p.cat=="Outros"&&!p.kw&&GEN_RE.test(norm(p.desc||""))){
   waitWhat={p,at:Date.now()};say(pick(["Foram "+brl(p.val)+". Com o quê?","Anotei o valor, "+brl(p.val)+". Foi com o quê?"]),null,"thinking",{listenAfter:true,fala:"oque"});return}
@@ -2980,7 +3011,7 @@ function undoLastAsk(){const it=items.filter(x=>contaOf(x)==curConta()).sort((a,
 function recordMany(list){
  const done=[],base=Date.now();
  list.forEach((p,i)=>{if(!(p.val>0))return;
-  const it={id:base+i,tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),orig:p.orig||"",conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;if(p.recDay==null)cardTag(p,it);
+  const it={id:uid(),tipo:p.tipo,val:p.val,cat:p.cat,sub:p.sub,desc:p.desc,data:p.data||today(),orig:p.orig||"",conta:p.conta||"pessoal"};if(p.onde)it.onde=p.onde;if(p.recDay==null)cardTag(p,it);
   items.unshift(it);if(p.recDay!=null)makeRec(it,p.recDay);done.push(it)});
  if(!done.length)return;
  save();paintChip();if(logDay())ST=streakInfo();
@@ -3029,7 +3060,7 @@ function batchStep(v){
   const conta=p.conta||"pessoal",ex=recs.find(r=>norm(r.desc)==norm(p.desc)&&(r.conta||"pessoal")==conta&&r.tipo==p.tipo);
   if(!day){day=ex?ex.day:+today().slice(8);noDay.push(p.desc)}day=Math.min(31,Math.max(1,day));
   if(ex){step.push({id:ex.id,prev:{...ex}});Object.assign(ex,{val:p.val,day,cat:p.cat,sub:p.sub})}
-  else{const r={id:"r"+(Date.now()+i),desc:p.desc,val:p.val,cat:p.cat,sub:p.sub,tipo:p.tipo,conta,day};recs.push(r);step.push({id:r.id,prev:null})}});
+  else{const r={id:"r"+uid(),desc:p.desc,val:p.val,cat:p.cat,sub:p.sub,tipo:p.tipo,conta,day};recs.push(r);step.push({id:r.id,prev:null})}});
  if(!step.length){say("Não consegui pegar essa. Fala o nome e o valor, tipo: aluguel 1500 dia 5.",null,"confused",{listenAfter:true});batchActs();return true}
  batch.steps.push(step);saveRecs();paintHome();
  const got=step.map(s=>recs.find(r=>r.id==s.id)),txt=r=>r.desc+", "+brl(r.val)+" dia "+r.day;
@@ -3112,7 +3143,7 @@ function reviewSave(quiet){
  for(const r of R.gone)diag("tirado no conferir",r.full+(r.full!=r.cur.orig?"  [pedaço: "+r.cur.orig+"]":""),brief(r.p),null);
  const L=R.rows.map(r=>r.cur);
  if(quiet===true){const base=Date.now();   // salva sem conversa: o usuário já seguiu para o próximo
-  L.forEach((c,i)=>{const it={id:base+i,tipo:c.tipo,val:c.val,cat:c.cat,sub:c.sub,desc:c.desc,data:c.data,orig:c.orig||"",conta:c.conta};if(c.onde)it.onde=c.onde;items.unshift(it);if(c.recDay!=null)makeRec(it,c.recDay)});
+  L.forEach((c,i)=>{const it={id:uid(),tipo:c.tipo,val:c.val,cat:c.cat,sub:c.sub,desc:c.desc,data:c.data,orig:c.orig||"",conta:c.conta};if(c.onde)it.onde=c.onde;items.unshift(it);if(c.recDay!=null)makeRec(it,c.recDay)});
   save();paintChip();logDay();paintHome();checkAch();return L.length}
  if(L.length==1){const c=L[0];record(c,c.recDay!=null?{makeRec:true,noAsk:true,day:c.recDay}:{})}else recordMany(L)}
 function reviewCancel(quiet){
@@ -3122,7 +3153,7 @@ function reviewCancel(quiet){
 
 /* ---------- frases com problema (fica só no aparelho até você enviar) ---------- */
 function diag(kind,said,before,after){learnHook(kind,said,before,after);
- const L=load("lax.diag",[]);L.push({at:new Date().toISOString().slice(0,16).replace("T"," "),kind,said:String(said||"").slice(0,300),before:before||null,after:after||null});
+ const L=load("lax.diag",[]);L.push({at:today()+" "+new Date().toTimeString().slice(0,5),kind,said:String(said||"").slice(0,300),before:before||null,after:after||null});
  while(L.length>100)L.shift();store("lax.diag",L);paintDiag()}
 const diagLine=x=>{if(!x)return"";if(Array.isArray(x))return x.map(diagLine).join("; ");return (x.tipo=="receita"?"+":"")+x.desc+" "+brl(+x.val||0)+" · "+x.sub+" · "+x.data.split("-").reverse().join("/")+(x.conta=="empresa"?" · empresa":"")};
 function diagText(){
@@ -3299,7 +3330,7 @@ function listen(auto){
   try{rec.stop()}catch(e){return fin()}S.closeT=setTimeout(fin,1500)};
  const fin=()=>{if(S.done)return;clearTimeout(S.closeT);stop();const t=text();
   if(t)heardPreview(t);else{bubble.innerHTML="<p>Não ouvi nada. Toca em mim quando quiser falar.</p>";if(V.mode=="lax"&&V.clip("erro#5"))M().react("confused")}};
- const fail=msg=>{if(S.done)return;stop();keyboard(msg)};
+ const fail=msg=>{if(S.done)return;stop();if(!/not-allowed/.test(S.err||""))window.laxErr&&window.laxErr("microfone: "+(S.err||(S.quick>=6?"sem resposta":"falhou")),"aviso");keyboard(msg)};
  S.cancel=()=>{if(!S.done)stop()};
  const start=()=>{let r;try{r=new SR()}catch(e){return fail(NOMIC)}
   rec=r;S.prev=joinF(S.prev.concat(S.cur));S.cur=[];S.interim="";
@@ -3313,7 +3344,7 @@ function listen(auto){
    if(t){S.spoke=true;bubble.innerHTML=(batch?"<span class=\"batchtag\">Contas fixas</span>":"")+"<p>“"+esc(t)+"”</p>"+LSUI;requestAnimationFrame(LaxScenes.align)}
    arm()};
   r.onerror=e=>{if(S.done)return;
-   if(e.error=="not-allowed"||e.error=="service-not-allowed")if(V.mode=="lax")V.clip("erro#4");return fail("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.");
+   if(e.error=="not-allowed"||e.error=="service-not-allowed"){if(V.mode=="lax")V.clip("erro#4");return fail("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.")}
    if(e.error!="no-speech"&&e.error!="aborted")S.err=e.error};
   // o navegador desliga o microfone sozinho depois de uma pausa: religa e continua juntando o que você fala
   r.onend=()=>{if(S.done||rec!==r)return;if(S.closing)return fin();
@@ -3341,7 +3372,7 @@ const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 let lastVoice=V.mode=="off"?"natural":V.mode;
 function paintMute(){const on=V.mode!="off";$("mute").innerHTML=on?IC_ON:IC_OFF;$("mute").setAttribute("aria-label",on?"Silenciar o Lax":"Deixar o Lax falar");$("mute").setAttribute("aria-pressed",String(!on))}
 $("mute").addEventListener("click",()=>{if(V.mode=="off"){V.mode=lastVoice;V.speak(pick(["Voltei a falar.","Opa, posso falar de novo."]),{fala:"marca",force:true});M().react("happy")}else{lastVoice=V.mode;V.mode="off";M().react("sad")}paintMute();syncPrefs()});
-function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optTips").checked=LaxQuotes.on;$("optHide").checked=HIDE;$("optLearn").checked=load("lax.learnOk",null)===true;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
+function syncPrefs(){for(const r of document.querySelectorAll("[name=voice]"))r.checked=r.value==V.mode;$("optTalk").checked=V.talk=="comunicativo";$("talkWrap").hidden=V.mode!="lax";$("optQuotes").checked=V.quotes;$("optTips").checked=LaxQuotes.on;$("optHide").checked=HIDE;$("optLearn").checked=load("lax.learnOk",null)===true;$("optErr").checked=load("lax.errOk",null)===true;$("optKeep").checked=V.keepListening;$("optPreview").checked=prof.preview!==false;
  fillVoices();paintAI()}
 function fillVoices(){const m=V.mode=="off"?lastVoice:V.mode,L=V.voices(),cur=V.chosen(m);$("pickWrap").hidden=L.length<2||m=="lax";
  $("pickVoice").innerHTML=L.map(v=>`<option value="${esc(v.id)}"${v.id==cur?" selected":""}>${v.good?"★ ":""}${esc(v.name)}</option>`).join("")}
@@ -3355,6 +3386,7 @@ $("optQuotes").addEventListener("change",e=>V.quotes=e.target.checked);
 $("optTips").addEventListener("change",e=>{LaxQuotes.on=e.target.checked;lastMood=""});
 $("optHide").addEventListener("change",e=>hvSet(e.target.checked));
 $("optLearn").addEventListener("change",e=>store("lax.learnOk",e.target.checked));
+$("optErr").addEventListener("change",e=>store("lax.errOk",e.target.checked));
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 $("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
 function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
@@ -3406,7 +3438,7 @@ const mei=()=>({on:false,das:0,lim:MEI_LIM,...(prof.mei||{})});
 function syncDas(){const M=mei(),i=recs.findIndex(r=>r.mei);
  if(!M.on||!(M.das>0)){if(i>=0){recs.splice(i,1);saveRecs()}return}
  const r={id:i>=0?recs[i].id:"rmei"+Date.now(),desc:"DAS MEI",val:M.das,cat:"Impostos",sub:"DAS / Simples",tipo:"gasto",conta:"empresa",day:20,mei:true};
- if(i>=0)recs[i]=r;else recs.push(r);saveRecs()}
+ if(i>=0)recs[i]={...recs[i],...r};else recs.push(r);saveRecs()}   // mantém os meses pulados
 function meiYear(y){return items.filter(x=>contaOf(x)=="empresa"&&x.tipo=="receita"&&x.data.slice(0,4)==y).reduce((a,x)=>a+x.val,0)}
 function meiCard(){const M=mei(),el=$("meiCard");if(!el)return;
  if(!prof.biz||!M.on||sConta!="empresa"){el.hidden=true;return}
@@ -3439,7 +3471,7 @@ const KI=(ic,c)=>`<i class="ki" style="--kc:${c}">${LaxIcons.svg(ic)}</i>`;
 function txHtml(x,tags=""){const inc=x.tipo=="receita";
  return `<div class="swipe"><div class="del-bg" aria-hidden="true">${LaxIcons.svg("trash")}Apagar</div><button class="tx" data-id="${x.id}">${icoOf(x)}<span><b>${esc(x.desc)}${tags}</b><small>${esc(x.cat)} · ${esc(x.sub)}${x.onde&&norm(x.onde)!=norm(x.desc)?" · "+esc(x.onde):""}</small></span><span class="amt${inc?" in":""}">${inc?"+":"−"} ${money(x.val)}</span></button></div>`}
 const sumOf=(L,tp)=>L.filter(x=>x.tipo==tp).reduce((a,b)=>a+b.val,0);
-function dayLabel(d){const t=today(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+function dayLabel(d){const t=today(),y=today(1);
  const dt=new Date(d+"T12:00:00"),base=dt.getDate()+" de "+MES[dt.getMonth()].slice(0,3);
  return d==t?"Hoje · "+base:d==y?"Ontem · "+base:dt.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")+" · "+base}
 const initials=s=>s.split(/\s+|&/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase()||s[0];
@@ -3751,7 +3783,7 @@ $("eDesc").addEventListener("input",()=>{clearTimeout(eGuess.t);eGuess.t=setTime
 $("eSplitBtn").addEventListener("click",()=>{editing.splitting=!editing.splitting;fillCats()});
 $("eSplit").addEventListener("input",paintSplit);$("eVal").addEventListener("input",paintSplit);
 $("rows").addEventListener("click",e=>{const r=e.target.closest(".tx");if(!r||r.dataset.swiped)return;const it=items.find(x=>x.id==r.dataset.id);if(it)openEdit(it)});
-$("add").addEventListener("click",()=>{if(!gate())return;const d=month==today().slice(0,7)?today():month+"-01";openEdit({id:Date.now(),tipo:"gasto",val:0,cat:"Outros",sub:"A classificar",desc:"",data:d,orig:"",conta:prof.biz&&sConta!="todas"?sConta:"pessoal"},true)});
+$("add").addEventListener("click",()=>{if(!gate())return;const d=month==today().slice(0,7)?today():month+"-01";openEdit({id:uid(),tipo:"gasto",val:0,cat:"Outros",sub:"A classificar",desc:"",data:d,orig:"",conta:prof.biz&&sConta!="todas"?sConta:"pessoal"},true)});
 $("editForm").addEventListener("submit",()=>{
  const v=pn($("eVal").value.replace(/[^\d.,]/g,"")||"0");
  const it=editing.isNew?{id:editing.id,orig:""}:items.find(x=>x.id==editing.id);if(!it||!(v>0))return;
@@ -3772,7 +3804,7 @@ $("editForm").addEventListener("submit",()=>{
   const oc=other(it.conta),cl=classify(norm(it.desc),it.tipo,oc),gid="s"+it.id;
   if(p==0){it.conta=oc;it.cat=cl.c;it.sub=cl.s}
   else{it.val=Math.round(v*p)/100;it.split=gid;
-   items.unshift({id:Date.now()+1,tipo:it.tipo,val:Math.round(v*(100-p))/100,cat:cl.c,sub:cl.s,desc:it.desc,data:it.data,orig:it.orig||"",conta:oc,split:gid})}}
+   items.unshift({id:uid(),tipo:it.tipo,val:Math.round((v-it.val)*100)/100,cat:cl.c,sub:cl.s,desc:it.desc,data:it.data,orig:it.orig||"",conta:oc,split:gid})}}
  save();paintChip();month=mk(it.data);renderSheet()});
 $("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id);if(!it){$("edit").close();return}
  const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):it.link?items.filter(x=>x.link==it.link):[it];
@@ -3816,8 +3848,8 @@ function proLabore(v){
  if(!prof.biz)return false;const n=norm(v);if(!PRO_RE.test(n))return false;
  const p=parse(v,"empresa");if(!(p.val>0))return false;
  const link="pl"+Date.now(),data=p.data||today(),pro=/labore/.test(n);
- const a={id:Date.now(),tipo:"gasto",val:p.val,cat:"Equipe",sub:"Pró-labore",desc:pro?"Pró-labore":"Retirada",data,orig:v,conta:"empresa",link};
- const b={id:Date.now()+1,tipo:"receita",val:p.val,cat:"Receitas",sub:"Salário",desc:pro?"Pró-labore":"Retirada da empresa",data,orig:v,conta:"pessoal",link};
+ const a={id:uid(),tipo:"gasto",val:p.val,cat:"Equipe",sub:"Pró-labore",desc:pro?"Pró-labore":"Retirada",data,orig:v,conta:"empresa",link};
+ const b={id:uid(),tipo:"receita",val:p.val,cat:"Receitas",sub:"Salário",desc:pro?"Pró-labore":"Retirada da empresa",data,orig:v,conta:"pessoal",link};
  items.unshift(b,a);save();paintChip();if(logDay())ST=streakInfo();
  say("Anotei "+(pro?"o pró-labore":"a retirada")+" de "+brl(p.val)+": saiu da empresa e entrou no seu pessoal.",null,"proud",{listenAfter:true,fala:"gasto#1,2,3"});
  paintHome();return true}
@@ -3847,7 +3879,7 @@ function renderImp(){
 function impOpen(file){
  const rd=new FileReader();
  rd.onload=()=>{let txt=String(rd.result||"");
-  if(/�/.test(txt)&&!imp?.latin){const r2=new FileReader();r2.onload=()=>{imp={txt:String(r2.result),conta:curConta(),card:null,name:file.name,latin:true};impRead();$("impDlg").showModal()};r2.readAsText(file,"windows-1252");return}
+  if(/�/.test(txt)){const r2=new FileReader();r2.onload=()=>{imp={txt:String(r2.result),conta:curConta(),card:null,name:file.name,latin:true};impRead();$("impDlg").showModal()};r2.readAsText(file,"windows-1252");return}
   imp={txt,conta:curConta(),card:null,name:file.name};impRead();$("impDlg").showModal()};
  rd.readAsText(file,"utf-8")}
 $("impBtn").addEventListener("click",()=>{if(!gate())return;$("impFile").value="";$("impFile").click()});
@@ -3927,7 +3959,7 @@ function confettiAt(el){const r=el.getBoundingClientRect(),C=["#ffd447","#ff6b9a
   const a=Math.random()*Math.PI*2,v=80+Math.random()*140;d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}}
 $("goalForm").addEventListener("submit",()=>{const name=$("gName").value.trim(),t=pn($("gTarget").value.replace(/[^\d.,]/g,"")||"0");if(!name||!(t>0))return;
  const s=pn($("gSaved").value.replace(/[^\d.,]/g,"")||"0")||0,due=$("gDue").value;
- if(gEdit)Object.assign(gEdit,{name,target:t,saved:s,due});else{goals.push({id:Date.now(),name,target:t,saved:s,due});falaSo("meta_nova")}saveGoals();renderGoals()});
+ if(gEdit)Object.assign(gEdit,{name,target:t,saved:s,due});else{goals.push({id:uid(),name,target:t,saved:s,due});falaSo("meta_nova")}saveGoals();renderGoals()});
 $("gDel").addEventListener("click",()=>{if(gEdit&&confirm("Excluir a meta "+gEdit.name+"?")){goals=goals.filter(x=>x!=gEdit);saveGoals();renderGoals()}$("goalDlg").close()});
 const depMove=sign=>{const v=pn($("dVal").value.replace(/[^\d.,]/g,"")||"0");if(!gDep||!(v>0))return;gDep.saved=Math.max(0,gDep.saved+sign*v);saveGoals();renderGoals()};
 $("depForm").addEventListener("submit",()=>depMove(1));
@@ -3940,7 +3972,9 @@ const ymNow=()=>today().slice(0,7),dNow=()=>+today().slice(8);
 const dimOf=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate();
 const dueIn=(r,k)=>Math.min(r.day,dimOf(k));
 const paidItem=(r,k)=>items.find(x=>x.rec==r.id&&x.data.slice(0,7)==k);
-const skipped=(r,k)=>(r.skip||[]).includes(k)||(!!r.once&&r.once!=k);
+/* mês em que a conta fixa foi criada (vem no número dela): antes disso ela não existia, então não fica "atrasada" lá atrás */
+const recFrom=r=>{if(r.from)return r.from;const m=/^r[a-z]*(\d{13})/.exec(String(r.id||""));if(!m)return "";const d=new Date(+m[1]);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const skipped=(r,k)=>(r.skip||[]).includes(k)||(!!r.once&&r.once!=k)||k<recFrom(r);
 const addMonths=(d,i)=>{const k=shiftM(d.slice(0,7),i);return k+"-"+String(Math.min(+d.slice(8),dimOf(k))).padStart(2,"0")};
 const monShort=d=>MES[+d.slice(5,7)-1].slice(0,3)+"/"+d.slice(2,4);
 const recKey=x=>norm(x.desc).trim()+"|"+x.cat+"|"+contaOf(x);
@@ -3950,7 +3984,7 @@ const IC_ALERT='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="
 const IC_SKIP='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10h8"/></svg>';
 
 function makeRec(it,day){
- const r={id:"r"+Date.now(),desc:it.desc,val:it.val,cat:it.cat,sub:it.sub,tipo:it.tipo,conta:contaOf(it),day:day||+it.data.slice(8)};
+ const r={id:"r"+uid(),desc:it.desc,val:it.val,cat:it.cat,sub:it.sub,tipo:it.tipo,conta:contaOf(it),day:day||+it.data.slice(8)};
  recs.push(r);saveRecs();it.rec=r.id;save();return r}
 /* parece conta de todo mês? uma vez no mês passado, valor parecido, e só uma vez neste mês */
 function looksRecurring(it){
@@ -3989,10 +4023,10 @@ function parcelas(v){
  const p=parse(v.replace(m[0]," ").replace(/\bsem juros\b/i," "),prof.biz?prof.conta:false);
  p.desc=p.desc.replace(/^Tv\b/,"TV");
  if(/\b(celular|smartphone)\b/i.test(v)&&p.cat!="Compras"){p.cat="Compras";p.sub="Eletrônicos"}
- let per=m[2]?pn(m[2]):null;if(!per&&p.val)per=Math.round(p.val/n*100)/100;
+ let per=m[2]?pn(m[2]):null,first1=null;if(!per&&p.val){per=Math.round(p.val/n*100)/100;first1=Math.round((p.val-per*(n-1))*100)/100}   // os centavos que sobram vão na 1ª parcela
  if(!per){say("Entendi que foi parcelado em "+n+" vezes. Qual o valor de cada parcela? Tipo: "+n+" vezes de 150.",null,"thinking",{listenAfter:true,fala:"valor#2"});return true}
  const g="p"+Date.now(),base=Date.now(),first=p.data,cd=cardFor({...p,orig:v});
- for(let i=0;i<n;i++)items.unshift({id:base+i,tipo:"gasto",val:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n},...(p.onde?{onde:p.onde}:{}),...(cd?{card:cd.id}:{})});
+ for(let i=0;i<n;i++)items.unshift({id:uid(),tipo:"gasto",val:i==0&&first1!=null?first1:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n},...(p.onde?{onde:p.onde}:{}),...(cd?{card:cd.id}:{})});
  save();paintChip();paintHome();logDay();if(checkAch().length)setTimeout(()=>later(announce),4200);
  const it=items.find(x=>x.parc&&x.parc.g==g&&x.parc.i==1);
  if(quickOn())quickExit=true;
@@ -4047,7 +4081,7 @@ function cardSay(it){const c=cardOf(it.card);if(!c)return"";const f=fatInfo(c,fa
 function payFat(c,k,val){const f=fatInfo(c,k);val=Math.round((val>0?val:f.tot)*100)/100;
  const P=cardPaid();P[c.id+"|"+k]={at:today(),val};store("lax.cardPaid",P);
  const d=Math.round((val-f.tot)*100)/100;let msg="",extra=null;
- if(d>=1){extra={id:Date.now(),tipo:"gasto",val:d,cat:"Financeiro",sub:"Cartão & Taxas",desc:"Fatura "+c.name+": não anotado",data:today(),orig:"",conta:"pessoal",card:c.id,fat:k};items.unshift(extra);save();
+ if(d>=1){extra={id:uid(),tipo:"gasto",val:d,cat:"Financeiro",sub:"Cartão & Taxas",desc:"Fatura "+c.name+": não anotado",data:today(),orig:"",conta:"pessoal",card:c.id,fat:k};items.unshift(extra);save();
   msg=" A fatura veio "+brl(d)+" maior do que o anotado; lancei essa diferença como “não anotado” pra conta fechar."}
  else if(d<=-1)msg=" Foi "+brl(-d)+" a menos que o anotado. Se ficou um resto pra próxima fatura, ele aparece lá quando você anotar.";
  paintChip();paintHome();if(!$("sheet").hidden)renderSheet();dueMirror();laxWidget();
@@ -4060,7 +4094,12 @@ function payFatAsk(c,k,after){const f=fatInfo(c,k);
 function fatVoice(p){if(!cards.length||p.tipo!="gasto")return false;const o=norm(p.orig||"");
  if(!/\bfatura\b/.test(o)||/\b(quanto|qual|quando|ver|mostra)\b/.test(o))return false;
  const c=cards.find(c=>o.includes(norm(c.name)))||(p.bank&&cardFor({...p,pay:null}))||(cards.length==1?cards[0]:null);
- const go=c=>{const f=fatNow(c);if(f.st=="paga"&&!f.tot){say("A fatura do "+c.name+" já está paga. A próxima fecha dia "+(+fatInfo(c,fatOpenK(c)).close.slice(8))+".",null,"happy");return}
+ const go=(c,force)=>{let f=fatNow(c);
+  /* pagar: vale a última fatura fechada e não paga, mesmo sem compras anotadas nela; a fatura aberta só com confirmação */
+  if(f.st=="aberta"&&!force){const k0=fatOpenK(c),fc=[shiftM(k0,-1),shiftM(k0,-2)].map(k=>fatInfo(c,k)).find(x=>x.st!="paga"&&x.st!="aberta");
+   if(fc)f=fc;else{say("A fatura do "+c.name+" ainda está aberta: fecha dia "+(+f.close.slice(8))+". Quer marcar como paga mesmo assim?",null,"thinking");
+    actions([{label:"Marcar como paga",fn:()=>go(c,true)},{label:"Não",q:1,fn:()=>{bubble.innerHTML="<p>Beleza, deixei como está.</p>"}}]);return}}
+  if(f.st=="paga"&&!f.tot){say("A fatura do "+c.name+" já está paga. A próxima fecha dia "+(+fatInfo(c,fatOpenK(c)).close.slice(8))+".",null,"happy");return}
   const r=payFat(c,f.k,p.val);say("Marquei a fatura de "+fatMes(f.k)+" do "+c.name+" como paga ("+brl(p.val||f.tot)+"). As compras já estavam anotadas, então não lancei de novo."+r.msg,null,"proud",{listenAfter:true,fala:"fatura_paga"});
   actions([{label:"Desfazer",q:1,fn:()=>{r.undo();bubble.innerHTML="<p>Pronto, desfiz.</p>"}},{label:"Ver cartão",q:1,fn:()=>openCards(c.id)}])};
  if(c)go(c);else{say("De qual cartão é a fatura?",null,"thinking");actions(cards.map(c=>({label:c.name,fn:()=>go(c)})))}
@@ -4192,8 +4231,8 @@ function dueText(r,k){const d=dueIn(r,k)-dNow(),w=r.tipo=="receita"?["cai hoje",
  return d==0?w[0]:d==1?w[1]:d<0?w[2]+dueIn(r,k):w[3]+dueIn(r,k)}
 function paintDues(){
  const k=ymNow(),c=curConta();
- const L=recs.filter(r=>(!prof.biz||r.conta==c)&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)-dNow()<=3).sort((a,b)=>a.day-b.day);
- const FD=c=="empresa"?[]:cards.map(fatNow).filter(f=>f.st!="paga"&&f.st!="aberta"&&f.tot>0&&(new Date(f.due+"T12:00")-new Date(today()+"T12:00"))/864e5<=3);
+ const L=recs.filter(r=>(!prof.biz||(r.conta||"pessoal")==c)&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)-dNow()<=3).sort((a,b)=>a.day-b.day);
+ const FD=c=="empresa"?[]:cards.map(fatNow).filter(f=>f.st!="paga"&&f.st!="aberta"&&f.tot>0&&(new Date(f.due+"T12:00")-new Date(today()+"T12:00"))/864e5<=3).sort((a,b)=>a.due.localeCompare(b.due));
  if(FD.length&&(!L.length||FD[0].due<=k+"-"+String(dueIn(L[0],k)).padStart(2,"0"))){const f=FD[0],n=Math.round((new Date(f.due+"T12:00")-new Date(today()+"T12:00"))/864e5),more=L.length+FD.length-1;
   $("dues").hidden=false;$("dues").innerHTML=`<div class="due glass${n<0?" late":""}">${LaxIcons.forCat("Financeiro",catC("Financeiro")).replace('class="lxb"','class="lxb sm"')}<div class="dt"><b>Fatura ${esc(f.c.name)} · ${pinLocked()?"R$ •••":brl(f.tot)}</b><small>${n==0?"vence hoje":n==1?"vence amanhã":n<0?"venceu dia "+(+f.due.slice(8)):"vence dia "+(+f.due.slice(8))}</small></div>${more>0?`<button type="button" class="more" data-more="1" aria-label="Ver as outras contas">+${more}</button>`:""}<button type="button" data-fat="${esc(f.c.id+"|"+f.k)}">Paguei</button></div>`;oneRow();return}
  $("dues").hidden=!L.length;
@@ -4275,7 +4314,7 @@ function renderPlan(){renderCards();renderRecSug();
 $("recList").addEventListener("click",e=>{const b=e.target.closest("[data-pay]");if(!b)return;e.stopPropagation();const r=recs.find(x=>x.id==b.dataset.pay);if(!r)return;
  const k=month,dt=k==ymNow()?today():k+"-"+String(Math.min(r.day,daysIn(k))).padStart(2,"0");
  askPay(r,dt,val=>{
- const it={id:Date.now(),tipo:r.tipo,val,cat:r.cat,sub:r.sub,desc:r.desc,data:dt,orig:"",conta:r.conta||"pessoal",rec:r.id};
+ const it={id:uid(),tipo:r.tipo,val,cat:r.cat,sub:r.sub,desc:r.desc,data:dt,orig:"",conta:r.conta||"pessoal",rec:r.id};
  items.unshift(it);save();paintChip();paintHome();logDay();checkAch();buzz([12,40,12]);fxFlash=r.id;renderSheet();
  toastMsg((r.tipo=="receita"?"Recebido: ":"Pago: ")+r.desc+", "+brl(val)+(val!=r.val?" (o normal é "+brl(r.val)+")":"")+".",()=>{items=items.filter(x=>x!==it);save();paintChip();paintHome();renderSheet()})})});
 /* "Paguei": confirma se foi o valor de sempre ou se veio diferente (luz, água, gás mudam todo mês) */
@@ -4331,7 +4370,7 @@ $("recForm").addEventListener("submit",e=>{if(!recEd){if(e.submitter&&e.submitte
   let cat=p.cat,sub=p.sub;
   if(recSub&&!SUBRX.test(sub)&&cat!="Contas & Assinaturas"){const k=Object.keys(T).find(c=>Object.keys(T[c].s).some(x=>SUBRX.test(x)));if(k){cat=k;sub=Object.keys(T[k].s).find(x=>SUBRX.test(x))}}
   if(p.tipo!=rNewTipo||!T[cat]){cat=Object.keys(T).find(k=>/^Outr/.test(k))||Object.keys(T).slice(-1)[0];sub=Object.keys(T[cat].s).slice(-1)[0]}
-  recs.push({id:"r"+Date.now(),desc:/^[a-z][A-Z]/.test(desc)?desc:desc.charAt(0).toUpperCase()+desc.slice(1),val:v,cat,sub,tipo:rNewTipo,conta,day:d,...(d<dNow()?{skip:[ymNow()]}:{})});saveRecs();renderSheet();paintHome();if(!$("assin").hidden)renderAssin();
+  recs.push({id:"r"+uid(),desc:/^[a-z][A-Z]/.test(desc)?desc:desc.charAt(0).toUpperCase()+desc.slice(1),val:v,cat,sub,tipo:rNewTipo,conta,day:d,...(d<dNow()?{skip:[ymNow()]}:{})});saveRecs();renderSheet();paintHome();if(!$("assin").hidden)renderAssin();
   toastMsg((rNewTipo=="receita"?"Entrada fixa":"Conta fixa")+" criada: todo dia "+d+(d<dNow()?", a partir do mês que vem.":"."));return}const v=pn($("rVal").value.replace(/[^\d.,]/g,"")||"0"),d=Math.max(1,Math.min(31,+$("rDay").value||1));
  if(v>0)Object.assign(recEd,{desc:$("rDesc").value.trim()||recEd.desc,val:v,day:d});saveRecs();renderSheet();if(!$("assin").hidden)renderAssin()});
 $("rDel").addEventListener("click",()=>{if(recEd&&confirm("Parar de repetir "+recEd.desc+"? Os lançamentos que já existem continuam no extrato.")){recs=recs.filter(r=>r!==recEd);saveRecs();renderSheet();if(!$("assin").hidden)renderAssin()}$("recDlg").close()});
@@ -4353,6 +4392,7 @@ $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
  let b;try{b=JSON.parse(await f.text())}catch(err){alert("Esse arquivo não parece um backup do LAX.");return}
  if(!b||b.app!="laxassessor"||!b.data||typeof b.data!="object"){alert("Esse arquivo não parece um backup do LAX.");return}
  let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(err){}
+ if(!b.at||isNaN(new Date(b.at)))b.at=new Date().toISOString();   // backup sem data (editado à mão): usa agora; o resto é arrumado ao abrir (laxFix)
  if(!confirm("Restaurar o backup de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos)? Os dados atuais deste aparelho serão substituídos."))return;
  for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!["lax.pin","lax.sync"].includes(k))localStorage.removeItem(k);
  for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
@@ -4414,18 +4454,20 @@ function syncApply(o){for(const k of LaxSync.KEYS)if(o.data[k]!=null)localStorag
  Object.assign(prof,load("lax.profile",{}));Object.assign(achv,load("lax.achv",{}));for(const d of load("lax.days",[]))days.add(d);
  applyTheme();applyColor(prof.color);paintChip();paintHome();
  if(!$("sheet").hidden)renderSheet();if(!$("metas").hidden){renderGoals();renderChal();renderAch()}if(!$("ajustes").hidden)paintProfile()}
-async function syncNow(manual){flushItems();const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv||syncNow.busy)return;
+async function syncNow(manual){flushItems();const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv)return;if(syncNow.busy){syncNow.again=true;return}
  if(navigator.onLine===false){if(manual)toastMsg("Sem internet. Sincronizo quando voltar.");return}
  syncNow.busy=true;if(!$("ajustes").hidden)$("syncInfo").textContent="Sincronizando…";
- try{const local=syncSnap();let out=local,changed=false;
+ try{let local=syncSnap(),out=local,changed=false;
   if(localStorage.getItem("lax.syncForce")==null){const remote=await LaxSync.pull(srv,cfg.code);
+   /* o que foi anotado enquanto a internet respondia entra na conta: junta com o estado de agora, não o de antes */
+   flushItems();local=syncSnap();out=local;
    if(remote){out=LaxSync.merge(local,remote);out.v=1;changed=LaxSync.KEYS.some(k=>(out.data[k]??null)!==(local.data[k]??null)&&k!="lax.del")}}
   if(changed)syncApply(out);
   await LaxSync.push(srv,cfg.code,out);localStorage.removeItem("lax.syncForce");
   cfg.at=new Date().toISOString();cfg.err="";store("lax.sync",cfg);
   if(changed&&(manual||!$("home").hidden))toastMsg("Dados atualizados com os outros aparelhos.")}
  catch(e){console.warn("sync",e);cfg.err=/sync 501/.test(e.message)?"O servidor ainda não tem a sincronização ligada (veja server/README.md).":/OperationError/.test(e.name)?"Esse código não abre os dados salvos. Confere se digitou certo.":"Não consegui sincronizar agora. Tento de novo depois.";store("lax.sync",cfg);if(manual)toastMsg(cfg.err)}
- finally{syncNow.busy=false;if(!$("ajustes").hidden)paintSync()}}
+ finally{syncNow.busy=false;if(!$("ajustes").hidden)paintSync();if(syncNow.again){syncNow.again=false;setTimeout(()=>syncNow(),800)}}}
 window.laxSyncNow=syncNow;
 function paintSync(){const cfg=load("lax.sync",null),srv=srvUrl();
  $("dataNote").textContent=cfg?"Este aparelho sincroniza com os outros que usam o mesmo código.":"Tudo fica guardado só neste aparelho. Faça backup de vez em quando.";
@@ -4468,7 +4510,10 @@ function lkOpen(mode,done,canCancel){lk.mode=mode;lk.cc=!!canCancel;lk.val="";lk
  A.textContent="⌫";A.setAttribute("aria-label","Apagar");A.style.visibility=un?"hidden":"";B.textContent=un?"⌫":"OK";B.setAttribute("aria-label",un?"Apagar":"Confirmar");
  lkPaint();$("lkBio").hidden=!(un&&Bio.on());if(un&&Bio.on())setTimeout(()=>{if(lk.mode=="unlock")Bio.unlock()},250);else if(matchMedia("(pointer:fine)").matches)$("lkIn").focus()}
 function lkClose(){$("lock").hidden=true;lk.mode="";lk.val=""}
-async function lkKey(k){if(!lk.mode)return;
+/* erros de PIN ficam gravados (fechar o app não zera) e a espera cresce a cada bloqueio: 30 s, 1 min, 2 min... até 15 min */
+const lkLock=()=>load("lax.pinLock",{f:0,until:0,n:0});
+function lkWaitMsg(){const w=Math.ceil((lkLock().until-Date.now())/1000);if(w<=0)return false;$("lkS").textContent="PIN errado várias vezes. Espere "+(w>90?Math.ceil(w/60)+" minutos":w+" segundos")+".";$("lkS").className="err";return true}
+async function lkKey(k){if(!lk.mode)return;if(lk.mode=="unlock"&&lkWaitMsg()){lk.val="";lkPaint();return}
  if(k=="⌫"){lk.val=lk.val.slice(0,-1);lkPaint();return}
  if(k=="OK"){if(lk.val.length<4){$("lkS").textContent="Use pelo menos 4 números.";$("lkS").className="err";return}return lkSubmit()}
  if(!/^\d$/.test(k)||lk.val.length>=6)return;lk.val+=k;lkPaint();buzz(6);
@@ -4478,10 +4523,11 @@ async function lkSubmit(){const v=lk.val;
  if(lk.mode=="confirm"){if(v!=lk.first){$("lkS").textContent="Não bateu. Vamos de novo.";$("lkS").className="err";lk.first="";setTimeout(()=>lkOpen("new",lk.done),900);return}
   const salt=b64u(crypto.getRandomValues(new Uint8Array(16)));store("lax.pin",{s:salt,h:await pinHash(v,salt),n:v.length});pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true);return}
  const P=load("lax.pin",null);if(!P){lkClose();return}
- if(await pinHash(v,P.s)==P.h){lk.fails=0;pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}
- else{lk.fails++;lk.val="";$("lkDots").classList.remove("shake");void $("lkDots").offsetWidth;$("lkDots").classList.add("shake");buzz(60);
-  $("lkS").textContent=lk.fails>=5?"PIN errado. Espere 30 segundos.":"PIN errado.";$("lkS").className="err";lkPaint();
-  if(lk.fails>=5){$("lkPad").style.pointerEvents="none";setTimeout(()=>{$("lkPad").style.pointerEvents="";$("lkS").textContent="";lk.fails=3},30000)}}}
+ if(lkWaitMsg())return;
+ if(await pinHash(v,P.s)==P.h){lk.fails=0;store("lax.pinLock",{f:0,until:0,n:0});pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}
+ else{const Lk=lkLock();Lk.f++;lk.fails=Lk.f;if(Lk.f>=5){Lk.n++;Lk.f=0;Lk.until=Date.now()+Math.min(900,30*2**(Lk.n-1))*1000}store("lax.pinLock",Lk);lk.val="";$("lkDots").classList.remove("shake");void $("lkDots").offsetWidth;$("lkDots").classList.add("shake");buzz(60);
+  if(!lkWaitMsg()){$("lkS").textContent="PIN errado.";$("lkS").className="err"}lkPaint();
+  if(Lk.until>Date.now()){$("lkPad").style.pointerEvents="none";setTimeout(()=>{$("lkPad").style.pointerEvents="";$("lkS").textContent=""},Lk.until-Date.now())}}}
 $("lkPad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)lkKey(b.textContent)});
 $("lkIn").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"");e.target.value="";for(const c of d)lkKey(c)});
 $("lock").addEventListener("keydown",e=>{if(e.target==$("lkIn"))return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key=="Backspace")lkKey("⌫");else if(e.key=="Enter"&&lk.mode!="unlock")lkKey("OK")});
@@ -4505,7 +4551,7 @@ const Bio=(()=>{const B={},rnd=n=>crypto.getRandomValues(new Uint8Array(n)),ub=s
  B.unlock=async()=>{const b=load("lax.bio",null);if(!b||B.busy)return;B.busy=true;
   try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub(b.id)}],userVerification:"required",timeout:60000}});
    const f=a&&new Uint8Array(a.response.authenticatorData)[32];
-   if(a&&f&4&&lk.mode=="unlock"){lk.fails=0;pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}}
+   if(a&&f&4&&lk.mode=="unlock"){lk.fails=0;store("lax.pinLock",{f:0,until:0,n:0});pinOk=true;paintLockUI();const d=lk.done;lkClose();d&&d(true)}}
   catch(e){if(e&&e.name!="NotAllowedError"&&e.name!="AbortError")console.warn("digital:",e);$("lkS").textContent="Não deu com a digital. Use o PIN.";$("lkS").className=""}
   finally{B.busy=false}};
  return B})();
@@ -4794,7 +4840,7 @@ function calcMood(){
  let last=null;for(const d of st.S)if(d<=today()&&(!last||d>last))last=d;
  if(any&&last&&dayDiff(last,today())>=3)return "sleepy";
  const overLim=Object.entries(limits).some(([key,lim])=>{const [ct,cat]=key.split("|");return ct==c&&L.filter(x=>x.tipo=="gasto"&&limHit(x,cat)).reduce((a,x)=>a+x.val,0)>lim});
- const late=recs.some(r=>r.tipo=="gasto"&&r.conta==c&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)<dNow());
+ const late=recs.some(r=>r.tipo=="gasto"&&(r.conta||"pessoal")==c&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)<dNow());
  if((inc>0&&out>=inc*.9)||(inc==0&&out>0&&dNow()>=10)||overLim||late)return "tense";
  if((inc>0&&out<=inc*.7&&L.length>=3)||st.cur>=7)return "radiant";
  return "calm"}
@@ -4810,7 +4856,7 @@ addEventListener("lax3d-ready",()=>setTimeout(paintMood,50));
 /* o que o Lax diz ao abrir, de acordo com o humor */
 function moodLine(){const n=prof.name?", "+prof.name:"";
  if(mood=="sleepy")return pick(["Opa"+n+", sumiu, hein! Tava quase dormindo aqui. Gastou alguma coisa nesses dias?","Achei que tinha me esquecido"+n+". Me conta o que rolou nesses dias que eu anoto."]);
- if(mood=="tense"){const k=ymNow(),late=recs.find(r=>r.tipo=="gasto"&&r.conta==curConta()&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)<dNow());
+ if(mood=="tense"){const k=ymNow(),late=recs.find(r=>r.tipo=="gasto"&&(r.conta||"pessoal")==curConta()&&!paidItem(r,k)&&!skipped(r,k)&&dueIn(r,k)<dNow());
   return late?"Oi"+n+". Tô suando um pouco: "+late.desc.toLowerCase()+" venceu e ainda não tá marcada como paga.":pick(["Oi"+n+". Esse mês tá apertado, hein. Bora segurar junto?","Oi"+n+". Tô um pouco preocupado com o mês. Me conta cada gasto que a gente controla."])}
  if(mood=="radiant")return pick(["Oi"+n+"! Que mês bom, tô até brilhando. Me conta o de hoje?","Oi"+n+". As contas tão em ordem e eu tô radiante. Gastou algo hoje?"]);
  return null}
@@ -4854,7 +4900,7 @@ $("asTipI").innerHTML=LaxIcons.svg("sparkle");$("asDetI").innerHTML=LaxIcons.svg
 $("asRows").addEventListener("click",e=>{const b=e.target.closest("[data-rid]");if(b)openRecEdit(recs.find(r=>r.id==b.dataset.rid))});
 $("asDet").addEventListener("click",e=>{const f=e.target.closest("[data-fix]"),g=e.target.closest("[data-ign]");
  if(g){store("lax.subIgnore",[...load("lax.subIgnore",[]),g.dataset.ign]);renderAssin();return}
- if(!f)return;const x=items.find(i=>i.id==f.dataset.fix);if(!x)return;const id="r"+Date.now();
+ if(!f)return;const x=items.find(i=>i.id==f.dataset.fix);if(!x)return;const id="r"+uid();
  recs.push({id,desc:x.desc,val:x.val,cat:x.cat,sub:x.sub,tipo:"gasto",conta:contaOf(x),day:+x.data.slice(8)});x.rec=id;save();saveRecs();buzz(12);
  toastMsg(x.desc+" agora é assinatura fixa: todo dia "+(+x.data.slice(8))+".");renderAssin();renderSheet()});
 $("asNew").addEventListener("click",()=>{if(!gate())return;$("recAdd").click();recSub=true;$("rTitle").textContent="Nova assinatura";$("rTipoWrap").hidden=true;
@@ -4930,7 +4976,7 @@ $("limPick").addEventListener("click",e=>{if(e.target==$("limPick"))$("limPick")
 function paintActs(){const a=$("tabbar").querySelector("[data-r=limites]");if(!a)return;let b=a.querySelector("em");if(!b){b=document.createElement("em");a.appendChild(b)}
  const w=limList(curConta(),today().slice(0,7))[0],show=w&&w.pc>=80;b.hidden=!show;if(show){b.textContent=Math.round(w.pc)+"%";b.className=stOf(w.pc)}}
 function newManual(tipo){if(!gate())return;const c=curConta(),cl=classify(" ",tipo,c);
- openEdit({id:Date.now(),tipo,val:0,cat:cl.c,sub:cl.s,desc:"",data:today(),orig:"",conta:c},true)}
+ openEdit({id:uid(),tipo,val:0,cat:cl.c,sub:cl.s,desc:"",data:today(),orig:"",conta:c},true)}
 {const IC={out:"minus",in:"plus",ask:"ask",cam:"camera"};for(const k in IC)$("hActs").querySelector(".hi."+k).innerHTML=LaxIcons.svg(IC[k])}
 $("hActs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;buzz(8);const a=b.dataset.a;if(a=="foto")return fotoPick();
  if(a=="gasto")newManual("gasto");else if(a=="entrada")newManual("receita");else if(a=="limites")nav("#limites");else openAsk()});
@@ -5020,7 +5066,7 @@ function renderComp(){
  /* 3. gráfico: mês x mês = acumulado dia a dia; período = mês a mês */
  $("cpMonths").innerHTML="";
  if(CP.m=="mes"){$("cpChartT").textContent="Gasto acumulado dia a dia";$("cpLeg2").hidden=false;
-  const nA=dDiff(RA.from,RA.to)+1,nB=dDiff(RB.from,RB.to)+1,dB=Math.min(nB,B.dias||0);
+  const nA=dDiff(RA.from,RA.to)+1,nB=dDiff(RB.from,RB.to)+1,dB=B.dias?(today()>=RB.to?nB:dDiff(RB.from,today())+1):0;
   const ca=cumul(A.G,nA),cb=cumul(B.G,Math.max(1,dB));
   $("cpChartTxt").innerHTML=B.dias&&A.g?`No dia ${dB}, ${esc(MESC(CP.b))} estava em <b>${brl(cb[dB-1])}</b> e ${esc(MESC(CP.a))} em <b>${brl(ca[Math.min(dB,nA)-1])}</b>. Arraste no gráfico para ver cada dia.`:"Arraste no gráfico para ver cada dia.";
   $("cpChart").hidden=!(A.g||B.g);if(!$("cpChart").hidden)LaxCharts.pace($("cpChart"),{cur:B.dias?cb:[],prev:ca,days:Math.max(nA,nB),color:cB,budget:0,curName:mLabel(CP.b),prevName:mLabel(CP.a),label:"Gasto acumulado: "+mLabel(CP.a)+" e "+mLabel(CP.b)})}
@@ -5182,11 +5228,11 @@ function dailyArg(){const r=load("lax.remind",null);if(!r||r.how!="app")return n
 /* limite passou de 80% (ou estourou): avisa na manhã seguinte quanto ainda dá por dia. Uma vez por nível, por mês. */
 const limNOn=()=>load("lax.limAlert",true)!==false;
 function limAlerts(){const t=today(),ym=t.slice(0,7),N=load("lax.limN",{}),Q=load("lax.limQ",[]).filter(a=>a.at>=t);
- if(window.LaxNative&&limNOn()){const left=daysIn(ym)-+t.slice(8),tm=new Date(Date.now()+864e5).toISOString().slice(0,10),hide=!!privOn();
+ if(window.LaxNative&&limNOn()){const left=daysIn(ym)-+t.slice(8),tm=dayAdd(today(),1),hide=!!privOn();
   for(const c of prof.biz?["pessoal","empresa"]:["pessoal"])for(const L of limList(c,ym)){const lv=L.pc>=100?100:L.pc>=80?80:0,k=c+"|"+L.name+"|"+ym;if(!lv||(N[k]||0)>=lv)continue;N[k]=lv;
    if(left<1)continue;const nm=L.name;
    Q.push({id:"lim"+k+lv,at:tm,title:lv>=100?nm+" passou do limite":nm+": "+Math.round(L.pc)+"% do limite",
-    body:hide?"Abra o Lax para ver os detalhes.":lv>=100?"Já foi "+brl(L.t)+" de "+brl(L.lim)+" este mês. Daqui pra frente, cada gasto em "+nm.toLowerCase()+" pesa mais: dá pra segurar até o fim do mês?":"Restam "+brl(L.lim-L.t)+" pra "+(left+1)+" dias: uns "+brl((L.lim-L.t)/(left+1))+" por dia."})}
+    body:hide?"Abra o Lax para ver os detalhes.":lv>=100?"Já foi "+brl(L.t)+" de "+brl(L.lim)+" este mês. Daqui pra frente, cada gasto em "+nm.toLowerCase()+" pesa mais: dá pra segurar até o fim do mês?":"Restam "+brl(L.lim-L.t)+" pra "+left+(left==1?" dia":" dias")+": uns "+brl((L.lim-L.t)/left)+" por dia."})}
   for(const k in N)if(!k.endsWith(ym))delete N[k];store("lax.limN",N)}
  store("lax.limQ",Q.slice(-8));return Q}
 if(window.LaxNative&&/^(android|ios)$/.test(LaxNative.platform)){$("wgSec").hidden=false;$("wgAdd").addEventListener("click",widgetAdd)}
@@ -5248,7 +5294,7 @@ $("bizForm").addEventListener("submit",e=>{e.preventDefault();const {kind,obj}=b
   if(req&&(v===""||(t=="money"&&!(v>0)))&&!(kind=="sale"&&k=="desc")){el.focus();el.reportValidity?.();return}o[k]=v}
  buzz(10);
  if(kind=="sale"){const p=BZ.prod.find(x=>x.id==o.prod),q=Math.max(1,+o.qty||1),nm=o.desc||(p?(q>1?q+"× ":"")+p.name:"Venda");
-  const it={id:Date.now(),tipo:"receita",val:o.val,cat:"Faturamento",sub:p&&p.kind=="Serviço"?"Serviços prestados":"Vendas",desc:nm+(o.cli?" · "+cliName(o.cli):""),data:today(),orig:"",conta:"empresa"};if(o.cli)it.cli=o.cli;if(p)it.prod=p.id,it.qty=q;
+  const it={id:uid(),tipo:"receita",val:o.val,cat:"Faturamento",sub:p&&p.kind=="Serviço"?"Serviços prestados":"Vendas",desc:nm+(o.cli?" · "+cliName(o.cli):""),data:today(),orig:"",conta:"empresa"};if(o.cli)it.cli=o.cli;if(p)it.prod=p.id,it.qty=q;
   items.unshift(it);save();paintChip();let st=null;if(p&&p.stock!==""&&p.stock!=null){st=p.stock;p.stock=Math.max(0,p.stock-q);saveBiz()}
   $("bizDlg").close();renderEmpresa();toastMsg("Venda registrada: "+brl(o.val)+".",()=>{items=items.filter(x=>x!==it);save();if(st!=null){p.stock=st;saveBiz()}paintChip();renderEmpresa()});checkAch();return}
  const L=BZ[K.list];if(obj)Object.assign(obj,o);else L.push(Object.assign({id:bzId(),at:today()},o));
@@ -5257,13 +5303,13 @@ $("bDel").addEventListener("click",()=>{const {kind,obj}=bForm,K=BK[kind];if(!ob
  const L=BZ[K.list],i=L.indexOf(obj);L.splice(i,1);saveBiz();$("bizDlg").close();renderEmpresa();toastMsg("Apagado.",()=>{L.splice(i,0,obj);saveBiz();renderEmpresa()})});
 $("bizDlg").addEventListener("click",e=>{if(e.target==$("bizDlg"))$("bizDlg").close()});
 /* ações que viram lançamento */
-function payTeam(m){const ym=ymNow(),it={id:Date.now(),tipo:"gasto",val:+m.val,cat:"Equipe",sub:m.tipo=="PJ"||m.tipo=="Freelancer"?"Terceiros & Freelas":"Funcionários",desc:(m.tipo=="PJ"||m.tipo=="Freelancer"?"Pagamento · ":"Salário · ")+m.name,data:today(),orig:"",conta:"empresa",team:m.id};
+function payTeam(m){const ym=ymNow(),it={id:uid(),tipo:"gasto",val:+m.val,cat:"Equipe",sub:m.tipo=="PJ"||m.tipo=="Freelancer"?"Terceiros & Freelas":"Funcionários",desc:(m.tipo=="PJ"||m.tipo=="Freelancer"?"Pagamento · ":"Salário · ")+m.name,data:today(),orig:"",conta:"empresa",team:m.id};
  items.unshift(it);(m.paid=m.paid||{})[ym]=it.id;save();saveBiz();paintChip();buzz(12);renderEmpresa();
  toastMsg("Paguei "+m.name+": "+brl(it.val)+" na conta da empresa.",()=>{items=items.filter(x=>x!==it);delete m.paid[ym];save();saveBiz();paintChip();renderEmpresa()})}
-function gotRecv(r){const it={id:Date.now(),tipo:"receita",val:+r.val,cat:"Faturamento",sub:"Serviços prestados",desc:(r.cli?cliName(r.cli)+" · ":"")+r.desc,data:today(),orig:"",conta:"empresa"};if(r.cli)it.cli=r.cli;
+function gotRecv(r){const it={id:uid(),tipo:"receita",val:+r.val,cat:"Faturamento",sub:"Serviços prestados",desc:(r.cli?cliName(r.cli)+" · ":"")+r.desc,data:today(),orig:"",conta:"empresa"};if(r.cli)it.cli=r.cli;
  items.unshift(it);r.done=it.id;save();saveBiz();paintChip();buzz(12);renderEmpresa();
  toastMsg("Recebi "+brl(it.val)+(r.cli?" de "+cliName(r.cli):"")+".",()=>{items=items.filter(x=>x!==it);delete r.done;save();saveBiz();paintChip();renderEmpresa()})}
-function paidPay(r){const s=BZ.sup.find(x=>x.id==r.sup),sb=s&&s.sub||"Fornecedores & Estoque",it={id:Date.now(),tipo:"gasto",val:+r.val,cat:catOfBizSub(sb),sub:sb,desc:(s?s.name+" · ":"")+r.desc,data:today(),orig:"",conta:"empresa"};if(s)it.sup=s.id;
+function paidPay(r){const s=BZ.sup.find(x=>x.id==r.sup),sb=s&&s.sub||"Fornecedores & Estoque",it={id:uid(),tipo:"gasto",val:+r.val,cat:catOfBizSub(sb),sub:sb,desc:(s?s.name+" · ":"")+r.desc,data:today(),orig:"",conta:"empresa"};if(s)it.sup=s.id;
  items.unshift(it);r.done=it.id;save();saveBiz();paintChip();buzz(12);renderEmpresa();
  toastMsg("Paguei "+brl(it.val)+(s?" para "+s.name:"")+".",()=>{items=items.filter(x=>x!==it);delete r.done;save();saveBiz();paintChip();renderEmpresa()})}
 const openRecv=()=>BZ.recv.filter(r=>!r.done||!bzItem(r.done)),openPay=()=>BZ.pay.filter(r=>!r.done||!bzItem(r.done));
@@ -5288,7 +5334,7 @@ function renderEmpresa(){const ym=ymNow(),I=empItems(ym),fat=I.filter(x=>x.tipo=
  const A=[],d0=dNow();
  for(const r of R)if(!r.due||dueSt(r.due)||Math.round((new Date(r.due+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5)<=7)A.push({o:r.due||"9",h:`<div class="emr ${dueSt(r.due)}">${avatar(cliName(r.cli)||r.desc)}<span class="emt"><b>${esc(cliName(r.cli)||r.desc)}</b><small>${cliName(r.cli)?esc(r.desc)+" · ":""}${dueTxt(r.due)}</small></span><span class="emv in">${brl(+r.val)}</span>${rowBtn("ok",`data-recv="${r.id}"`,"Recebi")}</div>`});
  for(const r of P)if(!r.due||dueSt(r.due)||Math.round((new Date(r.due+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5)<=7)A.push({o:r.due||"9",h:`<div class="emr ${dueSt(r.due)}"><span class="emav ic" style="--av:#d9822b">${LaxIcons.svg("receipt")}</span><span class="emt"><b>${esc(supName(r.sup)||r.desc)}</b><small>${supName(r.sup)?esc(r.desc)+" · ":""}${dueTxt(r.due)}</small></span><span class="emv">${brl(+r.val)}</span>${rowBtn("",`data-pay="${r.id}"`,"Paguei")}</div>`});
- for(const m of BZ.team)if(!teamPaid(m,ym)&&(+m.day||5)<=d0+5){const late=(+m.day||5)<d0;A.push({o:ym+"-"+String(m.day||5).padStart(2,"0"),h:`<div class="emr ${late?"bad":"warn"}">${avatar(m.name)}<span class="emt"><b>${esc(m.name)}</b><small>${m.tipo=="PJ"||m.tipo=="Freelancer"?"Pagamento":"Salário"} · ${late?"era dia "+m.day:"dia "+m.day}</small></span><span class="emv">${brl(+m.val)}</span>${rowBtn("",`data-payt="${m.id}"`,"Pagar")}</div>`})}
+ for(const m of BZ.team){const md=Math.min(+m.day||5,dimOf(ym));if(!teamPaid(m,ym)&&md<=d0+5){const late=md<d0;A.push({o:ym+"-"+String(md).padStart(2,"0"),h:`<div class="emr ${late?"bad":"warn"}">${avatar(m.name)}<span class="emt"><b>${esc(m.name)}</b><small>${m.tipo=="PJ"||m.tipo=="Freelancer"?"Pagamento":"Salário"} · ${late?"era dia "+md:"dia "+md}</small></span><span class="emv">${brl(+m.val)}</span>${rowBtn("",`data-payt="${m.id}"`,"Pagar")}</div>`})}}
  for(const p of BZ.prod)if(p.kind!="Serviço"&&p.stock!==""&&p.stock!=null&&p.stock<=3)A.push({o:"9z",h:`<div class="emr warn"><span class="emav ic" style="--av:#7c4ddb">${LaxIcons.svg("box")}</span><span class="emt"><b>${esc(p.name)}</b><small>${p.stock?"Só "+p.stock+" no estoque":"Acabou o estoque"}</small></span><span></span>${rowBtn("",`data-edit="prod:${p.id}"`,"Repor")}</div>`});
  A.sort((a,b)=>a.o<b.o?-1:1);$("emAttN").textContent=A.length?A.length+(A.length>1?" itens":" item"):"";
  $("emAtt").innerHTML=A.length?A.map(x=>x.h).join(""):`<div class="emok">${ICO.ok}<span><b>Tudo em dia</b><small>Sem cobranças, contas ou salários para os próximos dias.</small></span></div>`;
@@ -5351,7 +5397,7 @@ function bizVoice(v){const n=norm(v);
 /* ---------- Contas a dois ----------
    Espaço separado do pessoal e da empresa: tem código próprio (CASAL-…), dados próprios (lax.casal)
    e vai cifrado no aparelho para outro lugar do servidor. Nada do pessoal entra aqui. */
-let CS=load("lax.casal",null);if(CS&&CS.s&&!CS.s.goals)CS.s.goals=[];
+let CS=load("lax.casal",null);if(CS&&(typeof CS.s!="object"||!CS.s))CS=null;if(CS)try{CS.s=LaxSync.casalMerge(CS.s,null)}catch(e){CS=null}
 const CS_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const csRid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const csSave=()=>{if(CS)store("lax.casal",CS);else localStorage.removeItem("lax.casal");document.body.classList.toggle("cs-on",!!CS)};
@@ -5446,16 +5492,18 @@ function csIntro(){const srv=srvUrl();
  if(!srv&&csStep!="who")h+=`<p class="cswarn">Para os dois verem as mesmas contas, o app precisa do servidor do Lax (Ajustes → Servidor). Sem ele, dá pra criar o espaço e usar neste aparelho; quando ligar, ele sincroniza.</p>`;
  $("csIntro").innerHTML=h}
 
-async function csSync(manual){if(!CS||!srvUrl()||csSync.busy)return;csSync.busy=true;
+async function csSync(manual){if(!CS||!srvUrl())return;if(csSync.busy){csSync.again=true;return}csSync.busy=true;const cs=CS;
  try{const raw=CS.code.slice(6),R=await LaxSync.pull(srvUrl(),raw,"casal");
+  if(CS!==cs)return;   // saiu do espaço enquanto esperava a internet
   const before=JSON.stringify(CS.s),M=R?LaxSync.casalMerge(CS.s,R):LaxSync.casalMerge(CS.s,{});
   const remoteSame=R&&JSON.stringify(LaxSync.casalMerge(R,{}))==JSON.stringify(M);
   CS.s=M;if(!remoteSame)await LaxSync.push(srvUrl(),raw,M,"casal");
+  if(CS!==cs)return;
   CS.at=Date.now();delete CS.err;csSave();
   if(JSON.stringify(M)!=before&&!$("casal").hidden)renderCasal();else if(manual&&!$("casal").hidden)renderCasal();
   if(manual)toastMsg("Espaço do casal sincronizado.")}
- catch(e){CS.err=1;csSave();if(manual)toastMsg(/501/.test(e.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora.")}
- finally{csSync.busy=false}}
+ catch(e){if(CS!==cs)return;CS.err=1;csSave();if(manual)toastMsg(/501/.test(e.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora.")}
+ finally{csSync.busy=false;if(csSync.again){csSync.again=false;if(CS)setTimeout(()=>csSync(),800)}}}
 let csT=0;const csTouch=()=>{csSave();clearTimeout(csT);csT=setTimeout(()=>csSync(),1200)};
 setInterval(()=>{if(CS&&!document.hidden&&!$("casal").hidden)csSync()},20000);
 addEventListener("visibilitychange",()=>{if(!document.hidden&&CS)csSync()});
@@ -5621,7 +5669,7 @@ $("wkOn").addEventListener("change",async()=>{const on=$("wkOn").checked;
 $("dueAhead").addEventListener("change",()=>{store("lax.dueAlert",{...dueCfg(),ahead:+$("dueAhead").value});dueMirror();paintDue()});
 $("dueIcs").addEventListener("click",()=>{const t=today(),k=t.slice(0,7),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",ev=[];
  const add=(id,desc,val,day)=>{let d=k+"-"+String(Math.min(day,dimOf(k))).padStart(2,"0");if(d<t){const k1=shiftM(k,1);d=k1+"-"+String(Math.min(day,dimOf(k1))).padStart(2,"0")}
-  ev.push("BEGIN:VEVENT","UID:lax-conta-"+id+"@laxassessor","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+d.replace(/-/g,""),"RRULE:FREQ=MONTHLY;BYMONTHDAY="+(day>=31?-1:day),
+  ev.push("BEGIN:VEVENT","UID:lax-conta-"+id+"@laxassessor","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+d.replace(/-/g,""),"RRULE:FREQ=MONTHLY;"+(day>=31?"BYMONTHDAY=-1":day>=29?"BYMONTHDAY="+[28,29,30].filter(x=>x<=day).join(",")+";BYSETPOS=-1":"BYMONTHDAY="+day),
    "SUMMARY:Vence: "+desc+(privOn()?"":" ("+brl(val)+")"),"DESCRIPTION:Quando pagar, toque em Paguei no LAX: "+APP_URL,"URL:"+APP_URL,
    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+desc+" vence amanhã","TRIGGER:-PT15H","END:VALARM","END:VEVENT")};
  for(const r of recs)if(r.tipo!="receita"&&!r.once)add(r.id,r.desc,r.val,r.day);
@@ -5656,6 +5704,22 @@ $("newsDlg").addEventListener("click",e=>{if(e.target==$("newsDlg"))$("newsDlg")
 $("nwOpen").addEventListener("click",e=>{e.preventDefault();openNews()});
 $("fbOpen").addEventListener("click",e=>{e.preventDefault();openFb()});
 /* ---------- fale com a gente (+ registro de erros, só com permissão) ---------- */
+/* erros também vão sozinhos pro servidor, só se a pessoa deixou (Ajustes › Mandar erros automaticamente).
+   Vai só a mensagem do erro (sem números nem e-mails), a versão e o tipo de aparelho. No máximo 10 por dia, sem repetir. */
+const errClean=m=>String(m||"").replace(/\S+@\S+/g,"@").replace(/\d+/g,"#").replace(/\s+/g," ").trim().slice(0,200);
+function errPlat(){const ua=navigator.userAgent;return /iPhone|iPad/.test(ua)?"iOS "+((ua.match(/OS (\d+)/)||[,""])[1]):(ua.match(/Android \d+/)||["web"])[0]}
+function errDevice(){const ua=navigator.userAgent;return /iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":((ua.match(/;\s*([^;)]+)\s+Build/)||[,""])[1]||"").slice(0,40)}
+window.laxErrUp=(m,at)=>{try{const ok=load("lax.errOk",null);if(ok!==true){if(ok===null)store("lax.errAsk",1);return}
+ const u=srvUrl();if(!u)return;const k=errClean(m);if(k.length<3)return;
+ const S=load("lax.errSent",{});if(S.d!=today()){S.d=today();S.n=0;S.k=[]}if(S.n>=10||S.k.includes(k))return;S.n++;S.k.push(k);store("lax.errSent",S);
+ fetch(u+"/erro",{method:"POST",headers:{"content-type":"application/json"},keepalive:true,
+  body:JSON.stringify({m:k,at:errClean(at),tela:(location.search||"inicio").slice(0,30),v:APP_VER.split(" ")[0]+(Sub.on?(Sub.apple?" ios":" android"):" web"),p:errPlat(),d:errDevice()})}).catch(()=>{})}catch(e){}};
+/* pergunta uma vez, depois que algum erro aconteceu (nunca no meio de uma conversa) */
+function errAskMaybe(){if(load("lax.errOk",null)!==null||!load("lax.errAsk",0)||!bubble||$("home").hidden)return;store("lax.errAsk",0);
+ say("Deu um errinho aqui no app há pouco. Posso mandar só a mensagem do erro, sem nenhum valor ou lançamento, pra equipe corrigir?",null,"thinking");
+ setTimeout(()=>actions([{label:"Pode mandar",fn:()=>{store("lax.errOk",true);for(const x of load("lax.errlog",[]).slice(-5))window.laxErrUp(x.m,x.at);say("Valeu! Dá pra desligar em Ajustes quando quiser.",null,"happy")}},
+  {label:"Não",q:1,fn:()=>{store("lax.errOk",false);say("Tudo bem, fica só no aparelho.",null,"idle")}}]),60)}
+setTimeout(()=>later(errAskMaybe),9000);
 const SUPPORT="2piloto.suporte@gmail.com";
 let fbK="Sugestão";
 function fbKind(k){fbK=k;for(const b of $("fbKind").children)b.setAttribute("aria-pressed",b.dataset.fk==k);$("fbTech").checked=k=="Problema"}

@@ -43,6 +43,8 @@ const t = (name, c) => { if (c) ok++; else { bad++; console.log("FALHOU:", name)
   const CG = S.casalMerge({ goals: [{ id: "g1", name: "Viagem", target: 6000, t: 1, t0: 1 }] }, { goals: [{ id: "g1", name: "Viagem pra praia", target: 6000, t: 3, t0: 1 }, { id: "g2", name: "Sofá", target: 2500, t: 2, t0: 2 }], del: [] });
   t("casal: metas juntam e valem pela versão mais nova", CG.goals.length == 2 && CG.goals[0].name == "Viagem pra praia");
   t("casal: meta apagada não volta", S.casalMerge({ goals: [{ id: "g3", t: 1 }], del: [["g3", 5]] }, { goals: [{ id: "g3", t: 2 }] }).goals.length == 0);
+  const CX = S.casalMerge({ bills: [{ id: "z", desc: "Luz", val: "<img src=x onerror=alert(1)>", day: "5<b>", t: 1 }], items: [{ id: "x\"><img>", val: 1, t: 1 }, { id: "ok", val: "7", data: "2026-01-01", by: "<i>", t: 1 }, { id: "ok2", val: "7", data: "<b>", t: 1 }], members: { "<a>": { name: "x" }, m1: { name: 5 } } }, null);
+  t("casal: dado estranho do outro aparelho não vira código (valor vira número, id/data inválidos caem)", CX.bills[0].val === 0 && CX.bills[0].day === 1 && CX.items.length == 1 && CX.items[0].id == "ok2" && CX.items[0].data == "" && !CX.members["<a>"] && CX.members.m1.name === "5");
   console.log(ok + " ok, " + bad + " com problema");
   process.exit(bad ? 1 : 0);
 })();

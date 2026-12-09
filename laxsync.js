@@ -119,7 +119,19 @@
     const items = join(L.items, R.items).sort((x, y) => (y.data || "").localeCompare(x.data || "") || (y.t || 0) - (x.t || 0));
     const bills = join(L.bills, R.bills).sort((x, y) => (x.day || 0) - (y.day || 0));
     const goals = join(L.goals, R.goals).sort((x, y) => (x.t0 || 0) - (y.t0 || 0));
-    return { v: 1, members, items, bills, goals, del };
+    /* o espaço é escrito pelo outro aparelho: só passa o que tem o formato certo (número é número, data é data, id é id),
+       assim nada de estranho vira código na tela nem trava as contas */
+    const ID = /^[\w-]{1,64}$/, DT = /^\d{4}-\d{2}-\d{2}$/, num = v => { const n = +v; return isFinite(n) ? n : 0 }, str = (v, n) => String(v == null ? "" : v).slice(0, n);
+    const idOk = v => v == null || v === "" || ID.test(String(v));
+    const fix = (x, extra) => { if (!x || typeof x != "object" || !ID.test(String(x.id))) return null; const o = { ...x, id: String(x.id), t: num(x.t) };
+      for (const k of ["by", "src", "bill", "goal", "k"]) if (k in o && !idOk(o[k])) return null;
+      if ("val" in o) o.val = Math.abs(num(o.val)); if ("desc" in o) o.desc = str(o.desc, 120); if ("name" in o) o.name = str(o.name, 60); return extra(o) };
+    const cItems = items.map(x => fix(x, o => { if (!DT.test(o.data)) o.data = ""; return o })).filter(Boolean);
+    const cBills = bills.map(x => fix(x, o => { o.day = Math.min(31, Math.max(1, Math.round(num(o.day)) || 1)); return o })).filter(Boolean);
+    const cGoals = goals.map(x => fix(x, o => { o.target = Math.abs(num(o.target)); if (o.ate != null && !DT.test(o.ate)) delete o.ate; return o.target > 0 ? o : null })).filter(Boolean);
+    const cMembers = {};
+    for (const [id, m] of Object.entries(members)) if (ID.test(id) && m && typeof m == "object") cMembers[id] = { ...m, name: str(m.name, 40) || "Alguém", aporte: num(m.aporte), t: num(m.t), t0: num(m.t0) };
+    return { v: 1, members: cMembers, items: cItems, bills: cBills, goals: cGoals, del: del.filter(d => ID.test(d[0])) };
   }
 
   const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge, casalNew, casalValid, casalPretty, casalMerge };

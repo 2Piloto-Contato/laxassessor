@@ -21,11 +21,12 @@
   if (SRP) {
     /* o Android avisa "parou" ANTES de mandar a frase final (a última palavra, tipo "iptu", só vem nela):
        depois do "parou", espera o resultado final um pouco antes de encerrar */
-    SRP.addListener("partialResults", d => { const r = srActive; if (!r || !d || !d.matches || !d.matches.length) return; r._last = d.matches[0]; r._emit(false);
+    SRP.addListener("partialResults", d => { const r = srActive; if (!r || !r._t0 || !d || !d.matches || !d.matches.length) return; r._last = d.matches[0]; r._emit(false);
       if (r._stopping) { clearTimeout(r._endT); r._endT = setTimeout(() => r._end(), 150) } });
     SRP.addListener("listeningState", d => { const r = srActive; if (!r) return;
       if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
-      if (d.status == "stopped" && !r._stopping) { r._stopping = true; r._endT = setTimeout(() => r._end(), 1000) } });
+      /* "parou" que chega logo depois de começar é o fim atrasado da escuta anterior: ignora */
+      if (d.status == "stopped" && !r._stopping && r._t0 && Date.now() - r._t0 > 400) { r._stopping = true; r._endT = setTimeout(() => r._end(), 1000) } });
     /* iPhone: depois de ouvir, devolve o áudio para "tocar" no alto-falante (senão a voz do Lax sai muda) */
     const audioBack = () => { if (Lax && Lax.audioPlayback) Lax.audioPlayback().catch(() => {}) };
     class LaxSR {
@@ -40,6 +41,7 @@
           if (p.speechRecognition != "granted") p = await SRP.requestPermissions();
           if (p.speechRecognition != "granted") return this._fail("not-allowed");
           if (this._done) return;
+          this._t0 = Date.now();
           await SRP.start({ language: this.lang || "pt-BR", maxResults: 1, partialResults: true, popup: false });
           if (!this._started) { this._started = true; this.onstart && this.onstart() }
         } catch (e) {
@@ -224,7 +226,8 @@
         const d = at9(x.due); d.setDate(d.getDate() - (due.ahead || 0));
         if (x.due < hoje) continue;
         let when = d; const key = x.kind + x.id + "|" + x.due;
-        if (when <= now) { if (sent[key]) continue; when = new Date(now.getTime() + 60e3); sent[key] = hoje }   // a hora já passou hoje: avisa já
+        /* a hora já passou hoje: avisa daqui a 1 minuto (uma vez só). Se o app reagendar nesse minuto, mantém o mesmo aviso em vez de perdê-lo */
+        if (when <= now) { const t = +String(sent[key] || "").split("|")[1] || 0; if (sent[key] && t <= now.getTime()) continue; when = t ? new Date(t) : new Date(now.getTime() + 60e3); if (perm == "granted") sent[key] = hoje + "|" + when.getTime() }
         const g = ymd(when) + (when.getHours() == 9 ? "" : "*");
         (grupos[g] = grupos[g] || { when, L: [] }).L.push({ ...x, n: Math.round((new Date(x.due + "T12:00:00") - new Date(ymd(when) + "T12:00:00")) / 864e5) });
       }
@@ -237,7 +240,7 @@
           actionTypeId: one ? "lax-conta" : "lax-contas",
           extra: { url: one && x.kind == "casal" ? "./?a=casa&r=" + encodeURIComponent(x.id) : one && x.kind == "card" ? "./?a=cartoes&r=" + encodeURIComponent(x.id) : "./?a=contas", pay: one ? (x.kind == "casal" ? "./?a=casa&r=" : x.kind == "card" ? "./?a=fatura&r=" : "./?a=paguei&r=") + encodeURIComponent(x.id) : null } });
       }
-      for (const k in sent) if ((now - new Date(sent[k] + "T12:00:00")) / 864e5 > 70) delete sent[k];
+      for (const k in sent) if ((now - new Date(String(sent[k]).slice(0, 10) + "T12:00:00")) / 864e5 > 70 || isNaN(new Date(String(sent[k]).slice(0, 10)))) delete sent[k];
       try { localStorage.setItem("lax.nSent", JSON.stringify(sent)) } catch (e) {}
     }
     if (week) {

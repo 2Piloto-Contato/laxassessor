@@ -176,7 +176,7 @@ const AT_STORE=/(^|\s)(no|na|do|da|pro|pra|num|numa) (extra|oba|dia)(\s|$)/;
 const tipoDe=t=>IN_STRONG.test(t)?"receita":OUT_VERB.test(t)?"gasto":AT_STORE.test(t)?"gasto":IN_WEAK.test(t)?"receita":"gasto";
 const STOP=new Set("vence vencimento vencendo uns umas cerca quase pouco oi ola opa lax ei entao tipo ai aí me pago pagamos pagaram pagou vendi por acabei acabou acabo receber recebendo recebido recebida ganhar ganhando chegou veio entrou eu gastei gastou gasto paguei pagou comprei comprou recebi ganhei abasteci almocei jantei pedi caiu deu custou saiu fui foi tive hoje ontem anteontem o a os as um uma e de do da no na em com pra pro para ao meu minha meus minhas mais uns umas que só so lá la aqui".split(" "));
 
-const norm=s=>s.replace(/(\d)\s*[ºo°]/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const norm=s=>s.replace(/(\d)(?:\s*[º°]|o\b)/g,"$1o").replace(/[ºª]/g,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const today=(d=0)=>{const t=new Date();t.setDate(t.getDate()-d);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
@@ -227,6 +227,8 @@ function findAmount(t){return amountInfo(t).v}
 /* ---------- datas faladas: ontem, sexta passada, dia 3, há 2 dias, 3/11 ---------- */
 const WD={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6};
 const MESN={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+/* dia que não existe no mês ("31" em novembro, "29 de fevereiro") fica no último dia daquele mês, sem pular pro mês seguinte */
+const dmy=(y,m,dd)=>new Date(y,m,Math.min(dd,new Date(y,m+1,0).getDate()),12);
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const DATE_RE=new RegExp("(?:^|\\s)(anteontem|ontem|hoje|semana passada|(?:ha|faz) \\d{1,2} dias?|\\d{1,2} dias? atras|(?:(?:n[ao]|nest[ae]|ness[ae]|ultim[ao]|d[ao]) (?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:[- ]feira)?(?: passad[ao])?|(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:[- ]feira)? passad[ao])|(?<!(?:vence|vencimento|vencendo|todo|ate|todo mes no|todo mes|mes no) )(?:no )?dia \\d{1,2}(?: de (?:"+Object.keys(MESN).join("|")+"))?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?)(?=\\s|$)");
 function whenOf(t){
@@ -234,10 +236,10 @@ function whenOf(t){
  if(w=="hoje");else if(w=="ontem")d.setDate(d.getDate()-1);else if(w=="anteontem")d.setDate(d.getDate()-2);
  else if(w=="semana passada")d.setDate(d.getDate()-7);
  else if(/dias?/.test(w)&&!/^(no )?dia /.test(w))d.setDate(d.getDate()-(+w.match(/\d+/)[0]));
- else if(/\//.test(w)){const [dd,mm,yy]=w.split("/").map(Number);d=new Date(yy?(yy<100?2000+yy:yy):now.getFullYear(),mm-1,dd,12);if(!yy&&d>now)d.setFullYear(d.getFullYear()-1)}
+ else if(/\//.test(w)){const [dd,mm,yy]=w.split("/").map(Number);const Y=yy?(yy<100?2000+yy:yy):now.getFullYear();d=dmy(Y,mm-1,dd);if(!yy&&d>now)d=dmy(Y-1,mm-1,dd)}
  else if(/dia \d/.test(w)){const dd=+w.match(/\d+/)[0],mn=w.match(/ de (\w+)$/);
-  if(mn){d=new Date(now.getFullYear(),MESN[mn[1]]-1,dd,12);if(d>now)d.setFullYear(d.getFullYear()-1)}
-  else{d=new Date(now.getFullYear(),now.getMonth(),dd,12);if(dd>now.getDate())d=new Date(now.getFullYear(),now.getMonth()-1,dd,12)}}
+  if(mn){d=dmy(now.getFullYear(),MESN[mn[1]]-1,dd);if(d>now)d=dmy(now.getFullYear()-1,MESN[mn[1]]-1,dd)}
+  else{d=dmy(now.getFullYear(),now.getMonth(),dd);if(dd>now.getDate())d=dmy(now.getFullYear(),now.getMonth()-1,dd)}}
  else{const k=Object.keys(WD).find(x=>w.includes(x));let back=(now.getDay()-WD[k]+7)%7;if(!back&&/passad/.test(w))back=7;d.setDate(d.getDate()-back)}
  if(isNaN(d)||d>now)return null;
  return{data:isoD(d),phrase:w}}
@@ -411,7 +413,7 @@ function splitMany(orig,{carry=true}={}){
  for(let i=1;i<raw.length;i+=2){
   const sep=raw[i],right=raw[i+1]||"",left=bits[bits.length-1];
   const lw=norm(left).split(/\s+/).pop(),rw=norm(right).split(/\s+/);
-  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||""))||(/^\d+$/.test(lw)&&+lw<=20&&/^\d{2}$/.test(rw[0])&&!CURSET.has(rw[1]||"")&&!/^(x|vezes|mil)$/.test(rw[1]||"")))
+  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||""))||(lw=="mil"&&(/^\d{1,3}$/.test(rw[0])||NW(rw[0]))&&!/^(mil|reais?|real)$/.test(rw[1]||""))||(/^(reais|real)$/.test(lw)&&(/^\d{1,2}$/.test(rw[0])||NW(rw[0])&&rw[0]!="mil")&&!/^(mil|reais?|real|centavos?)$/.test(rw[1]||"")&&!/^(e|mais)$/.test(rw[1]||""))||(/^\d+$/.test(lw)&&+lw<=20&&/^\d{2}$/.test(rw[0])&&!CURSET.has(rw[1]||"")&&!/^(x|vezes|mil)$/.test(rw[1]||"")))
   if(glue||!right.trim())bits[bits.length-1]=left+sep+right;else bits.push(sep,right)}
  // pedaços sem valor grudam no próximo (ou no anterior, se for o último)
  const g=[];let pend="";

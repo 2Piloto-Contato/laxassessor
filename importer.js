@@ -45,7 +45,10 @@
   /* CSV com aspas, separador ; , ou tab */
   function csvRows(txt) {
     const lines = txt.split(/\r?\n/).filter(l => l.trim()).slice(0, 15);
-    const sep = [";", ",", "\t"].map(c => [c, Math.max(...lines.map(l => l.split(c).length))]).sort((a, b) => b[1] - a[1])[0][0];
+    /* separador: o que aparece o mesmo número de vezes em mais linhas (fora das aspas; vírgula de "12,50" não conta) */
+    const count = (l, c) => { let n = 0, q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (ch == '"') q = !q; else if (!q && ch == c && !(c == "," && /\d/.test(l[i - 1] || "") && /\d/.test(l[i + 1] || ""))) n++ } return n };
+    const score = c => { const f = {}; for (const l of lines) { const n = count(l, c); if (n) f[n] = (f[n] || 0) + 1 } let best = [0, 0]; for (const [n, k] of Object.entries(f)) if (k > best[1] || (k == best[1] && +n > best[0])) best = [+n, k]; return best[1] * 100 + best[0] };
+    const sep = [";", "\t", ","].map(c => [c, score(c)]).sort((a, b) => b[1] - a[1])[0][0];
     const rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < txt.length; i++) {
       const ch = txt[i];

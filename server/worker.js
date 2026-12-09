@@ -180,17 +180,64 @@ async function aprender(body, env, h) {
   const text = limpaFrase(body.text);
   if (text.length < 3) return json({ ok: false }, 200, h);
   const k = "aprender:" + new Date().toISOString().slice(0, 10) + ":" + crypto.randomUUID().slice(0, 8);
-  await env.SYNC.put(k, JSON.stringify({ t: text, m: body.modo == "empresa" ? "empresa" : "pessoal", ia: [...ACOES, "lancamento"].includes(body.ia) ? body.ia : null }), { expirationTtl: 120 * 864e2 });
+  const f = { t: text, m: body.modo == "empresa" ? "empresa" : "pessoal", ia: [...ACOES, "lancamento"].includes(body.ia) ? body.ia : null };
+  await env.SYNC.put(k, JSON.stringify(f), { expirationTtl: 120 * 864e2, metadata: f });
   return json({ ok: true }, 200, h);
 }
 async function aprenderLista(env, h) {
-  const frases = []; let cursor;
+  const frases = []; let cursor, lidas = 0;
   do {
     const r = await env.SYNC.list({ prefix: "aprender:", cursor, limit: 1000 });
-    for (const k of r.keys) { const v = await env.SYNC.get(k.name); if (v) try { frases.push({ dia: k.name.slice(9, 19), ...JSON.parse(v) }) } catch {} }
+    // as novas trazem a frase nos metadados; as antigas precisam de uma leitura cada (no máximo 800, o limite do servidor é 1000 por chamada)
+    for (const k of r.keys) { if (k.metadata) { frases.push({ dia: k.name.slice(9, 19), ...k.metadata }); continue } if (++lidas > 800) continue; const v = await env.SYNC.get(k.name); if (v) try { frases.push({ dia: k.name.slice(9, 19), ...JSON.parse(v) }) } catch {} }
     cursor = r.list_complete ? null : r.cursor;
   } while (cursor && frases.length < 3000);
   return json({ frases }, 200, h);
+}
+
+// erros do app, só de quem deixou em Ajustes: a mensagem já vem sem números nem e-mails (e limpamos de novo aqui)
+const limpaErro = t => String(t || "").replace(/\S+@\S+/g, "@").replace(/\d+/g, "#").replace(/\s+/g, " ").trim().slice(0, 200);
+async function erro(body, env, h) {
+  if (!env.SYNC) return json({ ok: false }, 200, h);
+  const m = limpaErro(body.m);
+  if (m.length < 3) return json({ ok: false }, 200, h);
+  const curto = (v, n) => String(v || "").replace(/[^\w .:#\/()·-]/g, "").slice(0, n);
+  const k = "erro:" + new Date().toISOString().slice(0, 10) + ":" + crypto.randomUUID().slice(0, 8);
+  const e = { m, at: curto(body.at, 60), tela: curto(body.tela, 30), v: curto(body.v, 30), p: curto(body.p, 20), d: curto(body.d, 40), n: Math.min(99, Math.max(1, body.n | 0)) };
+  // tudo vai também nos metadados da chave: a lista lê de uma vez, sem uma leitura por erro
+  await env.SYNC.put(k, JSON.stringify(e), { expirationTtl: 60 * 864e2, metadata: e });
+  return json({ ok: true }, 200, h);
+}
+async function erroLista(env, h) {
+  const erros = []; let cursor;
+  do {
+    const r = await env.SYNC.list({ prefix: "erro:", cursor, limit: 1000 });
+    for (const k of r.keys) { if (k.metadata) erros.push({ dia: k.name.slice(5, 15), ...k.metadata }) }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor && erros.length < 3000);
+  // agrupa a mesma mensagem: o que mais aparece vem primeiro
+  const g = {};
+  for (const e of erros) { const x = g[e.m] ||= { m: e.m, at: e.at, vezes: 0, dias: new Set(), versoes: new Set(), aparelhos: new Set() }; x.vezes += e.n || 1; x.dias.add(e.dia); x.versoes.add(e.v); x.aparelhos.add(e.p + " " + e.d) }
+  const lista = Object.values(g).map(x => ({ ...x, dias: [...x.dias].sort(), versoes: [...x.versoes], aparelhos: [...x.aparelhos].slice(0, 8) })).sort((a, b) => b.vezes - a.vezes);
+  return json({ total: erros.length, erros: lista }, 200, h);
+}
+// painel rápido: créditos da voz (ElevenLabs) e erros dos últimos dias
+async function status(env, h) {
+  const out = { ia: !!env.ANTHROPIC_API_KEY, sync: !!env.SYNC };
+  if (env.ELEVENLABS_API_KEY) {
+    try {
+      const r = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: { "xi-api-key": env.ELEVENLABS_API_KEY } });
+      if (r.ok) { const s = await r.json(); out.voz = { usados: s.character_count, limite: s.character_limit, pct: s.character_limit ? Math.round(100 * s.character_count / s.character_limit) : null, renova: s.next_character_count_reset_unix ? new Date(s.next_character_count_reset_unix * 1000).toISOString().slice(0, 10) : null, plano: s.tier } }
+      else out.voz = { erro: r.status };
+    } catch (e) { out.voz = { erro: String(e.message || e) } }
+  } else out.voz = null;
+  if (env.SYNC) {
+    const q = await env.SYNC.get("voz:cota"); out.vozSemCota = q || null;
+    const r = await env.SYNC.list({ prefix: "erro:" + new Date(Date.now() - 864e5).toISOString().slice(0, 10) });
+    const r2 = await env.SYNC.list({ prefix: "erro:" + new Date().toISOString().slice(0, 10) });
+    out.errosOntemEHoje = r.keys.length + r2.keys.length;
+  }
+  return json(out, 200, h);
 }
 
 function cors(origin) {
@@ -205,7 +252,17 @@ function cors(origin) {
 const json = (obj, status, h) => new Response(JSON.stringify(obj), { status, headers: { ...h, "content-type": "application/json; charset=utf-8" } });
 
 export default {
+  /* qualquer erro inesperado volta como JSON com os cabeçalhos de CORS (senão o app só vê "falha de rede") */
   async fetch(req, env, ctx) {
+    try { return await handle(req, env, ctx) } catch (e) {
+      console.error(e);
+      const origin = req.headers.get("origin") || "", ok = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).includes(origin);
+      return json({ error: "erro no servidor" }, 500, ok ? cors(origin) : {});
+    }
+  },
+};
+async function handle(req, env, ctx) {
+  {
     const url = new URL(req.url);
     const origin = req.headers.get("origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -220,6 +277,10 @@ export default {
       if (!env.ADMIN_TOKEN || req.headers.get("x-admin") !== env.ADMIN_TOKEN) return json({ error: "não autorizado" }, 401, h);
       let b; try { b = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
       return await voz(url.pathname, b, env, h);
+    }
+    if (url.pathname == "/erro/lista" || url.pathname == "/status") {
+      if (!env.ADMIN_TOKEN || req.headers.get("x-admin") !== env.ADMIN_TOKEN) return json({ error: "não autorizado" }, 401, h);
+      return url.pathname == "/status" ? await status(env, h) : await erroLista(env, h);
     }
     if (url.pathname == "/aprender/lista") {
       if (!env.ADMIN_TOKEN || req.headers.get("x-admin") !== env.ADMIN_TOKEN) return json({ error: "não autorizado" }, 401, h);
@@ -244,6 +305,7 @@ export default {
       if (url.pathname == "/intent") return await intentOf(body, env, h);
       if (url.pathname == "/foto") return await foto(body, env, h);
       if (url.pathname == "/aprender") return await aprender(body, env, h);
+      if (url.pathname == "/erro") return await erro(body, env, h);
       if (url.pathname == "/tts") return await tts(body, env, h, ctx, req.headers.get("x-admin") === env.ADMIN_TOKEN && !!env.ADMIN_TOKEN);
     } catch (e) {
       console.error(e);
@@ -252,8 +314,8 @@ export default {
       return json({ error: "erro no servidor" }, 500, h);
     }
     return json({ error: "não encontrado" }, 404, h);
-  },
-};
+  }
+}
 
 async function understand(body, env, h) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: "IA não configurada" }, 501, h);
@@ -325,7 +387,8 @@ async function tts(body, env, h, ctx, admin = false) {
   if (!env.ELEVENLABS_API_KEY) return json({ error: "voz não configurada" }, 501, h);
   const text = String(body.text || "").slice(0, MAX_TTS).trim();
   if (!text) return json({ error: "sem texto" }, 400, h);
-  const voice = /^[A-Za-z0-9]{10,40}$/.test(body.voice || "") ? body.voice : env.ELEVENLABS_VOICE_ID;
+  // outra voz só com o token de administrador (sem isso, qualquer um gastaria os créditos com a voz que quisesse)
+  const voice = admin && /^[A-Za-z0-9]{10,40}$/.test(body.voice || "") ? body.voice : env.ELEVENLABS_VOICE_ID;
   if (!voice) return json({ error: "sem voz definida" }, 501, h);
   const model = (admin && /^eleven_[a-z0-9_]+$/.test(body.model || "")) ? body.model : (env.ELEVENLABS_MODEL || "eleven_multilingual_v2");
   const settings = admin && body.settings ? { ...VOZ, ...body.settings } : VOZ;
@@ -342,7 +405,13 @@ async function tts(body, env, h, ctx, admin = false) {
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
     body: JSON.stringify({ text, model_id: model, voice_settings: settings }),
   });
-  if (!r.ok) { console.error("elevenlabs", r.status, await r.text()); return json({ error: "erro na voz (" + r.status + ")" }, 502, h) }
+  if (!r.ok) {
+    const t = await r.text(); console.error("elevenlabs", r.status, t);
+    // créditos da voz acabaram (ou a chave caiu): o app para de pedir voz na nuvem até o dia seguinte
+    const semCota = r.status == 401 && /quota|credits|limit/i.test(t) || r.status == 402 || /quota_exceeded/i.test(t);
+    if (semCota) { if (env.SYNC) ctx.waitUntil(env.SYNC.put("voz:cota", new Date().toISOString(), { expirationTtl: 3 * 864e2 })); return json({ error: "voz sem créditos", code: "quota" }, 503, h) }
+    return json({ error: "erro na voz (" + r.status + ")" }, 502, h);
+  }
   const audio = await r.arrayBuffer();
   ctx.waitUntil(cache.put(key, new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } })));
   return new Response(audio, { headers: { ...h, "content-type": "audio/mpeg", "x-cache": "miss" } });
