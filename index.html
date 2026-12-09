@@ -2837,8 +2837,13 @@ const gate=()=>{if(Sub.can()||Sub.freeLeft())return true;const n=items.length;
 /* último dia grátis: avisa uma vez, sem bloquear nada */
 setTimeout(()=>{if(!Sub.on||Sub.can()||Sub.freeLeft()!=1||load("lax.freeWarn",0))return;store("lax.freeWarn",1);
  (window.laxAfterSplash||(f=>f()))(()=>setTimeout(()=>toastMsg("Hoje é seu último dia grátis no LAX. Para continuar anotando depois, veja os planos em Ajustes."),1500))},2500);
-function handle(v){
+/* valor sem dizer com o quê ("acabei de gastar 10"): o Lax pergunta, e a resposta completa o lançamento */
+const GEN_RE=/^(a classificar|gast(ar|ei|o|ou|amos)|pag(ar|o|uei|amento)|compr(ar|ei|a|as)|foram?|saiu|agora|hoje|ontem|despesa|conta|valor|reais)?$/;
+let waitWhat=null;
+function handle(v,voz){
  v=v.trim();if(!v)return;
+ /* a mesma frase falada duas vezes seguidas (o reconhecimento às vezes entrega em dobro) vale uma vez só */
+ if(voz){const k=norm(v);if(handle.lk==k&&Date.now()-handle.lt<4000)return;handle.lk=k;handle.lt=Date.now()}
  if(!waiting&&!batch&&!review&&/^(lax,? )?(esconde(r)?|oculta(r)?|tira(r)?) (os |meus )?(valores|numeros|saldos?)\b|^modo (privado|privacidade)\b/.test(norm(v))){hvSet(true);say("Pronto, escondi os valores da tela. Pra mostrar de novo, toca no olho lá em cima ou fala: mostrar valores.",null,"happy");return}
  if(!waiting&&!batch&&!review&&/^(lax,? )?(mostra(r)?|exib(e|ir)|volta(r)?) (os |meus )?(valores|numeros)\b/.test(norm(v))){hvSet(false);say("Pronto, os valores voltaram.",null,"happy");return}
  if(!waiting&&!batch&&!review&&/^(quero |me )?(compar(ar|a|e)|comparativo)\b/.test(norm(v))){say("Abri o comparativo. Escolha os meses ou um período.",null,"happy");setTimeout(()=>nav("#comparar"),700);return}
@@ -2850,6 +2855,10 @@ function handle(v){
  if(batch&&Date.now()-batch.at>15*60e3)batch=null;
  if(batch&&batchStep(v))return;
  if(review&&reviewVoice(v))return;
+ if(waitWhat){const w=waitWhat;waitWhat=null;
+  if(Date.now()-w.at<180000&&!/\d/.test(v)){
+   if(/^(nada|deixa|esquece|cancela|nao|nenhum)\b/.test(norm(v))){say("Tudo bem, não anotei.",null,"thinking",{fala:"desfez#2"});return}
+   handle.raw=true;try{return handle("gastei "+String(w.p.val).replace(".",",")+" reais "+v.replace(/^(foi |com |no |na |em )+/i,"com "))}finally{handle.raw=false}}}
  if(!waiting){const b=batchStart(v);if(b)return;
   const n=intent(v);if(n)return converse(n);if(bizVoice(v))return;if(goalByVoice(v))return;if(casalVoice(v))return;if(proLabore(v))return;
   const U=understand(v,prof.biz?prof.conta:false);
@@ -2872,6 +2881,8 @@ function handle(v){
   else say(pick(["Foi com "+p.desc.toLowerCase()+". Quanto deu?",p.desc+", certo. E o valor?"]),null,"thinking",{listenAfter:true,fala:"valor"});
   return}
  if(!p.data)p.data=today();
+ if(!waiting&&!recOpt&&!handle.raw&&!batch&&!review&&p.tipo=="gasto"&&p.cat=="Outros"&&!p.kw&&GEN_RE.test(norm(p.desc||""))){
+  waitWhat={p,at:Date.now()};say(pick(["Foram "+brl(p.val)+". Com o quê?","Anotei o valor, "+brl(p.val)+". Foi com o quê?"]),null,"thinking",{listenAfter:true,fala:"oque"});return}
  if(!waiting&&!recOpt&&aiOn()&&(p.unsure||[]).some(u=>u=="cat"||u=="multi"))return aiTry(v,()=>reviewAdd([p],v));
  if(!waiting&&((p.unsure||[]).length||dupOf(p)))return reviewAdd([{...p,...(recOpt?{recDay:recOpt.day}:{})}],v);
  waiting=null;record(p,recOpt||{})}
@@ -3104,8 +3115,8 @@ paintDiag();
 
 /* ---------- prévia do que foi ouvido: 2 segundos para corrigir ---------- */
 function heardPreview(t){
- if(prof.preview===false)return handle(t);
- const me={send(){if(pv!==me)return;pv=null;clearTimeout(me.timer);handle(t)}};pv=me;
+ if(prof.preview===false)return handle(t,true);
+ const me={send(){if(pv!==me)return;pv=null;clearTimeout(me.timer);handle(t,true)}};pv=me;
  bubble.innerHTML=(batch?"<span class=\"batchtag\">Contas fixas</span>":"")+"<p>“"+esc(t)+"”</p><div class=\"pvbar\"><i></i></div>";
  actions([{label:"Corrigir",q:1,fn:()=>{if(pv!==me)return;pv=null;clearTimeout(me.timer);$("txt").value=t;$("txt").focus();bubble.innerHTML="<p>Corrige aqui embaixo e toca em Contar.</p>";requestAnimationFrame(LaxScenes.align)}},{label:"Pronto",fn:()=>me.send()}]);
  me.timer=setTimeout(()=>me.send(),2300)}
@@ -3278,8 +3289,11 @@ function listen(auto){
   r.onend=()=>{if(S.done||rec!==r)return;if(S.closing)return fin();
    if(S.err&&!S.spoke)return fail("Deu um probleminha pra ouvir ("+S.err+"). Tenta de novo ou escreve aqui embaixo.");
    if(S.err||Date.now()-S.t0>=LSN_MAX||S.restarts>=40)return S.finish();
-   S.restarts++;setTimeout(()=>{if(!S.done)start()},150)};
-  try{r.start()}catch(e){fail(NOMIC)}};
+   /* microfone que fecha na hora, sem ouvir nada, várias vezes seguidas: para de insistir e avisa */
+   S.quick=!S.spoke&&Date.now()-(r.t0||0)<900?(S.quick||0)+1:0;
+   if(S.quick>=6)return fail("O microfone não respondeu agora. Toca em mim de novo ou escreve aqui embaixo.");
+   S.restarts++;setTimeout(()=>{if(!S.done)start()},150+(S.quick||0)*250)};
+  r.t0=Date.now();try{r.start()}catch(e){fail(NOMIC)}};
  S.maxT=setTimeout(()=>S.finish(),LSN_MAX);
  start()}
 box.addEventListener("click",()=>{if(window.__laxDragged){window.__laxDragged=false;return}listen()});

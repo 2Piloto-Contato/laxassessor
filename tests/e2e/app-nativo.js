@@ -34,7 +34,9 @@ function fakeAndroid(opt) {
       billingBuy: async () => { owned = true },
       billingRestore: async () => ({ items: (owned = !!opt.restorable) ? [{ itemId: "lax_mensal", purchaseToken: "1" }] : [] }),
       bioAvailable: async () => ({ ok: true }), bioAuth: async () => {}, setIcon: async () => {},
-      ...(opt.platform == "ios" ? { playAudio: async o => { setTimeout(() => window.__emit("Lax", "audioEnd", { id: o.id }), 300); return { ok: true, duration: 0.3 } }, stopAudio: async () => ({ ok: true }) } : {})
+      ...(opt.platform == "ios" ? { playAudio: async o => { setTimeout(() => window.__emit("Lax", "audioEnd", { id: o.id }), 300); return { ok: true, duration: 0.3 } }, stopAudio: async () => ({ ok: true }),
+        listenStart: async () => { const n = window.__sid = (window.__sid || 0) + 1; setTimeout(() => { window.__emit("Lax", "srState", { status: "started", session: n }); if (n > 1) window.__emit("Lax", "srState", { status: "stopped", session: n - 1 }); window.__emit("Lax", "srResult", { text: "almoço", session: n }); window.__emit("Lax", "srResult", { text: window.__fala || "almoço 35", session: n }); if (opt.stale) window.__emit("Lax", "srState", { status: "stopped", session: n + 50 }) }, 60); return { session: n } },
+        listenStop: async () => { const n = window.__sid; setTimeout(() => window.__emit("Lax", "srState", { status: "stopped", session: n }), 100); return { ok: true } } } : {})
     })
   } };
 }
@@ -98,6 +100,16 @@ test("iPhone: a voz do Lax toca pelo próprio iPhone (não pelo som da página)"
   assert.ok(P.length >= 1 && /^voz\/.+\.mp3$/.test(P[0].a.file), "tocou a fala gravada pelo iPhone: " + JSON.stringify(P));
   assert.equal(A.voz.length, 0, "não baixou a fala pela página");
   assert.equal(await A.page.evaluate(() => LaxVoice.speaking), false, "terminou de falar");
+  assert.deepEqual(A.errors, []);
+});
+
+test("iPhone: ouve pela escuta do Lax e ignora o fim de outra escuta", async b => {
+  const A = await app(b, { platform: "ios", stale: true }); await A.closeDialogs();
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(700);
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(4500);
+  assert.ok((await A.calls("Lax", "listenStart")).length >= 1, "usou a escuta do Lax");
+  assert.equal((await A.calls("SR", "start")).length, 0, "não usou o plugin genérico");
+  assert.match(await A.page.textContent("#bubble"), /35,00/);
   assert.deepEqual(A.errors, []);
 });
 

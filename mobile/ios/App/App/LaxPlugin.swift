@@ -5,6 +5,7 @@ import StoreKit
 import LocalAuthentication
 import WidgetKit
 import AVFoundation
+import Speech
 
 /*
  Plugin "Lax" do iPhone: o mesmo contrato do LaxPlugin.java do Android, para o native.js tratar os dois igual.
@@ -14,6 +15,7 @@ import AVFoundation
  - billingDetails / billingPurchases / billingBuy / billingRestore: assinatura pela App Store (StoreKit 2)
  - widget / widgetCount / widgetPin: resumo do dia para o widget (LaxShared) e quantos estão na tela
  - audioPlayback / playAudio / stopAudio: a voz do Lax tocada pelo iPhone (AVAudioPlayer), sem depender do som da página
+ - listenStart / listenStop / listenAbort: ouvir (SFSpeechRecognizer); eventos "srResult" e "srState" com o número da escuta
 */
 @objc(LaxPlugin)
 public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
@@ -33,7 +35,10 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
         CAPPluginMethod(name: "widgetPin", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "audioPlayback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "playAudio", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stopAudio", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stopAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listenStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listenStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listenAbort", returnType: CAPPluginReturnPromise)
     ]
 
     /* ---------------- o que chega de fora ---------------- */
@@ -131,7 +136,7 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
         guard let d = data else { call.resolve(["ok": false, "error": "sem áudio"]); return }
         DispatchQueue.main.async {
             self.finish(stopped: true)
-            LaxPlugin.playback()
+            if self.srEngine == nil { LaxPlugin.playback() }   // ouvindo: não tira o microfone (o modo de gravar também toca no alto-falante)
             do {
                 let p = try AVAudioPlayer(data: d)
                 p.delegate = self
@@ -147,6 +152,86 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
             }
         }
     }
+    /* ---------------- ouvir ----------------
+       Cada escuta tem um número. O que chega de uma escuta antiga (o fim atrasado de quando o microfone
+       foi religado) é ignorado, em vez de derrubar a escuta nova como acontecia antes. */
+    private var srEngine: AVAudioEngine?
+    private var srReq: SFSpeechAudioBufferRecognitionRequest?
+    private var srTask: SFSpeechRecognitionTask?
+    private var srSession = 0
+    private var srLast = ""
+    @objc func listenStart(_ call: CAPPluginCall) {
+        let lang = call.getString("lang") ?? "pt-BR"
+        DispatchQueue.main.async {
+            self.srSession += 1
+            self.srTeardown()
+            let my = self.srSession
+            self.finish(stopped: true)   // a voz do Lax para antes de ouvir
+            guard let rec = SFSpeechRecognizer(locale: Locale(identifier: lang)), rec.isAvailable else {
+                call.reject("reconhecimento indisponível", "network"); return
+            }
+            let s = AVAudioSession.sharedInstance()
+            do {
+                try s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+                try s.setActive(true, options: .notifyOthersOnDeactivation)
+            } catch { call.reject("microfone ocupado", "busy"); return }
+            let eng = AVAudioEngine(), req = SFSpeechAudioBufferRecognitionRequest()
+            req.shouldReportPartialResults = true
+            let input = eng.inputNode, fmt = input.outputFormat(forBus: 0)
+            guard fmt.sampleRate > 0 && fmt.channelCount > 0 else { call.reject("microfone sem sinal", "busy"); return }
+            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { b, _ in req.append(b) }
+            self.srEngine = eng; self.srReq = req; self.srLast = ""
+            self.srTask = rec.recognitionTask(with: req) { [weak self] r, e in
+                DispatchQueue.main.async {
+                    guard let self = self, my == self.srSession else { return }
+                    if let r = r {
+                        let t = r.bestTranscription.formattedString
+                        if !t.isEmpty { self.srLast = t; self.notifyListeners("srResult", data: ["text": t, "final": r.isFinal, "session": my]) }
+                    }
+                    if e != nil || (r?.isFinal ?? false) { self.srEnd(my, error: e) }
+                }
+            }
+            eng.prepare()
+            do { try eng.start() } catch {
+                self.srSession += 1; self.srTeardown(); call.reject("microfone não ligou", "busy"); return
+            }
+            call.resolve(["session": my])
+            self.notifyListeners("srState", data: ["status": "started", "session": my])
+        }
+    }
+    /* parar de ouvir, mas esperar a frase final (a última palavra costuma vir só nela) */
+    @objc func listenStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let my = self.srSession
+            if let e = self.srEngine, e.isRunning { e.stop(); e.inputNode.removeTap(onBus: 0) }
+            self.srReq?.endAudio()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if my == self.srSession && self.srEngine != nil { self.srEnd(my, error: nil) } }
+            call.resolve(["ok": true])
+        }
+    }
+    @objc func listenAbort(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let had = self.srEngine != nil
+            self.srSession += 1; self.srTeardown()
+            if had { LaxPlugin.playback() }
+            call.resolve(["ok": true])
+        }
+    }
+    private func srEnd(_ my: Int, error: Error?) {
+        guard my == srSession else { return }
+        srSession += 1   // o cancelamento abaixo chama de volta: com o número novo, é ignorado
+        srTeardown()
+        var d: [String: Any] = ["status": "stopped", "session": my]
+        if let e = error as NSError?, srLast.isEmpty { d["error"] = (e.code == 1110 || e.code == 203) ? "no-speech" : "network" }
+        LaxPlugin.playback()   // devolve o som para o alto-falante (a voz do Lax volta a tocar alto)
+        notifyListeners("srState", data: d)
+    }
+    private func srTeardown() {
+        if let e = srEngine { if e.isRunning { e.stop() }; e.inputNode.removeTap(onBus: 0) }
+        srReq?.endAudio(); srTask?.cancel()
+        srEngine = nil; srReq = nil; srTask = nil
+    }
+
     @objc func stopAudio(_ call: CAPPluginCall) {
         /* só para o que já estava tocando quando o app pediu (não corta uma fala nova que chegou antes) */
         let upTo = call.getInt("upTo") ?? Int.max

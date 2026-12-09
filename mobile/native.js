@@ -52,6 +52,37 @@
     }
     window.SpeechRecognition = window.webkitSpeechRecognition = LaxSR;
   }
+  /* iPhone: escuta própria do Lax (LaxPlugin.swift). Cada escuta tem um número e o que chega de uma escuta
+     antiga é ignorado. Com o plugin genérico, o fim atrasado da escuta anterior derrubava a nova logo depois
+     do "Tô ouvindo" (o "Não ouvi nada" na hora) e cortava o fim das frases. */
+  if (IOS && Lax && Lax.listenStart) {
+    let cur = null;
+    const mine = (r, d) => r && d && r._sid != null && d.session === r._sid;
+    Lax.addListener("srResult", d => { const r = cur; if (!mine(r, d)) return; r._last = d.text; r._emit(false) });
+    Lax.addListener("srState", d => { const r = cur; if (!mine(r, d)) return;
+      if (d.status == "started" && !r._started) { r._started = true; r.onstart && r.onstart() }
+      if (d.status == "stopped") { if (d.error && !r._last) r._fail(d.error); else r._end() } });
+    class IosSR {
+      constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = true; this.maxAlternatives = 1; this._last = ""; this._done = false; this._started = false; this._sid = null }
+      _emit(fin) { if (this._done || !this._last) return; const x = [{ transcript: this._last, confidence: 1 }]; x.isFinal = fin; this.onresult && this.onresult({ results: [x], resultIndex: 0 }) }
+      _end() { clearTimeout(this._endT); if (this._done) return; this._emit(true); this._done = true; if (cur == this) cur = null; this.onend && this.onend() }
+      _fail(code) { clearTimeout(this._endT); if (this._done) return; if (this._last) return this._end(); this._done = true; if (cur == this) cur = null; this.onerror && this.onerror({ error: code }); this.onend && this.onend() }
+      async start() {
+        cur = this;
+        try {
+          if (SRP) { let p = await SRP.checkPermissions(); if (p.speechRecognition != "granted") p = await SRP.requestPermissions(); if (p.speechRecognition != "granted") return this._fail("not-allowed") }
+          if (this._done) return;
+          const r = await Lax.listenStart({ lang: this.lang || "pt-BR" });
+          if (this._done) { Lax.listenAbort().catch(() => {}); return }
+          if (this._sid == null) this._sid = r.session;
+          if (!this._started) { this._started = true; this.onstart && this.onstart() }
+        } catch (e) { this._fail(e && e.code == "busy" ? "audio-capture" : "network") }
+      }
+      stop() { if (this._done) return; Lax.listenStop().catch(() => {}); clearTimeout(this._endT); this._endT = setTimeout(() => this._end(), 2200) }
+      abort() { this._done = true; if (cur == this) cur = null; Lax.listenAbort().catch(() => {}) }
+    }
+    window.SpeechRecognition = window.webkitSpeechRecognition = IosSR;
+  }
 
   /* ---------------- falar: imita o speechSynthesis do navegador ---------------- */
   const TTS = P.TextToSpeech;

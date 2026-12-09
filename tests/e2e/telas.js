@@ -86,6 +86,23 @@ test("falas novas: todo grupo#n do app existe e as extras respeitam o modo e o a
   assert.deepEqual(errors, []);
 });
 
+test("valor sem dizer com o quê: o Lax pergunta e completa; frase repetida conta uma vez", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  const n0 = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items") || "[]").length);
+  await page.fill("#txt", "acabei de gastar 10"); await page.press("#txt", "Enter"); await page.waitForTimeout(300);
+  assert.match(await page.textContent("#bubble"), /com o quê/i);
+  await page.fill("#txt", "na padaria"); await page.press("#txt", "Enter"); await page.waitForTimeout(500);
+  assert.match(await page.textContent("#bubble"), /10,00/);
+  let L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  const nw = L.reduce((a, x) => +x.id > +a.id ? x : a); assert.equal(L.length, n0 + 1); assert.equal(nw.sub, "Padaria & Café"); assert.equal(nw.val, 10);
+  // o reconhecimento entregou a mesma frase duas vezes: anota uma só
+  await page.evaluate(() => { handle("uber 23", true); handle("uber 23", true) }); await page.waitForTimeout(500);
+  L = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")));
+  assert.equal(L.filter(x => x.val == 23).length, 1);
+  assert.deepEqual(errors, []);
+});
+
 test("'zerei minha conta' é entendido e oferece lançar a diferença", async b => {
   const { page, errors } = await newApp(b);
   await open(page);
