@@ -41,6 +41,10 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use o Face ID para abrir o LAX sem digitar o PIN.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>O LAX usa a câmera só quando você toca em Foto, para ler um boleto, nota fiscal ou comprovante. Você confere antes de salvar.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O LAX abre suas fotos só quando você escolhe a foto de um boleto, nota fiscal ou comprovante para ele ler.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>O LAX usa o microfone para você falar seus gastos e entradas, como "gastei 30 no mercado". O áudio não é gravado.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

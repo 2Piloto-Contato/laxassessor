@@ -108,6 +108,98 @@ test("IA entende frase sem número (intenção) e o Lax responde", async b => {
   assert.deepEqual(errors, []);
 });
 
+test("quanto posso gastar hoje: divide o que sobra pelos dias que faltam", async b => {
+  const { page, errors } = await newApp(b, { seed: false, init: () => {
+    const t = new Date(), ds = d => new Date(t.getFullYear(), t.getMonth(), d, 12).toISOString().slice(0, 10), nd = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    localStorage.setItem("lax.items", JSON.stringify([{ id: 1, tipo: "receita", val: 3000, cat: "Receitas", sub: "Salário", desc: "Salário", data: ds(1), orig: "" }, { id: 2, tipo: "gasto", val: 100, cat: "Alimentação", sub: "Restaurante", desc: "Almoço", data: ds(t.getDate()), orig: "" }]));
+    localStorage.setItem("lax.recs", JSON.stringify([{ id: "r1", desc: "Aluguel", val: 600, cat: "Moradia", sub: "Aluguel", tipo: "gasto", conta: "pessoal", day: nd }])) } });
+  await open(page);
+  await page.fill("#txt", "quanto posso gastar hoje?"); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
+  const t = await page.textContent("#bubble");
+  assert.match(t, /Dá pra gastar uns R\$\s?[\d.,]+ por dia/); assert.match(t, /Hoje você já gastou R\$\s?100,00/); assert.match(t, /separei R\$\s?600,00/);
+  const { pd, nd, d } = await page.evaluate(() => { const t = new Date(); return { nd: new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), d: t.getDate(), pd: spendToday("pessoal").pd } });
+  assert.ok(Math.abs(pd - 2400 / (nd - d + 1)) < 0.01, "por dia: " + pd);
+  assert.match(await page.textContent("#glance"), /cabem|acima do ritmo/);
+  assert.deepEqual(errors, []);
+});
+
+test("esconder valores: o olho troca os valores por •••• e volta", async b => {
+  const { page, errors } = await newApp(b);
+  await open(page);
+  await page.click("#hideBtn"); await page.waitForTimeout(300);
+  const home = await page.innerText("#home");
+  assert.doesNotMatch(home, /R\$\s?\d/, "não deveria aparecer valor na tela inicial"); assert.match(await page.textContent("#chipV"), /••••/);
+  await page.fill("#txt", "almoço 35"); await page.press("#txt", "Enter"); await page.waitForTimeout(700);
+  assert.doesNotMatch(await page.innerText("#bubble"), /R\$\s?\d/);
+  await page.evaluate(() => location.hash = "#extrato"); await page.waitForTimeout(700);
+  assert.doesNotMatch(await page.innerText("#sheet"), /R\$\s?\d/, "o extrato também esconde");
+  await page.evaluate(() => location.hash = ""); await page.waitForTimeout(500);
+  await page.fill("#txt", "mostrar valores"); await page.press("#txt", "Enter"); await page.waitForTimeout(500);
+  assert.match(await page.textContent("#chipV"), /\d/);
+  assert.equal(await page.evaluate(() => localStorage.getItem("lax.hide")), "false");
+  assert.deepEqual(errors, []);
+});
+
+test("contas que se repetem: sugere deixar fixas, fixa e esquece", async b => {
+  const { page, errors } = await newApp(b, { seed: false, init: () => {
+    const t = new Date(), ds = (m, d) => new Date(t.getFullYear(), t.getMonth() - m, d, 12).toISOString().slice(0, 10), I = []; let id = 1;
+    for (const m of [1, 2, 3]) I.push({ id: id++, tipo: "gasto", val: 55.9, cat: "Contas & Assinaturas", sub: "Streaming", desc: "Netflix", data: ds(m, 5), orig: "" });
+    for (const m of [1, 2]) I.push({ id: id++, tipo: "gasto", val: 120 + m, cat: "Saúde", sub: "Academia & Esporte", desc: "Academia", data: ds(m, 10), orig: "" });
+    for (const m of [1, 2]) for (const d of [3, 17]) I.push({ id: id++, tipo: "gasto", val: 300, cat: "Alimentação", sub: "Mercado", desc: "Mercado", data: ds(m, d), orig: "" });
+    I.push({ id: id++, tipo: "receita", val: 3000, cat: "Receitas", sub: "Salário", desc: "Salário", data: ds(0, 1), orig: "" });
+    localStorage.setItem("lax.items", JSON.stringify(I)) } });
+  await open(page, "#extrato");
+  await page.click("[data-tab=contas]"); await page.waitForTimeout(400);
+  const txt = await page.textContent("#recSugCard");
+  assert.match(txt, /Netflix/); assert.match(txt, /Academia/); assert.doesNotMatch(txt, /Mercado/);
+  await page.click("[data-rsfix*=netflix]"); await page.waitForTimeout(300);
+  const R = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.recs")));
+  assert.equal(R.length, 1); assert.equal(R[0].desc, "Netflix"); assert.equal(R[0].day, 5);
+  await page.click("[data-rsno]"); await page.waitForTimeout(300);
+  assert.equal(await page.isHidden("#recSugCard"), true);
+  assert.deepEqual(errors, []);
+});
+
+test("foto: boleto vira conta com vencimento, nota vai pra conferência", async b => {
+  const { page, errors } = await newApp(b, { init: () => localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })) });
+  let resp = { documento: "boleto", item: { tipo: "gasto", valor: 231.45, descricao: "Conta de luz Enel", categoria: "Moradia", subcategoria: "Energia", data: null, vencimento: "2099-01-15", conta: "pessoal" } };
+  let sent = null;
+  await page.context().route("https://srv.test/**", r => { sent = JSON.parse(r.request().postData()); r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(resp) }) });
+  await open(page);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.setInputFiles("#fotoIn", { name: "boleto.png", mimeType: "image/png", buffer: png }); await page.waitForTimeout(1200);
+  assert.ok(sent && sent.image && sent.categorias, "mandou a imagem");
+  assert.match(await page.textContent("#bubble"), /Boleto de R\$\s?231,45.*vence dia 15\/01/);
+  await page.click(".bact button >> text=Lembrar no vencimento"); await page.waitForTimeout(400);
+  const R = await page.evaluate(() => JSON.parse(localStorage.getItem("lax.recs")));
+  const r = R.find(x => x.once == "2099-01"); assert.ok(r, "conta só daquele mês"); assert.equal(r.day, 15); assert.equal(r.val, 231.45);
+  resp = { documento: "nota", item: { tipo: "gasto", valor: 87.4, descricao: "Carrefour", categoria: "Alimentação", subcategoria: "Mercado", data: null, vencimento: null, conta: "pessoal" } };
+  await page.setInputFiles("#fotoIn", { name: "nota.png", mimeType: "image/png", buffer: png }); await page.waitForTimeout(1200);
+  assert.match(await page.textContent("#bubble"), /Entendi assim/);
+  resp = { documento: "outro", item: null };
+  await page.setInputFiles("#fotoIn", { name: "gato.png", mimeType: "image/png", buffer: png }); await page.waitForTimeout(1200);
+  assert.match(await page.textContent("#bubble"), /Não achei um boleto/);
+  assert.deepEqual(errors, []);
+});
+
+test("frases não entendidas: pede permissão uma vez e manda sem números", async b => {
+  const { page, errors } = await newApp(b, { init: () => localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })) });
+  const got = [];
+  await page.context().route("https://srv.test/**", r => { const u = r.request().url(), bd = JSON.parse(r.request().postData() || "{}"); if (/aprender/.test(u)) got.push(bd.text);
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(/intent/.test(u) ? { acao: "nenhuma", periodo: "mes", valor: null, categoria: null } : { ok: true }) }) });
+  await open(page);
+  const say = async f => { await page.fill("#txt", f); await page.press("#txt", "Enter"); await page.waitForTimeout(1200); return page.textContent("#bubble") };
+  assert.match(await say("xyz qwe"), /Quer me ajudar a aprender/);
+  assert.equal(got.length, 0, "só manda depois do sim");
+  await page.click(".bact button >> text=Pode mandar"); await page.waitForTimeout(400);
+  assert.deepEqual(got, ["xyz qwe"]);
+  assert.doesNotMatch(await say("qwe asd zxc"), /Quer me ajudar/);
+  await page.waitForTimeout(300);
+  assert.equal(got[1], "qwe asd zxc");
+  assert.equal(await page.evaluate(() => learnClean("Paguei 12,50 pro fulano@x.com")), "paguei # pro @");
+  assert.deepEqual(errors, []);
+});
+
 test("salário comemora: confete aparece e some, saldo sobe, pães vão para padaria", async b => {
   const { page, errors } = await newApp(b);
   await open(page);

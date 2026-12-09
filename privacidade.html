@@ -28,7 +28,7 @@ td{color:var(--mute)}
 <main>
 <a class="back" href="./#ajustes">← Voltar para o app</a>
 <h1>Política de privacidade</h1>
-<p class="sub">LAX – Assistente Financeiro · versão de 7 de dezembro de 2026</p>
+<p class="sub">LAX – Assistente Financeiro · versão de 9 de dezembro de 2026</p>
 
 <div class="box"><p><b>Em resumo:</b> seus lançamentos ficam no seu aparelho. Não há conta, anúncio nem rastreamento. Nada sai do aparelho, a não ser quando você liga, por escolha própria, uma das funções opcionais listadas abaixo.</p></div>
 
@@ -41,6 +41,8 @@ td{color:var(--mute)}
 <tr><th>Função</th><th>O que é enviado</th><th>Para onde</th></tr>
 <tr><td><b>Microfone</b></td><td>O áudio do que você fala, para virar texto.</td><td>O serviço de reconhecimento de voz do seu próprio sistema (Google no Android e no Chrome, Apple no iPhone), conforme a política de cada um. O LAX recebe só o texto.</td></tr>
 <tr><td><b>IA para frases difíceis</b></td><td>Só o texto da frase que o app não entendeu sozinho, a data de hoje e a lista de categorias. Nunca o histórico.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude). Pela política da Anthropic para a API, esses dados não são usados para treinar modelos.</td></tr>
+<tr><td><b>Foto de boleto, nota ou comprovante</b></td><td>Só a foto que você escolheu, reduzida no aparelho, a data de hoje e a lista de categorias. O app recebe de volta valor, vencimento, descrição e categoria, e você confere antes de salvar.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude) para ler a imagem. A foto não fica guardada no servidor.</td></tr>
+<tr><td><b>Ajudar o Lax a aprender</b> (pergunta antes; dá pra desligar em Ajustes)</td><td>Só o texto de uma frase que o Lax não entendeu, com todos os números trocados por “#”. Nenhum valor, lançamento, conta ou identificação do aparelho.</td><td>O Servidor do Lax, que guarda a frase por até 120 dias para ensinar o Lax a entender esse jeito de falar.</td></tr>
 <tr><td><b>Voz ElevenLabs</b></td><td>O texto que o Lax vai falar (ex.: “Anotado. R$ 30 no almoço.”).</td><td>O Servidor do Lax, que repassa à ElevenLabs para gerar o áudio. Frases repetidas ficam guardadas em cache no servidor.</td></tr>
 <tr><td><b>Sincronizar entre aparelhos</b></td><td>Uma cópia dos seus dados, <b>criptografada no aparelho</b> (AES-256) com uma chave que nasce do seu código de sincronização.</td><td>O Servidor do Lax (Cloudflare). O código nunca é enviado, então o servidor não consegue ler os dados. A cópia some após 1 ano sem uso, ou na hora, se você desligar a sincronização e pedir para apagar.</td></tr>
 <tr><td><b>Contas a dois</b> (se você criar ou entrar num espaço do casal)</td><td>Só o que vocês lançam nesse espaço: aportes na caixa, gastos do casal, contas da casa, metas do casal e o nome que cada um escolheu. <b>Nada do seu pessoal ou da sua empresa entra aqui.</b> Tudo vai <b>criptografado no aparelho</b> (AES-256) com uma chave que nasce do código do espaço (que começa com CASAL e é diferente do código pessoal).</td><td>A outra pessoa que tem o código, e o Servidor do Lax (Cloudflare), que guarda só o pacote cifrado e não consegue ler. Some após 1 ano sem uso.</td></tr>

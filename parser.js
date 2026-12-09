@@ -441,6 +441,7 @@ function intent(orig){
    if(val>0)return{kind:"setLimit",val,...limTarget(what),what}}}
  if(/ (resumo|como (foi|ta|esta|anda) (a |o |minha |meu )?(semana|mes))/.test(t))return{kind:"summary",period:/ mes /.test(t)?"mes":"semana"};
  if(/ assinatura/.test(t)&&!/\d/.test(t))return{kind:"subs"};
+ if(/ (quanto (eu )?(ainda )?(posso|da pra|da para|consigo|devo) gastar( hoje| por dia| ate o fim do mes| esse mes| este mes| no mes)?|posso gastar quanto|quanto (tenho|sobra|resta) (pra|para) gastar|quanto (por|pro) dia|gastar por dia|limite (de hoje|do dia|diario|por dia)) *$/.test(t)&&!catIn())return{kind:"spendToday"};
  if(/ (meus limites|os limites|como (estao|tao|anda|andam) (os )?(meus )?limites|quanto (ainda )?(posso|da pra) gastar|quanto (falta|resta) (pro|para o|do) limite)/.test(t))return{kind:"limits",cat:catIn()};
  if(/ quanto (eu )?(ja )?(gastei|gasto|tenho gastado|torrei|paguei) /.test(t))return{kind:"spent",period,cat:catIn(),t};
  if(/ quanto (eu )?(ja )?(recebi|ganhei|entrou|caiu) /.test(t))return{kind:"earned",period};
