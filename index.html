@@ -5745,7 +5745,12 @@ function laxAction(a,rid){if(!a)return;
    else if(a=="fatura"||a=="cartoes"){const [cid,k]=String(rid||"").split("|"),c=cardOf(cid);openCards(c&&c.id);
     if(a=="fatura"&&c&&k&&!pinLocked()){const f=fatInfo(c,k);if(f.st=="paga")say("A fatura de "+fatMes(k)+" do "+c.name+" já está paga.",null,"happy");else setTimeout(()=>payFatAsk(c,k),450)}}
    else if(a=="casa"){nav("#casal");const b=CS&&CS.s.bills.find(x=>x.id==rid);if(b&&!pinLocked())setTimeout(()=>csOpen(null,{k:"g",desc:b.desc,val:b.val,bill:b.id,src:"cx"}),400)}};
-  const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(go,350);w()}
+  /* falar, gasto e entrada acontecem na tela do Lax: se o app estava em outra tela (Menu, Extrato...),
+     fecha o que estiver aberto, volta pro Lax e só então liga o microfone */
+  const home=()=>{if(!/^(falar|gasto|entrada)$/.test(a)||!$("home").hidden)return go();
+   for(const d of document.querySelectorAll("dialog[open]"))try{d.close()}catch(e){}
+   nav(location.pathname+location.search);setTimeout(go,450)};
+  const w=()=>document.getElementById("splash")?setTimeout(w,200):setTimeout(home,350);w()}
 window.laxAction=laxAction;
 {const q=new URLSearchParams(location.search),a=q.get("a"),rid=q.get("r");
  if(a){q.delete("a");q.delete("r");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);laxAction(a,rid)}}

@@ -245,6 +245,17 @@ test("ouvindo: barrinha do tempo e botão Terminei encerram a escuta", async b =
   assert.deepEqual(A.errors, []);
 });
 
+test("widget: Falar com o app aberto em outra tela volta pro Lax e já ouve", async b => {
+  const A = await app(b, { srOnce: true, fala: "farmácia 18" }); await A.closeDialogs();
+  await A.page.evaluate(() => { location.hash = "#mais" }); await A.page.waitForTimeout(500);
+  assert.equal(await A.page.evaluate(() => document.getElementById("home").hidden), true);
+  await A.page.evaluate(() => window.__emit("Lax", "intent", { url: "./?a=falar&r=w" })); await A.page.waitForTimeout(10000);
+  assert.equal(await A.page.evaluate(() => document.getElementById("home").hidden), false, "voltou pra tela do Lax");
+  assert.ok((await A.calls("SR", "start")).length >= 1, "ligou o microfone");
+  assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("lax.items")).some(x => x.val == 18)), true, "anotou: " + await A.page.textContent("#bubble"));
+  assert.deepEqual(A.errors, []);
+});
+
 test("salvar backup abre o salvar/enviar do celular", async b => {
   const A = await app(b); await A.closeDialogs();
   await A.page.evaluate(() => { location.hash = "#ajustes/dados" }); await A.page.waitForTimeout(500);
