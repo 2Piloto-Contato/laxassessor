@@ -3394,8 +3394,16 @@ function renderViz(vis,g,r,biz){
  if(!gastos.length)pt=`Nenhum gasto em ${MES[+month.slice(5)-1]} ainda.`;
  else if(isNow){const same=pv.length?pv[Math.min(d0,pv.length)-1]:null,dif=same==null?0:cur[d0-1]-same;
   pt=`Até hoje você ${biz?"teve":"gastou"} <b>${brl(cur[d0-1])}</b>`+(same!=null&&Math.abs(dif)>=1?`, ${brl(Math.abs(dif))} ${dif>0?"a mais":"a menos"} que no mesmo ponto de ${MES[+pk.slice(5)-1]}.`:".")+
-   (()=>{if(d0<7||nd<=d0)return "";const FIX=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura)$/,vr=gastos.filter(x=>!FIX.test(x.cat)).reduce((a,x)=>a+x.val,0);
-   return ` No ritmo atual, o mês fecha em uns <b>${brl(cur[d0-1]+vr/d0*(nd-d0))}</b>.`})()}
+   (()=>{if(d0<7||nd<=d0)return "";
+   /* projeção: só o dia a dia vira "por dia". Contas do início do mês (fixas, aluguel, parcelas, fatura,
+      escola, contas da casa) e compras grandes e pontuais entram uma vez só; somam as contas fixas que ainda faltam */
+   const FIX=/^(Moradia|Contas & Assinaturas|Educação|Impostos|Equipe|Estrutura|Financeiro)$/;
+   const pool=items.filter(x=>inConta(x)&&x.tipo=="gasto"&&!x.rec&&x.data.slice(0,7)>=shiftM(month,-2)&&x.data.slice(0,7)<=month).map(x=>x.val).sort((a,b)=>a-b);
+   const med=pool.length>=5?pool[pool.length>>1]:0,lim=Math.max(300,med*4);
+   const vr=gastos.filter(x=>!x.rec&&!FIX.test(x.cat)&&!FC_ONCE.test(x.sub||"")&&x.val<lim).reduce((a,x)=>a+x.val,0);
+   let fx=0;try{const F=forecast(sConta=="todas"?["pessoal","empresa"]:sConta||curConta());fx=F.fxOut||0}catch(e){}
+   const proj=cur[d0-1]+vr/d0*(nd-d0)+fx;
+   return ` Seguindo o dia a dia${fx?" e com as contas fixas que faltam":""}, o mês deve fechar em uns <b>${brl(proj)}</b> de gastos.`})()}
  else{const tp=pv.length?pv[pv.length-1]:0,dif=cur[nd-1]-tp;pt=`Em ${MES[+month.slice(5)-1]} saíram <b>${brl(cur[nd-1])}</b>`+(tp?`, ${brl(Math.abs(dif))} ${dif>0?"a mais":"a menos"} que em ${MES[+pk.slice(5)-1]}.`:".")}
  $("paceTxt").innerHTML=pt;
  $("paceChart").hidden=!gastos.length&&!pv.length;$("paceLeg").hidden=$("paceChart").hidden;
