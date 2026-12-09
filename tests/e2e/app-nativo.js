@@ -33,7 +33,8 @@ function fakeAndroid(opt) {
       billingPurchases: async () => ({ items: owned ? [{ itemId: "lax_anual", purchaseToken: "t" }] : [] }),
       billingBuy: async () => { owned = true },
       billingRestore: async () => ({ items: (owned = !!opt.restorable) ? [{ itemId: "lax_mensal", purchaseToken: "1" }] : [] }),
-      bioAvailable: async () => ({ ok: true }), bioAuth: async () => {}, setIcon: async () => {}
+      bioAvailable: async () => ({ ok: true }), bioAuth: async () => {}, setIcon: async () => {},
+      ...(opt.platform == "ios" ? { playAudio: async o => { setTimeout(() => window.__emit("Lax", "audioEnd", { id: o.id }), 300); return { ok: true, duration: 0.3 } }, stopAudio: async () => ({ ok: true }) } : {})
     })
   } };
 }
@@ -86,6 +87,17 @@ test("voz: ouve pelo reconhecimento do celular e anota", async b => {
   assert.ok((await A.calls("SR", "start")).length >= 1);
   assert.ok(A.voz.length >= 1, "o Lax respondeu com a fala gravada");
   assert.ok((await A.calls("Lax", "audioPlayback")).length >= 1, "depois de ouvir, o áudio volta para o alto-falante");
+  assert.deepEqual(A.errors, []);
+});
+
+test("iPhone: a voz do Lax toca pelo próprio iPhone (não pelo som da página)", async b => {
+  const A = await app(b, { platform: "ios" }); await A.closeDialogs();
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(400);
+  await A.page.click("#micBtn"); await A.page.waitForTimeout(4500);
+  const P = await A.calls("Lax", "playAudio");
+  assert.ok(P.length >= 1 && /^voz\/.+\.mp3$/.test(P[0].a.file), "tocou a fala gravada pelo iPhone: " + JSON.stringify(P));
+  assert.equal(A.voz.length, 0, "não baixou a fala pela página");
+  assert.equal(await A.page.evaluate(() => LaxVoice.speaking), false, "terminou de falar");
   assert.deepEqual(A.errors, []);
 });
 

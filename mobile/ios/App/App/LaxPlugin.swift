@@ -13,9 +13,10 @@ import AVFoundation
  - bioAvailable / bioAuth: Face ID ou Touch ID
  - billingDetails / billingPurchases / billingBuy / billingRestore: assinatura pela App Store (StoreKit 2)
  - widget / widgetCount / widgetPin: resumo do dia para o widget (LaxShared) e quantos estão na tela
+ - audioPlayback / playAudio / stopAudio: a voz do Lax tocada pelo iPhone (AVAudioPlayer), sem depender do som da página
 */
 @objc(LaxPlugin)
-public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
+public class LaxPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
     public let identifier = "LaxPlugin"
     public let jsName = "Lax"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -30,7 +31,9 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetCount", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetPin", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "audioPlayback", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "audioPlayback", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "playAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopAudio", returnType: CAPPluginReturnPromise)
     ]
 
     /* ---------------- o que chega de fora ---------------- */
@@ -107,6 +110,60 @@ public class LaxPlugin: CAPPlugin, CAPBridgedPlugin {
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? s.setActive(true)
+    }
+
+    /* ---------------- voz do Lax tocada pelo próprio iPhone ----------------
+       O som da página (Web Audio / <audio>) dentro do app pode ficar mudo: respeita a chave de
+       silencioso e é cortado depois do microfone. Aqui a fala toca pelo AVAudioPlayer, no modo
+       "playback", como a voz do aparelho. file = caminho dentro de public (ex.: "voz/ola_1.mp3");
+       b64 = mp3 vindo do servidor. O fim chega pelo evento "audioEnd" com o mesmo id. */
+    private var player: AVAudioPlayer?
+    private var playerId: Int = 0
+    @objc func playAudio(_ call: CAPPluginCall) {
+        let id = call.getInt("id") ?? 0
+        var data: Data?
+        if let f = call.getString("file"), !f.contains("..") {
+            let url = Bundle.main.bundleURL.appendingPathComponent("public").appendingPathComponent(f)
+            data = try? Data(contentsOf: url)
+        } else if let b = call.getString("b64") {
+            data = Data(base64Encoded: b)
+        }
+        guard let d = data else { call.resolve(["ok": false, "error": "sem áudio"]); return }
+        DispatchQueue.main.async {
+            self.finish(stopped: true)
+            LaxPlugin.playback()
+            do {
+                let p = try AVAudioPlayer(data: d)
+                p.delegate = self
+                p.volume = 1
+                p.prepareToPlay()
+                self.player = p
+                self.playerId = id
+                let ok = p.play()
+                if !ok { self.player = nil }
+                call.resolve(["ok": ok, "duration": p.duration])
+            } catch {
+                call.resolve(["ok": false, "error": error.localizedDescription])
+            }
+        }
+    }
+    @objc func stopAudio(_ call: CAPPluginCall) {
+        /* só para o que já estava tocando quando o app pediu (não corta uma fala nova que chegou antes) */
+        let upTo = call.getInt("upTo") ?? Int.max
+        DispatchQueue.main.async { if self.playerId <= upTo { self.finish(stopped: true) }; call.resolve(["ok": true]) }
+    }
+    private func finish(stopped: Bool) {
+        guard let p = player else { return }
+        p.delegate = nil
+        if p.isPlaying { p.stop() }
+        player = nil
+        notifyListeners("audioEnd", data: ["id": playerId, "stopped": stopped])
+    }
+    public func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async { if p === self.player { self.finish(stopped: false) } }
+    }
+    public func audioPlayerDecodeErrorDidOccur(_ p: AVAudioPlayer, error: Error?) {
+        DispatchQueue.main.async { if p === self.player { self.finish(stopped: true) } }
     }
 
     /* ---------------- ícone da tela inicial ---------------- */

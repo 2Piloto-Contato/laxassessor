@@ -238,6 +238,15 @@
     addEventListener("load", () => Lax.pending().then(d => open(d && d.url)).catch(() => {}));
   }
 
+  /* iPhone: a voz do Lax (gravada ou do servidor) toca pelo AVAudioPlayer; a promessa termina quando a fala acaba */
+  let audSeq = 0; const audWait = {};
+  if (Lax && IOS) Lax.addListener("audioEnd", d => { const f = audWait[d && d.id]; if (f) { delete audWait[d.id]; f(d) } });
+  const playAudio = o => new Promise((ok, bad) => {
+    const id = ++audSeq; audWait[id] = ok;
+    Lax.playAudio({ ...o, id }).then(r => { if (!r || !r.ok) { delete audWait[id]; bad(new Error("áudio: " + (r && r.error || "falhou"))) } })
+      .catch(e => { delete audWait[id]; bad(e) });
+  });
+
   window.LaxNative = {
     platform: C.getPlatform(),
     setIcon: id => Lax && Lax.setIcon({ id }).catch(e => console.warn("ícone:", e)),
@@ -251,6 +260,8 @@
     widgetInfo: () => Lax ? Lax.widgetCount() : Promise.resolve(null),
     widgetPin: () => Lax && !IOS ? Lax.widgetPin() : Promise.resolve({ ok: false }),
     minimize: () => !IOS && P.App && P.App.minimizeApp ? P.App.minimizeApp().catch(() => {}) : null,
+    playAudio: Lax && IOS ? playAudio : null,
+    stopAudio: () => Lax && IOS ? Lax.stopAudio({ upTo: audSeq }).catch(() => {}) : null,
     shareFile, _semana: semana, _schedule: schedule
   };
 })();

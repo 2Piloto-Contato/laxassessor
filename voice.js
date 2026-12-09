@@ -115,6 +115,22 @@
   async function cloudSpeak(srv, text, opts) {
     stop(); const my = token, parts = chunks(text);
     if (!parts.length) { opts.onEnd && opts.onEnd(); return }
+    if (nat() && !natOff) {
+      try {
+        const audios = parts.map(t => getAudio(srv, t)); let started = false;
+        for (const a of audios) {
+          const data = await a; if (my !== token) return;
+          if (!started) { started = true; opts.onStart && opts.onStart() }
+          if (!(await natPlay({ b64: b64(data) }, opts, my))) throw new Error("iPhone não tocou");
+          if (my !== token) return;
+        }
+        opts.onEnd && opts.onEnd(); return;
+      } catch (e) {
+        if (my !== token) return;
+        console.warn("voz do servidor falhou, usando a do aparelho", e);
+        return systemSpeak(text, opts);
+      }
+    }
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") await actx.resume();
@@ -162,9 +178,12 @@
      então a cada toque o áudio é "destravado": o AudioContext volta a rodar e um <audio> fica liberado
      como reserva. E "playback" faz a voz tocar mesmo com a chave de silencioso ligada (iOS 17+). */
   try { if (navigator.audioSession) navigator.audioSession.type = "playback" } catch (e) {}
+  const nat = () => { const N = window.LaxNative; return N && N.platform === "ios" && N.playAudio ? N : null };
+  let natOff = false;
   const getCtx = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
   let el = null, elOk = false;
   const unlock = () => {
+    if (nat() && !natOff) return;   // app do iPhone: a fala toca pelo próprio iPhone, não precisa destravar a página
     try {
       const a = getCtx();
       if (a.state !== "running") { a.resume().catch(() => {}); const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0) }
@@ -192,8 +211,23 @@
     const pr = el.play(); speaking = true; opts.onStart && opts.onStart();
     if (pr) pr.catch(e => { console.warn("iPhone bloqueou o som", e); done() });
   }
+  /* app do iPhone: a fala toca pelo próprio iPhone (AVAudioPlayer). A boca mexe pelo ritmo.
+     Se o app for de uma versão sem isso, cai no som da página. */
+  function natPlay(o, opts, my) {
+    const N = nat(); speaking = true;
+    const beat = setInterval(() => { lastBoundary = performance.now() / 1000 }, 200);
+    return N.playAudio(o).then(() => { clearInterval(beat); if (my === token) speaking = false; return true },
+      e => { clearInterval(beat); if (my === token) speaking = false; console.warn("voz pelo iPhone falhou", e); if (/not implemented|não implementad/i.test(String(e && e.message))) natOff = true; return false });
+  }
+  const b64 = ab => { const u = new Uint8Array(ab); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s) };
   async function playClip(p, opts) {
     stop(); const my = token;
+    if (nat() && !natOff) {
+      opts.onStart && opts.onStart();
+      const ok = await natPlay({ file: "voz/" + p.file }, opts, my);
+      if (my !== token) return;
+      if (ok) { opts.onEnd && opts.onEnd(); return }
+    }
     try {
       getCtx();
       if (!(await running())) { if (my === token) playEl(p, opts, my); return }
@@ -213,7 +247,7 @@
     }
   }
 
-  function stop() { token++; cloudOn = false; if (el && !el.paused && !el.muted) { try { el.pause() } catch (e) {} } if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
+  function stop() { token++; cloudOn = false; if (nat() && !natOff && speaking) window.LaxNative.stopAudio(); if (el && !el.paused && !el.muted) { try { el.pause() } catch (e) {} } if (src) { try { src.onended = null; src.stop() } catch (e) {} src = null } window.LaxAI && window.LaxAI.stop(); if (synth) synth.cancel(); speaking = false; clearTimeout(endTimer) }
 
   window.LaxVoice = {
     get mode() { return cfg.mode },
