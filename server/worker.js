@@ -7,9 +7,14 @@
    POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
    POST /voz/design  {description, text}  (admin)    -> {previews:[...]}  cria opções de voz (Voice Design)
    POST /voz/salvar  {id, name, description} (admin)  -> {voice_id}        guarda a opção escolhida
-   POST /codigo      {codigo, inst}                   -> {ok, tipo, ate}  código de revisão ou de testador, conferido aqui
+   POST /codigo      {codigo, inst}                   -> {ok, tipo, ate, passe}  código de revisão ou de testador, conferido aqui
+   POST /assinatura  {loja, token, produto, inst}     -> {ok, ate, passe}  confere a assinatura na Google Play ou na Apple
+   POST /teste       {inst, desde}                    -> {ok, ate, passe}  registra o teste grátis de 7 dias deste aparelho
    GET  /health                                       -> {ok, ia, voz, sync}
-   GET  /sync/<id>    PUT /sync/<id>  {iv, ct, z}     -> pacote criptografado no aparelho (KV)
+   GET  /sync/<id>    PUT /sync/<id>  {iv, ct, z, base} -> pacote criptografado no aparelho (Durable Object PACOTE; KV nos antigos)
+   Passe da IA: quem assina, está no teste grátis ou tem código recebe um "passe" assinado pelo servidor
+   (secret PASSE_SEGREDO), preso ao aparelho e com data de validade. Com PASSE_SEGREDO configurado,
+   /understand, /intent e /foto só respondem com um passe válido (402 com code "assinatura" sem ele).
    A sincronização guarda só um pacote cifrado com uma chave que nasce do código de
    sincronização. O código nunca chega aqui (o <id> é um hash dele), então o servidor
    não consegue ler os lançamentos de ninguém.
@@ -278,7 +283,8 @@ async function handle(req, env, ctx) {
     const h = okOrigin ? cors(origin) : {};
 
     if (req.method == "OPTIONS") return new Response(null, { status: okOrigin ? 204 : 403, headers: h });
-    if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY, sync: !!env.SYNC }, 200, h);
+    if (url.pathname == "/health") return json({ ok: true, ia: !!env.ANTHROPIC_API_KEY, voz: !!env.ELEVENLABS_API_KEY, sync: !!(env.SYNC || env.PACOTE),
+      versao: !!env.PACOTE, passe: !!env.PASSE_SEGREDO, google: !!env.GOOGLE_PLAY_SA, apple: !!(env.APPLE_IAP_KEY && env.APPLE_KEY_ID && env.APPLE_ISSUER_ID) }, 200, h);
     if (!okOrigin) return json({ error: "origem não permitida" }, 403, h);
     if (url.pathname.startsWith("/voz/")) {
       // rotas de produção da voz: só com o token de administrador (secret ADMIN_TOKEN)
@@ -303,13 +309,16 @@ async function handle(req, env, ctx) {
       const { success } = await env.LIMITER.limit({ key: ip + (isSync ? "/sync" : url.pathname) });
       if (!success) return json({ error: "muitas chamadas, espera um pouco" }, 429, h);
     }
-    if (isSync) return await sync(req, url, env, h);
+    if (isSync) return await sync(req, url, env, h, ctx);
 
     let body;
     try { body = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
 
-    // cota diária da IA: por aparelho, por IP e no total do servidor (o teto de gasto de verdade)
     if (IA_ROTAS.includes(url.pathname)) {
+      // a IA é de quem assina, está no teste grátis ou tem código: o app manda o passe que o servidor deu
+      const pode = await podeIA(env, req, body);
+      if (!pode) return json({ error: "a IA é para assinantes", code: "assinatura" }, 402, h);
+      // cota diária da IA: por aparelho, por IP e no total do servidor (o teto de gasto de verdade)
       const q = await usarCota(env, url.pathname, req, body);
       if (!q.ok) return json({ error: "limite de uso da IA por hoje", code: "cota", qual: q.qual }, 429, h);
     }
@@ -321,6 +330,8 @@ async function handle(req, env, ctx) {
       if (url.pathname == "/aprender") return await aprender(body, env, h);
       if (url.pathname == "/erro") return await erro(body, env, h);
       if (url.pathname == "/codigo") return await codigo(body, env, h, req);
+      if (url.pathname == "/assinatura") return await assinatura(body, env, h, req);
+      if (url.pathname == "/teste") return await teste(body, env, h, req);
       if (url.pathname == "/tts") return await tts(body, env, h, ctx, req.headers.get("x-admin") === env.ADMIN_TOKEN && !!env.ADMIN_TOKEN);
     } catch (e) {
       console.error(e);
@@ -435,11 +446,15 @@ async function tts(body, env, h, ctx, admin = false) {
   return new Response(audio, { headers: { ...h, "content-type": "audio/mpeg", "x-cache": "miss" } });
 }
 
-async function sync(req, url, env, h) {
-  if (!env.SYNC) return json({ error: "sincronização não configurada" }, 501, h);
+async function sync(req, url, env, h, ctx) {
+  if (!env.SYNC && !env.PACOTE) return json({ error: "sincronização não configurada" }, 501, h);
   const id = url.pathname.slice(6);
   if (!/^[0-9a-f]{64}$/.test(id)) return json({ error: "id inválido" }, 400, h);
   const key = "s:" + id;
+  /* com o Durable Object PACOTE, cada pacote tem um número de versão. O app manda a versão que leu ("base")
+     e, se outro aparelho gravou no meio do caminho, recebe 409 e junta de novo antes de gravar.
+     Assim dois aparelhos ao mesmo tempo não desfazem uma exclusão um do outro. */
+  if (env.PACOTE) return await syncPacote(req, env, h, ctx, id, key);
   if (req.method == "GET") {
     const v = await env.SYNC.get(key);
     return v ? new Response(v, { headers: { ...h, "content-type": "application/json" } }) : json({ empty: true }, 200, h);
@@ -513,7 +528,10 @@ async function codigo(body, env, h, req) {
   if (!c || typeof c.ate != "string" || hoje() > c.ate) return json({ ok: false, motivo: "invalido" }, 200, h);
   const r = await cotaDO(env, "ativar", { hash, inst, max: num(c.max, 10) });
   if (!r.ok) return json({ ok: false, motivo: "esgotado" }, 200, h);
-  return json({ ok: true, tipo: c.tipo == "testador" ? "testador" : "revisao", ate: c.ate }, 200, h);
+  // o código também libera a IA neste aparelho até a data dele
+  const ateMs = Date.parse(c.ate + "T23:59:59Z");
+  const passe = await fazerPasse(env, inst, "codigo", ateMs);
+  return json({ ok: true, tipo: c.tipo == "testador" ? "testador" : "revisao", ate: c.ate, ...(passe ? { passe, passeAte: ateMs } : {}) }, 200, h);
 }
 
 /* Durable Object dos contadores (SQLite). Um objeto só atende tudo, uma chamada de cada vez,
@@ -523,13 +541,25 @@ export class Cota {
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS c (k TEXT PRIMARY KEY, n INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS ativ (h TEXT NOT NULL, inst TEXT NOT NULL, em TEXT NOT NULL, PRIMARY KEY (h, inst))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS teste (inst TEXT PRIMARY KEY, desde INTEGER NOT NULL)");
     this.dia = null;
   }
   async fetch(req) {
     const acao = new URL(req.url).pathname.slice(1);
     const b = await req.json();
-    const out = acao == "usar" ? this.usar(b.dia, b.regras || []) : acao == "ativar" ? this.ativar(b.hash, b.inst, b.max) : { ok: false };
+    const out = acao == "usar" ? this.usar(b.dia, b.regras || []) : acao == "ativar" ? this.ativar(b.hash, b.inst, b.max)
+      : acao == "teste" ? this.teste(b) : { ok: false };
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
+  }
+  /* teste grátis: o primeiro pedido de cada aparelho marca o começo. Aparelho novo conta no limite do IP por dia,
+     para ninguém ganhar teste infinito trocando o número do aparelho. */
+  teste({ inst, desde, dia, regra }) {
+    const row = this.sql.exec("SELECT desde FROM teste WHERE inst = ?", inst).toArray()[0];
+    if (row) return { ok: true, desde: row.desde };
+    const q = this.usar(dia, [regra]);
+    if (!q.ok) return { ok: false, motivo: "tentativas" };
+    this.sql.exec("INSERT INTO teste (inst, desde) VALUES (?, ?)", inst, desde);
+    return { ok: true, desde };
   }
   usar(dia, regras) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { ok: false, qual: "dia" };
@@ -548,4 +578,220 @@ export class Cota {
     this.sql.exec("INSERT INTO ativ (h, inst, em) VALUES (?, ?, ?)", hash, inst, new Date().toISOString());
     return { ok: true };
   }
+}
+
+/* ---------- passe da IA: assinatura, teste grátis ou código ----------
+   O passe é um texto curto assinado com HMAC (secret PASSE_SEGREDO): {i: aparelho, t: tipo, a: validade em ms}.
+   Só o servidor sabe assinar, então o app não consegue inventar nem esticar um passe.
+   Sem PASSE_SEGREDO, nada muda: a IA continua aberta para todos, só com a cota diária. */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const te = new TextEncoder();
+const sha256hex = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function hmacKey(env) {
+  return crypto.subtle.importKey("raw", te.encode(env.PASSE_SEGREDO), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+async function fazerPasse(env, inst, tipo, ateMs) {
+  if (!env.PASSE_SEGREDO || !inst || !(ateMs > Date.now())) return null;
+  const corpo = b64u(te.encode(JSON.stringify({ i: inst, t: tipo, a: Math.floor(ateMs) })));
+  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env), te.encode(corpo));
+  return corpo + "." + b64u(sig);
+}
+async function lerPasse(env, passe, inst) {
+  if (!env.PASSE_SEGREDO || typeof passe != "string" || passe.length > 400 || !inst) return null;
+  const [corpo, sig] = passe.split(".");
+  if (!corpo || !sig) return null;
+  let ok = false;
+  try { ok = await crypto.subtle.verify("HMAC", await hmacKey(env), unb64u(sig), te.encode(corpo)) } catch { return null }
+  if (!ok) return null;
+  let o; try { o = JSON.parse(new TextDecoder().decode(unb64u(corpo))) } catch { return null }
+  if (!o || o.i !== inst || !(o.a > Date.now())) return null;
+  return o;
+}
+/* quem pode usar a IA agora. Apps antigos (de antes do passe) não mandam o campo "passe":
+   com ACEITAR_SEM_PASSE = "1" eles continuam usando, até todo mundo atualizar o app */
+async function podeIA(env, req, body) {
+  if (!env.PASSE_SEGREDO) return true;
+  if (await lerPasse(env, body.passe, instDe(req, body))) return true;
+  const temCampo = body && typeof body == "object" && "passe" in body;
+  return !temCampo && env.ACEITAR_SEM_PASSE == "1";
+}
+
+/* a validade do passe de assinante é curta (2 dias, ou o fim da assinatura, o que vier antes):
+   assim um cancelamento ou reembolso tira a IA em poucos dias, e o app renova sozinho quando abre */
+const PASSE_ASSINANTE_MS = 2 * 864e5;
+async function assinatura(body, env, h, req) {
+  const inst = instDe(req, body);
+  const token = String(body.token || "").slice(0, 600);
+  const produto = String(body.produto || "").slice(0, 60);
+  if (!inst || token.length < 6 || !PRODUTOS.includes(produto)) return json({ ok: false, motivo: "invalido" }, 200, h);
+  if (!env.PASSE_SEGREDO) return json({ ok: false, motivo: "indisponivel" }, 501, h);
+  let r;
+  try {
+    if (body.loja == "apple") r = await conferirApple(env, token, produto);
+    else r = await conferirGoogle(env, token, produto);
+  } catch (e) { console.error("assinatura", e); return json({ ok: false, motivo: "loja" }, 502, h) }
+  if (r == null) return json({ ok: false, motivo: "indisponivel" }, 501, h);   // credenciais da loja não configuradas
+  if (!r.ativa) return json({ ok: false, motivo: "inativa" }, 200, h);
+  // um mesmo comprovante libera no máximo alguns aparelhos (a pessoa pode ter celular e tablet)
+  if (env.COTA) {
+    const a = await cotaDO(env, "ativar", { hash: "assin:" + await sha256hex(token), inst, max: num(env.ASSINATURA_APARELHOS, 5) });
+    if (!a.ok) return json({ ok: false, motivo: "esgotado" }, 200, h);
+  }
+  const ate = Math.min(r.ate, Date.now() + PASSE_ASSINANTE_MS);
+  return json({ ok: true, ate: r.ate, passe: await fazerPasse(env, inst, "assinante", ate), passeAte: ate }, 200, h);
+}
+const PRODUTOS = ["lax_anual", "lax_trimestral", "lax_mensal"];
+
+/* Google Play: conta de serviço (secret GOOGLE_PLAY_SA, o JSON inteiro) com acesso ao app na Play Console.
+   Lê a assinatura em purchases.subscriptionsv2. Vale se a data de fim ainda não passou
+   (cancelada continua valendo até o fim do período que já foi pago). */
+let googleTok = null;
+async function googleToken(env) {
+  if (googleTok && googleTok.exp > Date.now() + 60e3) return googleTok.t;
+  const sa = JSON.parse(env.GOOGLE_PLAY_SA);
+  const agora = Math.floor(Date.now() / 1000);
+  const cab = b64u(te.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const pl = b64u(te.encode(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/androidpublisher",
+    aud: "https://oauth2.googleapis.com/token", iat: agora, exp: agora + 3600 })));
+  const chave = await crypto.subtle.importKey("pkcs8", pem(sa.private_key), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", chave, te.encode(cab + "." + pl));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + cab + "." + pl + "." + b64u(sig) });
+  if (!r.ok) throw new Error("google token " + r.status);
+  const j = await r.json();
+  googleTok = { t: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  return googleTok.t;
+}
+const pem = s => Uint8Array.from(atob(String(s).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0));
+async function conferirGoogle(env, token, produto) {
+  if (!env.GOOGLE_PLAY_SA) return null;
+  const pacote = env.PACOTE_ANDROID || "com.laxassessor.app";
+  const r = await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pacote}/purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`,
+    { headers: { authorization: "Bearer " + await googleToken(env) } });
+  if (r.status == 404 || r.status == 400 || r.status == 410) return { ativa: false };
+  if (!r.ok) throw new Error("google " + r.status);
+  const s = await r.json();
+  const okEstado = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED"].includes(s.subscriptionState);
+  let ate = 0;
+  for (const li of s.lineItems || []) if (PRODUTOS.includes(li.productId)) ate = Math.max(ate, Date.parse(li.expiryTime) || 0);
+  return { ativa: okEstado && ate > Date.now(), ate };
+}
+
+/* Apple: chave da App Store Server API (secrets APPLE_IAP_KEY com o texto do .p8, vars APPLE_KEY_ID e APPLE_ISSUER_ID).
+   O app manda o originalTransactionId. Primeiro tenta a produção; se não achar, o ambiente de testes (TestFlight). */
+async function appleJWT(env) {
+  const agora = Math.floor(Date.now() / 1000);
+  const cab = b64u(te.encode(JSON.stringify({ alg: "ES256", kid: env.APPLE_KEY_ID, typ: "JWT" })));
+  const pl = b64u(te.encode(JSON.stringify({ iss: env.APPLE_ISSUER_ID, iat: agora, exp: agora + 1200, aud: "appstoreconnect-v1", bid: env.APPLE_BUNDLE_ID || "com.laxassessor.app" })));
+  const chave = await crypto.subtle.importKey("pkcs8", pem(env.APPLE_IAP_KEY), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chave, te.encode(cab + "." + pl));
+  return cab + "." + pl + "." + b64u(sig);
+}
+const jwsCorpo = jws => { try { return JSON.parse(new TextDecoder().decode(unb64u(String(jws).split(".")[1]))) } catch { return null } };
+async function conferirApple(env, token, produto) {
+  if (!env.APPLE_IAP_KEY || !env.APPLE_KEY_ID || !env.APPLE_ISSUER_ID) return null;
+  if (!/^\d{1,30}$/.test(token)) return { ativa: false };
+  const jwt = await appleJWT(env), bid = env.APPLE_BUNDLE_ID || "com.laxassessor.app";
+  for (const host of ["https://api.storekit.itunes.apple.com", "https://api.storekit-sandbox.itunes.apple.com"]) {
+    const r = await fetch(host + "/inApps/v1/subscriptions/" + token, { headers: { authorization: "Bearer " + jwt } });
+    if (r.status == 404) continue;
+    if (!r.ok) throw new Error("apple " + r.status);
+    const j = await r.json();
+    let ate = 0;
+    for (const g of j.data || []) for (const t of g.lastTransactions || []) {
+      // 1 ativa, 4 período de carência; 2 expirada, 3 cobrança falhando, 5 revogada (reembolso)
+      if (t.status != 1 && t.status != 4) continue;
+      const tx = jwsCorpo(t.signedTransactionInfo);
+      if (!tx || tx.bundleId != bid || !PRODUTOS.includes(tx.productId) || tx.revocationDate) continue;
+      ate = Math.max(ate, +tx.expiresDate || 0);
+    }
+    return { ativa: ate > Date.now(), ate };
+  }
+  return { ativa: false };
+}
+
+/* teste grátis: 7 dias a partir do primeiro pedido deste aparelho (ou antes, se o app diz que começou antes).
+   O app pede o passe sozinho; quando o teste acaba, a resposta é ok:false e a IA para (o app segue sem ela). */
+async function teste(body, env, h, req) {
+  const inst = instDe(req, body);
+  if (!inst) return json({ ok: false, motivo: "invalido" }, 200, h);
+  if (!env.PASSE_SEGREDO || !env.COTA) return json({ ok: false, motivo: "indisponivel" }, 501, h);
+  const dias = num(env.TESTE_DIAS, 7), agora = Date.now();
+  // o app pode dizer que o teste começou antes (só encurta, nunca alonga)
+  const desdeApp = +body.desde > agora - 60 * 864e5 && +body.desde < agora ? +body.desde : agora;
+  const ip = req.headers.get("cf-connecting-ip") || "x";
+  const r = await cotaDO(env, "teste", { inst, desde: desdeApp, dia: hoje(), regra: { k: "teste:ip:" + ip, lim: num(env.COTA_TESTE_IP, 5), qual: "ip" } });
+  if (!r.ok) return json({ ok: false, motivo: r.motivo || "tentativas" }, 429, h);
+  const ate = r.desde + dias * 864e5;
+  if (ate <= agora) return json({ ok: false, motivo: "fim", ate }, 200, h);
+  return json({ ok: true, ate, passe: await fazerPasse(env, inst, "teste", ate), passeAte: ate }, 200, h);
+}
+
+/* ---------- sincronização com versão (Durable Object PACOTE, um por código) ---------- */
+async function syncPacote(req, env, h, ctx, id, key) {
+  const stub = env.PACOTE.get(env.PACOTE.idFromName(id));
+  if (req.method == "GET") {
+    const r = await (await stub.fetch("https://pacote/ler", { method: "POST" })).json();
+    if (r.box) return json({ ...r.box, v: r.v }, 200, h);
+    // pacote de antes do Durable Object: continua no KV até a próxima gravação
+    const velho = env.SYNC ? await env.SYNC.get(key) : null;
+    if (velho) { try { return json({ ...JSON.parse(velho), v: 0 }, 200, h) } catch {} }
+    return json({ empty: true, v: 0 }, 200, h);
+  }
+  if (req.method == "PUT") {
+    const txt = await req.text();
+    if (txt.length > MAX_SYNC) return json({ error: "dados grandes demais" }, 413, h);
+    let b;
+    try { b = JSON.parse(txt) } catch { return json({ error: "json inválido" }, 400, h) }
+    if (!b || typeof b.iv != "string" || typeof b.ct != "string") return json({ error: "formato inválido" }, 400, h);
+    const box = { iv: b.iv, ct: b.ct, z: !!b.z };
+    // sem "base" (app antigo) grava como antes; com "base", só grava se ninguém gravou depois da leitura
+    const base = Number.isInteger(b.base) && b.base >= 0 ? b.base : null;
+    const r = await (await stub.fetch("https://pacote/gravar", { method: "POST", body: JSON.stringify({ box, base }) })).json();
+    if (!r.ok) return json({ error: "outro aparelho gravou antes", code: "versao", v: r.v }, 409, h);
+    // cópia no KV, para o servidor antigo continuar achando os dados se um dia voltar
+    if (env.SYNC) ctx.waitUntil(env.SYNC.put(key, JSON.stringify(box), { expirationTtl: 365 * 864e2 }));
+    return json({ ok: true, v: r.v }, 200, h);
+  }
+  if (req.method == "DELETE") {
+    await stub.fetch("https://pacote/apagar", { method: "POST" });
+    if (env.SYNC) await env.SYNC.delete(key);
+    return json({ ok: true }, 200, h);
+  }
+  return json({ error: "método não permitido" }, 405, h);
+}
+
+/* Um pacote de sincronização: o texto cifrado (em pedaços de até 1 MB) e o número da versão.
+   Um objeto por código atende uma chamada de cada vez, então conferir a versão e gravar nunca se atropelam.
+   Pacote sem uso por 1 ano é apagado sozinho (alarme). */
+const PEDACO = 1_000_000;
+export class Pacote {
+  constructor(state) { this.st = state.storage }
+  async fetch(req) {
+    const acao = new URL(req.url).pathname.slice(1);
+    const out = acao == "ler" ? await this.ler() : acao == "gravar" ? await this.gravar(await req.json()) : acao == "apagar" ? await this.apagar() : { ok: false };
+    return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
+  }
+  async ler() {
+    const m = await this.st.get("meta");
+    if (!m) return { v: 0, box: null };
+    const p = await this.st.get([...Array(m.n).keys()].map(i => "c" + i));
+    let ct = ""; for (let i = 0; i < m.n; i++) ct += p.get("c" + i) || "";
+    return { v: m.v, box: { iv: m.iv, ct, z: m.z } };
+  }
+  async gravar({ box, base }) {
+    const m = await this.st.get("meta");
+    const v = m ? m.v : 0;
+    if (base != null && base !== v) return { ok: false, v };
+    const partes = {}; let n = 0;
+    for (let i = 0; i < box.ct.length || n == 0; i += PEDACO) partes["c" + n++] = box.ct.slice(i, i + PEDACO);
+    partes.meta = { v: v + 1, n, iv: box.iv, z: !!box.z, at: Date.now() };
+    if (m && m.n > n) await this.st.delete([...Array(m.n - n).keys()].map(i => "c" + (n + i)));
+    await this.st.put(partes);
+    await this.st.setAlarm(Date.now() + 365 * 864e5);
+    return { ok: true, v: v + 1 };
+  }
+  async apagar() { await this.st.deleteAll(); try { await this.st.deleteAlarm() } catch {} return { ok: true } }
+  async alarm() { await this.st.deleteAll() }
 }

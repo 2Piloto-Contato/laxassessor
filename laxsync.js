@@ -49,17 +49,32 @@
     return JSON.parse(td.decode(raw));
   }
 
+  /* versão do pacote no servidor: o push manda a versão que o pull leu ("base"). Se outro aparelho
+     gravou no meio do caminho, o servidor responde 409 e o push falha com e.conflict = true:
+     quem chamou lê de novo, junta e grava. Servidor antigo não manda versão, e tudo segue como antes. */
+  const vers = new Map();
   async function pull(srv, code, n) {
-    const r = await fetch(srv + "/sync/" + await idOf(code, n), { cache: "no-store" });
-    if (r.status == 404) return null;
+    const id = await idOf(code, n);
+    const r = await fetch(srv + "/sync/" + id, { cache: "no-store" });
+    if (r.status == 404) { vers.delete(id); return null }
     if (!r.ok) throw new Error("sync " + r.status);
     const box = await r.json();
+    if (Number.isInteger(box.v)) vers.set(id, box.v); else vers.delete(id);
     return box.empty ? null : open(code, box, n);
   }
-  async function push(srv, code, snap, n) {
-    const r = await fetch(srv + "/sync/" + await idOf(code, n), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(await seal(code, snap, n)) });
+  /* opts.force: grava por cima, sem conferir a versão (quando a pessoa escolheu ficar com os dados deste aparelho) */
+  async function push(srv, code, snap, n, opts) {
+    opts = opts || {};
+    const id = await idOf(code, n), box = await seal(code, snap, n);
+    const base = opts.force ? null : opts.base !== undefined ? opts.base : vers.get(id);
+    if (Number.isInteger(base)) box.base = base;
+    const r = await fetch(srv + "/sync/" + id, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(box) });
+    if (r.status == 409) { const e = new Error("sync 409"); e.conflict = true; throw e }
     if (!r.ok) throw new Error("sync " + r.status);
+    let j = null; try { j = await r.json() } catch (e) {}
+    if (j && Number.isInteger(j.v)) vers.set(id, j.v); else vers.delete(id);
   }
+  async function lastVersion(code, n) { return vers.get(await idOf(code, n)) }
 
   async function remove(srv, code, n) {
     const r = await fetch(srv + "/sync/" + await idOf(code, n), { method: "DELETE" });
@@ -136,6 +151,6 @@
     return { v: 1, members: cMembers, items: cItems, bills: cBills, goals: cGoals, del: del.filter(d => ID.test(d[0])) };
   }
 
-  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, merge, casalNew, casalValid, casalPretty, casalMerge };
+  const api = { KEYS, newCode, valid, pretty, idOf, seal, open, pull, push, remove, lastVersion, merge, casalNew, casalValid, casalPretty, casalMerge };
   if (typeof module != "undefined") module.exports = api; else root.LaxSync = api;
 })(this);

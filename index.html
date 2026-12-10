@@ -216,6 +216,7 @@ html.fsbig .page .stabs button{font-size:12.5px;padding:0 3px;letter-spacing:-.0
 #subDlg .plan .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--p-3)}#subDlg .plan[aria-checked=true] .dot{border:6px solid var(--p-acc)}
 #subDlg .plan b{display:block;font:800 16px Manrope,sans-serif}#subDlg .plan small{display:block;color:var(--p-2);font:600 13px Manrope,sans-serif}
 #subDlg .plan .pr{margin-left:auto;text-align:right}#subDlg .plan .pr b{font-size:16px}
+#subDlg .plan small.save{color:var(--p-acc);font-weight:800}
 #subDlg .plan .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--p-acc);color:var(--p-bg);font:800 11px Manrope,sans-serif;vertical-align:2px}
 #subDlg .subtrial{text-align:center;margin:8px 0 0;font:700 14px Manrope,sans-serif;color:var(--p-2)}#subDlg .acts .ok{width:100%}
 #subDlg .subfoot{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;margin:6px 0}#subDlg .subfoot button{background:none;color:var(--p-acc);border:0;min-height:40px;padding:0 8px;font:700 14.5px Manrope,sans-serif;box-shadow:none}#subDlg .note{font-size:12.5px}
@@ -2541,7 +2542,7 @@ $("fotoIn").addEventListener("change",async e=>{const f=e.target.files&&e.target
  let img;try{img=await fotoImg(f)}catch(err){say("Não consegui abrir essa imagem. Tenta tirar a foto de novo.",null,"confused",{fala:"naoentendi#1"});return}
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),35000);let o=null;
  try{const r=await aiFetch("/foto",{image:img.split(",")[1],mime:"image/jpeg",hoje:today(),conta:curConta(),categorias:catsPayload()},ac.signal);
-  if(r.ok)o=await r.json();else if(r.status==429){const j=await r.json().catch(()=>({}));return say(j.code=="cota"?"Hoje já li muitas fotos. Amanhã eu leio de novo. Enquanto isso, pode me falar o valor.":"Muitas fotos em pouco tempo. Espera um minutinho e tenta de novo.",null,"thinking")}}
+  if(r.ok)o=await r.json();else if(r.status==402)return say("Ler foto de boleto ou nota usa a IA, que é para quem assina o LAX. Enquanto isso, pode me falar o valor.",null,"thinking");else if(r.status==429){const j=await r.json().catch(()=>({}));return say(j.code=="cota"?"Hoje já li muitas fotos. Amanhã eu leio de novo. Enquanto isso, pode me falar o valor.":"Muitas fotos em pouco tempo. Espera um minutinho e tenta de novo.",null,"thinking")}}
  catch(err){console.warn("foto",err)}finally{clearTimeout(to)}
  if(!o)return say("Não consegui falar com o servidor agora. Confere a internet e tenta de novo.",null,"worried",{fala:"naoentendi#2"});
  const x=o.item,doc=o.documento;
@@ -2847,9 +2848,11 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
  S.refresh=async()=>{if(!S.on)return;
   try{if(!S.svc){if(!("getDigitalGoodsService" in window))throw new Error("sem Digital Goods");S.svc=await window.getDigitalGoodsService(PLAY)}
    if(!S.svc)throw new Error("Play indisponível");
-   const L=await S.svc.listPurchases(),hit=L.find(p=>IDS.includes(p.itemId));S.ok=!!hit;S.item=hit?hit.itemId:null;S.checked=true;keep();
+   const L=await S.svc.listPurchases(),hit=L.find(p=>IDS.includes(p.itemId));S.ok=!!hit;S.item=hit?hit.itemId:null;S.token=hit&&hit.purchaseToken||null;S.checked=true;keep();
    if(!Object.keys(S.det).length){const d=await S.svc.getDetails(IDS);for(const x of d||[])S.det[x.itemId]=x}
   }catch(e){console.warn("assinatura:",e);if(!S.svc)S.broken=true}
+  /* assinatura confirmada: o servidor confere o comprovante e libera a IA (passe de assinante) */
+  try{window.laxPasse&&window.laxPasse.renew()}catch(e){}
   S.paint()};
  /* sem o Google Play neste aparelho (Chrome antigo etc.) ninguém fica trancado do lado de fora */
  /* código de acesso (revisão da loja ou testador do teste fechado): libera o app neste aparelho sem assinatura.
@@ -2864,7 +2867,7 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   const u=(load("lax.server",{}).url||"https://lax-servidor.laxassessor.workers.dev").replace(/\/+$/,"");
   let j=null;try{const inst=window.laxInst?window.laxInst():"";const r=await fetch(u+"/codigo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo:t,inst})});if(r.status==404||r.status>=500)return"rede";j=await r.json()}catch(e){return"rede"}
   if(!j||!j.ok)return(j&&j.motivo)||"invalido";
-  localStorage.setItem("lax.review",JSON.stringify({tipo:j.tipo,ate:j.ate}));S.rev=true;S.tester=j.tipo=="testador";S.revAte=j.ate;S.paint();return true};
+  localStorage.setItem("lax.review",JSON.stringify({tipo:j.tipo,ate:j.ate}));if(j.passe&&j.passeAte)localStorage.setItem("lax.passe",JSON.stringify({p:j.passe,a:j.passeAte,t:"codigo"}));S.rev=true;S.tester=j.tipo=="testador";S.revAte=j.ate;S.paint();return true};
  S.codeMsg=m=>m=="rede"?"Não consegui conferir o código agora. Confere a internet e tenta de novo daqui a pouco.":m=="esgotado"?"Esse código já foi usado no número máximo de aparelhos. Peça um novo para a equipe do LAX.":m=="tentativas"?"Muitas tentativas por hoje. Tenta de novo amanhã.":"Código não reconhecido. Confere se digitou igual ao que recebeu.";
  S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
@@ -2874,8 +2877,11 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
   const box=$("subPlans");if(!box)return;const mens=priceOf(PLANS[2]).v;
+  const mc=priceOf(PLANS[2]).c;
   box.innerHTML=PLANS.map(p=>{const {v,c}=priceOf(p),pm=v/p.meses,off=p.meses>1&&mens?Math.round((1-pm/mens)*100):0;
-   return '<button type="button" class="plan" role="radio" data-id="'+p.id+'" aria-checked="'+(S.pick==p.id)+'"><span class="dot"></span><span><b>'+p.nome+(off>=5?'<span class="tag">Economize '+off+'%</span>':'')+'</b><small>'+fmt(v,c)+' '+p.quando+'</small></span>'
+   /* no anual, a economia em reais (12 meses do mensal menos o anual) fala mais alto que a porcentagem */
+   const save=p.meses==12&&c==mc&&mens?Math.round((mens*12-v)*100)/100:0;
+   return '<button type="button" class="plan" role="radio" data-id="'+p.id+'" aria-checked="'+(S.pick==p.id)+'"><span class="dot"></span><span><b>'+p.nome+(save>=1?'<span class="tag">Mais vantajoso</span>':off>=5?'<span class="tag">Economize '+off+'%</span>':'')+'</b><small>'+fmt(v,c)+' '+p.quando+'</small>'+(save>=1?'<small class="save">Economiza '+fmt(save,c)+' por ano</small>':'')+'</span>'
     +'<span class="pr"><b>'+fmt(p.meses==1?v:Math.floor(pm*100+1e-6)/100,c)+'</b><small>por mês</small></span></button>'}).join("");
   for(const b of box.querySelectorAll(".plan"))b.onclick=()=>{S.pick=b.dataset.id;S.paint()};
   const sel=PLANS.find(p=>p.id==S.pick),{v,c}=priceOf(sel);
@@ -2885,7 +2891,7 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
  /* 7 dias livres contados do primeiro uso deste app (sem cartão). Depois, só com assinatura. */
  const FREE_DAYS=7,F0="lax.free0";let free0=+localStorage.getItem(F0)||0;
  if(S.on&&!free0){free0=Date.now();try{localStorage.setItem(F0,String(free0))}catch(e){}}
- S.freeEnd=()=>free0?free0+FREE_DAYS*864e5:0;
+ S.freeEnd=()=>free0?free0+FREE_DAYS*864e5:0;S.freeStart=()=>free0;
  S.freeLeft=()=>{const e=S.freeEnd();return e>Date.now()?Math.ceil((e-Date.now())/864e5):0};
  if(APPLE){$("subNote").textContent="Todos os planos têm os mesmos recursos. O pagamento é cobrado na sua conta Apple ao confirmar a compra. A assinatura renova sozinha, pelo mesmo valor e período, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Cancele quando quiser em Ajustes › seu nome › Assinaturas. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup.";
   $("subRestore").textContent="Restaurar compras";$("subCode").hidden=true;const rb=$("revForm").closest("details");if(rb)rb.hidden=true}
@@ -2921,6 +2927,13 @@ const gate=()=>{if(Sub.can()||Sub.freeLeft())return true;const n=items.length;
  const mo=items.filter(x=>x.tipo=="gasto"&&x.data.slice(0,7)==ymNow()),tot=mo.reduce((a,x)=>a+x.val,0),top={};for(const x of mo)top[x.cat]=(top[x.cat]||0)+x.val;
  const c=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
  Sub.wall("Seus 7 dias grátis terminaram."+(n&&mo.length?" Você já anotou "+n+" lançamentos"+(c?" e descobriu que "+c[0].toLowerCase()+" é onde mais sai dinheiro ("+brl(c[1])+")":"")+".":"")+" Assine para continuar organizando tudo falando.");return false};
+/* quinto dia grátis: o Lax mostra o que a pessoa já anotou e oferece os planos, uma vez só, antes do aviso do último dia */
+setTimeout(()=>{const fl=Sub.freeLeft();if(!Sub.on||Sub.can()||fl<2||fl>3||load("lax.freeWarn5",0))return;
+ (window.laxAfterSplash||(f=>f()))(()=>setTimeout(()=>{if($("home").hidden||load("lax.freeWarn5",0))return;store("lax.freeWarn5",1);
+  const g=items.filter(x=>x.tipo=="gasto"),tot=g.reduce((a,x)=>a+x.val,0),dias=fl==1?"1 dia":fl+" dias";
+  say(g.length?"Faltam "+dias+" do seu período grátis. Até agora você anotou "+(g.length==1?"1 gasto":g.length+" gastos")+(pinLocked()?"":", "+brl(tot))+". Quer ver os planos para continuar depois?"
+   :"Faltam "+dias+" do seu período grátis. Me conta um gasto de hoje pra ver como funciona, ou veja os planos.",null,"thinking");
+  actions([{label:"Ver os planos",fn:()=>Sub.wall()},{label:"Agora não",q:1,fn:()=>{bubble.innerHTML="<p>Tudo bem. Os planos ficam em Ajustes.</p>"}}])},3000))},2500);
 /* último dia grátis: avisa uma vez, sem bloquear nada */
 setTimeout(()=>{if(!Sub.on||Sub.can()||Sub.freeLeft()!=1||load("lax.freeWarn",0))return;store("lax.freeWarn",1);
  (window.laxAfterSplash||(f=>f()))(()=>setTimeout(()=>toastMsg("Hoje é seu último dia grátis no LAX. Para continuar anotando depois, veja os planos em Ajustes."),1500))},2500);
@@ -2991,8 +3004,32 @@ const aiGo=()=>aiOn()&&iaOk()===true;
 /* id aleatório desta instalação: o servidor conta a cota diária da IA por aparelho. Não diz quem é a pessoa */
 window.laxInst=()=>instId();
 function instId(){let v=localStorage.getItem("lax.inst");if(!/^[0-9a-f]{32}$/.test(v||"")){v=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("lax.inst",v)}catch(e){}}return v}
-/* o id vai no corpo, não num cabeçalho novo: assim funciona também com um servidor que ainda não foi atualizado */
-const aiFetch=(path,body,signal)=>fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json"},signal,body:JSON.stringify({...body,inst:instId()})});
+/* passe da IA: o servidor atende a IA só de quem assina, está nos 7 dias grátis ou tem código de acesso.
+   Depois que a pessoa permite a IA, o app pede o passe ao servidor (manda só o id aleatório da instalação e,
+   para quem assina, o comprovante da loja) e o manda junto em cada pedido. Servidor antigo ignora o passe. */
+const Passe=(()=>{const K="lax.passe";
+ const cur=()=>{const p=load(K,null);return p&&typeof p.p=="string"&&p.a>Date.now()?p:null};
+ const post=async(path,body)=>{const r=await fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...body,inst:instId()})});
+  return r.status==404||r.status>=500?null:r.json().catch(()=>null)};
+ const keep=(j,t)=>{if(j&&j.passe&&j.passeAte)store(K,{p:j.passe,a:j.passeAte,t})};
+ let busy=null,forced=0;
+ const renew=force=>{if(force){if(Date.now()-forced<10*60e3)return Promise.resolve();forced=Date.now()}
+  return busy||(busy=(async()=>{try{
+   if(!srvUrl()||navigator.onLine===false||iaOk()!==true)return;
+   const c=cur(),buy=Sub.ok&&Sub.token&&Sub.item;
+   if(!force&&c&&c.a-Date.now()>864e5&&(c.t=="assinante"||!buy))return;
+   if(buy){const j=await post("/assinatura",{loja:Sub.apple?"apple":"google",token:Sub.token,produto:Sub.item});if(j&&j.passe)return keep(j,"assinante")}
+   if(c&&c.t=="codigo"&&!force)return;
+   keep(await post("/teste",{desde:Sub.freeStart()||0}),"teste")}
+  catch(e){console.warn("passe da IA:",e)}finally{busy=null}})())};
+ setTimeout(()=>renew(),4000);
+ return{get:()=>{const c=cur();return c?c.p:""},renew}})();
+window.laxPasse=Passe;
+/* o id e o passe vão no corpo, não num cabeçalho novo: assim funciona também com um servidor que ainda não foi atualizado */
+const aiFetch=async(path,body,signal)=>{if(!Passe.get())await Promise.race([Passe.renew(),new Promise(ok=>setTimeout(ok,3000))]);
+ const r=await fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json"},signal,body:JSON.stringify({...body,inst:instId(),passe:Passe.get()})});
+ if(r.status==402)Passe.renew(true);   // passe vencido ou assinatura nova: pede outro para a próxima vez
+ return r};
 /* primeira vez que a IA ajudaria: o Lax explica o que sai do celular e pergunta. A resposta vale até mudar em Ajustes */
 function aiAsk(go,no){
  say("Essa eu não entendi sozinho. Posso mandar só o texto desta frase para a IA da Anthropic, pelo servidor do Lax, me ajudar? Seus lançamentos continuam só no celular.",null,"thinking",{fala:"processando#5"});
@@ -3528,7 +3565,7 @@ $("pBizName").addEventListener("change",e=>{prof.bizName=e.target.value.trim().s
 /* Apagar tudo: lançamentos, metas, cartões, nome e empresa, espaço do casal deste aparelho,
    cópia sincronizada no servidor (se a sincronização estiver ligada) e a cópia de segurança do celular.
    Fica só o que não é dado da pessoa: assinatura/teste grátis, código de acesso, se já viu a apresentação. */
-const WIPE_KEEP=["lax.free0","lax.sub","lax.review","lax.welcome","lax.news","lax.inst","lax.server","lax.subIgnore"];
+const WIPE_KEEP=["lax.free0","lax.sub","lax.review","lax.passe","lax.welcome","lax.news","lax.inst","lax.server","lax.subIgnore"];
 $("wipe").addEventListener("click",async()=>{const sy=load("lax.sync",null),cs=!!load("lax.casal",null);
  if(!confirm("Apagar tudo deste aparelho? Somem lançamentos, metas, cartões, contas fixas, seu nome e os dados da empresa"+(sy?", e também a cópia sincronizada no servidor (os outros aparelhos com o mesmo código perdem os dados na próxima sincronização)":"")+(cs?". Você sai do espaço do casal, mas para a outra pessoa ele continua":"")+". Não dá pra desfazer."))return;
  clearTimeout(saveT);saveT=0;mirrorOk=false;clearTimeout(mirrorT);mirrorT=0;
@@ -4548,13 +4585,17 @@ function syncApply(o){for(const k of LaxSync.KEYS)if(o.data[k]!=null)localStorag
 async function syncNow(manual){flushItems();const cfg=load("lax.sync",null),srv=srvUrl();if(!cfg||!srv)return;if(syncNow.busy){syncNow.again=true;return}
  if(navigator.onLine===false){if(manual)toastMsg("Sem internet. Sincronizo quando voltar.");return}
  syncNow.busy=true;if(!$("ajustes").hidden)$("syncInfo").textContent="Sincronizando…";
- try{let local=syncSnap(),out=local,changed=false;
-  if(localStorage.getItem("lax.syncForce")==null){const remote=await LaxSync.pull(srv,cfg.code);
-   /* o que foi anotado enquanto a internet respondia entra na conta: junta com o estado de agora, não o de antes */
-   flushItems();local=syncSnap();out=local;
-   if(remote){out=LaxSync.merge(local,remote);out.v=1;changed=LaxSync.KEYS.some(k=>(out.data[k]??null)!==(local.data[k]??null)&&k!="lax.del")}}
-  if(changed)syncApply(out);
-  await LaxSync.push(srv,cfg.code,out);localStorage.removeItem("lax.syncForce");
+ try{let changed=false;const force=localStorage.getItem("lax.syncForce")!=null;
+  /* o servidor só aceita a gravação se ninguém gravou desde a nossa leitura. Se outro aparelho gravou no meio,
+     lê de novo, junta e tenta outra vez, para um não desfazer o que o outro apagou ou anotou */
+  for(let tent=0;;tent++){let local=syncSnap(),out=local;
+   if(!force){const remote=await LaxSync.pull(srv,cfg.code);
+    /* o que foi anotado enquanto a internet respondia entra na conta: junta com o estado de agora, não o de antes */
+    flushItems();local=syncSnap();out=local;
+    if(remote){out=LaxSync.merge(local,remote);out.v=1;if(LaxSync.KEYS.some(k=>(out.data[k]??null)!==(local.data[k]??null)&&k!="lax.del")){changed=true;syncApply(out)}}}
+   try{await LaxSync.push(srv,cfg.code,out,undefined,{force});break}
+   catch(e){if(!e.conflict||tent>=3)throw e}}
+  localStorage.removeItem("lax.syncForce");
   cfg.at=new Date().toISOString();cfg.err="";store("lax.sync",cfg);
   if(changed&&(manual||!$("home").hidden))toastMsg("Dados atualizados com os outros aparelhos.")}
  catch(e){console.warn("sync",e);cfg.err=/sync 501/.test(e.message)?"O servidor ainda não tem a sincronização ligada (veja server/README.md).":/OperationError/.test(e.name)?"Esse código não abre os dados salvos. Confere se digitou certo.":"Não consegui sincronizar agora. Tento de novo depois.";store("lax.sync",cfg);if(manual)toastMsg(cfg.err)}
@@ -5586,11 +5627,14 @@ function csIntro(){const srv=srvUrl();
  $("csIntro").innerHTML=h}
 
 async function csSync(manual){if(!CS||!srvUrl())return;if(csSync.busy){csSync.again=true;return}csSync.busy=true;const cs=CS;
- try{const raw=CS.code.slice(6),R=await LaxSync.pull(srvUrl(),raw,"casal");
-  if(CS!==cs)return;   // saiu do espaço enquanto esperava a internet
-  const before=JSON.stringify(CS.s),M=R?LaxSync.casalMerge(CS.s,R):LaxSync.casalMerge(CS.s,{});
-  const remoteSame=R&&JSON.stringify(LaxSync.casalMerge(R,{}))==JSON.stringify(M);
-  CS.s=M;if(!remoteSame)await LaxSync.push(srvUrl(),raw,M,"casal");
+ try{const raw=CS.code.slice(6),before=JSON.stringify(CS.s);let M;
+  /* se o outro aparelho gravou entre a leitura e a gravação, o servidor recusa: lê de novo e junta (até 3 vezes) */
+  for(let tent=0;;tent++){const R=await LaxSync.pull(srvUrl(),raw,"casal");
+   if(CS!==cs)return;   // saiu do espaço enquanto esperava a internet
+   M=R?LaxSync.casalMerge(CS.s,R):LaxSync.casalMerge(CS.s,{});
+   const remoteSame=R&&JSON.stringify(LaxSync.casalMerge(R,{}))==JSON.stringify(M);
+   CS.s=M;if(remoteSame)break;
+   try{await LaxSync.push(srvUrl(),raw,M,"casal");break}catch(e){if(!e.conflict||tent>=3)throw e}}
   if(CS!==cs)return;
   CS.at=Date.now();delete CS.err;csSave();
   if(JSON.stringify(M)!=before&&!$("casal").hidden)renderCasal();else if(manual&&!$("casal").hidden)renderCasal();
