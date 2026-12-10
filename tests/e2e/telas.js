@@ -161,7 +161,7 @@ test("saldo do banco: 'meu saldo é X' guarda, acompanha e oferece lançar a dif
 });
 
 test("IA entende frase sem número (intenção) e o Lax responde", async b => {
-  const { page, errors } = await newApp(b, { init: () => localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })) });
+  const { page, errors } = await newApp(b, { init: () => { localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })); localStorage.setItem("lax.iaOk", "true") } });   // a pessoa já permitiu a IA
   const R = { "a grana acabou de vez": { acao: "conta_zerada" }, "e o mercado como tá nessa semana": { acao: "gastos", periodo: "semana", categoria: "mercado" }, "tira aquele último": { acao: "desfazer" }, "xyz qwe": { acao: "nenhuma" } };
   await page.context().route("https://srv.test/**", r => { const t = JSON.parse(r.request().postData()).text; r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ periodo: "mes", valor: null, categoria: null, ...(R[t] || { acao: "nenhuma" }) }) }) });
   await open(page);
@@ -248,7 +248,7 @@ test("foto: boleto vira conta com vencimento, nota vai pra conferência", async 
 });
 
 test("frases não entendidas: pede permissão uma vez e manda sem números", async b => {
-  const { page, errors } = await newApp(b, { init: () => localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })) });
+  const { page, errors } = await newApp(b, { init: () => { localStorage.setItem("lax.server", JSON.stringify({ url: "https://srv.test", ai: true })); localStorage.setItem("lax.iaOk", "true") } });   // a pessoa já permitiu a IA
   const got = [];
   await page.context().route("https://srv.test/**", r => { const u = r.request().url(), bd = JSON.parse(r.request().postData() || "{}"); if (/aprender/.test(u)) got.push(bd.text);
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(/intent/.test(u) ? { acao: "nenhuma", periodo: "mes", valor: null, categoria: null } : { ok: true }) }) });

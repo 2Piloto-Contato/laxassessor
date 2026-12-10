@@ -261,7 +261,8 @@ test("salvar backup abre o salvar/enviar do celular", async b => {
   await A.page.evaluate(() => { location.hash = "#ajustes/dados" }); await A.page.waitForTimeout(500);
   await A.page.click("#bkSave"); await A.page.waitForTimeout(1200);
   const w = await A.calls("FS", "writeFile"), s = await A.calls("Share", "share");
-  assert.ok(w.length && /lax\/.*\.json$/.test(w[0].a.path), "gravou o arquivo do backup");
+  const bk = w.find(x => /lax\/.*\.json$/.test(x.a.path));   // antes vem a cópia automática (lax-dados.json)
+  assert.ok(bk, "gravou o arquivo do backup");
   assert.ok(s.length && s[0].a.files && /\.json$/.test(s[0].a.files[0]));
   assert.deepEqual(A.errors, []);
 });
