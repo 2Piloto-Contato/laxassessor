@@ -5,8 +5,22 @@
    API: LaxAI.state ('off'|'loading'|'ready'|'error'), LaxAI.enable(onProgress), LaxAI.speak(text, style, {onStart,onEnd}),
         LaxAI.stop(), LaxAI.level() (volume atual 0..1, para a boca), LaxAI.cached() */
 (function () {
-  const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/";
-  const PHON = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+  /* No app de celular (Android/iOS) o motor da voz (código e WebAssembly) vai DENTRO do app,
+     montado pelo mobile/build-web.js: a Apple não aceita app que baixa código para rodar (regra 2.5.2).
+     De fora vêm só arquivos de dados (a pronúncia e a voz), e cada um é conferido pela impressão
+     digital (SHA-256) antes de ser usado. No site, o motor continua vindo do jsDelivr, na versão fixa. */
+  const CDN_ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/";
+  const CDN_PHON = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+  const LOCAL = !!window.LaxNative, HERE = new URL("vendor/voz-ia/", location.href).href;
+  const ORT = LOCAL ? HERE : CDN_ORT;
+  const PHON = LOCAL ? HERE + "piper_phonemize" : CDN_PHON;
+  const PHON_DATA = CDN_PHON + ".data";   // 18 MB de dados do espeak: vem de fora, conferido
+  /* impressões digitais dos arquivos que vêm de fora. null = ainda não conferido (o arquivo é usado sem conferir) */
+  const SHA = {
+    [PHON_DATA]: "29f1025eb23a5b5c192cd14a6efbce4509402ff265405072ee6f7d1a09b78f8c",
+    voz: null,       // pt_BR-faber-medium.onnx: preencher (veja mobile/README ou o PR)
+    vozJson: null    // pt_BR-faber-medium.onnx.json
+  };
   const PATH = "/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx";
   const MIRRORS = ["https://huggingface.co/rhasspy/piper-voices" + PATH, "https://huggingface.co/diffusionstudio/piper-voices" + PATH];
   let VOICE = MIRRORS[0];
@@ -17,15 +31,22 @@
     tranquila: { length: 1.2, noise: 0.6, noiseW: 0.7 }
   };
 
-  let state = "off", ort = null, session = null, config = null, ctx = null, analyser = null, srcs = [], token = 0, buf = null;
+  let phonData = null, state = "off", ort = null, session = null, config = null, ctx = null, analyser = null, srcs = [], token = 0, buf = null;
   const listeners = new Set();
   const setState = s => { state = s; listeners.forEach(f => f(s)) };
 
-  /* arquivo grande com cache permanente e progresso */
-  async function fetchCached(url, onProgress, label) {
+  const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+  async function check(buf, sha, url, cache) {
+    if (!sha || !(crypto && crypto.subtle)) return buf;
+    if (hex(await crypto.subtle.digest("SHA-256", buf)) === sha) return buf;
+    if (cache) try { await cache.delete(url) } catch (e) {}
+    throw new Error("arquivo diferente do esperado: " + url.split("/").pop());
+  }
+  /* arquivo grande com cache permanente e progresso. Com sha, confere antes de usar (também o que veio do cache) */
+  async function fetchCached(url, onProgress, label, sha) {
     let cache = null;
     try { cache = await caches.open(CACHE) } catch (e) {}
-    if (cache) { const hit = await cache.match(url); if (hit) return hit.arrayBuffer() }
+    if (cache) { const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); try { return await check(b, sha, url, cache) } catch (e) { console.warn("voz IA:", e) } } }
     const res = await fetch(url, { mode: "cors" });
     if (!res.ok) throw new Error("download " + res.status);
     const total = +res.headers.get("content-length") || 0, reader = res.body.getReader(), parts = []; let got = 0;
@@ -33,9 +54,9 @@
       const { done, value } = await reader.read(); if (done) break;
       parts.push(value); got += value.length; onProgress && onProgress(label, got, total);
     }
-    const blob = new Blob(parts);
+    const blob = new Blob(parts), buf = await check(await blob.arrayBuffer(), sha, url, null);
     if (cache) try { await cache.put(url, new Response(blob)) } catch (e) {}
-    return blob.arrayBuffer();
+    return buf;
   }
   const loadScript = u => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s) });
 
@@ -48,10 +69,10 @@
       ort.env.wasm.wasmPaths = ORT; ort.env.wasm.numThreads = 1;
       if (!window.createPiperPhonemize) await loadScript(PHON + ".js");
       // aquece o arquivo de dados do fonetizador (18 MB) no cache, com progresso
-      await fetchCached(PHON + ".data", onProgress, "pronúncia");
+      phonData = await fetchCached(PHON_DATA, onProgress, "pronúncia", SHA[PHON_DATA]);
       let model = null, err = null;
       for (const m of MIRRORS) {   // se um endereço falhar, tenta o espelho
-        try { VOICE = m; config = JSON.parse(new TextDecoder().decode(await fetchCached(VOICE + ".json", null, "config"))); model = await fetchCached(VOICE, onProgress, "voz"); break }
+        try { VOICE = m; config = JSON.parse(new TextDecoder().decode(await fetchCached(VOICE + ".json", null, "config", SHA.vozJson))); model = await fetchCached(VOICE, onProgress, "voz", SHA.voz); break }
         catch (e) { err = e }
       }
       if (!model) throw err;
@@ -61,14 +82,13 @@
   }
 
   /* texto -> fonemas (espeak-ng em português do Brasil) */
-  let phonData = null;
   async function phonemes(text) {
-    if (!phonData) phonData = await fetchCached(PHON + ".data");
+    if (!phonData) phonData = await fetchCached(PHON_DATA, null, "", SHA[PHON_DATA]);
     return new Promise((resolve, reject) => {
       window.createPiperPhonemize({
         print: d => { try { resolve(JSON.parse(d).phoneme_ids) } catch (e) { reject(e) } },
         printErr: m => reject(new Error(m)),
-        locateFile: u => u.endsWith(".wasm") ? PHON + ".wasm" : u.endsWith(".data") ? PHON + ".data" : u,
+        locateFile: u => u.endsWith(".wasm") ? PHON + ".wasm" : u.endsWith(".data") ? PHON_DATA : u,
         getPreloadedPackage: () => phonData.slice(0)
       }).then(m => m.callMain(["-l", config.espeak.voice, "--input", JSON.stringify([{ text }]), "--espeak_data", "/espeak-ng-data"])).catch(reject);
     });

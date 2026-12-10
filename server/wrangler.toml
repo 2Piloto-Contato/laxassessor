@@ -29,6 +29,19 @@ CODIGOS = '''{
   "f1bd941b43f3f505fb1faf486bb16484e73a66041c567a2141e1ff31ea76cb84": {"tipo": "testador", "ate": "2027-03-31", "max": 40}
 }'''
 
+# Assinatura conferida no servidor (veja "Assinatura e passe da IA" no README).
+# Só começa a valer quando o secret PASSE_SEGREDO existir. Antes disso, a IA segue como hoje (só com a cota).
+TESTE_DIAS = "7"              # dias de teste grátis com IA, contados do primeiro uso do aparelho
+COTA_TESTE_IP = "5"           # aparelhos novos que podem começar o teste grátis por IP, por dia
+ASSINATURA_APARELHOS = "5"    # aparelhos que uma mesma assinatura libera
+PACOTE_ANDROID = "com.laxassessor.app"
+APPLE_BUNDLE_ID = "com.laxassessor.app"
+APPLE_KEY_ID = ""             # ID da chave "In-App Purchase" do App Store Connect (ex.: 2X9R4HXF34)
+APPLE_ISSUER_ID = ""          # Issuer ID (App Store Connect › Usuários e acesso › Integrações)
+# Apps antigos, de antes do passe, não mandam passe nenhum. Com "1" eles continuam usando a IA (só com a cota).
+# Quando os testadores estiverem na versão nova do app, troque para "0" e publique: aí a IA fica só para quem tem passe.
+ACEITAR_SEM_PASSE = "1"
+
 # Contadores da cota e dos códigos (Durable Object com SQLite, funciona no plano grátis da Cloudflare)
 [[durable_objects.bindings]]
 name = "COTA"
@@ -37,6 +50,16 @@ class_name = "Cota"
 [[migrations]]
 tag = "v1-cota"
 new_sqlite_classes = ["Cota"]
+
+# Pacotes da sincronização com número de versão (um Durable Object por código de sincronização).
+# Dois aparelhos gravando ao mesmo tempo não desfazem mais a exclusão um do outro.
+[[durable_objects.bindings]]
+name = "PACOTE"
+class_name = "Pacote"
+
+[[migrations]]
+tag = "v2-pacote"
+new_sqlite_classes = ["Pacote"]
 
 # Limite de chamadas por pessoa (IP): 30 por minuto
 [[ratelimits]]
@@ -54,3 +77,6 @@ id = "a52bb1115469472b8eecec78973eb2a5"
 # Chaves (NUNCA escreva aqui; use `npx wrangler secret put NOME`):
 #   ANTHROPIC_API_KEY     chave da API do Claude
 #   ELEVENLABS_API_KEY    chave da ElevenLabs
+#   PASSE_SEGREDO         texto aleatório longo que assina os passes da IA (ex.: saída de `openssl rand -hex 32`)
+#   GOOGLE_PLAY_SA        JSON da conta de serviço do Google Cloud com acesso ao app na Play Console
+#   APPLE_IAP_KEY         texto do arquivo .p8 da chave "In-App Purchase" do App Store Connect

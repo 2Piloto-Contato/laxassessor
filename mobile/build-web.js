@@ -15,6 +15,25 @@ copy(path.join(ROOT, "art"), path.join(WWW, "art"));
 copy(path.join(ROOT, "voz"), path.join(WWW, "voz"));   // falas gravadas do Lax
 copy(path.join(__dirname, "vendor"), path.join(WWW, "vendor"));
 copy(path.join(__dirname, "native.js"), path.join(WWW, "native.js"));
+/* motor da voz de IA (Piper): o código e o WebAssembly vão dentro do app, nada de baixar código depois
+   (regra 2.5.2 da Apple). Vêm dos pacotes npm com versão fixa (package.json); o laxai.js usa estes
+   arquivos quando roda no app. Só o motor sem SIMD-threads e sem WebGPU: é o que a voz usa (1 thread). */
+{
+  const NM = path.join(__dirname, "node_modules"), VZ = path.join(WWW, "vendor", "voz-ia");
+  const pick = [
+    ["onnxruntime-web/dist/esm/ort.wasm.min.js", "esm/ort.wasm.min.js"],
+    ["onnxruntime-web/dist/ort-wasm-simd.wasm", "ort-wasm-simd.wasm"],
+    ["onnxruntime-web/dist/ort-wasm.wasm", "ort-wasm.wasm"],   // aparelhos sem SIMD (iPhone com iOS 16.0 a 16.3)
+    ["@diffusionstudio/piper-wasm/build/piper_phonemize.js", "piper_phonemize.js"],
+    ["@diffusionstudio/piper-wasm/build/piper_phonemize.wasm", "piper_phonemize.wasm"]
+  ];
+  for (const [from, to] of pick) {
+    const f = path.join(NM, from);
+    if (!fs.existsSync(f)) throw new Error("falta " + from + ": rode npm ci dentro de mobile/");
+    fs.mkdirSync(path.dirname(path.join(VZ, to)), { recursive: true });
+    fs.copyFileSync(f, path.join(VZ, to));
+  }
+}
 
 let html = fs.readFileSync(path.join(WWW, "index.html"), "utf8");
 const swap = (a, b) => { if (!html.includes(a)) throw new Error("não achei no index.html: " + a.slice(0, 80)); html = html.replace(a, b) };
