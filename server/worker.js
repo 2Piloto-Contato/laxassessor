@@ -388,6 +388,9 @@ async function voz(path, b, env, h) {
 }
 
 async function tts(body, env, h, ctx, admin = false) {
+  /* voz na nuvem desligada para o público: só gastava créditos e qualquer um podia chamar direto.
+     O app usa as falas gravadas e a voz do aparelho. "quota" faz os apps já instalados irem direto para a voz do aparelho. */
+  if (!admin) return json({ error: "voz na nuvem desligada", code: "quota" }, 410, h);
   if (!env.ELEVENLABS_API_KEY) return json({ error: "voz não configurada" }, 501, h);
   const text = String(body.text || "").slice(0, MAX_TTS).trim();
   if (!text) return json({ error: "sem texto" }, 400, h);
