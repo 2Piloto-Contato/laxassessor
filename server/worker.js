@@ -310,7 +310,7 @@ async function handle(req, env, ctx) {
 
     // cota diária da IA: por aparelho, por IP e no total do servidor (o teto de gasto de verdade)
     if (IA_ROTAS.includes(url.pathname)) {
-      const q = await usarCota(env, url.pathname, req);
+      const q = await usarCota(env, url.pathname, req, body);
       if (!q.ok) return json({ error: "limite de uso da IA por hoje", code: "cota", qual: q.qual }, 429, h);
     }
 
@@ -466,7 +466,8 @@ async function sync(req, url, env, h) {
 const IA_ROTAS = ["/understand", "/intent", "/foto"];
 const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d };
 const hoje = () => new Date().toISOString().slice(0, 10);
-const instDe = req => { const v = req.headers.get("x-lax-inst") || ""; return /^[0-9a-f]{32}$/.test(v) ? v : null };
+/* o app manda o id no corpo (campo "inst"); o cabeçalho x-lax-inst também vale */
+const instDe = (req, body) => { const v = (body && typeof body.inst == "string" && body.inst) || req.headers.get("x-lax-inst") || ""; return /^[0-9a-f]{32}$/.test(v) ? v : null };
 
 async function cotaDO(env, acao, dados) {
   const stub = env.COTA.get(env.COTA.idFromName("global"));
@@ -474,10 +475,10 @@ async function cotaDO(env, acao, dados) {
   return await r.json();
 }
 
-async function usarCota(env, rota, req) {
+async function usarCota(env, rota, req, body) {
   if (!env.COTA) return { ok: true };   // sem o binding (servidor antigo): só o limite por minuto vale
   const ip = req.headers.get("cf-connecting-ip") || "x";
-  const inst = instDe(req) || "ip:" + ip;   // apps antigos não mandam o id: contam pelo IP
+  const inst = instDe(req, body) || "ip:" + ip;   // apps antigos não mandam o id: contam pelo IP
   const foto = rota == "/foto";
   const regras = foto ? [
     { k: "foto:aparelho:" + inst, lim: num(env.COTA_FOTO_APARELHO, 15), qual: "aparelho" },

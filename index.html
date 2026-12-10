@@ -2862,10 +2862,10 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
  /* devolve true, ou o motivo: "rede", "invalido", "esgotado", "tentativas" */
  S.tryCode=async c=>{const t=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.length<8)return"invalido";
   const u=(load("lax.server",{}).url||"https://lax-servidor.laxassessor.workers.dev").replace(/\/+$/,"");
-  let j=null;try{const inst=window.laxInst?window.laxInst():"";const r=await fetch(u+"/codigo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo:t,inst})});j=await r.json()}catch(e){return"rede"}
+  let j=null;try{const inst=window.laxInst?window.laxInst():"";const r=await fetch(u+"/codigo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo:t,inst})});if(r.status==404||r.status>=500)return"rede";j=await r.json()}catch(e){return"rede"}
   if(!j||!j.ok)return(j&&j.motivo)||"invalido";
   localStorage.setItem("lax.review",JSON.stringify({tipo:j.tipo,ate:j.ate}));S.rev=true;S.tester=j.tipo=="testador";S.revAte=j.ate;S.paint();return true};
- S.codeMsg=m=>m=="rede"?"Para conferir o código, o celular precisa estar com internet. Tenta de novo quando conectar.":m=="esgotado"?"Esse código já foi usado no número máximo de aparelhos. Peça um novo para a equipe do LAX.":m=="tentativas"?"Muitas tentativas por hoje. Tenta de novo amanhã.":"Código não reconhecido. Confere se digitou igual ao que recebeu.";
+ S.codeMsg=m=>m=="rede"?"Não consegui conferir o código agora. Confere a internet e tenta de novo daqui a pouco.":m=="esgotado"?"Esse código já foi usado no número máximo de aparelhos. Peça um novo para a equipe do LAX.":m=="tentativas"?"Muitas tentativas por hoje. Tenta de novo amanhã.":"Código não reconhecido. Confere se digitou igual ao que recebeu.";
  S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
@@ -2991,7 +2991,8 @@ const aiGo=()=>aiOn()&&iaOk()===true;
 /* id aleatório desta instalação: o servidor conta a cota diária da IA por aparelho. Não diz quem é a pessoa */
 window.laxInst=()=>instId();
 function instId(){let v=localStorage.getItem("lax.inst");if(!/^[0-9a-f]{32}$/.test(v||"")){v=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("lax.inst",v)}catch(e){}}return v}
-const aiFetch=(path,body,signal)=>fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json","x-lax-inst":instId()},signal,body:JSON.stringify(body)});
+/* o id vai no corpo, não num cabeçalho novo: assim funciona também com um servidor que ainda não foi atualizado */
+const aiFetch=(path,body,signal)=>fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json"},signal,body:JSON.stringify({...body,inst:instId()})});
 /* primeira vez que a IA ajudaria: o Lax explica o que sai do celular e pergunta. A resposta vale até mudar em Ajustes */
 function aiAsk(go,no){
  say("Essa eu não entendi sozinho. Posso mandar só o texto desta frase para a IA da Anthropic, pelo servidor do Lax, me ajudar? Seus lançamentos continuam só no celular.",null,"thinking",{fala:"processando#5"});

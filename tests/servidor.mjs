@@ -24,8 +24,8 @@ function fakeEnv(vars) {
 }
 const ctx = { waitUntil() {} };
 const call = (env, path, body, { inst, ip = "1.1.1.1", origin = "https://localhost" } = {}) =>
-  worker.fetch(new Request("https://srv" + path, { method: "POST", body: JSON.stringify(body || {}),
-    headers: { origin, "content-type": "application/json", "cf-connecting-ip": ip, ...(inst ? { "x-lax-inst": inst } : {}) } }), env, ctx);
+  worker.fetch(new Request("https://srv" + path, { method: "POST", body: JSON.stringify({ ...(body || {}), ...(inst && path != "/codigo" ? { inst } : {}) }),
+    headers: { origin, "content-type": "application/json", "cf-connecting-ip": ip } }), env, ctx);
 const A = "a".repeat(32), B = "b".repeat(32), C = "c".repeat(32);
 
 /* cota por aparelho */
