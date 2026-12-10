@@ -1,5 +1,19 @@
 # Play Store: o que falta (anotado em 07/12/2026)
 
+## Atualização de 10/12/2026 (melhorias antes do lançamento)
+
+Isto vale mais que o que está abaixo, onde os dois falarem da mesma coisa.
+
+1. **E-mail de contato da loja:** sugestão: **2piloto.suporte@gmail.com**, o mesmo do "Fale com a gente" e da política de privacidade. O Thiago decide.
+2. **Detalhes do login (Acesso ao app):** responder **Sim** e colar a instrução abaixo, trocando CODIGO-DE-REVISAO pelo **código de revisão novo** (formato LAX-XXXX-XXXX-XXXX-XXXX, passado ao Thiago no chat, nunca no repositório):
+   > O app não tem login. Para liberar as funções pagas sem assinatura: abra o app, toque em Mais › Sobre e privacidade › Código de acesso, digite CODIGO-DE-REVISAO e toque em Liberar. É preciso internet nesse momento.
+   O código agora é conferido no servidor e vale para até 10 aparelhos. Por isso o servidor novo precisa estar no ar antes de enviar para revisão.
+3. **Códigos antigos:** o de revisão e o de testador de antes continuam valendo, mas agora também passam pelo servidor, com limite (10 e 40 aparelhos). Quem já tinha liberado continua liberado. Para testadores novos, usar o **código de testador novo**.
+4. **Segurança dos dados:** respostas novas em `play/SEGURANCA-DOS-DADOS.md` (inclui fotos, ID do aparelho e registros de falhas).
+5. **Notas da versão (pt-BR):** "7 dias grátis, sem cartão. A IA agora só liga com a sua permissão. Apagar tudo apaga de verdade, e o app guarda uma cópia de segurança no celular."
+6. **Teste grátis:** são **7 dias grátis, sem cartão** (não mais "5 lançamentos grátis").
+
+
 Quando perguntarem "o que falta para terminar a Play Store?", responder com esta lista.
 
 ## Situação em 07/12/2026 (fim do dia)
@@ -31,7 +45,7 @@ Falta para tudo ficar verde:
 ## Versão do app para enviar
 - Envie o **LAX-1.4.0.aab** (versão 1.4.0, código 6). **Não envie mais a 1.3.0.**
 - A 1.4.0 é o LAX como app de verdade (Capacitor): tudo vai dentro do app, abre sem internet e não depende do site. Mesmo pacote (`com.laxassessor.app`) e mesma chave, então substitui a 1.3.0 normalmente.
-- Traz tudo de dezembro: metas e voz do casal, resumo da semana, Fale com a gente, 5 lançamentos grátis, código de testador.
+- Traz tudo de dezembro: metas e voz do casal, resumo da semana, Fale com a gente, código de testador. (Hoje o teste grátis é de 7 dias, sem cartão.)
 - **Quem já usava o app antigo** (Thiago e esposa): os dados do app antigo ficavam no Chrome e **não passam sozinhos** para o app novo. Antes de atualizar: Ajustes → Dados → **Salvar backup**. Depois, no app novo: Ajustes → Dados → Abrir backup.
 - **Segurança dos dados:** continua igual. O app pede o microfone, mas o áudio vai para o reconhecimento de voz do próprio Android, não para o app nem para nós.
 - **Notas da versão (pt-BR):** "Novo LAX: agora funciona sem internet, mais rápido. Metas do casal, resumo da semana e o botão Fale com a gente."

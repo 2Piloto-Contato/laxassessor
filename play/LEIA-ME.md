@@ -162,16 +162,9 @@ Use tudo à vontade nos primeiros 7 dias, sem cadastrar cartão. Depois, para co
 
 ### Segurança dos dados
 
-Esta é a minha leitura da política do Google para o que o app faz hoje. Ajuste se você ligar algo novo.
+As respostas atualizadas (10/12/2026) estão em `play/SEGURANCA-DOS-DADOS.md`.
 
-- **O app coleta ou compartilha algum dos tipos de dados exigidos?** Sim
-- **Todos os dados são criptografados em trânsito?** Sim (tudo vai por HTTPS)
-- **Os usuários podem pedir que os dados sejam excluídos?** Sim (Ajustes → apagar tudo; e desligar a sincronização apaga a cópia do servidor)
-
-Tipos de dados a marcar:
-
-| Tipo | Coletado | Compartilhado | Opcional? | Para quê |
-|---|---|---|---|---|
+---|---|---|---|---|
 | Informações financeiras → Outras informações financeiras | Sim | Não | Opcional | Funcionalidade do app (só quando a IA lê uma frase difícil e na sincronização criptografada) |
 | Mensagens no app → Outras mensagens no app | Sim, processamento temporário | Não | Opcional | Funcionalidade do app (texto que o Lax fala, quando a voz ElevenLabs está ligada) |
 

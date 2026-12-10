@@ -7,12 +7,16 @@
    POST /tts         {text, voice?}                   -> audio/mpeg      voz do Lax (ElevenLabs)
    POST /voz/design  {description, text}  (admin)    -> {previews:[...]}  cria opções de voz (Voice Design)
    POST /voz/salvar  {id, name, description} (admin)  -> {voice_id}        guarda a opção escolhida
+   POST /codigo      {codigo, inst}                   -> {ok, tipo, ate}  código de revisão ou de testador, conferido aqui
    GET  /health                                       -> {ok, ia, voz, sync}
    GET  /sync/<id>    PUT /sync/<id>  {iv, ct, z}     -> pacote criptografado no aparelho (KV)
    A sincronização guarda só um pacote cifrado com uma chave que nasce do código de
    sincronização. O código nunca chega aqui (o <id> é um hash dele), então o servidor
    não consegue ler os lançamentos de ninguém.
-   As chaves ficam só aqui, como "secrets" do Worker. O app nunca vê nenhuma chave. */
+   As chaves ficam só aqui, como "secrets" do Worker. O app nunca vê nenhuma chave.
+   Cota da IA (binding COTA, um Durable Object): cada aparelho, cada IP e o servidor inteiro têm um
+   número máximo de chamadas por dia. Quem passa da cota recebe 429 e o app segue com o entendimento local.
+   Os números ficam no wrangler.toml (COTA_*). */
 import Anthropic from "@anthropic-ai/sdk";
 
 const MAX_TEXT = 600, MAX_TTS = 400, MAX_SYNC = 4 * 1024 * 1024;
@@ -248,7 +252,7 @@ function cors(origin) {
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "POST, GET, PUT, DELETE, OPTIONS",
-    "access-control-allow-headers": "content-type, x-admin",
+    "access-control-allow-headers": "content-type, x-admin, x-lax-inst",
     "access-control-max-age": "86400",
     vary: "origin",
   };
@@ -304,12 +308,19 @@ async function handle(req, env, ctx) {
     let body;
     try { body = await req.json() } catch { return json({ error: "json inválido" }, 400, h) }
 
+    // cota diária da IA: por aparelho, por IP e no total do servidor (o teto de gasto de verdade)
+    if (IA_ROTAS.includes(url.pathname)) {
+      const q = await usarCota(env, url.pathname, req);
+      if (!q.ok) return json({ error: "limite de uso da IA por hoje", code: "cota", qual: q.qual }, 429, h);
+    }
+
     try {
       if (url.pathname == "/understand") return await understand(body, env, h);
       if (url.pathname == "/intent") return await intentOf(body, env, h);
       if (url.pathname == "/foto") return await foto(body, env, h);
       if (url.pathname == "/aprender") return await aprender(body, env, h);
       if (url.pathname == "/erro") return await erro(body, env, h);
+      if (url.pathname == "/codigo") return await codigo(body, env, h, req);
       if (url.pathname == "/tts") return await tts(body, env, h, ctx, req.headers.get("x-admin") === env.ADMIN_TOKEN && !!env.ADMIN_TOKEN);
     } catch (e) {
       console.error(e);
@@ -445,4 +456,95 @@ async function sync(req, url, env, h) {
   }
   if (req.method == "DELETE") { await env.SYNC.delete(key); return json({ ok: true }, 200, h) }
   return json({ error: "método não permitido" }, 405, h);
+}
+
+/* ---------- cota diária da IA ----------
+   Sem conferir a assinatura no servidor, não dá para saber quem pagou. Então cada chamada de IA conta
+   em três lugares, por dia: o aparelho (id aleatório que o app cria na instalação), o IP e o servidor inteiro.
+   O total do servidor é o teto de gasto: mesmo que alguém imite o app, o gasto do dia para nele.
+   Os contadores ficam num Durable Object (um só, "global"), que faz conferir e somar de uma vez. */
+const IA_ROTAS = ["/understand", "/intent", "/foto"];
+const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d };
+const hoje = () => new Date().toISOString().slice(0, 10);
+const instDe = req => { const v = req.headers.get("x-lax-inst") || ""; return /^[0-9a-f]{32}$/.test(v) ? v : null };
+
+async function cotaDO(env, acao, dados) {
+  const stub = env.COTA.get(env.COTA.idFromName("global"));
+  const r = await stub.fetch("https://cota/" + acao, { method: "POST", body: JSON.stringify(dados) });
+  return await r.json();
+}
+
+async function usarCota(env, rota, req) {
+  if (!env.COTA) return { ok: true };   // sem o binding (servidor antigo): só o limite por minuto vale
+  const ip = req.headers.get("cf-connecting-ip") || "x";
+  const inst = instDe(req) || "ip:" + ip;   // apps antigos não mandam o id: contam pelo IP
+  const foto = rota == "/foto";
+  const regras = foto ? [
+    { k: "foto:aparelho:" + inst, lim: num(env.COTA_FOTO_APARELHO, 15), qual: "aparelho" },
+    { k: "ia:ip:" + ip, lim: num(env.COTA_IA_IP, 300), qual: "ip" },
+    { k: "foto:total", lim: num(env.COTA_FOTO_DIA, 500), qual: "total" },
+  ] : [
+    { k: "ia:aparelho:" + inst, lim: num(env.COTA_IA_APARELHO, 60), qual: "aparelho" },
+    { k: "ia:ip:" + ip, lim: num(env.COTA_IA_IP, 300), qual: "ip" },
+    { k: "ia:total", lim: num(env.COTA_IA_DIA, 3000), qual: "total" },
+  ];
+  return await cotaDO(env, "usar", { dia: hoje(), regras });
+}
+
+/* ---------- códigos de revisão e de testador ----------
+   O app manda o código digitado; aqui ele vira hash e é procurado em CODIGOS (wrangler.toml):
+   {"<sha256 do código sem traços, em maiúsculas>": {"tipo": "revisao"|"testador", "ate": "AAAA-MM-DD", "max": aparelhos}}
+   Cada código libera no máximo "max" aparelhos diferentes; o mesmo aparelho pode digitar de novo.
+   Só o hash fica no repositório (que é público). Para cancelar um código, tire a linha dele e publique o servidor. */
+async function codigo(body, env, h, req) {
+  const t = String(body.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 64);
+  const inst = /^[0-9a-f]{32}$/.test(body.inst || "") ? body.inst : null;
+  if (t.length < 8 || !inst) return json({ ok: false, motivo: "invalido" }, 200, h);
+  let lista = {};
+  try { lista = JSON.parse(env.CODIGOS || "{}") } catch { lista = {} }
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const c = lista[hash];
+  const ip = req.headers.get("cf-connecting-ip") || "x";
+  if (!env.COTA) return json({ ok: false, motivo: "indisponivel" }, 503, h);
+  // tentativas por IP por dia: barra quem tenta adivinhar códigos
+  const t0 = await cotaDO(env, "usar", { dia: hoje(), regras: [{ k: "codigo:ip:" + ip, lim: num(env.COTA_CODIGO_IP, 20), qual: "ip" }] });
+  if (!t0.ok) return json({ ok: false, motivo: "tentativas" }, 429, h);
+  if (!c || typeof c.ate != "string" || hoje() > c.ate) return json({ ok: false, motivo: "invalido" }, 200, h);
+  const r = await cotaDO(env, "ativar", { hash, inst, max: num(c.max, 10) });
+  if (!r.ok) return json({ ok: false, motivo: "esgotado" }, 200, h);
+  return json({ ok: true, tipo: c.tipo == "testador" ? "testador" : "revisao", ate: c.ate }, 200, h);
+}
+
+/* Durable Object dos contadores (SQLite). Um objeto só atende tudo, uma chamada de cada vez,
+   então "conferir e somar" nunca se atropela. Contadores de dias anteriores são apagados no primeiro uso do dia. */
+export class Cota {
+  constructor(state) {
+    this.sql = state.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS c (k TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS ativ (h TEXT NOT NULL, inst TEXT NOT NULL, em TEXT NOT NULL, PRIMARY KEY (h, inst))");
+    this.dia = null;
+  }
+  async fetch(req) {
+    const acao = new URL(req.url).pathname.slice(1);
+    const b = await req.json();
+    const out = acao == "usar" ? this.usar(b.dia, b.regras || []) : acao == "ativar" ? this.ativar(b.hash, b.inst, b.max) : { ok: false };
+    return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
+  }
+  usar(dia, regras) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { ok: false, qual: "dia" };
+    if (this.dia != dia) { this.sql.exec("DELETE FROM c WHERE k NOT LIKE ?", dia + "|%"); this.dia = dia }
+    for (const r of regras) {
+      const row = this.sql.exec("SELECT n FROM c WHERE k = ?", dia + "|" + r.k).toArray()[0];
+      if ((row ? row.n : 0) >= r.lim) return { ok: false, qual: r.qual };
+    }
+    for (const r of regras) this.sql.exec("INSERT INTO c (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1", dia + "|" + r.k);
+    return { ok: true };
+  }
+  ativar(hash, inst, max) {
+    if (this.sql.exec("SELECT 1 FROM ativ WHERE h = ? AND inst = ?", hash, inst).toArray().length) return { ok: true };
+    const n = this.sql.exec("SELECT COUNT(*) AS n FROM ativ WHERE h = ?", hash).toArray()[0].n;
+    if (n >= max) return { ok: false };
+    this.sql.exec("INSERT INTO ativ (h, inst, em) VALUES (?, ?, ?)", hash, inst, new Date().toISOString());
+    return { ok: true };
+  }
 }

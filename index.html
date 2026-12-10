@@ -667,6 +667,9 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .wl-name{display:grid;gap:6px;text-align:left;font-size:13px;font-weight:700;margin:18px 0 0;color:#5b645e}
 .wl-name input{font:inherit;font-size:16px;font-weight:600;border:1px solid #dcdcd5;border-radius:12px;padding:12px 14px;background:transparent;color:inherit}
 .wl-foot{display:flex;align-items:center;gap:10px;padding:18px 22px 22px}
+.wl .wl-small{font-size:13.5px;margin-top:10px}.wl .wl-free{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:99px;background:#e3f6e9;color:#0b6b33;font-weight:800;font-size:14px}.dk .wl .wl-free{background:#163824;color:#8fe0a6}
+.wl-ia{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:16px 0 0;padding:12px 14px;border:1px solid #dcdcd5;border-radius:14px;font-size:14px;cursor:pointer}.dk .wl-ia{border-color:#2a312d}
+.wl-ia input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#22a457}.wl-ia small{display:block;color:#5b645e;font-size:12.5px;line-height:1.45;margin-top:3px}.dk .wl-ia small{color:#b3bcb6}.wl-ia a{color:#0b7a3b}
 .wl-dots{display:flex;gap:6px;flex:1}.wl-dots i{width:8px;height:8px;border-radius:9px;background:#d9dcd8;transition:width .25s}.wl-dots i.on{width:22px;background:#22a457}
 .wl-skip{background:none;border:0;color:#646b66;font:700 14px Manrope,sans-serif;padding:10px}
 .wl-next{background:#16201a;color:#fff;border:0;border-radius:14px;padding:12px 22px;font:800 15px Manrope,sans-serif}.dk .wl-next{background:#eef2ef;color:#16201a}
@@ -1959,11 +1962,11 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   </section>
   <section id="servidor" data-g="ia">
    <h2>Servidor do Lax</h2>
-   <p class="note" style="margin:0 0 12px">Já vem ligado. Com ele, o Lax usa IA para entender frases difíceis (só a frase vai, nunca seu histórico) e pode falar com uma voz bem humana (ElevenLabs). As chaves ficam só no servidor. Para não usar, desligue a IA abaixo.</p>
+   <p class="note" style="margin:0 0 12px">O servidor só recebe algo quando você liga uma das funções abaixo. A IA vem desligada: ligada, ela entende frases difíceis e lê fotos (vai só aquela frase ou foto, nunca seu histórico). As chaves ficam só no servidor.</p>
    <label class="field">Endereço do servidor<input id="srvUrl" type="url" inputmode="url" placeholder="https://lax-servidor.seu-nome.workers.dev" autocomplete="off"></label>
    <div class="foot" style="margin-top:4px"><button class="q" id="srvTest">Testar conexão</button></div>
    <p class="note" id="srvInfo"></p>
-   <label class="sw"><span>IA para frases difíceis<small>Quando o Lax fica em dúvida, ele pergunta pra IA e te mostra antes de salvar</small></span><input type="checkbox" id="optAIParse"></label>
+   <label class="sw"><span>IA para frases difíceis e fotos<small>Desligada até você ligar. Quando o Lax fica em dúvida, só o texto daquela frase (ou a foto que você escolher) vai para a IA da Anthropic, pelo servidor do Lax, e você confere antes de salvar</small></span><input type="checkbox" id="optAIParse"></label>
    <label class="sw"><span>Ajudar o Lax a aprender<small>Quando ele não entende uma frase, manda só a frase, com os números apagados, pra gente ensinar esse jeito de falar. Nenhum outro dado sai do aparelho.</small></span><input type="checkbox" id="optLearn"></label>
    <label class="sw"><span>Mandar erros automaticamente<small>Se algo der errado no app, manda só a mensagem do erro, a versão e o tipo de aparelho, pra gente corrigir. Sem valores, lançamentos ou nomes.</small></span><input type="checkbox" id="optErr"></label>
    <label class="sw"><span>Voz ElevenLabs<small>Voz natural gerada no servidor. Sem internet, volta para a voz do aparelho</small></span><input type="checkbox" id="optCloud"></label>
@@ -2031,7 +2034,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
     <div><b>LAX – Assistente Financeiro</b><small id="appVer"></small><small><a href="#" id="nwOpen">O que há de novo</a></small><small>Você fala. O LAX organiza.</small></div>
    </div>
    <p class="note" id="subInfo" hidden></p>
-   <details class="revbox"><summary>Código de acesso</summary><form id="revForm"><input id="revIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: LAX-XXXX-XXXX-XXXX" aria-label="Código de acesso"><button>Liberar</button></form><small>Para quem recebeu um código da equipe do LAX (por exemplo, a revisão da loja).</small></details>
+   <details class="revbox"><summary>Código de acesso</summary><form id="revForm"><input id="revIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: LAX-XXXX-XXXX-XXXX-XXXX" aria-label="Código de acesso"><button>Liberar</button></form><small>Para quem recebeu um código da equipe do LAX (por exemplo, a revisão da loja).</small></details>
    <div class="links">
     <a href="privacidade.html" data-ic="shield">Política de privacidade</a>
     <a href="#" id="fbOpen" data-ic="megaphone">Fale com a gente: problema, sugestão ou elogio</a>
@@ -2103,14 +2106,19 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 <dialog id="welcome" aria-label="Boas-vindas">
  <div class="wl-slides" id="wlSlides">
   <section class="wl"><div class="wl-art"><span class="wl-ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-   <h2>Fale com o Lax</h2><p>Toque no Lax ou no microfone e conte do seu jeito:<br><b>“gastei 30 no almoço e 18 no uber”</b>.</p></section>
+   <h2>Fale com o Lax</h2><p>Toque no Lax ou no microfone e conte do seu jeito:<br><b>“gastei 30 no almoço e 18 no uber”</b>.</p>
+   <p class="wl-small">No primeiro toque, o celular pede para usar o microfone. O que você fala vira texto no reconhecimento de voz do próprio celular. Sem microfone, dá para digitar.</p>
+   <p class="wl-free" id="wlFree" hidden>7 dias grátis, sem cartão</p></section>
   <section class="wl" hidden><div class="wl-art icons" id="wlIcons"></div>
    <h2>Ele organiza pra você</h2><p>O Lax entende o valor, a categoria e o dia, e coloca tudo na planilha. Errou? Você corrige uma vez e ele aprende.</p></section>
   <section class="wl" hidden><div class="wl-art" id="wlDonut"></div>
    <h2>Veja pra onde vai</h2><p>No Extrato você vê o mês, as categorias e quanto ainda dá pra gastar. Em Metas, junta dinheiro e ganha conquistas.</p>
    <label class="wl-name">Como o Lax pode te chamar?<input id="wlName" autocomplete="given-name" placeholder="Seu nome"></label></section>
+  <section class="wl" hidden><div class="wl-art"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+   <h2>Seus dados ficam com você</h2><p>Os lançamentos ficam guardados no celular. Não tem cadastro nem anúncio.</p>
+   <label class="wl-ia"><input type="checkbox" id="wlIA"><span><b>Usar a IA para frases difíceis e fotos</b><small>Quando o Lax não entender uma frase sozinho, só o texto dela (ou a foto de boleto que você escolher) vai para a IA da Anthropic, pelo servidor do Lax. Dá para mudar em Ajustes. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></small></span></label></section>
  </div>
- <div class="wl-foot"><div class="wl-dots" id="wlDots"><i class="on"></i><i></i><i></i></div><button type="button" class="wl-skip" id="wlSkip">Pular</button><button type="button" class="wl-next" id="wlNext">Próximo</button></div>
+ <div class="wl-foot"><div class="wl-dots" id="wlDots"><i class="on"></i><i></i><i></i><i></i></div><button type="button" class="wl-skip" id="wlSkip">Pular</button><button type="button" class="wl-next" id="wlNext">Próximo</button></div>
 </dialog>
 
 <dialog id="subDlg" class="sheetdlg" aria-label="Assinatura do LAX">
@@ -2366,7 +2374,7 @@ const $=id=>document.getElementById(id);
 const buzz=(ms=12)=>{try{if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&load("lax.haptics",true))navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert|weekly|cards|cardPaid|limits|days|remind|limAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){if(/quota/i.test(e.name+e.message)&&!store.full){store.full=1;setTimeout(()=>{try{toastMsg("A memória do app encheu e não consegui salvar. Faça um backup em Ajustes e apague lançamentos antigos.")}catch(x){}},0)}}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert|weekly|cards|cardPaid|limits|days|remind|limAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k);mirrorSoon()}catch(e){if(/quota/i.test(e.name+e.message)&&!store.full){store.full=1;setTimeout(()=>{try{toastMsg("A memória do app encheu e não consegui salvar. Faça um backup em Ajustes e apague lançamentos antigos.")}catch(x){}},0)}}};
 /* marca quando cada dado mudou (a sincronização usa isso para saber qual versão é a mais nova) */
 function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
  if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
@@ -2393,6 +2401,24 @@ function laxFix(){const A=Array.isArray,O=v=>!!v&&typeof v=="object"&&!A(v),N=v=
  for(const k of["lax.days","lax.del","lax.errlog","lax.perflog"])fix(k,A,[]);
  fix("lax.casal",v=>v===null||O(v),null)}
 try{laxFix()}catch(e){console.warn("laxFix",e)}
+/* ---------- cópia no armazenamento do próprio celular (só no app) ----------
+   Se o localStorage voltar vazio (limpeza do sistema, troca de WebView), o app oferece trazer os dados
+   de volta dessa cópia. Enquanto não confere isso, não grava nada por cima dela. */
+const MIRROR_OFF=["lax.unlocked","lax.errlog","lax.perflog","lax.diag","lax.syncForce"];
+var mirrorT=0,mirrorOk=false;
+function mirrorNow(){clearTimeout(mirrorT);mirrorT=0;const M=window.LaxNative&&LaxNative.mirror;if(!M||!mirrorOk)return;
+ try{if(typeof flushItems=="function")flushItems()}catch(e){}
+ const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lax.")&&!MIRROR_OFF.includes(k))data[k]=localStorage.getItem(k)}
+ M.save(JSON.stringify({app:"laxassessor",v:1,at:new Date().toISOString(),data})).catch(e=>console.warn("cópia no celular:",e))}
+function mirrorSoon(){if(!mirrorOk||mirrorT||!(window.LaxNative&&LaxNative.mirror))return;mirrorT=setTimeout(mirrorNow,3000)}
+(async()=>{const M=window.LaxNative&&LaxNative.mirror;if(!M)return;
+ try{if(!localStorage.getItem("lax.items")&&!localStorage.getItem("lax.welcome")){
+  const b=JSON.parse(await M.load()||"null");let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(e){}
+  if(b&&b.app=="laxassessor"&&b.data&&typeof b.data=="object"&&n>0&&confirm("Achei neste celular uma cópia dos seus dados de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos). Quer trazer de volta?")){
+   for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
+   localStorage.setItem("lax.syncForce","true");location.reload();return}}}catch(e){console.warn("cópia no celular:",e)}
+ mirrorOk=true;mirrorSoon()})();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&mirrorT)mirrorNow()});
 /* ---------- estado ---------- */
 /* número único para cada lançamento/conta nova, mesmo quando vários são criados no mesmo milésimo de segundo */
 const uid=()=>{const t=Date.now();uid.l=Math.max(t,(uid.l||0)+1);return uid.l};
@@ -2492,7 +2518,9 @@ $("recSugRows").addEventListener("click",e=>{const f=e.target.closest("[data-rsf
 
 /* ---------- foto de boleto, nota fiscal ou comprovante ---------- */
 function fotoPick(){if(!gate())return;
- if(!aiOn()){say("Pra ler foto de boleto ou nota eu preciso do servidor do Lax ligado, com a internet. Dá pra ligar em Ajustes, na parte do servidor.",null,"thinking",{fala:"naoentendi#2"});return}
+ if(!aiOn()){say(iaOk()===false?"Pra ler foto de boleto ou nota eu preciso da IA, que está desligada. Dá pra ligar em Ajustes, na parte do servidor.":"Pra ler foto de boleto ou nota eu preciso do servidor do Lax ligado, com a internet. Dá pra ligar em Ajustes, na parte do servidor.",null,"thinking",{fala:"naoentendi#2"});return}
+ if(iaOk()!==true){say("Pra ler a foto, eu mando só ela para a IA da Anthropic, pelo servidor do Lax. A foto não fica guardada lá. Pode ser?",null,"thinking");
+  return actions([{label:"Pode",fn:()=>{store("lax.iaOk",true);try{paintSrv()}catch(e){}fotoPick()}},{label:"Agora não",q:1,fn:()=>{bubble.innerHTML="<p>Tudo bem. Se mudar de ideia, liga a IA em Ajustes › Servidor.</p>"}}])}
  const go=cam=>{const i=$("fotoIn");i.value="";if(cam)i.setAttribute("capture","environment");else i.removeAttribute("capture");i.click()};
  /* no app Android o seletor não oferece a câmera sozinho: o Lax pergunta */
  if(window.LaxNative&&/android/i.test(navigator.userAgent)){say("Foto de boleto, nota ou comprovante. Tira agora ou pega da galeria?",null,"happy");
@@ -2512,9 +2540,8 @@ $("fotoIn").addEventListener("change",async e=>{const f=e.target.files&&e.target
  say(pick(["Deixa eu ler essa foto…","Peraí que eu tô lendo…"]),null,"thinking",{fala:"processando#1,2,5"});
  let img;try{img=await fotoImg(f)}catch(err){say("Não consegui abrir essa imagem. Tenta tirar a foto de novo.",null,"confused",{fala:"naoentendi#1"});return}
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),35000);let o=null;
- try{const r=await fetch(srvUrl()+"/foto",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,
-   body:JSON.stringify({image:img.split(",")[1],mime:"image/jpeg",hoje:today(),conta:curConta(),categorias:catsPayload()})});
-  if(r.ok)o=await r.json();else if(r.status==429)return say("Muitas fotos em pouco tempo. Espera um minutinho e tenta de novo.",null,"thinking")}
+ try{const r=await aiFetch("/foto",{image:img.split(",")[1],mime:"image/jpeg",hoje:today(),conta:curConta(),categorias:catsPayload()},ac.signal);
+  if(r.ok)o=await r.json();else if(r.status==429){const j=await r.json().catch(()=>({}));return say(j.code=="cota"?"Hoje já li muitas fotos. Amanhã eu leio de novo. Enquanto isso, pode me falar o valor.":"Muitas fotos em pouco tempo. Espera um minutinho e tenta de novo.",null,"thinking")}}
  catch(err){console.warn("foto",err)}finally{clearTimeout(to)}
  if(!o)return say("Não consegui falar com o servidor agora. Confere a internet e tenta de novo.",null,"worried",{fala:"naoentendi#2"});
  const x=o.item,doc=o.documento;
@@ -2825,19 +2852,24 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
   }catch(e){console.warn("assinatura:",e);if(!S.svc)S.broken=true}
   S.paint()};
  /* sem o Google Play neste aparelho (Chrome antigo etc.) ninguém fica trancado do lado de fora */
- /* código de acesso para a revisão da Play Store: libera o app neste aparelho sem assinatura (só o hash fica aqui) */
- /* também o código dos testadores do teste fechado, que vence antes */
- const REV="fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b",REV_ATE="2027-12-31";
- const TST="f1bd941b43f3f505fb1faf486bb16484e73a66041c567a2141e1ff31ea76cb84",TST_ATE="2027-03-31";
- const CODES={[REV]:REV_ATE,[TST]:TST_ATE},ok=h=>!!CODES[h]&&today()<=CODES[h];
- S.rev=ok(localStorage.getItem("lax.review"));S.tester=S.rev&&localStorage.getItem("lax.review")==TST;
- S.tryCode=async c=>{const t=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.length<8)return false;
-  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(!ok(h))return false;localStorage.setItem("lax.review",h);S.rev=true;S.tester=h==TST;S.paint();return true};
+ /* código de acesso (revisão da loja ou testador do teste fechado): libera o app neste aparelho sem assinatura.
+    O código é conferido no servidor do Lax, que sabe quais valem, até quando e em quantos aparelhos.
+    Aqui fica só a resposta: {tipo, ate}. Aparelhos liberados antes (com o hash antigo guardado) continuam até a data deles. */
+ const OLD={"fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b":["revisao","2027-12-31"],"f1bd941b43f3f505fb1faf486bb16484e73a66041c567a2141e1ff31ea76cb84":["testador","2027-03-31"]};
+ const revRead=()=>{const v=localStorage.getItem("lax.review");if(!v)return null;if(OLD[v])return{tipo:OLD[v][0],ate:OLD[v][1]};
+  try{const o=JSON.parse(v);return o&&typeof o.ate=="string"?o:null}catch(e){return null}};
+ {const r=revRead();S.rev=!!r&&today()<=r.ate;S.tester=S.rev&&r.tipo=="testador";S.revAte=r&&r.ate}
+ /* devolve true, ou o motivo: "rede", "invalido", "esgotado", "tentativas" */
+ S.tryCode=async c=>{const t=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.length<8)return"invalido";
+  const u=(load("lax.server",{}).url||"https://lax-servidor.laxassessor.workers.dev").replace(/\/+$/,"");
+  let j=null;try{const inst=window.laxInst?window.laxInst():"";const r=await fetch(u+"/codigo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo:t,inst})});j=await r.json()}catch(e){return"rede"}
+  if(!j||!j.ok)return(j&&j.motivo)||"invalido";
+  localStorage.setItem("lax.review",JSON.stringify({tipo:j.tipo,ate:j.ate}));S.rev=true;S.tester=j.tipo=="testador";S.revAte=j.ate;S.paint();return true};
+ S.codeMsg=m=>m=="rede"?"Para conferir o código, o celular precisa estar com internet. Tenta de novo quando conectar.":m=="esgotado"?"Esse código já foi usado no número máximo de aparelhos. Peça um novo para a equipe do LAX.":m=="tentativas"?"Muitas tentativas por hoje. Tenta de novo amanhã.":"Código não reconhecido. Confere se digitou igual ao que recebeu.";
  S.can=()=>!S.on||S.ok||S.rev||S.broken||!navigator.onLine&&!S.checked;
  S.paint=()=>{const i=$("subInfo");if(i){i.hidden=!S.on;
    if(S.on){const pl=PLANS.find(p=>p.id==S.item);
-    i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até 31/03/2027. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="'+(APPLE?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions?sku="+(S.item||"")+"&package=com.laxassessor.app")+'" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
+    i.innerHTML=S.rev&&!S.ok?(S.tester?'<b>Acesso de testador</b> ativo neste aparelho até '+(S.revAte||"").split("-").reverse().join("/")+'. Obrigado por testar!':'<b>Acesso de revisão</b> ativo neste aparelho.'):S.ok?'<b>Assinatura:</b> '+(pl?"plano "+pl.nome.toLowerCase()+", ":"")+'ativa. <a href="'+(APPLE?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions?sku="+(S.item||"")+"&package=com.laxassessor.app")+'" target="_blank" rel="noopener">Gerenciar ou cancelar</a>'
      :S.freeLeft()?'<b>Período grátis:</b> '+(S.freeLeft()==1?"último dia":"faltam "+S.freeLeft()+" dias")+' (até '+new Date(S.freeEnd()).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'). Depois, é só assinar para continuar anotando. <a href="#" id="subOpen">Ver os planos</a>'
      :'<b>Assinatura:</b> não ativa. <a href="#" id="subOpen">Ver os planos</a>';
     const o=$("subOpen");if(o)o.onclick=e=>{e.preventDefault();S.wall()}}}
@@ -2865,14 +2897,17 @@ const Sub=(()=>{const PLAY="https://play.google.com/billing",KEY="lax.sub";
    const res=await r.show();await res.complete("success");await S.refresh();
    if(S.ok){$("subDlg").close();M().react("joy");say("Prontinho, assinatura ativa! Agora é só me contar o que você gastou.",null,"joy",{fala:"assina#1"})}
    else toastMsg(APPLE?"A App Store ainda está confirmando. Toque em “Restaurar compras” daqui a pouco.":"O Google Play ainda está confirmando. Toca em “Já assinei” daqui a pouco.")}
-  catch(e){if(e&&e.name!="AbortError"){console.warn(e);toastMsg("Não deu para abrir o pagamento agora. Tenta de novo?")}}
+  catch(e){if(e&&e.name!="AbortError"){console.warn(e);
+   /* a loja caiu ou demorou: a compra pode ter sido concluída mesmo assim, então confere de novo daqui a pouco */
+   if(/desconect|tempo esgotado|indispon/i.test(String(e&&e.message))){toastMsg("A "+LOJA+" não respondeu. Se você chegou a pagar, toque em “"+(APPLE?"Restaurar compras":"Já assinei")+"” daqui a pouco.");setTimeout(()=>S.refresh(),8000)}
+   else toastMsg("Não deu para abrir o pagamento agora. Tenta de novo?")}}
   finally{b.disabled=false}};
  return S})();
 $("subBuy").addEventListener("click",()=>Sub.buy());
-$("revForm").addEventListener("submit",async e=>{e.preventDefault();const ok=await Sub.tryCode($("revIn").value);
- if(ok){$("revIn").value="";toastMsg("Código aceito. O app está liberado neste aparelho.");if($("subDlg").open)$("subDlg").close()}else toastMsg("Código não reconhecido.")});
+$("revForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("revForm").querySelector("button");b.disabled=true;const ok=await Sub.tryCode($("revIn").value);b.disabled=false;
+ if(ok===true){$("revIn").value="";toastMsg("Código aceito. O app está liberado neste aparelho.");if($("subDlg").open)$("subDlg").close()}else toastMsg(Sub.codeMsg(ok))});
 $("subCode").addEventListener("click",async()=>{const c=prompt("Digite o código que você recebeu (de testador ou de revisão):");if(!c)return;
- if(await Sub.tryCode(c)){$("subDlg").close();toastMsg("Código aceito. O app está liberado neste aparelho.")}else alert("Código não reconhecido. Confere se digitou igual ao que recebeu.")});
+ const ok=await Sub.tryCode(c);if(ok===true){$("subDlg").close();toastMsg("Código aceito. O app está liberado neste aparelho.")}else alert(Sub.codeMsg(ok))});
 $("subRestore").addEventListener("click",async()=>{const b=$("subRestore");b.disabled=true;
  try{if(window.LaxNative&&window.LaxNative.restore)await window.LaxNative.restore()}catch(e){b.disabled=false;if(e&&e.name=="AbortError")return;console.warn("restaurar:",e)}
  await Sub.refresh();b.disabled=false;if(Sub.ok){$("subDlg").close();toastMsg("Assinatura encontrada. Pode anotar!")}else toastMsg(Sub.apple?"Não achei assinatura nesta conta Apple.":"Não achei assinatura nesta conta do Google Play.")});
@@ -2946,10 +2981,21 @@ function handle(v,voz){
  if(!waiting&&((p.unsure||[]).length||dupOf(p)))return reviewAdd([{...p,...(recOpt?{recDay:recOpt.day}:{})}],v);
  waiting=null;record(p,recOpt||{})}
 /* ---------- IA para frases difíceis (pelo servidor do Lax) ---------- */
-/* o servidor do Lax já vem configurado, com a IA ligada; quem preferir pode desligar ou trocar o endereço em Ajustes */
+/* o servidor do Lax já vem configurado, mas nenhuma frase vai para a IA sem a pessoa permitir ("lax.iaOk"):
+   null = ainda não respondeu (o Lax pergunta na primeira frase difícil), true = permitiu, false = não quer */
 const SRV0="https://lax-servidor.laxassessor.workers.dev";
 const srvCfg=()=>load("lax.server",{url:SRV0,ai:true}),srvUrl=()=>(srvCfg().url||"").replace(/\/+$/,"");
-const aiOn=()=>!!(srvCfg().ai&&srvUrl()&&navigator.onLine!==false);
+const iaOk=()=>load("lax.iaOk",null);
+const aiOn=()=>!!(srvCfg().ai&&srvUrl()&&navigator.onLine!==false&&iaOk()!==false);
+const aiGo=()=>aiOn()&&iaOk()===true;
+/* id aleatório desta instalação: o servidor conta a cota diária da IA por aparelho. Não diz quem é a pessoa */
+window.laxInst=()=>instId();
+function instId(){let v=localStorage.getItem("lax.inst");if(!/^[0-9a-f]{32}$/.test(v||"")){v=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("lax.inst",v)}catch(e){}}return v}
+const aiFetch=(path,body,signal)=>fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json","x-lax-inst":instId()},signal,body:JSON.stringify(body)});
+/* primeira vez que a IA ajudaria: o Lax explica o que sai do celular e pergunta. A resposta vale até mudar em Ajustes */
+function aiAsk(go,no){
+ say("Essa eu não entendi sozinho. Posso mandar só o texto desta frase para a IA da Anthropic, pelo servidor do Lax, me ajudar? Seus lançamentos continuam só no celular.",null,"thinking",{fala:"processando#5"});
+ actions([{label:"Pode mandar",fn:()=>{store("lax.iaOk",true);try{paintSrv()}catch(e){}go()}},{label:"Não, obrigado",q:1,fn:()=>{store("lax.iaOk",false);try{paintSrv()}catch(e){}toastMsg("Tudo bem. Dá pra ligar a IA depois em Ajustes › Servidor.");no()}}])}
 function catsPayload(){const o={},cs=prof.biz?["pessoal","empresa"]:["pessoal"];
  for(const c of cs){o[c]={};for(const tp of["gasto","receita"]){const T=tree(tp,c);o[c][tp]={};for(const k in T)o[c][tp][k]=Object.keys(T[k].s)}}return o}
 function fromAI(x){
@@ -2958,10 +3004,9 @@ function fromAI(x){
  const d=new Date();d.setDate(d.getDate()-(x.dias_atras||0));const data=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  return{tipo:x.tipo,val:x.valor,cat,sub,desc:x.descricao||sub,data,conta,unsure:cat=="Outros"?["cat"]:[]}}
 /* lançamento que ficou em "Outros": a IA tenta a categoria pela descrição e o Lax aprende para a próxima */
-async function aiCat(it){if(!aiOn()||it.cat!="Outros")return;
+async function aiCat(it){if(!aiGo()||it.cat!="Outros")return;
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
- try{const r=await fetch(srvUrl()+"/understand",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,
-   body:JSON.stringify({text:(it.tipo=="receita"?"recebi ":"paguei ")+it.desc+" "+it.val,hoje:today(),conta:contaOf(it),categorias:catsPayload()})});
+ try{const r=await aiFetch("/understand",{text:(it.tipo=="receita"?"recebi ":"paguei ")+it.desc+" "+it.val,hoje:today(),conta:contaOf(it),categorias:catsPayload()},ac.signal);
   if(!r.ok)return;const x=((await r.json()).items||[])[0];if(!x)return;
   const p=fromAI({...x,tipo:it.tipo,conta:contaOf(it)});
   if(p.cat=="Outros"||it.cat!="Outros"||!items.includes(it))return;
@@ -2971,11 +3016,12 @@ async function aiCat(it){if(!aiOn()||it.cat!="Outros")return;
  catch(e){}finally{clearTimeout(to)}}
 let aiBusy=false;
 async function aiTry(v,fallback){
- if(aiBusy)return fallback();aiBusy=true;
+ if(aiBusy)return fallback();
+ if(iaOk()!==true)return aiAsk(()=>aiTry(v,fallback),fallback);
+ aiBusy=true;
  say(pick(["Deixa eu pensar nessa…","Hmm, peraí que eu entendo direitinho…"]),null,"thinking",{fala:"processando#1,2,5"});
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
- try{const r=await fetch(srvUrl()+"/understand",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,
-   body:JSON.stringify({text:v,hoje:today(),conta:curConta(),categorias:catsPayload()})});
+ try{const r=await aiFetch("/understand",{text:v,hoje:today(),conta:curConta(),categorias:catsPayload()},ac.signal);
   if(!r.ok)throw new Error("ia "+r.status);
   const L=((await r.json()).items||[]).map(fromAI);
   if(!L.length)throw new Error("ia vazia");
@@ -2987,10 +3033,12 @@ async function aiTry(v,fallback){
 /* frase sem lançamento que o Lax não entendeu: a IA diz o que a pessoa quis (pergunta, saldo, desfazer...)
    e o Lax responde como se a pessoa tivesse falado do jeito que ele conhece */
 async function aiIntent(v,fallback,quiet){
- if(aiBusy||!aiOn())return fallback();aiBusy=true;
+ if(aiBusy||!aiOn())return fallback();
+ if(iaOk()!==true)return aiAsk(()=>aiIntent(v,fallback,quiet),fallback);
+ aiBusy=true;
  if(!quiet)say(pick(["Hmm, deixa eu ver…","Peraí que eu entendo…"]),null,"thinking",{fala:"processando#5"});
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);let o=null;
- try{const r=await fetch(srvUrl()+"/intent",{method:"POST",headers:{"content-type":"application/json"},signal:ac.signal,body:JSON.stringify({text:v})});
+ try{const r=await aiFetch("/intent",{text:v},ac.signal);
   if(r.ok)o=await r.json()}catch(e){console.warn("IA indisponível",e)}
  finally{clearTimeout(to);aiBusy=false}
  const a=o&&o.acao,per={hoje:"hoje",ontem:"ontem",semana:"essa semana",ano:"esse ano"}[o&&o.periodo]||"esse mes",cat=o&&o.categoria?" com "+o.categoria:"";
@@ -3409,14 +3457,14 @@ $("optLearn").addEventListener("change",e=>store("lax.learnOk",e.target.checked)
 $("optErr").addEventListener("change",e=>store("lax.errOk",e.target.checked));
 $("optKeep").addEventListener("change",e=>V.keepListening=e.target.checked);
 $("optPreview").addEventListener("change",e=>{prof.preview=e.target.checked;saveProf()});
-function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
+function paintSrv(){const c=srvCfg();$("srvUrl").value=c.url||"";$("optAIParse").checked=!!c.ai&&iaOk()===true;$("optCloud").checked=!!V.cloud;$("optAIParse").disabled=$("optCloud").disabled=!c.url}
 function setSrv(k,val){const c=srvCfg();c[k]=val;store("lax.server",c);paintSrv()}
 $("srvUrl").addEventListener("change",e=>{let u=e.target.value.trim();if(u&&!/^https?:\/\//.test(u))u="https://"+u;setSrv("url",u.replace(/\/+$/,""));if(!u){setSrv("ai",false);V.cloud=false;paintSrv()}$("srvInfo").textContent=""});
 $("srvTest").addEventListener("click",async()=>{const u=srvUrl();if(!u){$("srvInfo").textContent="Coloque o endereço primeiro.";return}
  $("srvInfo").textContent="Testando…";
  try{const r=await fetch(u+"/health"),j=await r.json();$("srvInfo").textContent="Conectado. IA: "+(j.ia?"pronta":"sem chave")+". Voz ElevenLabs: "+(j.voz?"pronta":"sem chave")+". Sincronização: "+(j.sync?"pronta":"não configurada")+"."}
  catch(e){$("srvInfo").textContent="Não consegui falar com o servidor. Confere o endereço e se este site está liberado nele."}});
-$("optAIParse").addEventListener("change",e=>setSrv("ai",e.target.checked));
+$("optAIParse").addEventListener("change",e=>{store("lax.iaOk",e.target.checked);setSrv("ai",e.target.checked)});
 $("optCloud").addEventListener("change",e=>{V.cloud=e.target.checked;paintSrv();if(V.cloud)V.speak("Oi! Essa é a minha voz nova. Gostou?")});
 const AIMSG="Gratuita e roda no seu celular. Na primeira vez baixa uns 80 MB, então use o Wi-Fi.";
 function paintAI(){const st=window.LaxAI?LaxAI.state:"off";$("optAI").checked=V.ai;
@@ -3476,8 +3524,18 @@ $("pDas").addEventListener("change",e=>{prof.mei={...mei(),das:pn(e.target.value
 $("pMeiLim").addEventListener("change",e=>{const v=pn(e.target.value.replace(/[^\d.,]/g,"")||"0");prof.mei={...mei(),lim:v>0?v:MEI_LIM};saveProf();paintProfile()});
 $("pBiz").addEventListener("change",e=>{prof.biz=e.target.checked;if(!prof.biz)prof.conta="pessoal";saveProf();paintProfile();paintAcct()});
 $("pBizName").addEventListener("change",e=>{prof.bizName=e.target.value.trim().slice(0,40);saveProf();paintAcct()});
-$("wipe").addEventListener("click",()=>{if(!confirm(load("lax.sync",null)?"Apagar todos os lançamentos e metas? A sincronização está ligada, então eles somem também dos outros aparelhos. Não dá pra desfazer.":"Apagar todos os lançamentos e metas deste aparelho? Não dá pra desfazer."))return;
- items=[];goals=[];recs=[];limits={};chal={on:[],hist:[]};saveChal();save();saveGoals();saveRecs();store("lax.limits",{});store("lax.learn",{});store("lax.recNo",[]);cards=[];store("lax.cards",[]);store("lax.cardPaid",{});paintHome();paintChip();alert("Pronto, tudo apagado.")});
+/* Apagar tudo: lançamentos, metas, cartões, nome e empresa, espaço do casal deste aparelho,
+   cópia sincronizada no servidor (se a sincronização estiver ligada) e a cópia de segurança do celular.
+   Fica só o que não é dado da pessoa: assinatura/teste grátis, código de acesso, se já viu a apresentação. */
+const WIPE_KEEP=["lax.free0","lax.sub","lax.review","lax.welcome","lax.news","lax.inst","lax.server","lax.subIgnore"];
+$("wipe").addEventListener("click",async()=>{const sy=load("lax.sync",null),cs=!!load("lax.casal",null);
+ if(!confirm("Apagar tudo deste aparelho? Somem lançamentos, metas, cartões, contas fixas, seu nome e os dados da empresa"+(sy?", e também a cópia sincronizada no servidor (os outros aparelhos com o mesmo código perdem os dados na próxima sincronização)":"")+(cs?". Você sai do espaço do casal, mas para a outra pessoa ele continua":"")+". Não dá pra desfazer."))return;
+ clearTimeout(saveT);saveT=0;mirrorOk=false;clearTimeout(mirrorT);mirrorT=0;
+ if(sy&&sy.code&&srvUrl())try{await LaxSync.remove(srvUrl(),sy.code)}catch(e){if(!confirm("Não consegui apagar a cópia do servidor agora (sem internet?). Ela some sozinha depois de 1 ano sem uso. Apagar o resto mesmo assim?"))return}
+ try{window.LaxNative&&LaxNative.mirror&&await LaxNative.mirror.remove()}catch(e){}
+ try{indexedDB.deleteDatabase("lax-avisos")}catch(e){}
+ for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!WIPE_KEEP.includes(k))localStorage.removeItem(k);
+ alert("Pronto, tudo apagado.");location.reload()});
 paintMute();
 
 /* ================= extrato ================= */
@@ -4422,6 +4480,15 @@ $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
 
 
 /* ================= proteção dos dados ================= */
+/* ---------- na primeira semana: oferecer a sincronização uma vez ----------
+   Os dados ficam só no celular; se ele quebrar ou for trocado logo no começo, a pessoa perde tudo sem saber. */
+function offerSyncEarly(){if($("home").hidden||load("lax.sync",null)||!srvUrl()||items.length<5||load("lax.syncAsk",0))return false;
+ const oldest=items.reduce((a,x)=>x.id<a?x.id:a,Date.now()),d=(Date.now()-oldest)/864e5;
+ if(d<1||d>7)return false;
+ store("lax.syncAsk",Date.now());
+ say("Seus lançamentos ficam só neste celular. Se ele quebrar ou for trocado, eles vão junto. Quer ligar a sincronização? A cópia fica criptografada, e só abre com o seu código.",null,"thinking");
+ actions([{label:"Sincronizar",fn:()=>{bubble.querySelector(".bact")?.remove();history.pushState(null,"","#ajustes/dados");route();setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth",block:"center"}),120)}},{label:"Depois",q:1,fn:()=>bubble.querySelector(".bact")?.remove()}]);
+ return true}
 /* ---------- lembrete de backup (só quando não sincroniza) ---------- */
 function offerBackup(){if($("home").hidden||load("lax.sync",null)||items.length<15)return false;
  const at=localStorage.getItem("lax.bkAt"),age=at?(Date.now()-Date.parse(at))/864e5:999,asked=load("lax.bkAsk",0);
@@ -5806,7 +5873,7 @@ function route(){window.laxMark&&laxMark("tela "+(location.hash||"#início"));re
  document.body.classList.toggle("on-page",r!="home");document.body.classList.toggle("biz-mode",curConta()=="empresa");
  for(const a of $("tabbar").children)a.toggleAttribute("aria-current",a.dataset.r==tr),a.dataset.r==tr&&a.setAttribute("aria-current","page");
  if(r!="home"){V.stop();if(live&&rec)rec.abort();scrollTo(0,0)}
- if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(homeQ){const q=homeQ;homeQ=null;handle(q)}else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()||offerLimit()||offerBackup()||nudgeToday()},600);requestAnimationFrame(LaxScenes.align)}
+ if(r=="home"){paintAcct();paintHome();setTimeout(()=>{if(batchAsk){batchAsk=false;if(!batch)batchStart("quero passar contas fixas")}else if(review)renderReview(false);else if(homeQ){const q=homeQ;homeQ=null;handle(q)}else if(!batch&&!lsn&&!pv)showChalMsgs()||announce()||offerRetro()||offerLimit()||offerSyncEarly()||offerBackup()||nudgeToday()},600);requestAnimationFrame(LaxScenes.align)}
  if(r=="extrato"){sConta=null;lastMood=null;renderSheet()}
  if(r=="metas"){mTab=g=="desafios"||g=="conquistas"?g:"metas";renderGoals();renderChal();renderAch();paintMTabs()}
  if(r=="limites")renderLimits();
@@ -5856,16 +5923,20 @@ route();
 /* primeira vez: 3 passos de boas-vindas */
 {const was=load("lax.welcome",false);if(!was||items.length==0)store("lax.news",NEWS_V);
  else if(load("lax.news","")!=NEWS_V&&!location.search){const w=()=>document.getElementById("splash")||document.querySelector("dialog[open]")?setTimeout(w,700):setTimeout(()=>{if(!document.querySelector("dialog[open]")&&$("home").hidden==false)openNews()},1400);w()}}
-if(!load("lax.welcome",false)&&!items.length&&!review&&!location.search){let st=0;const S=[...$("wlSlides").children];
+if(!load("lax.welcome",false)&&!items.length&&!review&&!location.search){let st=0;const S=[...$("wlSlides").children],last=S.length-1;
+ $("wlFree").hidden=!Sub.on;$("wlIA").checked=iaOk()===true;
  $("wlIcons").innerHTML=[["Mercado","Alimentação"],["Combustível","Transporte"],["Farmácia","Saúde"],["Streaming","Contas & Assinaturas"],["Aluguel","Moradia"],["Cinema & Passeios","Lazer"],["Salário","Receitas"],["Pet","Pets"]]
   .map(([sb,c],i)=>LaxIcons.forItem({sub:sb,cat:c,tipo:c=="Receitas"?"receita":"gasto"},(tree(c=="Receitas"?"receita":"gasto","pessoal")[c]||{}).c).replace('class="lxb"',`data-d="${i}" class="lxb"`)).join("");
  [...$("wlIcons").children].forEach((x,i)=>x.style.animationDelay=i*60+"ms");
- const show=()=>{S.forEach((x,i)=>x.hidden=i!=st);[...$("wlDots").children].forEach((d,i)=>d.classList.toggle("on",i==st));$("wlNext").textContent=st==2?"Começar":"Próximo";$("wlSkip").hidden=st==2;
+ const show=()=>{S.forEach((x,i)=>x.hidden=i!=st);[...$("wlDots").children].forEach((d,i)=>d.classList.toggle("on",i==st));$("wlNext").textContent=st==last?"Começar":"Próximo";$("wlSkip").hidden=st==last;
   if(st==2&&!$("wlDonut").firstChild)LaxCharts.donut($("wlDonut"),[{name:"Alimentação",val:42,color:"#ff8a3d"},{name:"Moradia",val:24,color:"#8a5cf6"},{name:"Transporte",val:13,color:"#3d7bff"},{name:"Lazer",val:9,color:"#e84fa0"},{name:"Saúde",val:12,color:"#14a37f"}],100,"exemplo")};
- const done=()=>{const n=$("wlName").value.trim();if(n){prof.name=n.slice(0,30);saveProf()}store("lax.welcome",true);$("welcome").close();
+ const done=end=>{const n=$("wlName").value.trim();if(n){prof.name=n.slice(0,30);saveProf()}
+  /* a escolha da IA só vale se a pessoa chegou na tela dela; quem pulou é perguntado na primeira frase difícil */
+  if(end===true){store("lax.iaOk",$("wlIA").checked);try{paintSrv()}catch(e){}}
+  store("lax.welcome",true);$("welcome").close();
   bubble.innerHTML="<p>"+esc((prof.name?"Prazer, "+prof.name+"! ":"")+"Toca no microfone e me conta o primeiro gasto.")+"</p>";if(V.mode=="lax"&&V.clip("primeira#1",{force:true}))M().react("hello");requestAnimationFrame(LaxScenes.align)};
- $("wlNext").addEventListener("click",()=>{if(st<2){st++;show()}else done()});$("wlSkip").addEventListener("click",done);
- $("welcome").addEventListener("cancel",e=>{e.preventDefault();done()});
+ $("wlNext").addEventListener("click",()=>{if(st<last){st++;show()}else done(true)});$("wlSkip").addEventListener("click",()=>done());
+ $("welcome").addEventListener("cancel",e=>{e.preventDefault();done(st==last)});
  show();setTimeout(()=>$("welcome").showModal(),500)}
 else store("lax.welcome",true);
 }
