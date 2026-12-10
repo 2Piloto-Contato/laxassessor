@@ -3009,19 +3009,21 @@ function instId(){let v=localStorage.getItem("lax.inst");if(!/^[0-9a-f]{32}$/.te
    para quem assina, o comprovante da loja) e o manda junto em cada pedido. Servidor antigo ignora o passe. */
 const Passe=(()=>{const K="lax.passe";
  const cur=()=>{const p=load(K,null);return p&&typeof p.p=="string"&&p.a>Date.now()?p:null};
+ /* servidor antigo (sem a rota) ou fora do ar: não pergunta de novo por 30 min, para não atrasar cada pedido de IA */
+ let skip=0;
  const post=async(path,body)=>{const r=await fetch(srvUrl()+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...body,inst:instId()})});
-  return r.status==404||r.status>=500?null:r.json().catch(()=>null)};
+  if(r.status==404||r.status>=500){skip=Date.now()+30*60e3;return null}return r.json().catch(()=>null)};
  const keep=(j,t)=>{if(j&&j.passe&&j.passeAte)store(K,{p:j.passe,a:j.passeAte,t})};
  let busy=null,forced=0;
  const renew=force=>{if(force){if(Date.now()-forced<10*60e3)return Promise.resolve();forced=Date.now()}
   return busy||(busy=(async()=>{try{
-   if(!srvUrl()||navigator.onLine===false||iaOk()!==true)return;
+   if(!srvUrl()||navigator.onLine===false||iaOk()!==true||!force&&Date.now()<skip)return;
    const c=cur(),buy=Sub.ok&&Sub.token&&Sub.item;
    if(!force&&c&&c.a-Date.now()>864e5&&(c.t=="assinante"||!buy))return;
    if(buy){const j=await post("/assinatura",{loja:Sub.apple?"apple":"google",token:Sub.token,produto:Sub.item});if(j&&j.passe)return keep(j,"assinante")}
    if(c&&c.t=="codigo"&&!force)return;
    keep(await post("/teste",{desde:Sub.freeStart()||0}),"teste")}
-  catch(e){console.warn("passe da IA:",e)}finally{busy=null}})())};
+  catch(e){console.warn("passe da IA:",e);skip=Date.now()+5*60e3}})().finally(()=>{busy=null}))};   // .finally depois: uma volta sem espera não deixa busy preso
  setTimeout(()=>renew(),4000);
  return{get:()=>{const c=cur();return c?c.p:""},renew}})();
 window.laxPasse=Passe;
