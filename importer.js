@@ -13,8 +13,8 @@
     if (s == null) return null;
     let t = String(s).trim();
     if (!t) return null;
-    let neg = /^\(.*\)$/.test(t) || /-/.test(t) || /\bD$/i.test(t);
-    if (/\bC$/i.test(t)) neg = false;
+    let neg = /^\(.*\)$/.test(t) || /-/.test(t) || /\d\s*D$/i.test(t);
+    if (/\d\s*C$/i.test(t)) neg = false;
     t = t.replace(/[^\d.,]/g, "");
     if (!/\d/.test(t)) return null;
     const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");

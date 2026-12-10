@@ -1080,5 +1080,67 @@
     "val": 20
    }
   ]
+ },
+ {
+  "f": "gastei 40 na sexta-feira no uber",
+  "e": [
+   {
+    "val": 40,
+    "sub": "App de corrida"
+   }
+  ]
+ },
+ {
+  "f": "na segunda-feira paguei 30 de pão",
+  "e": [
+   {
+    "val": 30,
+    "sub": "Padaria & Café"
+   }
+  ]
+ },
+ {
+  "f": "recebi 3 mil e 200 reais de salário",
+  "e": [
+   {
+    "val": 3200,
+    "tipo": "receita",
+    "sub": "Salário"
+   }
+  ]
+ },
+ {
+  "f": "paguei 2 mil e 500 reais de aluguel",
+  "e": [
+   {
+    "val": 2500,
+    "sub": "Aluguel"
+   }
+  ]
+ },
+ {
+  "f": "gastei 50 centavos de bala",
+  "e": [
+   {
+    "val": 0.5
+   }
+  ]
+ },
+ {
+  "f": "gastei um e cinquenta de bala",
+  "e": [
+   {
+    "val": 1.5
+   }
+  ]
+ },
+ {
+  "f": "meu irmão me devolveu 200",
+  "e": [
+   {
+    "val": 200,
+    "tipo": "receita"
+   }
+  ]
  }
 ]

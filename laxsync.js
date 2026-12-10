@@ -80,11 +80,13 @@
       if (k == "lax.del") continue;
       if (k == "lax.items") {
         const a = parse(dl[k], []), b = parse(dr[k], []), newer = tr > tl ? b : a, older = tr > tl ? a : b;
+        /* cada lançamento vale pela versão mais nova (mt = quando foi mexido); sem mt, vale a lista mais nova */
         const m = new Map();
         for (const x of older) m.set(String(x.id), x);
-        for (const x of newer) m.set(String(x.id), x);
-        const dead = new Set(del.map(d => d[0]));
-        const list = [...m.values()].filter(x => !dead.has(String(x.id)));
+        for (const x of newer) { const o = m.get(String(x.id)); if (!o || (x.mt || 0) >= (o.mt || 0)) m.set(String(x.id), x) }
+        /* apagado só some se a marca for mais nova que a última mudança (Desfazer e restaurar trazem de volta) */
+        const dead = new Map(del);
+        const list = [...m.values()].filter(x => { const t = dead.get(String(x.id)); return t == null || (x.mt || 0) > t });
         list.sort((x, y) => (y.data || "").localeCompare(x.data || "") || y.id - x.id);
         out.data[k] = JSON.stringify(list);
       } else if (dr[k] != null && (dl[k] == null || tr > tl)) out.data[k] = dr[k];

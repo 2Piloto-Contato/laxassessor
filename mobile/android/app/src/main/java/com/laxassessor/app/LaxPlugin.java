@@ -65,7 +65,9 @@ public class LaxPlugin extends Plugin {
     static String urlOf(Intent i) {
         if (i == null) return null;
         if (Intent.ACTION_SEND.equals(i.getAction())) {
-            String t = i.getStringExtra(Intent.EXTRA_TEXT), s = i.getStringExtra(Intent.EXTRA_SUBJECT);
+            /* alguns apps mandam texto com formatação (CharSequence), que getStringExtra devolve vazio */
+            CharSequence ct = i.getCharSequenceExtra(Intent.EXTRA_TEXT), cs = i.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+            String t = ct != null ? ct.toString() : null, s = cs != null ? cs.toString() : null;
             String all = ((s != null ? s + "\n" : "") + (t != null ? t : "")).trim();
             return all.isEmpty() ? null : "./?text=" + Uri.encode(all);
         }
@@ -195,7 +197,10 @@ public class LaxPlugin extends Plugin {
     /** Sem confirmar, o Google devolve o dinheiro em 3 dias. */
     private void acknowledge(Purchase p) {
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED || p.isAcknowledged() || billing == null) return;
-        billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> { });
+        billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> {
+            /* falhou (sem internet, serviço caiu): tenta de novo daqui a 1 minuto; a próxima volta ao app também confere */
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (billing != null && billing.isReady()) acknowledge(p); }, 60_000);
+        });
     }
 
     private QueryProductDetailsParams params(List<String> ids) {

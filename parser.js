@@ -169,7 +169,7 @@ const NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7
 const CUR="reais|real|rs|conto|contos|pila|pilas|pratas|mangos|reau";
 const CURSET=new Set(CUR.split("|"));
 /* dinheiro entrando: verbos fortes ganham de tudo; palavras como "extra" ou "salário" só valem se não houver verbo de gasto */
-const IN_STRONG=/(^|\s)(recebi|receber|recebendo|recebido|recebida|ganhei|ganhar|ganhando|caiu|cairam|entrou|entraram|me pagaram|me pagou|me transferiu|me transferiram|me mandou|me mandaram|me deu|me deram|me devolveram|vendi|rendeu|renderam|lucrei|faturei|embolsei)(\s|$)/;
+const IN_STRONG=/(^|\s)(recebi|receber|recebendo|recebido|recebida|ganhei|ganhar|ganhando|caiu|cairam|entrou|entraram|me pagaram|me pagou|me transferiu|me transferiram|me mandou|me mandaram|me deu|me deram|me devolveram|me devolveu|devolveu|devolveram|me reembolsou|me reembolsaram|reembolsaram|vendi|rendeu|renderam|lucrei|faturei|embolsei)(\s|$)/;
 const OUT_VERB=/(^|\s)(gastei|gastar|gastando|paguei|pagar|pagando|comprei|comprar|transferi|mandei|doei|investi|apliquei|torrei)(\s|$)/;
 const IN_WEAK=/(^|\s)(salario|extra|bonus|bonificacao|13o|decimo terceiro|plr|comissao|gorjeta|reembolso|restituicao|cashback|estorno|mesada|freela|dividendos?|rendimento)(\s|$)/;
 const AT_STORE=/(^|\s)(no|na|do|da|pro|pra|num|numa) (extra|oba|dia)(\s|$)/;
@@ -184,7 +184,7 @@ const today=(d=0)=>{const t=new Date();t.setDate(t.getDate()-d);return t.getFull
 const numPlace=v=>v>=100?100:v>=20?10:0;
 function wordsToDigits(t){
  const k=t.split(/\s+/).filter(Boolean),out=[];let i=0;
- const isNum=(w,j,started)=>w in NUM&&(started||!(w=="um"||w=="uma")||CURSET.has(k[j+1])||k[j+1]=="mil");
+ const isNum=(w,j,started)=>w in NUM&&(started||!(w=="um"||w=="uma")||CURSET.has(k[j+1])||k[j+1]=="mil"||(k[j+1]=="e"&&NUM[k[j+2]]>=10&&NUM[k[j+2]]<100));
  while(i<k.length){
   if(!(isNum(k[i],i,false)||k[i]=="mil")||(k[i]=="mil"&&/^\d/.test(out[out.length-1]||""))){out.push(k[i++]);continue}
   let tot=0,cur=0,st=false,pl=Infinity;
@@ -213,6 +213,7 @@ function amountInfo(t){
   const mil=after.match(/^\s*mil\b/);if(mil){v*=1000;after=after.slice(mil[0].length);const r=after.match(/^\s*e\s+(\d{1,3})(?![\d.,])/);if(r){v+=+r[1];after=after.slice(r[0].length)}}
   const cu=after.match(new RegExp("^\\s*("+CUR+")\\b(\\s*e\\s*(\\d{1,2})(?![\\d.,])(?:\\s*centavos?)?)?"));
   if(cu){tag=true;if(cu[3])v+=+cu[3]/100;after=after.slice(cu[0].length)}
+  else if(Number.isInteger(v)&&v<100&&/^\s*centavos?\b/.test(after)){v/=100;tag=true;after=after.replace(/^\s*centavos?/,"")}   // "50 centavos de bala"
   else if(Number.isInteger(v)&&v<=20){const ce=after.match(/^\s*e\s+(\d{2})(?![\d.,])(?!\s*(mil|reais|real|x|vezes)\b)/);   // "dois e cinquenta" = 2,50
    if(ce){v+=+ce[1]/100;cents=true;after=after.slice(ce[0].length);re.lastIndex+=ce[0].length}}
   const pw=before.trim().split(/\s+/).pop()||"",nw=(after.trim().split(/\s+/)[0]||"");
@@ -347,7 +348,7 @@ function parse(orig,contaPadrao){
  const tipo=tipoDe(" "+t+" ");
  const conta=contaPadrao===false?"pessoal":contaDe(" "+t+" ",contaPadrao);
  const t9=(tv.match(/\d+(?:[.,]\d+)?/g)||[]).length>1?tv.replace(/(^|\s)99\s?(pop|taxi|food|moto)\b/g," noventaenove$2").replace(/(^|\s)(da|de|na|uma|um) 99(?=\s|$)/g," $2 noventaenove").replace(/\b123 ?milhas\b/g,"centoevintetresmilhas"):tv;
- const ai=amountInfo(t9),val=ai.v;const cl=classify(t.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
+ const ai=amountInfo(t9),val=ai.v;const cl=classify(tv.replace(BIZ_MARK," ").replace(PES_MARK," "),tipo,conta);
  const data=wh?wh.data:today();
  const unsure=[];if(ai.cents)unsure.push("cents");if(ai.qty&&val!=null&&!ai.tag)unsure.push("qty");if(ai.n>1)unsure.push("multi");if(cl.c=="Outros")unsure.push("cat");
  return{orig,tipo,val,cat:cl.c,sub:cl.s,kw:cl.kw||"",onde:ondeOf(orig,cl),unsure,when:wh?wh.phrase:"",desc:describe(orig.replace(ORIG_DATE," ").replace(/\b(da|pra|para a|para|na|do|pro) (empresa|firma|loja|escritório|negócio)\b/gi," ").replace(/\b(pessoal|particular)\b/gi," "),cl.s),data,conta,...(cl.kw&&BRAND_KW.has(cl.kw)&&!(cl.sc>=100)?{desc:brandName(cl.kw)}:{}),...(PY.pay||PY.bank?{pay:PY.pay,bank:PY.bank}:{})}}
@@ -413,7 +414,7 @@ function splitMany(orig,{carry=true}={}){
  for(let i=1;i<raw.length;i+=2){
   const sep=raw[i],right=raw[i+1]||"",left=bits[bits.length-1];
   const lw=norm(left).split(/\s+/).pop(),rw=norm(right).split(/\s+/);
-  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||""))||(lw=="mil"&&(/^\d{1,3}$/.test(rw[0])||NW(rw[0]))&&!/^(mil|reais?|real)$/.test(rw[1]||""))||(/^(reais|real)$/.test(lw)&&(/^\d{1,2}$/.test(rw[0])||NW(rw[0])&&rw[0]!="mil")&&!/^(mil|reais?|real|centavos?)$/.test(rw[1]||"")&&!/^(e|mais)$/.test(rw[1]||""))||(/^\d+$/.test(lw)&&+lw<=20&&/^\d{2}$/.test(rw[0])&&!CURSET.has(rw[1]||"")&&!/^(x|vezes|mil)$/.test(rw[1]||"")))
+  const glue=/^\s*e\s*$/i.test(sep)&&((NW(lw)&&NW(rw[0]))||(/^(\d+|\w+)$/.test(rw[0])&&/^centavos?$/.test(rw[1]||""))||(/^(mil|reais|real)$/.test(lw)&&/^\d+$/.test(rw[0])&&!/[a-z]/.test(rw[1]||""))||(lw=="mil"&&(/^\d{1,3}$/.test(rw[0])||NW(rw[0]))&&!/^mil$/.test(rw[1]||""))||(/^(reais|real)$/.test(lw)&&(/^\d{1,2}$/.test(rw[0])||NW(rw[0])&&rw[0]!="mil")&&!/^(mil|reais?|real|centavos?)$/.test(rw[1]||"")&&!/^(e|mais)$/.test(rw[1]||""))||(/^\d+$/.test(lw)&&+lw<=20&&/^\d{2}$/.test(rw[0])&&!CURSET.has(rw[1]||"")&&!/^(x|vezes|mil)$/.test(rw[1]||"")))
   if(glue||!right.trim())bits[bits.length-1]=left+sep+right;else bits.push(sep,right)}
  // pedaços sem valor grudam no próximo (ou no anterior, se for o último)
  const g=[];let pend="";

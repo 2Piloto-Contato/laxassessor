@@ -2366,7 +2366,7 @@ const $=id=>document.getElementById(id);
 const buzz=(ms=12)=>{try{if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&load("lax.haptics",true))navigator.vibrate(ms)}catch(e){}};
 const V=window.LaxVoice;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert|weekly|cards|cardPaid|limits|days|remind|limAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.dueMirror&&/^lax\.(recs|items|casal|dueAlert|weekly|cards|cardPaid|limits|days|remind|limAlert)$/.test(k))dueMirror();if(k!="lax.del"&&window.LaxSync&&LaxSync.KEYS.includes(k))syncTouch(k)}catch(e){if(/quota/i.test(e.name+e.message)&&!store.full){store.full=1;setTimeout(()=>{try{toastMsg("A memória do app encheu e não consegui salvar. Faça um backup em Ajustes e apague lançamentos antigos.")}catch(x){}},0)}}};
 /* marca quando cada dado mudou (a sincronização usa isso para saber qual versão é a mais nova) */
 function syncTouch(k){let m={};try{m=JSON.parse(localStorage.getItem("lax.mod"))||{}}catch(e){}m[k]=Date.now();localStorage.setItem("lax.mod",JSON.stringify(m));
  if(localStorage.getItem("lax.sync")){clearTimeout(syncTouch.t);syncTouch.t=setTimeout(()=>window.laxSyncNow&&window.laxSyncNow(),4000)}}
@@ -2410,7 +2410,7 @@ addEventListener("pagehide",flushItems);addEventListener("beforeunload",flushIte
 const save=()=>{const now=new Set(items.map(x=>String(x.id))),gone=[...knownIds].filter(i=>!now.has(i));
  if(gone.length){const d=load("lax.del",[]),t=Date.now();for(const i of gone)d.push([i,t]);localStorage.setItem("lax.del",JSON.stringify(d.slice(-4000)))}
  /* voltou (Desfazer): tira da lista de apagados, senão a sincronização apagaria de novo */
- const back=[...now].filter(i=>!knownIds.has(i));if(back.length){const d=load("lax.del",[]),B=new Set(back),k=d.filter(x=>!B.has(String(x[0])));if(k.length!=d.length)localStorage.setItem("lax.del",JSON.stringify(k))}
+ const back=[...now].filter(i=>!knownIds.has(i));if(back.length){const d=load("lax.del",[]),B=new Set(back),k=d.filter(x=>!B.has(String(x[0])));if(k.length!=d.length){localStorage.setItem("lax.del",JSON.stringify(k));const t=Date.now();for(const x of items)if(B.has(String(x.id)))x.mt=t}}
  knownIds=now;clearTimeout(saveT);saveT=setTimeout(flushItems,250)},saveGoals=()=>{store("lax.goals",goals);checkAch()},saveProf=()=>store("lax.profile",prof);
 const contaOf=x=>x.conta||"pessoal";
 const curConta=()=>prof.biz?prof.conta:"pessoal";
@@ -2663,6 +2663,7 @@ function record(p,opt={}){window.laxMark&&laxMark(p.tipo=="receita"?"comemoraç�
 
 /* ---------- perguntas e papo ---------- */
 const inPeriod=(d,p)=>{const t=today();if(p=="hoje")return d==t;if(p=="ontem")return d==today(1);
+ if(d>t)return false;   /* parcelas futuras ainda não aconteceram */
  if(p=="semana")return(Date.parse(t)-Date.parse(d))/864e5<7;if(p=="ano")return d.slice(0,4)==t.slice(0,4);return d.slice(0,7)==t.slice(0,7)};
 const PER={hoje:"hoje",ontem:"ontem",semana:"nos últimos sete dias",ano:"este ano",mes:"este mês"};
 /* ---------- limites: valem para uma categoria ("Alimentação") ou subcategoria ("Delivery") ---------- */
@@ -2878,6 +2879,8 @@ $("subRestore").addEventListener("click",async()=>{const b=$("subRestore");b.dis
 $("subData").addEventListener("click",()=>{$("subDlg").close();$("bkSave").click()});
 $("subClose").addEventListener("click",()=>$("subDlg").close());
 Sub.refresh();
+/* volta ao app: confere a assinatura de novo (no máximo a cada 6 h). Assim um pagamento que ficou pendente é confirmado com o Google a tempo */
+{let subT=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&Date.now()-subT>6*36e5){subT=Date.now();try{Sub.refresh()}catch(e){}}})}
 /* as primeiras anotações são livres: a pessoa vê o Lax funcionando antes de conhecer os planos */
 const gate=()=>{if(Sub.can()||Sub.freeLeft())return true;const n=items.length;
  const mo=items.filter(x=>x.tipo=="gasto"&&x.data.slice(0,7)==ymNow()),tot=mo.reduce((a,x)=>a+x.val,0),top={};for(const x of mo)top[x.cat]=(top[x.cat]||0)+x.val;
@@ -3233,7 +3236,7 @@ const FC_ONCE=/^(Aluguel|Condomínio|Investimentos|Empréstimos & Parcelas|Facul
 function forecast(cs){cs=[].concat(cs);const t=today(),mo=t.slice(0,7),d0=+t.slice(8),nd=daysIn(mo),left=nd-d0,inC=x=>cs.includes(contaOf(x));
  /* compra no cartão sai da conta quando a fatura é paga: entra pela fatura (fatForecast), não pelo dia da compra */
  const L=items.filter(x=>inC(x)&&x.data.slice(0,7)==mo),LC=L.filter(x=>!cardOf(x.card)),saldo=sumOf(LC,"receita")-sumOf(LC,"gasto");
- const R=recs.filter(r=>cs.includes(r.conta||"pessoal")&&!paidItem(r,mo)&&!skipped(r,mo)&&dueIn(r,mo)>=d0);
+ const R=recs.filter(r=>cs.includes(r.conta||"pessoal")&&!paidItem(r,mo)&&!skipped(r,mo)&&(r.tipo!="receita"||dueIn(r,mo)>=d0));   /* conta atrasada e não paga ainda vai sair */
  const fxIn=R.filter(r=>r.tipo=="receita").reduce((a,r)=>a+(+r.val),0),fxOut=R.filter(r=>r.tipo!="receita").reduce((a,r)=>a+(+r.val),0);
  /* ritmo do dia a dia: só gastos comuns. Compra grande e pontual (bem acima do normal) e contas do mês
     (aluguel, investimento, parcela...) já estão no saldo e entram uma vez só, não viram "por dia" */
@@ -3333,7 +3336,7 @@ function listen(auto){
  // o Android às vezes repete o pedaço anterior no resultado seguinte; fica só a versão mais completa
  const key=f=>norm(f).replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim();
  const joinF=a=>{const o=[];for(const f of a){if(!f||!key(f))continue;const x=key(f),l=o.length?key(o[o.length-1]):"";
-  if(l&&x.includes(l))o[o.length-1]=f;else if(!(l&&l.includes(x)))o.push(f)}return o};
+  if(l&&(x==l||x.startsWith(l+" ")))o[o.length-1]=f;else if(!(l&&l.startsWith(x+" ")))o.push(f)}return o};
  const text=()=>joinF(S.prev.concat(S.cur,[S.interim])).join(" ").replace(/\s+/g," ").trim();
  const stop=()=>{S.done=true;clearTimeout(S.timer);clearTimeout(S.maxT);live=false;if(lsn==S)lsn=null;hear(false);try{rec&&rec.abort()}catch(e){}};
  const arm=()=>{clearTimeout(S.timer);
@@ -3623,7 +3626,7 @@ let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(
 /* tema: automático (do sistema), claro ou escuro */
 const DKQ=matchMedia("(prefers-color-scheme: dark)");
 function applyTheme(){const t=prof.theme||"auto",dk=t=="dark"||(t=="auto"&&DKQ.matches);
- document.documentElement.style.colorScheme=t=="auto"?"light dark":t;document.documentElement.classList.toggle("dk",dk);
+ document.documentElement.style.colorScheme=t=="auto"?"light dark":t;document.documentElement.classList.toggle("dk",dk);if(window.laxBars)laxBars(dk);
  document.querySelector('meta[name=theme-color]')?.setAttribute("content",dk?"#0d0f0e":"#22a457");
  /* modo escuro: o Lax vai para a noite (sem trocar o cenário escolhido) */
  const saved=localStorage.getItem("lax.scene")||"padrao",want=dk&&prof.night!==false?"noite":saved;if(LaxScenes.current!=want)LaxScenes.set(want,true)}
@@ -3822,7 +3825,7 @@ $("editForm").addEventListener("submit",()=>{
   if(p==0){it.conta=oc;it.cat=cl.c;it.sub=cl.s}
   else{it.val=Math.round(v*p)/100;it.split=gid;
    items.unshift({id:uid(),tipo:it.tipo,val:Math.round((v-it.val)*100)/100,cat:cl.c,sub:cl.s,desc:it.desc,data:it.data,orig:it.orig||"",conta:oc,split:gid})}}
- save();paintChip();month=mk(it.data);renderSheet()});
+ it.mt=Date.now();save();paintChip();month=mk(it.data);renderSheet()});
 $("eDel").addEventListener("click",()=>{const it=items.find(x=>x.id==editing.id);if(!it){$("edit").close();return}
  const P=it.parc?items.filter(x=>x.parc&&x.parc.g==it.parc.g):it.link?items.filter(x=>x.link==it.link):[it];
  lastDel=it.link?P:P.length>1&&confirm("Excluir também as outras "+(P.length-1)+" parcelas desta compra? (Cancelar exclui só esta)")?P:[it];
@@ -4043,7 +4046,7 @@ function parcelas(v){
  let per=m[2]?pn(m[2]):null,first1=null;if(!per&&p.val){per=Math.round(p.val/n*100)/100;first1=Math.round((p.val-per*(n-1))*100)/100}   // os centavos que sobram vão na 1ª parcela
  if(!per){say("Entendi que foi parcelado em "+n+" vezes. Qual o valor de cada parcela? Tipo: "+n+" vezes de 150.",null,"thinking",{listenAfter:true,fala:"valor#2"});return true}
  const g="p"+Date.now(),base=Date.now(),first=p.data,cd=cardFor({...p,orig:v});
- for(let i=0;i<n;i++)items.unshift({id:uid(),tipo:"gasto",val:i==0&&first1!=null?first1:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n},...(p.onde?{onde:p.onde}:{}),...(cd?{card:cd.id}:{})});
+ for(let i=0;i<n;i++)items.unshift({id:uid(),tipo:"gasto",val:i==0&&first1!=null?first1:per,cat:p.cat,sub:p.sub,desc:p.desc,data:addMonths(first,i),orig:i?"":v,conta:p.conta||"pessoal",parc:{g,i:i+1,n},...(p.onde?{onde:p.onde}:{}),...(cd?{card:cd.id,fat:shiftM(fatOf(cd,{data:first}),i)}:{})});
  save();paintChip();paintHome();logDay();if(checkAch().length)setTimeout(()=>later(announce),4200);
  const it=items.find(x=>x.parc&&x.parc.g==g&&x.parc.i==1);
  if(quickOn())quickExit=true;
@@ -4411,8 +4414,10 @@ $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
  let n=0;try{n=JSON.parse(b.data["lax.items"]||"[]").length}catch(err){}
  if(!b.at||isNaN(new Date(b.at)))b.at=new Date().toISOString();   // backup sem data (editado à mão): usa agora; o resto é arrumado ao abrir (laxFix)
  if(!confirm("Restaurar o backup de "+new Date(b.at).toLocaleDateString("pt-BR")+" ("+n+" lançamentos)? Os dados atuais deste aparelho serão substituídos."))return;
- for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!["lax.pin","lax.sync"].includes(k))localStorage.removeItem(k);
- for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string")localStorage.setItem(k,v);
+ for(const k of Object.keys(localStorage))if(k.startsWith("lax.")&&!["lax.pin","lax.sync","lax.casal","lax.bio"].includes(k))localStorage.removeItem(k);
+ for(const [k,v] of Object.entries(b.data))if(k.startsWith("lax.")&&typeof v=="string"&&!["lax.pin","lax.sync","lax.casal","lax.bio"].includes(k))localStorage.setItem(k,v);
+ /* o que voltou do backup é mais novo que qualquer "apagado" de outro aparelho: a sincronização não some com ele */
+ try{const t=Date.now(),L=JSON.parse(localStorage.getItem("lax.items")||"[]");if(Array.isArray(L)){for(const x of L)if(x&&typeof x=="object")x.mt=t;localStorage.setItem("lax.items",JSON.stringify(L))}localStorage.removeItem("lax.del")}catch(err){}
  localStorage.setItem("lax.bkAt",b.at);localStorage.setItem("lax.syncForce","true");location.hash="";location.reload()});
 
 
@@ -4468,6 +4473,7 @@ function eveningSum(c,H){const g=H.filter(x=>x.tipo=="gasto"),r=H.filter(x=>x.ti
 function syncSnap(){const data={};for(const k of LaxSync.KEYS){const v=localStorage.getItem(k);if(v!=null)data[k]=v}return {v:1,mod:load("lax.mod",{}),data}}
 function syncApply(o){for(const k of LaxSync.KEYS)if(o.data[k]!=null)localStorage.setItem(k,o.data[k]);localStorage.setItem("lax.mod",JSON.stringify(o.mod));
  clearTimeout(saveT);saveT=0;items=load("lax.items",[]);knownIds=new Set(items.map(x=>String(x.id)));goals=load("lax.goals",[]);recs=load("lax.recs",[]);limits=load("lax.limits",{});chal=load("lax.chal",{on:[],hist:[]});cards=load("lax.cards",[]);
+ try{BZ=Object.assign({team:[],cli:[],sup:[],prod:[],recv:[],pay:[]},load("lax.biz",{}));if(!$("empresa").hidden)renderEmpresa()}catch(e){}
  Object.assign(prof,load("lax.profile",{}));Object.assign(achv,load("lax.achv",{}));for(const d of load("lax.days",[]))days.add(d);
  applyTheme();applyColor(prof.color);paintChip();paintHome();
  if(!$("sheet").hidden)renderSheet();if(!$("metas").hidden){renderGoals();renderChal();renderAch()}if(!$("ajustes").hidden)paintProfile()}
@@ -4501,7 +4507,7 @@ $("syncBtns").addEventListener("click",async e=>{const b=e.target.closest("[data
   const code=LaxSync.pretty(c);$("syncInfo").textContent="Procurando seus dados…";
   let found=null;try{found=await LaxSync.pull(srvUrl(),code)}catch(err){alert(/sync 501/.test(err.message)?"O servidor ainda não tem a sincronização ligada.":"Não consegui falar com o servidor agora. Tenta de novo daqui a pouco.");paintSync();return}
   if(!found){alert("Não achei dados com esse código. Confere se digitou igual ao do outro aparelho.");paintSync();return}
-  store("lax.sync",{code});localStorage.removeItem("lax.syncForce");paintSync();await syncNow(true)}
+  store("lax.sync",{code});localStorage.removeItem("lax.syncForce");localStorage.setItem("lax.mod","{}");paintSync();await syncNow(true)}
  else if(a=="now")syncNow(true);
  else if(a=="copy"){const c=load("lax.sync",{}).code;try{await navigator.clipboard.writeText(c);toastMsg("Código copiado.")}catch(err){prompt("Copie o código:",c)}}
  else if(a=="off"){if(!confirm("Desligar a sincronização neste aparelho? Os dados continuam aqui."))return;
@@ -4551,8 +4557,10 @@ $("lock").addEventListener("keydown",e=>{if(e.target==$("lkIn"))return;if(/^\d$/
 $("lkIn").addEventListener("keydown",e=>{if(e.key=="Backspace"){e.preventDefault();lkKey("⌫")}else if(e.key=="Enter"&&lk.mode!="unlock"){e.preventDefault();lkKey("OK")}});
 $("lock").addEventListener("click",e=>{if(matchMedia("(pointer:fine)").matches&&!e.target.closest("button"))$("lkIn").focus()});
 $("lkCancel").addEventListener("click",()=>{const d=lk.done;lkClose();d&&d(false)});
-$("lkForgot").addEventListener("click",()=>{
- if(!confirm("Sem o PIN não dá pra abrir os dados deste aparelho. O jeito é apagar tudo daqui e começar de novo (se você tem backup ou sincronização, dá pra recuperar depois). Apagar os dados deste aparelho?"))return;
+$("lkForgot").addEventListener("click",async()=>{
+ const sy=!!load("lax.sync",null);
+ if(!confirm("Sem o PIN não dá pra abrir os dados deste aparelho. O jeito é apagar tudo daqui e começar de novo."+(sy?" Seus dados ficam guardados na sincronização: para trazer de volta, use \"Já tenho um código\" com o código de sincronização que aparece nos Ajustes do seu outro aparelho.":" Se você tem um arquivo de backup, dá pra restaurar depois.")+" Apagar os dados deste aparelho?"))return;
+ if(sy)try{await syncNow(false)}catch(e){}
  for(const k of Object.keys(localStorage))if(k.startsWith("lax."))localStorage.removeItem(k);location.hash="";location.reload()});
 /* no iPhone o nome é Face ID (aparelhos com botão de início usam Touch ID, mas o texto do sistema já diz qual) */
 if(window.LaxNative&&window.LaxNative.platform=="ios"){for(const e of document.querySelectorAll(".bioName"))e.textContent="Usar Face ID";
@@ -4779,8 +4787,8 @@ const CHAL=[
  {id:"teto",name:"Teto por dia",desc:"7 dias gastando no máximo {v} por dia no dia a dia (sem contar contas fixas e parcelas).",days:7,icon:"gauge",teto:true},
  {id:"fds",name:"Fim de semana zerado",desc:"Um sábado e um domingo sem gastos do dia a dia.",days:2,icon:"sun",fds:true,bad:isVar},
  {id:"cafe",name:"Café de casa",desc:"7 dias sem padaria e cafeteria.",days:7,icon:"coins",bad:x=>x.tipo=="gasto"&&x.sub=="Padaria & Café"},
- {id:"lazer",name:"Lazer de graça",desc:"7 dias se divertindo sem gastar: parque, filme em casa, amigos.",days:7,icon:"star",bad:x=>x.tipo=="gasto"&&x.cat=="Lazer"},
- {id:"compras",name:"Duas semanas sem compras",desc:"14 dias sem roupas, eletrônicos e lojas online.",days:14,icon:"shield",bad:x=>x.tipo=="gasto"&&x.cat=="Compras"},
+ {id:"lazer",name:"Lazer de graça",desc:"7 dias se divertindo sem gastar: parque, filme em casa, amigos.",days:7,icon:"star",bad:x=>x.tipo=="gasto"&&x.cat=="Lazer"&&!x.parc},
+ {id:"compras",name:"Duas semanas sem compras",desc:"14 dias sem roupas, eletrônicos e lojas online.",days:14,icon:"shield",bad:x=>x.tipo=="gasto"&&x.cat=="Compras"&&!x.parc},
  {id:"anotar",name:"7 dias anotando",desc:"Anotar pelo menos uma coisa por dia durante 7 dias.",days:7,icon:"flame",log:true}];
 let chal=load("lax.chal",{on:[],hist:[]});
 const saveChal=()=>store("lax.chal",chal);

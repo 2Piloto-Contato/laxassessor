@@ -12,6 +12,9 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const P = C.Plugins, Lax = P.Lax;
   const IOS = C.getPlatform() == "ios";
+  /* ícones da barra de status: claros no tema escuro, escuros no claro. WebView antigo (antes do 140) deixa as barras no fundo escuro da abertura: aí sempre claros */
+  const wv = +((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || 999);
+  window.laxBars = dk => { try { P.SystemBars && P.SystemBars.setStyle({ style: dk || (!IOS && wv < 140) ? "DARK" : "LIGHT" }).catch(() => {}) } catch (e) {} };
   try { sessionStorage.setItem("lax.twa", "1") } catch (e) {}   // liga a assinatura (Sub.on)
   const err = (name, msg) => { const e = new Error(msg || name); e.name = name; return e };
 
@@ -238,6 +241,8 @@
         let when = d; const key = x.kind + x.id + "|" + x.due;
         /* a hora já passou hoje: avisa daqui a 1 minuto (uma vez só). Se o app reagendar nesse minuto, mantém o mesmo aviso em vez de perdê-lo */
         if (when <= now) { const t = +String(sent[key] || "").split("|")[1] || 0; if (sent[key] && t <= now.getTime()) continue; when = t ? new Date(t) : new Date(now.getTime() + 60e3); if (perm == "granted") sent[key] = hoje + "|" + when.getTime() }
+        /* ainda vai tocar hoje: anota a hora, assim quem abrir o app depois que tocou não recebe o aviso de novo */
+        else if (perm == "granted" && ymd(when) == hoje) sent[key] = hoje + "|" + when.getTime();
         const g = ymd(when) + (when.getHours() == 9 ? "" : "*");
         (grupos[g] = grupos[g] || { when, L: [] }).L.push({ ...x, n: Math.round((new Date(x.due + "T12:00:00") - new Date(ymd(when) + "T12:00:00")) / 864e5) });
       }

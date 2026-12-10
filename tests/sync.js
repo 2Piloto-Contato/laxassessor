@@ -25,6 +25,13 @@ const t = (name, c) => { if (c) ok++; else { bad++; console.log("FALHOU:", name)
   t("outras chaves: vale a mais nova", M.data["lax.goals"] == "[\"local\"]");
   t("chave só do outro lado entra", S.merge({ mod: {}, data: {} }, { mod: { "lax.recs": 5 }, data: { "lax.recs": "[1]" } }).data["lax.recs"] == "[1]");
   t("chave fora da lista não sincroniza", !("lax.pin" in S.merge({ mod: {}, data: { "lax.pin": "x" } }, { mod: {}, data: {} }).data));
+  // cada lançamento vale pela última mudança (mt)
+  const J = x => JSON.stringify(x), itm = (o) => JSON.parse(o.data["lax.items"]);
+  const U = S.merge({ mod: { "lax.items": 1 }, data: { "lax.items": J([{ id: "u1", val: 5, data: "2026-12-01", mt: 200 }]), "lax.del": "[]" } }, { mod: { "lax.items": 2 }, data: { "lax.items": "[]", "lax.del": J([["u1", 100]]) } });
+  t("Desfazer depois de sincronizar: o lançamento volta e fica", itm(U).length == 1);
+  t("apagado depois da última mudança continua apagado", itm(S.merge({ mod: {}, data: { "lax.items": J([{ id: "u2", val: 5, mt: 50 }]) } }, { mod: {}, data: { "lax.items": "[]", "lax.del": J([["u2", 100]]) } })).length == 0);
+  const E2 = S.merge({ mod: { "lax.items": 1 }, data: { "lax.items": J([{ id: "e1", val: 60, data: "2026-12-01", mt: 300 }]) } }, { mod: { "lax.items": 9 }, data: { "lax.items": J([{ id: "e1", val: 50, data: "2026-12-01" }, { id: "e2", val: 1, data: "2026-12-02" }]) } });
+  t("editar num aparelho não é desfeito por outra mudança no outro", itm(E2).find(x => x.id == "e1").val == 60 && itm(E2).length == 2);
   // Contas a dois: espaço separado, código próprio
   const cc = S.casalNew();
   t("código do casal tem CASAL- e é válido", /^CASAL-[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(cc) && S.casalValid(cc) && S.casalValid(cc.toLowerCase()));

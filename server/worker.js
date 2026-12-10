@@ -212,7 +212,11 @@ async function erroLista(env, h) {
   const erros = []; let cursor;
   do {
     const r = await env.SYNC.list({ prefix: "erro:", cursor, limit: 1000 });
-    for (const k of r.keys) { if (k.metadata) erros.push({ dia: k.name.slice(5, 15), ...k.metadata }) }
+    for (const k of r.keys) {
+      // chaves antigas, de antes dos metadados: lê o valor (são poucas)
+      const md = k.metadata || await env.SYNC.get(k.name, "json").catch(() => null);
+      if (md) erros.push({ dia: k.name.slice(5, 15), ...md });
+    }
     cursor = r.list_complete ? null : r.cursor;
   } while (cursor && erros.length < 3000);
   // agrupa a mesma mensagem: o que mais aparece vem primeiro
