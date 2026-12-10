@@ -46,7 +46,7 @@
           if (!this._started) { this._started = true; this.onstart && this.onstart() }
         } catch (e) {
           const m = String(e && e.message || e);
-          this._fail(/permission/i.test(m) ? "not-allowed" : /match|speech|timeout/i.test(m) ? "no-speech" : "network");
+          this._fail(/permission/i.test(m) ? "not-allowed" : /not available|unavailable|no recognition/i.test(m) ? "no-service" : /match|speech|timeout/i.test(m) ? "no-speech" : "network");
         }
       }
       stop() { if (!this._stopping) { this._stopping = true; clearTimeout(this._endT); this._endT = setTimeout(() => this._end(), 1000) } SRP.stop().catch(() => {}) }
@@ -170,7 +170,17 @@
   }
 
   /* ---------------- notificações agendadas no celular ---------------- */
-  const LN = P.LocalNotifications;
+  /* Android: o Voltar fecha janela aberta / volta de tela pelo app (window.laxBack); no início, minimiza */
+  if (!IOS && P.App && P.App.addListener) P.App.addListener("backButton", () => {
+    let done = false; try { done = !!(window.laxBack && window.laxBack()) } catch (e) {}
+    if (!done && P.App.minimizeApp) P.App.minimizeApp().catch(() => {});
+  });
+  /* os avisos não precisam cair no minuto exato: pedir alarme "exato" faz o Android 12+ abrir a tela
+     "Alarmes e lembretes" a cada agendamento (o app não tem essa permissão) */
+  const LN0 = P.LocalNotifications, LN = LN0 && {
+    checkPermissions: () => LN0.checkPermissions(), requestPermissions: () => LN0.requestPermissions(),
+    registerActionTypes: o => LN0.registerActionTypes(o), addListener: (e, f) => LN0.addListener(e, f), cancel: o => LN0.cancel(o),
+    schedule: o => LN0.schedule({ ...o, notifications: (o.notifications || []).map(n => ({ isExactNotification: false, ...n })) }) };
   let perm = "default";
   if (LN) {
     LN.checkPermissions().then(r => { perm = r.display == "granted" ? "granted" : r.display == "denied" ? "denied" : "default" }).catch(() => {});

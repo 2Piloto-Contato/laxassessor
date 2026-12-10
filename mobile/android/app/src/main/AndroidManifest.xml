@@ -28,11 +28,10 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
-            <!-- atalhos do ícone e links internos: laxapp://open?a=gasto -->
+            <!-- atalhos do ícone e links internos: laxapp://open?a=gasto (sem BROWSABLE: site nenhum consegue abrir esses links e mexer nos lançamentos) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="laxapp" />
             </intent-filter>
             <!-- "Compartilhar" a notificação do banco com o Lax -->

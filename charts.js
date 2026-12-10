@@ -115,7 +115,7 @@
     }
     o.data.forEach((m, i) => {
       const cx = L + slot * i + slot / 2, sel = m.k == o.current;
-      const g = el("g", { class: "c-col" + (sel ? " sel" : ""), tabindex: 0, role: "button", "aria-label": `${m.label}: entrou ${brl(m.inc)}, saiu ${brl(m.out)}` }, svg);
+      svg.setAttribute("role", "group"); const g = el("g", { class: "c-col" + (sel ? " sel" : ""), tabindex: 0, role: "button", "aria-label": `${m.label}: entrou ${brl(m.inc)}, saiu ${brl(m.out)}` }, svg);
       if (sel) el("rect", { x: cx - slot / 2 + 3, y: 2, width: slot - 6, height: H - B + 2, rx: 8, class: "c-selbg" }, g);
       el("rect", { x: cx - slot / 2, y: 0, width: slot, height: H, fill: "transparent" }, g);
       if (m.inc > 0) el("path", { d: colPath(cx - bw - 1, Y(m.inc), bw, Y(0) - Y(m.inc)), fill: o.cIn }, g);
@@ -155,7 +155,7 @@
   function donut(box, parts, total, word, opt = {}) {
     box.textContent = "";
     const S = opt.size || 210, r = S * .37, sw = S * .115, C = 2 * Math.PI * r, gap = parts.length > 1 ? 3 : 0;
-    const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, class: "donut", role: "img" }, box);
+    const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, class: "donut", role: "group" }, box);
     svg.setAttribute("aria-label", parts.map(p => `${p.name} ${Math.round(p.val / total * 100)}%`).join(", "));
     el("circle", { cx: S / 2, cy: S / 2, r, fill: "none", stroke: "var(--lil)", "stroke-width": sw }, svg);
     const g = el("g", { transform: `rotate(-90 ${S / 2} ${S / 2})` }, svg);
@@ -235,7 +235,7 @@
     box.textContent = "";
     const y = +o.k.slice(0, 4), m = +o.k.slice(5) - 1, nd = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1).getDay();
     const max = Math.max(1, ...o.vals), step = v => v <= 0 ? 0 : Math.min(4, 1 + Math.floor(v / max * 3.999));
-    const grid = document.createElement("div"); grid.className = "cal"; grid.setAttribute("role", "grid");
+    const grid = document.createElement("div"); grid.className = "cal"; grid.setAttribute("role", "group");
     for (const w of ["D", "S", "T", "Q", "Q", "S", "S"]) { const h = document.createElement("span"); h.className = "cal-h"; h.textContent = w; grid.appendChild(h) }
     for (let i = 0; i < first; i++) grid.appendChild(document.createElement("i"));
     for (let d = 1; d <= nd; d++) {

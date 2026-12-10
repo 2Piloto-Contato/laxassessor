@@ -43,7 +43,11 @@ public class LaxPlugin extends Plugin {
 
     @Override
     public void load() {
-        pendingUrl = urlOf(getActivity().getIntent());
+        Intent it = getActivity().getIntent();
+        // reaberto pela lista de apps recentes (ou o Android recriou o app): o atalho/compartilhamento já foi usado, não repete
+        boolean old = it != null && (it.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        pendingUrl = old ? null : urlOf(it);
+        if (it != null && pendingUrl != null) { Intent c = new Intent(it).setData(null).setAction(Intent.ACTION_MAIN); c.removeExtra(Intent.EXTRA_TEXT); getActivity().setIntent(c); }
     }
 
     @Override
@@ -243,6 +247,8 @@ public class LaxPlugin extends Plugin {
     public void billingPurchases(PluginCall call) {
         withBilling(call, c -> c.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (res, list) -> {
+                // erro passageiro da Play Store (sem internet, serviço fora): não responde "nenhuma assinatura", senão quem pagou ficaria bloqueado
+                if (res.getResponseCode() != BillingClient.BillingResponseCode.OK) { call.reject("Google Play indisponível (" + res.getResponseCode() + ")"); return; }
                 JSArray items = new JSArray();
                 if (list != null) for (Purchase p : list) {
                     if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;

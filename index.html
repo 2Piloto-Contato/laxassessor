@@ -130,7 +130,7 @@ body.dark-scene form.say button{background:#eef3ff;color:#121614}
 /* ================= PÁGINAS (extrato, metas, ajustes) ================= */
 .page,.sheetdlg{
  --p-bg:light-dark(#f6f5f1,#0d0f0e);--p-card:light-dark(#ffffff,#151917);--p-ink:light-dark(#121614,#eef2ef);
- --p-2:light-dark(#4b524e,#b3bcb6);--p-3:light-dark(#7d847f,#7f8983);--p-line:light-dark(#e7e5df,#242a27);
+ --p-2:light-dark(#4b524e,#b3bcb6);--p-3:light-dark(#646b66,#8a948e);--p-line:light-dark(#e7e5df,#242a27);
  --p-acc:light-dark(#0b7a3b,#4fd68a);--p-acc-bg:light-dark(#e8f4ec,#12271b);--p-neg:light-dark(#b3261e,#ff8a80);--p-bar:light-dark(#1c8a4b,#3fc57a);
  --line:var(--p-line);--mute:var(--p-3);--card:var(--p-card);--ink:var(--p-ink);--lil:light-dark(#eeede8,#1d2320);
  font-feature-settings:"tnum" 1,"lnum" 1}
@@ -668,7 +668,7 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .wl-name input{font:inherit;font-size:16px;font-weight:600;border:1px solid #dcdcd5;border-radius:12px;padding:12px 14px;background:transparent;color:inherit}
 .wl-foot{display:flex;align-items:center;gap:10px;padding:18px 22px 22px}
 .wl-dots{display:flex;gap:6px;flex:1}.wl-dots i{width:8px;height:8px;border-radius:9px;background:#d9dcd8;transition:width .25s}.wl-dots i.on{width:22px;background:#22a457}
-.wl-skip{background:none;border:0;color:#7d847f;font:700 14px Manrope,sans-serif;padding:10px}
+.wl-skip{background:none;border:0;color:#646b66;font:700 14px Manrope,sans-serif;padding:10px}
 .wl-next{background:#16201a;color:#fff;border:0;border-radius:14px;padding:12px 22px;font:800 15px Manrope,sans-serif}.dk .wl-next{background:#eef2ef;color:#16201a}
 .c-ideal{fill:none;stroke:var(--p-3);stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
 /* ícones próprios */
@@ -1514,6 +1514,22 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 /* fale com a gente */
 #fbTxt{font-family:inherit;width:100%;border:1px solid var(--p-line);border-radius:12px;background:var(--p-bg);color:var(--p-ink);padding:10px 12px;font-size:16px;resize:vertical;min-height:110px}
 #fbDlg .sw{margin-top:12px}
+/* ---------- contraste (WCAG AA, 4,5:1) no modo claro: textos pequenos em verde, laranja, vermelho e cinza ficam um tom mais escuros.
+   No escuro as cores já passavam; light-dark mantém as de lá. ---------- */
+#limRows .lp{color:light-dark(#0a7f1f,var(--c-ok))}
+#lpSug .lps button{color:light-dark(#0a6e1b,var(--c-ok));background:light-dark(#e3f4e6,color-mix(in srgb,var(--c-ok) 14%,transparent))}
+.skrec{color:light-dark(#9a4e00,#ffc27a)}
+.chgrid .chal .chd{color:light-dark(#a65208,#ffb36b)}
+.page button.asfix{background:#c8174a}
+.page button.backbtn{color:light-dark(#1a7a42,var(--p-bar))}
+.fcr.tot.dn b{color:light-dark(#c4302f,#ff7070)}
+.page button.cal-d.s4,.calk .s4{background:#1f6fc4}
+.page .recsug button:not(.q){background:color-mix(in srgb,var(--p,#118a46) 85%,#000)}
+#ajustes .set h2,#ajustes .set h3.sub{color:color-mix(in srgb,var(--g1,#888) 55%,var(--p-ink))}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* área de toque de pelo menos ~44px nos links pequenos, sem mudar o desenho */
+.linkbtn,#monComp{position:relative}.linkbtn::after,#monComp::after{content:"";position:absolute;inset:-10px -6px}
+#cpA,#cpB{min-height:40px}
 </style>
 </head>
 <body>
@@ -1560,7 +1576,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
 })();
 </script>
 
-<main id="home">
+<main id="home"><h1 class="vh">LAX, seu assistente financeiro</h1>
  <div class="top">
   <button class="glass ico" id="mute" aria-label="Voz do Lax"></button>
   <button type="button" class="biztab glass" id="bizTab" aria-pressed="false" aria-label="Modo empresário: contas da empresa separadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v4.5H3V8a2 2 0 0 1 2-2h4Zm2 0h2V5h-2v1Zm-8 8h7v1.5h4V14h7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4Z" fill="currentColor"/></svg><span>Empresário</span></button>
@@ -1572,7 +1588,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
   <div id="laxBox" role="button" tabindex="0" aria-label="Lax. Toque para falar com ele"></div>
   <div class="bubble" id="bubble" aria-live="polite"><p>Oi, eu sou o Lax!</p></div>
  </section>
- <div class="glance" id="glance" role="list" aria-label="Resumo rápido"></div>
+ <div class="glance" id="glance" role="group" aria-label="Resumo rápido"></div>
  <a class="chalpill glass" id="chalPill" href="#metas" hidden></a>
  <div class="dues" id="dues" hidden></div>
  <div class="recent glass" id="recent" hidden></div>
@@ -1599,7 +1615,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
    <div class="mswitch"><button id="mPrev" aria-label="Mês anterior">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Próximo mês">›</button></div>
   </div>
   <div class="seg" id="sConta" style="width:fit-content;margin:-4px 0 18px" hidden><button data-c="pessoal">Pessoal</button><button data-c="empresa">Empresa</button><button data-c="todas">Juntas</button></div>
-  <div class="seg stabs" id="sTabs" role="tablist"><button data-tab="resumo" role="tab">Resumo</button><button data-tab="lanc" role="tab">Lista</button><button data-tab="cats" role="tab">Categorias</button><button data-tab="contas" role="tab">Contas</button></div>
+  <div class="seg stabs" id="sTabs" role="group"><button data-tab="resumo">Resumo</button><button data-tab="lanc">Lista</button><button data-tab="cats">Categorias</button><button data-tab="contas">Contas</button></div>
   <section class="hero" data-t="resumo">
    <p class="eyebrow" id="balLabel">Saldo do mês</p>
    <div class="big" id="bal"></div>
@@ -1723,7 +1739,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="wrap" data-mt="metas">
   <div class="ptop"><h1 class="ptitle">Metas<small>Seus objetivos e conquistas</small></h1><button id="gNew"><span class="asplus" aria-hidden="true">+</span>Nova meta</button></div>
   <section class="streak" id="streak"></section>
-  <div class="seg mtabs" id="mTabs" role="tablist"><button type="button" role="tab" data-mt="metas">Metas<em id="mtN1"></em></button><button type="button" role="tab" data-mt="desafios">Desafios<em id="mtN2"></em></button><button type="button" role="tab" data-mt="conquistas">Conquistas<em id="mtN3"></em></button></div>
+  <div class="seg mtabs" id="mTabs" role="group"><button type="button" data-mt="metas">Metas<em id="mtN1"></em></button><button type="button" data-mt="desafios">Desafios<em id="mtN2"></em></button><button type="button" data-mt="conquistas">Conquistas<em id="mtN3"></em></button></div>
   <div data-mp="metas">
    <section class="ghero" id="gHero"></section>
    <div class="goals" id="goals"></div>
@@ -1796,7 +1812,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="wrap">
   <button type="button" class="backbtn" id="cpBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
   <div class="ptop"><h1 class="ptitle">Comparar<small>Meses e períodos lado a lado</small></h1></div>
-  <div class="seg cpmode" id="cpMode" role="tablist"><button type="button" data-m="mes" role="tab"><span class="cpmi" data-ic="calendar"></span>Mês x mês</button><button type="button" data-m="per" role="tab"><span class="cpmi" data-ic="compare"></span>Período</button></div>
+  <div class="seg cpmode" id="cpMode" role="group"><button type="button" data-m="mes"><span class="cpmi" data-ic="calendar"></span>Mês x mês</button><button type="button" data-m="per"><span class="cpmi" data-ic="compare"></span>Período</button></div>
   <section class="card cpsel" id="cpSelMes">
    <div class="cppick">
     <label><span><i class="cpk a"></i>Antes</span><select id="cpA" aria-label="Mês de antes"></select></label>
@@ -1837,7 +1853,7 @@ body.cs-on .tabbar{grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px}bod
  <div class="wrap emp" data-et="resumo">
   <div class="ptop emtop"><span class="emlogo" id="empLogo" aria-hidden="true"></span><h1 class="ptitle"><span id="empName">Empresa</span><small id="empSub">Sua empresa num lugar só</small></h1><button type="button" id="empSale"><span class="asplus" aria-hidden="true">+</span>Venda</button></div>
   <section class="emhero" id="emHero"></section>
-  <div class="etabs" id="eTabs" role="tablist"><button type="button" role="tab" data-et="resumo">Resumo</button><button type="button" role="tab" data-et="equipe">Equipe<em id="etN1"></em></button><button type="button" role="tab" data-et="clientes">Clientes<em id="etN2"></em></button><button type="button" role="tab" data-et="fornec">Fornecedores<em id="etN3"></em></button><button type="button" role="tab" data-et="produtos">Produtos<em id="etN4"></em></button></div>
+  <div class="etabs" id="eTabs" role="group"><button type="button" data-et="resumo">Resumo</button><button type="button" data-et="equipe">Equipe<em id="etN1"></em></button><button type="button" data-et="clientes">Clientes<em id="etN2"></em></button><button type="button" data-et="fornec">Fornecedores<em id="etN3"></em></button><button type="button" data-et="produtos">Produtos<em id="etN4"></em></button></div>
   <div data-ep="resumo">
    <div class="lph"><h2>Precisa de atenção</h2><span id="emAttN"></span></div>
    <div id="emAtt" class="emlist"></div>
@@ -3251,13 +3267,13 @@ function paintGlance(){
  const nd=daysIn(mo),d0=+t.slice(8),left=nd-d0+1,biz=c=="empresa";
  const gc=[];
  const ST0=biz?null:spendToday(c),pdI=ST0&&ST0.ok&&ST0.pd>0?(ST0.rest>0?"cabem + "+brl(Math.floor(ST0.rest)).replace(/,00$/,""):"acima do ritmo"):null;
- gc.push(`<a class="glass" role="listitem" href="#extrato"><small>Hoje</small><b>${brl(sumOf(hoje,"gasto"))}</b><i>${pdI||(hoje.length?hoje.length+" "+(biz?"custo":"gasto")+(hoje.length>1?"s":""):"nada ainda")}</i></a>`);
+ gc.push(`<a class="glass" href="#extrato"><small>Hoje</small><b>${brl(sumOf(hoje,"gasto"))}</b><i>${pdI||(hoje.length?hoje.length+" "+(biz?"custo":"gasto")+(hoje.length>1?"s":""):"nada ainda")}</i></a>`);
  const F=forecast(c);
- if(F.ok&&(r>0||F.fxIn>0))gc.push(`<a class="glass gfc ${F.proj>=0?"up":"dn"}" role="listitem" href="#extrato"><small>Fim do mês</small><b>${F.proj>=0?"+":"−"} ${brl(Math.abs(Math.round(F.proj))).replace(/,00$/,"")}</b><i>${F.proj>=0?"deve sobrar":"deve faltar"}</i></a>`);
- else if(gs>0)gc.push(`<a class="glass" role="listitem" href="#extrato"><small>Média por dia</small><b>${brl(gs/d0)}</b><i>neste mês</i></a>`);
+ if(F.ok&&(r>0||F.fxIn>0))gc.push(`<a class="glass gfc ${F.proj>=0?"up":"dn"}" href="#extrato"><small>Fim do mês</small><b>${F.proj>=0?"+":"−"} ${brl(Math.abs(Math.round(F.proj))).replace(/,00$/,"")}</b><i>${F.proj>=0?"deve sobrar":"deve faltar"}</i></a>`);
+ else if(gs>0)gc.push(`<a class="glass" href="#extrato"><small>Média por dia</small><b>${brl(gs/d0)}</b><i>neste mês</i></a>`);
  const k=ymNow(),nx=recs.filter(x=>(!prof.biz||x.conta==c)&&!paidItem(x,k)&&!skipped(x,k)&&dueIn(x,k)>=dNow()).sort((a,b)=>a.day-b.day)[0];
- const fx=c=="empresa"?null:glanceFat(),nxH=nx?`<a class="glass" role="listitem" href="#extrato"><small>Próxima conta</small><b>${esc(nx.desc.slice(0,14))}</b><i>${brl(nx.val)} · dia ${dueIn(nx,k)}</i></a>`:"";
- const fxH=fx?`<a class="glass gfat" role="listitem" href="#extrato" data-ccid="${esc(fx.c.id)}" style="--cc:${fx.c.color}"><small>Fatura ${esc(fx.c.name.slice(0,10))}</small><b>${brl(fx.tot).replace(/,00$/,"")}</b><i>${fx.st=="aberta"?"fecha dia "+(+fx.close.slice(8)):fx.st=="atrasada"?"venceu dia "+(+fx.due.slice(8)):"vence dia "+(+fx.due.slice(8))}</i></a>`:"";
+ const fx=c=="empresa"?null:glanceFat(),nxH=nx?`<a class="glass" href="#extrato"><small>Próxima conta</small><b>${esc(nx.desc.slice(0,14))}</b><i>${brl(nx.val)} · dia ${dueIn(nx,k)}</i></a>`:"";
+ const fxH=fx?`<a class="glass gfat" href="#extrato" data-ccid="${esc(fx.c.id)}" style="--cc:${fx.c.color}"><small>Fatura ${esc(fx.c.name.slice(0,10))}</small><b>${brl(fx.tot).replace(/,00$/,"")}</b><i>${fx.st=="aberta"?"fecha dia "+(+fx.close.slice(8)):fx.st=="atrasada"?"venceu dia "+(+fx.due.slice(8)):"vence dia "+(+fx.due.slice(8))}</i></a>`:"";
  if(fx&&fx.st!="aberta"&&(!nx||fx.due<=k+"-"+String(dueIn(nx,k)).padStart(2,"0")))gc.push(fxH,nxH);else gc.push(nxH,fxH);
  g.hidden=!L.length&&!nx&&!fx;g.innerHTML=gc.filter(Boolean).slice(0,3).join("");
  /* últimos lançamentos */
@@ -3345,6 +3361,7 @@ function listen(auto){
    arm()};
   r.onerror=e=>{if(S.done)return;
    if(e.error=="not-allowed"||e.error=="service-not-allowed"){if(V.mode=="lax")V.clip("erro#4");return fail("Preciso da sua permissão pra usar o microfone. Enquanto isso, pode escrever aqui embaixo.")}
+   if(e.error=="no-service")return fail("Este celular não tem o reconhecimento de voz do Google. Instale ou atualize o app Google pela Play Store, ou escreva aqui embaixo.");
    if(e.error!="no-speech"&&e.error!="aborted")S.err=e.error};
   // o navegador desliga o microfone sozinho depois de uma pausa: religa e continua juntando o que você fala
   r.onend=()=>{if(S.done||rec!==r)return;if(S.closing)return fin();
@@ -3624,7 +3641,7 @@ function renderSheet(){
  $("sConta").hidden=!prof.biz;for(const b of $("sConta").children)b.setAttribute("aria-pressed",String(b.dataset.c==sConta));
  $("sConta").children[1].textContent=prof.bizName?prof.bizName.slice(0,16):"Empresa";
  $("sTitle").textContent="Extrato";
- $("sheet").querySelector(".wrap").dataset.tab=sTab;for(const b of $("sTabs").children){b.setAttribute("aria-pressed",String(b.dataset.tab==sTab));b.setAttribute("aria-selected",String(b.dataset.tab==sTab))}
+ $("sheet").querySelector(".wrap").dataset.tab=sTab;for(const b of $("sTabs").children){b.setAttribute("aria-pressed",String(b.dataset.tab==sTab))}
  $("repBtn").hidden=!prof.biz||sConta=="pessoal";meiCard();
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  $("mLabel").textContent=MES[+month.slice(5)-1]+" "+month.slice(0,4);
@@ -3916,7 +3933,7 @@ const GTH=["#17b294,#0b7a5c","#3d7bff,#2a4fd0","#8a5cf6,#5b2fd0","#ff8a3d,#e0541
 const gTheme=g=>{let h=0;for(const ch of String(g.id))h=(h*31+ch.charCodeAt(0))%997;return GTH[h%GTH.length].split(",")};
 const IC_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 let mTab="metas",gFlash=null;
-function paintMTabs(){$("metas").querySelector(".wrap").dataset.mt=mTab;for(const b of $("mTabs").children){const on=b.dataset.mt==mTab;b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-selected",String(on))}
+function paintMTabs(){$("metas").querySelector(".wrap").dataset.mt=mTab;for(const b of $("mTabs").children){const on=b.dataset.mt==mTab;b.setAttribute("aria-pressed",String(on))}
  $("mtN1").textContent=goals.length?String(goals.length):"";$("mtN2").textContent=chal.on.length?String(chal.on.length):"";
  const n=ACH.filter(a=>achv[a.id]).length;$("mtN3").textContent=n?String(n):""}
 $("mTabs").addEventListener("click",e=>{const b=e.target.closest("[data-mt]");if(!b)return;mTab=b.dataset.mt;buzz(6);history.replaceState(null,"","#metas"+(mTab=="metas"?"":"/"+mTab));paintMTabs();scrollTo({top:0,behavior:"smooth"})});
@@ -5026,7 +5043,7 @@ function vBadge(a,b,good,money_){const d=b-a;if(Math.abs(d)<(money_?.5:.05))retu
 function renderComp(){
  const now=today().slice(0,7),first=items.length?items.map(x=>mk(x.data)).sort()[0]:now;
  if(!CP.b){CP.b=now;CP.a=shiftM(now,-1)}if(CP.same==null)CP.same=CP.b==now||CP.a==now;if(!CP.de)cpPreset("ano");
- for(const b of $("cpMode").children){const on=b.dataset.m==CP.m;b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-selected",String(on))}
+ for(const b of $("cpMode").children){const on=b.dataset.m==CP.m;b.setAttribute("aria-pressed",String(on))}
  $("cpSelMes").hidden=CP.m!="mes";$("cpSelPer").hidden=CP.m!="per";
  const ms=[];for(let k=now;k>=shiftM(first<now?first:now,-1)&&ms.length<60;k=shiftM(k,-1))ms.push(k);
  const opt=sel=>ms.map(k=>`<option value="${k}"${k==sel?" selected":""}>${cap(MES[+k.slice(5)-1].slice(0,3))} ${k.slice(0,4)}</option>`).join("");
@@ -5057,7 +5074,7 @@ function renderComp(){
  const n0=v=>String(Math.round(v)),bt=v=>(v<0?"−":"")+"R$ "+(Math.abs(v)>=1000?Math.round(Math.abs(v)).toLocaleString("pt-BR"):Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));
  const noA=!A.dias;
  $("cpMet").classList.toggle("noa",noA);$("cpLeg").hidden=$("cpLeg3").hidden=noA;
- $("cpMet").innerHTML=`<div class="cpr cph" role="row"><span role="columnheader"></span><span role="columnheader" class="cpa">${esc(RA.label)}</span><span role="columnheader">${esc(RB.label)}</span><span role="columnheader" class="cpa">Variação</span></div>`+
+ $("cpMet").innerHTML=`<div class="cpr cph" role="row"><span role="columnheader"><span class="vh">Item</span></span><span role="columnheader" class="cpa">${esc(RA.label)}</span><span role="columnheader">${esc(RB.label)}</span><span role="columnheader" class="cpa">Variação</span></div>`+
   row(biz?"Custos":"Gastos",A.g,B.g,false,bt)+row(biz?"Faturamento":"Entradas",A.inc,B.inc,true,bt)+row(biz?"Resultado":"Sobrou",A.bal,B.bal,true,bt)+
   row("Média por dia",A.avg,B.avg,false,bt,A.dias+" x "+B.dias+" dias")+
   (CP.m=="per"&&B.dias>=45?row("Média por mês",A.avg*30.44,B.avg*30.44,false,bt):"")+
@@ -5314,7 +5331,7 @@ function paidPay(r){const s=BZ.sup.find(x=>x.id==r.sup),sb=s&&s.sub||"Fornecedor
  toastMsg("Paguei "+brl(it.val)+(s?" para "+s.name:"")+".",()=>{items=items.filter(x=>x!==it);delete r.done;save();saveBiz();paintChip();renderEmpresa()})}
 const openRecv=()=>BZ.recv.filter(r=>!r.done||!bzItem(r.done)),openPay=()=>BZ.pay.filter(r=>!r.done||!bzItem(r.done));
 /* desenho */
-function paintETabs(){$("empresa").querySelector(".emp").dataset.et=eTab;for(const b of $("eTabs").children){const on=b.dataset.et==eTab;b.setAttribute("aria-selected",String(on));b.setAttribute("aria-pressed",String(on))}
+function paintETabs(){$("empresa").querySelector(".emp").dataset.et=eTab;for(const b of $("eTabs").children){const on=b.dataset.et==eTab;b.setAttribute("aria-pressed",String(on))}
  for(const p of $("empresa").querySelectorAll("[data-ep]"))p.hidden=p.dataset.ep!=eTab;
  $("etN1").textContent=BZ.team.length||"";$("etN2").textContent=BZ.cli.length||"";$("etN3").textContent=BZ.sup.length||"";$("etN4").textContent=BZ.prod.length||""}
 $("eTabs").addEventListener("click",e=>{const b=e.target.closest("[data-et]");if(!b)return;eTab=b.dataset.et;buzz(6);history.replaceState(null,"","#empresa"+(eTab=="resumo"?"":"/"+eTab));paintETabs();b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})});
@@ -5764,6 +5781,15 @@ $("fbDlg").addEventListener("click",e=>{if(e.target==$("fbDlg"))$("fbDlg").close
   if(dy>Math.min(140,d.offsetHeight*.28)||fast){d.style.transform="translateY(100%)";buzz(8);setTimeout(()=>{d.close();d.style.transform="";d.style.transition=""},190)}
   else{d.style.transform="";setTimeout(()=>{d.style.transition=""},210)}};
  addEventListener("touchend",end);addEventListener("touchcancel",end)})();
+/* botão/gesto Voltar do Android: fecha o que estiver por cima; numa tela que não é o início, volta pro início.
+   Devolve false só no início, sem nada aberto: aí o app minimiza (native.js) */
+window.laxBack=()=>{
+ const D=[...document.querySelectorAll("dialog[open]")].pop();
+ if(D){const ev=new Event("cancel",{cancelable:true});D.dispatchEvent(ev);if(!ev.defaultPrevented&&D.open)D.close();return true}
+ if(!$("lock").hidden){if(!$("lkCancel").hidden){$("lkCancel").click();return true}return false}
+ if(lsn){lsn.cancel();return true}
+ if(location.hash&&location.hash!="#"){if(history.length>1&&history.state!==undefined)history.back();else location.hash="";return true}
+ return false};
 function route(){window.laxMark&&laxMark("tela "+(location.hash||"#início"));requestAnimationFrame(()=>requestAnimationFrame(fitNums));
  let [r,g]=(location.hash.slice(1)||"home").split("/");if(r=="planilha")r="extrato";if(!["home","extrato","metas","ajustes","limites","mais","assin","comparar","empresa","casal"].includes(r))r="home";
  if(r!="home"&&pinLocked()){needPin(()=>route(),()=>{history.replaceState(null,"",location.pathname+location.search);route()});if(!$("home").hidden)return;r="home";g=""}
