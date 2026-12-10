@@ -28,24 +28,25 @@ td{color:var(--mute)}
 <main>
 <a class="back" href="./#ajustes">← Voltar para o app</a>
 <h1>Política de privacidade</h1>
-<p class="sub">LAX – Assistente Financeiro · versão de 9 de dezembro de 2026</p>
+<p class="sub">LAX – Assistente Financeiro · versão de 10 de dezembro de 2026</p>
 
-<div class="box"><p><b>Em resumo:</b> seus lançamentos ficam no seu aparelho. Não há conta, anúncio nem rastreamento. Nada sai do aparelho, a não ser quando você liga, por escolha própria, uma das funções opcionais listadas abaixo.</p></div>
+<div class="box"><p><b>Em resumo:</b> seus lançamentos ficam no seu aparelho. Não há conta, anúncio nem rastreamento. Nada sai do aparelho, a não ser quando você liga, por escolha própria, uma das funções opcionais listadas abaixo. A IA vem desligada.</p></div>
 
 <h2>1. O que o app guarda</h2>
-<p>Os gastos e entradas que você fala ou digita, metas, contas fixas, limites, conquistas, seu nome (se informar), o nome da empresa (se usar o modo Empresário) e suas preferências. Tudo fica no armazenamento do navegador ou do app, <b>só neste aparelho</b>.</p>
+<p>Os gastos e entradas que você fala ou digita, metas, contas fixas, limites, conquistas, seu nome (se informar), o nome da empresa (se usar o modo Empresário) e suas preferências. Tudo fica no armazenamento do navegador ou do app, <b>só neste aparelho</b>. No app instalado, uma cópia de segurança fica num arquivo do próprio app, que pode entrar no backup automático do celular (Google ou iCloud), conforme a configuração do seu aparelho.</p>
 <p>O app não pede e-mail, telefone, CPF, localização nem acesso aos contatos. Não usa cookies de rastreamento, ferramentas de análise (analytics) nem anúncios.</p>
 
 <h2>2. O que pode sair do aparelho, e só se você ligar</h2>
 <table>
 <tr><th>Função</th><th>O que é enviado</th><th>Para onde</th></tr>
 <tr><td><b>Microfone</b></td><td>O áudio do que você fala, para virar texto.</td><td>O serviço de reconhecimento de voz do seu próprio sistema (Google no Android e no Chrome, Apple no iPhone), conforme a política de cada um. O LAX recebe só o texto.</td></tr>
-<tr><td><b>IA para frases difíceis</b></td><td>Só o texto da frase que o app não entendeu sozinho, a data de hoje e a lista de categorias. Nunca o histórico.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude). Pela política da Anthropic para a API, esses dados não são usados para treinar modelos.</td></tr>
-<tr><td><b>Foto de boleto, nota ou comprovante</b></td><td>Só a foto que você escolheu, reduzida no aparelho, a data de hoje e a lista de categorias. O app recebe de volta valor, vencimento, descrição e categoria, e você confere antes de salvar.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude) para ler a imagem. A foto não fica guardada no servidor.</td></tr>
+<tr><td><b>IA para frases difíceis</b> (desligada até você permitir)</td><td>Só o texto da frase que o app não entendeu sozinho, a data de hoje e a lista de categorias. Quando você pede para reclassificar um lançamento que ficou em “Outros”, vai a descrição e o valor daquele lançamento. Nunca o histórico. Como uma frase pode conter nomes, lugares ou valores, só ligue se estiver de acordo.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude). Pela política da Anthropic para a API, esses dados não são usados para treinar modelos.</td></tr>
+<tr><td><b>Foto de boleto, nota ou comprovante</b> (pede sua permissão antes)</td><td>Só a foto que você escolheu, reduzida no aparelho, a data de hoje e a lista de categorias. O app recebe de volta valor, vencimento, descrição e categoria, e você confere antes de salvar.</td><td>O Servidor do Lax, que repassa à API da Anthropic (Claude) para ler a imagem. A foto não fica guardada no servidor.</td></tr>
 <tr><td><b>Ajudar o Lax a aprender</b> (pergunta antes; dá pra desligar em Ajustes)</td><td>Só o texto de uma frase que o Lax não entendeu, com todos os números trocados por “#”. Nenhum valor, lançamento, conta ou identificação do aparelho.</td><td>O Servidor do Lax, que guarda a frase por até 120 dias para ensinar o Lax a entender esse jeito de falar.</td></tr>
-<tr><td><b>Voz ElevenLabs</b></td><td>O texto que o Lax vai falar (ex.: “Anotado. R$ 30 no almoço.”).</td><td>O Servidor do Lax, que repassa à ElevenLabs para gerar o áudio. Frases repetidas ficam guardadas em cache no servidor.</td></tr>
+<tr><td><b>Voz ElevenLabs</b> (se estiver disponível e você ligar)</td><td>O texto que o Lax vai falar (ex.: “Anotado. R$ 30 no almoço.”).</td><td>O Servidor do Lax, que repassa à ElevenLabs para gerar o áudio. Frases repetidas ficam guardadas em cache no servidor.</td></tr>
 <tr><td><b>Sincronizar entre aparelhos</b></td><td>Uma cópia dos seus dados, <b>criptografada no aparelho</b> (AES-256) com uma chave que nasce do seu código de sincronização.</td><td>O Servidor do Lax (Cloudflare). O código nunca é enviado, então o servidor não consegue ler os dados. A cópia some após 1 ano sem uso, ou na hora, se você desligar a sincronização e pedir para apagar.</td></tr>
 <tr><td><b>Contas a dois</b> (se você criar ou entrar num espaço do casal)</td><td>Só o que vocês lançam nesse espaço: aportes na caixa, gastos do casal, contas da casa, metas do casal e o nome que cada um escolheu. <b>Nada do seu pessoal ou da sua empresa entra aqui.</b> Tudo vai <b>criptografado no aparelho</b> (AES-256) com uma chave que nasce do código do espaço (que começa com CASAL e é diferente do código pessoal).</td><td>A outra pessoa que tem o código, e o Servidor do Lax (Cloudflare), que guarda só o pacote cifrado e não consegue ler. Some após 1 ano sem uso.</td></tr>
+<tr><td><b>Código de acesso</b> (de testador ou de revisão)</td><td>O código que você digitou e um número aleatório criado pelo app neste aparelho, para conferir se o código vale e quantas vezes já foi usado.</td><td>O Servidor do Lax (Cloudflare), que guarda só uma versão embaralhada (hash) do código e esse número.</td></tr>
 <tr><td><b>Backup em arquivo</b></td><td>Um arquivo com seus dados.</td><td>Para onde você escolher (Drive, e-mail, WhatsApp). O app não envia sozinho.</td></tr>
 <tr><td><b>Lembrete na agenda</b></td><td>Um evento com horário e o link do app.</td><td>O app de agenda do seu aparelho ou o Google Agenda, se você escolher.</td></tr>
 <tr><td><b>Avisos de contas a vencer</b> (se você ligar)</td><td>Nome, valor e dia das suas contas fixas, assinaturas e contas da casa, guardados no próprio aparelho para o celular conferir uma vez por dia.</td><td>Ninguém: a conferência e a notificação acontecem no aparelho. Com o PIN ligado, a notificação não mostra valores. Se você usar “Pôr as contas na agenda”, elas vão para o app de agenda que você escolher.</td></tr>
@@ -53,6 +54,10 @@ td{color:var(--mute)}
 <tr><td><b>Fale com a gente</b> e registro de erros</td><td>Quando o app dá um erro, uma linha curta (a mensagem técnica e a tela) fica guardada <b>só no aparelho</b>, no máximo 25. Nenhum lançamento ou valor entra nesse registro.</td><td>Ninguém, a não ser que você mande uma mensagem pelo “Fale com a gente” e deixe ligado “Incluir dados técnicos”. Aí vão, no seu e-mail, a versão do app, o tipo de aparelho e esses erros.</td></tr>
 <tr><td><b>Mandar erros automaticamente</b> (desligado até você permitir)</td><td>Se você permitir (o Lax pergunta uma vez, e dá pra mudar em Ajustes), quando o app dá um erro vai para o servidor do Lax só a mensagem técnica do erro, <b>com números e e-mails apagados</b>, a tela, a versão do app e o tipo de aparelho (por exemplo “iPhone” ou “Android 14”). No máximo 10 por dia. Nada disso fica ligado a você: não vai nome, e-mail, lançamento ou valor.</td><td>Só a equipe do LAX, para corrigir o app. Apagado sozinho depois de 60 dias.</td></tr>
 </table>
+
+<h2>O que o Servidor do Lax registra</h2>
+<p>O Servidor do Lax roda na Cloudflare. Como qualquer serviço na internet, a Cloudflare recebe o endereço IP do aparelho em cada pedido e pode guardá-lo em registros técnicos por pouco tempo, conforme a <a href="https://www.cloudflare.com/privacypolicy/">política da Cloudflare</a>. Para a IA não ser usada sem limite, o servidor conta quantas vezes ela foi usada por dia, por aparelho (por um número aleatório criado pelo app, sem ligação com seu nome) e por endereço IP. Essas contagens são zeradas todo dia.</p>
+<p>As frases e fotos enviadas à IA vão para a <b>Anthropic</b>, que processa o pedido e devolve a resposta. Pela política da Anthropic para a API, esses dados não são usados para treinar modelos e podem ficar guardados pela Anthropic por tempo limitado, conforme a <a href="https://www.anthropic.com/legal/privacy">política da Anthropic</a>.</p>
 
 <h2>Assinatura nos apps (Android e iPhone)</h2>
 <p>Nos apps da Play Store e da App Store, anotar lançamentos pede uma assinatura do <b>LAX</b> depois dos 7 primeiros dias de uso, que são grátis e sem cartão (mensal, trimestral ou anual). O pagamento é feito inteiramente pela loja: <b>Google Play</b> no Android e <b>App Store</b> (sua conta Apple) no iPhone, conforme a política de cada uma. O LAX nunca vê seu cartão nem seus dados de pagamento. O app só pergunta à loja, no próprio aparelho, se a assinatura está ativa, e guarda essa resposta no aparelho. Sem assinatura, você continua vendo seus lançamentos e pode salvar o backup. O site no navegador continua gratuito.</p>
@@ -72,7 +77,8 @@ td{color:var(--mute)}
 <ul>
 <li><b>Ver e levar seus dados:</b> Ajustes › Dados › Salvar backup ou Exportar planilha (CSV).</li>
 <li><b>Corrigir:</b> toque em qualquer lançamento no Extrato.</li>
-<li><b>Apagar:</b> Ajustes › Dados › Apagar tudo. Para a cópia sincronizada: Ajustes › Dados › Sincronizar › Desligar › apagar a cópia do servidor. Desinstalar o app ou limpar os dados do navegador também apaga tudo do aparelho.</li>
+<li><b>Apagar:</b> Ajustes › Dados › Apagar tudo. Isso apaga lançamentos, metas, cartões, contas fixas, seu nome, os dados da empresa, a cópia de segurança guardada no celular e, se a sincronização estiver ligada, também a cópia do servidor. Você sai do espaço do casal neste aparelho, mas ele continua para a outra pessoa. Desinstalar o app ou limpar os dados do navegador também apaga tudo do aparelho.</li>
+<li><b>Pedir algo à equipe:</b> escreva para o e-mail abaixo. Como não temos conta nem cadastro seu, não conseguimos achar seus dados sem o seu código de sincronização.</li>
 </ul>
 
 <h2>6. Crianças</h2>
@@ -81,8 +87,9 @@ td{color:var(--mute)}
 <h2>7. Mudanças</h2>
 <p>Se esta política mudar, a data no topo é atualizada e o app avisa na tela Sobre.</p>
 
-<h2 id="contato">8. Contato</h2>
-<p>Dúvidas, pedidos ou problemas: abra um chamado em <a href="https://github.com/2Piloto-Contato/laxassessor/issues">github.com/2Piloto-Contato/laxassessor/issues</a>.</p>
+<h2 id="contato">8. Contato e responsável</h2>
+<p>Responsável pelo app e pelos dados: <b>Alessia Prete</b>, CNPJ 58.963.070/0001-25.</p>
+<p>Dúvidas, pedidos sobre seus dados (LGPD) ou problemas: escreva para <a href="mailto:2piloto.suporte@gmail.com">2piloto.suporte@gmail.com</a>. Também dá para abrir um chamado em <a href="https://github.com/2Piloto-Contato/laxassessor/issues">github.com/2Piloto-Contato/laxassessor/issues</a>.</p>
 </main>
 </body>
 </html>

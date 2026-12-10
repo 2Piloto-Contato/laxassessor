@@ -7,6 +7,8 @@ Este é o roteiro para mandar ao serviço de testadores (ou para quem for testar
 Vale até 31/03/2027 e libera o app sem assinatura no aparelho de quem digitar.
 Quem não tiver o código pede um novo ao Claude.
 
+Desde 10/12/2026 existe um **código de testador novo** (formato LAX-XXXX-XXXX-XXXX-XXXX). O código é conferido no servidor, então o testador precisa estar com internet ao digitar, e cada código vale para um número limitado de aparelhos (40 para o de testador). O código antigo continua valendo dentro desse limite.
+
 ## Mensagem pronta para mandar aos testadores
 
 > Obrigado por testar o **LAX – Assistente Financeiro**!

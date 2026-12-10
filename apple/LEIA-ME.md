@@ -124,17 +124,7 @@ A Apple usa essas mesmas para os tamanhos menores; iPad não é preciso (o app �
 
 ## 5. Privacidade do app (questionário "Rótulos de privacidade")
 
-Leitura das regras da Apple para o que o app faz hoje (ver `privacidade.html`):
-
-- **Você ou seus parceiros coletam dados deste app?** → **Sim**, apenas:
-  - **Conteúdo do usuário › Outro conteúdo do usuário** — finalidade: **Funcionalidade do app**;
-    **não** vinculado à identidade; **não** usado para rastreamento.
-    (É o texto das frases enviadas à IA e à voz ElevenLabs, quando a pessoa liga essas funções, e o cache das frases faladas no servidor.)
-- Não marcar: contato, localização, identificadores, dados de uso, diagnóstico, financeiros.
-  Os lançamentos ficam no aparelho; a sincronização e as Contas a dois vão **criptografados no aparelho**, e o servidor não consegue ler.
-- **Rastreamento**: Não.
-
-> Se o servidor do Lax (IA/voz) continuar desligado no lançamento, nada sai do aparelho e dá para responder **"Não, não coletamos dados"**.
+As respostas atualizadas (10/12/2026) estão em `play/SEGURANCA-DOS-DADOS.md`, na parte da Apple.
 
 ## 6. Informações para a revisão (App Review)
 
@@ -146,6 +136,7 @@ Os 7 primeiros dias de uso são livres, sem cartão. Depois, anotar abre a tela 
 Microfone e reconhecimento de voz: só para transformar a fala em lançamento; o áudio não é gravado.
 Face ID: opcional, para abrir o app sem digitar o PIN (Ajustes › Dados › PIN).
 Todos os dados ficam no aparelho.
+Se precisar liberar o app sem assinatura: Mais › Sobre e privacidade › Código de acesso, digite CODIGO-DE-REVISAO e toque em Liberar.
 ```
 - **Contato**: seu nome, telefone e e-mail (só a Apple vê).
 

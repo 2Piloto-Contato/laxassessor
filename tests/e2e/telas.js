@@ -498,8 +498,10 @@ test("atalho do ícone ?a=gasto abre o formulário de gasto", async b => {
 
 test("código de acesso errado é recusado", async b => {
   const { page, errors } = await newApp(b);
+  /* o código é conferido no servidor do Lax; aqui o servidor responde que não vale */
+  await page.route("**/codigo", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, motivo: "invalido" }) }));
   await open(page, "#ajustes/sobre", "?app=android");
-  await page.click(".revbox summary"); await page.fill("#revIn", "LAX-AAAA-BBBB-CCCC"); await page.click("#revForm button"); await page.waitForTimeout(400);
+  await page.click(".revbox summary"); await page.fill("#revIn", "LAX-AAAA-BBBB-CCCC-DDDD"); await page.click("#revForm button"); await page.waitForTimeout(400);
   assert.match(await page.textContent("#toast"), /não reconhecido/);
   assert.equal(await page.evaluate(() => localStorage.getItem("lax.review")), null);
   assert.deepEqual(errors, []);

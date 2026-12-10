@@ -119,9 +119,11 @@
 
   /* ---------------- assinatura: imita a Digital Goods API + Payment Request ---------------- */
   if (Lax) {
+    /* consultas à loja com tempo limite: se a Google Play ou a App Store não responder, o app segue e avisa, sem travar */
+    const limite = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("loja não respondeu (tempo esgotado)")), ms))]);
     window.getDigitalGoodsService = async () => ({
-      getDetails: async ids => (await Lax.billingDetails({ ids })).items || [],
-      listPurchases: async () => (await Lax.billingPurchases()).items || []
+      getDetails: async ids => (await limite(Lax.billingDetails({ ids }), 20000)).items || [],
+      listPurchases: async () => (await limite(Lax.billingPurchases(), 20000)).items || []
     });
     window.PaymentRequest = class {
       constructor(methods) { this.sku = methods && methods[0] && methods[0].data && methods[0].data.sku }
@@ -290,6 +292,16 @@
   /* iPhone: a voz do Lax (gravada ou do servidor) toca pelo AVAudioPlayer; a promessa termina quando a fala acaba */
   let audSeq = 0; const audWait = {};
   if (Lax && IOS) Lax.addListener("audioEnd", d => { const f = audWait[d && d.id]; if (f) { delete audWait[d.id]; f(d) } });
+  /* ---------------- cópia de segurança no armazenamento do app ----------------
+     O localStorage da WebView pode sumir (limpeza do sistema, troca de WebView). Uma cópia dos dados fica
+     também num arquivo do próprio app, que entra no backup automático do Android/iCloud e é lida se o
+     localStorage voltar vazio. Fica só no aparelho; não vai para servidor nenhum. */
+  const MIRROR = { path: "lax-dados.json", directory: IOS ? "LIBRARY" : "DATA" };
+  const mirror = FS && {
+    save: async txt => { await FS.writeFile({ ...MIRROR, data: txt, encoding: "utf8", recursive: true }) },
+    load: async () => { try { return (await FS.readFile({ ...MIRROR, encoding: "utf8" })).data || null } catch (e) { return null } },
+    remove: async () => { try { await FS.deleteFile(MIRROR) } catch (e) {} }
+  };
   const playAudio = o => new Promise((ok, bad) => {
     const id = ++audSeq; audWait[id] = ok;
     Lax.playAudio({ ...o, id }).then(r => { if (!r || !r.ok) { delete audWait[id]; bad(new Error("áudio: " + (r && r.error || "falhou"))) } })
@@ -311,6 +323,6 @@
     minimize: () => !IOS && P.App && P.App.minimizeApp ? P.App.minimizeApp().catch(() => {}) : null,
     playAudio: Lax && IOS ? playAudio : null,
     stopAudio: () => Lax && IOS ? Lax.stopAudio({ upTo: audSeq }).catch(() => {}) : null,
-    shareFile, _semana: semana, _schedule: schedule
+    mirror, shareFile, _semana: semana, _schedule: schedule
   };
 })();

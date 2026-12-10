@@ -161,24 +161,67 @@ public class LaxPlugin extends Plugin {
     /* ---------------- assinatura (Google Play Billing) ---------------- */
     private BillingClient billing;
     private PluginCall buyCall;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
 
     private interface Ready { void run(BillingClient c); }
 
+    /* Quem pediu algo enquanto a conexão com a Google Play ainda abria espera aqui.
+       Se a conexão cair ou demorar mais de 15 s, todos recebem um erro e o app avisa a pessoa,
+       em vez de ficar esperando para sempre. Tudo roda na linha principal, uma coisa de cada vez. */
+    private final List<PluginCall> waitCalls = new ArrayList<>();
+    private final List<Ready> waitRuns = new ArrayList<>();
+    private boolean connecting = false;
+    private static final long CONNECT_TIMEOUT_MS = 15_000;
+
     private void withBilling(PluginCall call, Ready r) {
-        if (billing != null && billing.isReady()) { r.run(billing); return; }
-        if (billing == null) {
-            billing = BillingClient.newBuilder(getContext())
-                .setListener(this::onPurchases)
-                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-                .build();
-        }
-        billing.startConnection(new BillingClientStateListener() {
-            @Override public void onBillingSetupFinished(BillingResult res) {
-                if (res.getResponseCode() == BillingClient.BillingResponseCode.OK) r.run(billing);
-                else call.reject("Google Play indisponível (" + res.getResponseCode() + ")");
+        main.post(() -> {
+            if (billing != null && billing.isReady()) { r.run(billing); return; }
+            if (billing == null) {
+                billing = BillingClient.newBuilder(getContext())
+                    .setListener(this::onPurchases)
+                    .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                    .enableAutoServiceReconnection()   // a biblioteca reconecta sozinha numa próxima chamada
+                    .build();
             }
-            @Override public void onBillingServiceDisconnected() { }
+            waitCalls.add(call); waitRuns.add(r);
+            main.postDelayed(() -> {
+                int i = waitCalls.indexOf(call);
+                if (i < 0) return;
+                waitCalls.remove(i); waitRuns.remove(i);
+                call.reject("Google Play não respondeu (tempo esgotado)");
+            }, CONNECT_TIMEOUT_MS);
+            if (connecting) return;
+            connecting = true;
+            billing.startConnection(new BillingClientStateListener() {
+                @Override public void onBillingSetupFinished(BillingResult res) {
+                    main.post(() -> {
+                        connecting = false;
+                        int code = res.getResponseCode();
+                        flushWaiting(code == BillingClient.BillingResponseCode.OK ? null : "Google Play indisponível (" + code + ")");
+                    });
+                }
+                @Override public void onBillingServiceDisconnected() {
+                    main.post(() -> {
+                        connecting = false;
+                        flushWaiting("Google Play desconectou");
+                        /* caiu no meio de uma compra: o app avisa e confere a assinatura de novo depois */
+                        PluginCall b = buyCall; buyCall = null;
+                        if (b != null) b.reject("Google Play desconectou");
+                    });
+                }
+            });
         });
+    }
+
+    private void flushWaiting(String error) {
+        List<PluginCall> cs = new ArrayList<>(waitCalls);
+        List<Ready> rs = new ArrayList<>(waitRuns);
+        waitCalls.clear(); waitRuns.clear();
+        for (int i = 0; i < cs.size(); i++) {
+            if (error == null && billing != null) {
+                try { rs.get(i).run(billing); } catch (Exception e) { cs.get(i).reject("Google Play: " + e.getMessage()); }
+            } else cs.get(i).reject(error == null ? "Google Play indisponível" : error);
+        }
     }
 
     private void onPurchases(BillingResult res, List<Purchase> list) {

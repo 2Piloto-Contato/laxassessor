@@ -11,6 +11,33 @@ ELEVENLABS_MODEL = "eleven_multilingual_v2"
 # voz oficial do Lax (criada no Voice Design da ElevenLabs)
 ELEVENLABS_VOICE_ID = "SM9EYg14156wI0b7CxeA"
 
+# Cota diária da IA (chamadas por dia). Quem passa recebe "limite de uso" e o app segue sem a IA até o dia seguinte.
+# O total do servidor é o teto de gasto: 3000 frases custam uns US$ 3 e 500 fotos uns US$ 1,50 por dia, no máximo.
+COTA_IA_APARELHO = "60"     # frases difíceis e perguntas, por aparelho
+COTA_FOTO_APARELHO = "15"   # fotos de boleto ou nota, por aparelho
+COTA_IA_IP = "300"          # tudo da IA, por IP (várias pessoas podem dividir o mesmo IP da operadora)
+COTA_IA_DIA = "3000"        # frases, no servidor inteiro
+COTA_FOTO_DIA = "500"       # fotos, no servidor inteiro
+COTA_CODIGO_IP = "20"       # tentativas de código de acesso, por IP
+# Códigos de revisão e de testador: só o hash (SHA-256 do código sem traços, em maiúsculas), nunca o código.
+# "max" é quantos aparelhos diferentes cada código libera. Para cancelar um código, apague a linha dele e publique.
+# Os dois últimos são os códigos antigos, curtos, que já foram passados à Google e aos testadores.
+CODIGOS = '''{
+  "8a06dd4b4fdea648f4ccdcad8d0a031045091cf8ce65a511249fc1e770a45704": {"tipo": "revisao", "ate": "2027-12-31", "max": 10},
+  "4a4642ccec9b8f2ea97d05e7abb8414b43cecfad483ee41f097c8bbd89bec7dd": {"tipo": "testador", "ate": "2027-03-31", "max": 40},
+  "fd7a3a9da70a58842b845b18141f719bb69ed9b9f67243e170bea23918db219b": {"tipo": "revisao", "ate": "2027-12-31", "max": 10},
+  "f1bd941b43f3f505fb1faf486bb16484e73a66041c567a2141e1ff31ea76cb84": {"tipo": "testador", "ate": "2027-03-31", "max": 40}
+}'''
+
+# Contadores da cota e dos códigos (Durable Object com SQLite, funciona no plano grátis da Cloudflare)
+[[durable_objects.bindings]]
+name = "COTA"
+class_name = "Cota"
+
+[[migrations]]
+tag = "v1-cota"
+new_sqlite_classes = ["Cota"]
+
 # Limite de chamadas por pessoa (IP): 30 por minuto
 [[ratelimits]]
 name = "LIMITER"
